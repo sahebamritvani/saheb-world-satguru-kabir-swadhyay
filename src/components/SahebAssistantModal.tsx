@@ -149,14 +149,7 @@ export const SahebAssistantModal: React.FC<SahebAssistantModalProps> = ({
       <div
         id="saheb-assistant-modal-backdrop"
         onClick={onClose}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '44px 12px',
-          zIndex: 130,
-        }}
-        className="fixed inset-0 bg-black/75 backdrop-blur-md"
+        className="saheb-modal-backdrop z-[130] bg-black/75 backdrop-blur-md"
       >
         <motion.div
           id="saheb-assistant-modal-card"
@@ -169,9 +162,8 @@ export const SahebAssistantModal: React.FC<SahebAssistantModalProps> = ({
             backgroundColor: theme.cardBg,
             borderColor: theme.accentGold,
             color: theme.textPrimary,
-            maxHeight: 'calc(100dvh - 104px)',
           }}
-          className="w-full max-w-2xl rounded-3xl border-2 shadow-2xl flex flex-col overflow-hidden"
+          className="saheb-modal-dialog border-2 shadow-2xl"
         >
           {/* Header */}
           <div className="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-[#6B1D1D] via-[#8B2500] to-[#9A3412] text-white border-b border-amber-400/40 flex items-center justify-between gap-3 shrink-0">
@@ -364,7 +356,7 @@ export const SahebAssistantModal: React.FC<SahebAssistantModalProps> = ({
           </div>
 
           {/* Scrollable Body */}
-          <div className="flex-1 overflow-y-auto px-4 sm:px-5 py-3.5 space-y-4">
+          <div className="saheb-modal-body space-y-4">
             {/* Offline Guidance Summary Card */}
             {results && (
               <div

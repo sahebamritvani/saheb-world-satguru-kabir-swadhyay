@@ -218,6 +218,123 @@ export function autoCorrectSacredText(rawText: string): string {
     .join('\n');
 }
 
+const POETIC_REDUPLICATIONS = new Set([
+  'जय', 'जै', 'सत', 'बार', 'घर', 'पल', 'घड़ी', 'डग', 'पग',
+  'जनम', 'जन्म', 'जुग', 'युग', 'रोम', 'कण', 'श्वास', 'साँस', 'सांस',
+  'बूंद', 'बूँद', 'तिल', 'नित', 'धीरे', 'भांति', 'भाँति', 'कोटि',
+  'रंग', 'अति', 'राम', 'हरि', 'सोहं', 'हंस', 'निरख', 'सुमिर',
+  'कहि', 'रोइ', 'गहि', 'चलि', 'मिलि', 'बोलि', 'थाकि', 'पुकारि',
+  'लख', 'सहस', 'लाख', 'बलि', 'जब', 'तब', 'जहाँ', 'तहाँ', 'जहां', 'तहां',
+  'जो', 'सो', 'कहाँ', 'कहां', 'एक', 'दोउ', 'सब', 'नर', 'सुर',
+  'कहैं', 'पावै', 'होय', 'बन्दों', 'दीजै', 'कीजै',
+]);
+
+const SAFE_STANDALONE_SUFFIX_WORDS = new Set([
+  'नाम', 'दास', 'ज्ञान', 'लोक', 'भाव', 'रूप', 'गुण', 'धन', 'मन',
+  'तन', 'जन', 'पंथ', 'साध', 'संत', 'भक्त', 'गुरु', 'देव', 'नाथ',
+  'राम', 'हरि', 'कर', 'होय', 'पावै', 'कहैं', 'महिमा', 'वंदना',
+  'आरती', 'साखी', 'पाठ', 'जाय', 'थाय', 'रहे', 'लिये', 'दिये', 'किये',
+  'बन्दों', 'दीजै', 'कीजै', 'सुमिरन', 'ध्यान', 'विचार', 'आधार',
+]);
+
+/**
+ * 100% Offline Smart Scripture Auto-Sanitizer ("पावन वाणी शुद्धिकरण व ऑटो-करेक्ट इंजन")
+ * Fixes OCR/typing mistakes safely while preserving poetic Braj/Avadhi/Sandhukkari words
+ * and sacred invocations (e.g., 🌹।। सत्यनाम ।।🌹, ।। साहेब बंदगी साहेब।।🙏).
+ */
+export function sanitizeSacredText(text: string): string {
+  if (!text) return '';
+
+  const collapseDuplicateDevanagariWords = (line: string): string => {
+    const tokens = line.split(' ').filter((t) => t.length > 0);
+    const out: string[] = [];
+
+    for (let i = 0; i < tokens.length; i++) {
+      const curr = tokens[i];
+      if (out.length === 0) {
+        out.push(curr);
+        continue;
+      }
+
+      const prev = out[out.length - 1];
+      const prevPure = /^[\u0900-\u097F]+$/.test(prev);
+      const currMatch = curr.match(/^([\u0900-\u097F]+)([।॥,;:?!]*)$/);
+
+      if (prevPure && currMatch) {
+        const currBase = currMatch[1];
+        const currPunct = currMatch[2] || '';
+
+        // Case 1: Identical consecutive duplicate word (e.g., "मुनि मुनि" -> "मुनि")
+        if (prev === currBase && !POETIC_REDUPLICATIONS.has(currBase)) {
+          out[out.length - 1] = `${prev}${currPunct}`;
+          continue;
+        }
+
+        // Case 2: Suffix-overlap OCR duplication (e.g., "गृन्धमुनि मुनि" -> "गृन्धमुनि")
+        if (
+          prev.length > currBase.length + 1 &&
+          currBase.length >= 3 &&
+          prev.endsWith(currBase) &&
+          !SAFE_STANDALONE_SUFFIX_WORDS.has(currBase)
+        ) {
+          out[out.length - 1] = `${prev}${currPunct}`;
+          continue;
+        }
+      }
+
+      out.push(curr);
+    }
+
+    return out.join(' ');
+  };
+
+  return text
+    .split(/\r?\n/)
+    .map((rawLine) => {
+      let line = rawLine.replace(/\u00A0/g, ' ').replace(/[ \t]+/g, ' ').trim();
+      if (!line) return '';
+
+      const isSacredInvocation =
+        /^[🌹🌺✨🙏\s]*।।.*(?:सत्यनाम|सतनाम|सत्नाम|साहेब बंदगी|साहेब बन्दगी).*।।[🌹🌺✨🙏\s]*$/i.test(line) ||
+        /^।।\s*(?:साहेब बंदगी साहेब|सत्यनाम)\s*।।/.test(line);
+
+      // a) Sacred Terminology Standardization (without altering Braj/Sandhukkari words)
+      line = line
+        .replace(/सद्\u200C?गुरू?(?!\s+लाजा|\s+तन्नमामि)/g, 'सतगुरु')
+        .replace(/सदगुरू?(?!\s+लाजा|\s+तन्नमामि)/g, 'सतगुरु')
+        .replace(/(?<![\u0900-\u097F])(?:सतनाम|सत्नाम|सत्य\s+नाम)(?![\u0900-\u097F])/g, 'सत्यनाम')
+        .replace(/(?<![\u0900-\u097F])(?:साहब|साहीब)/g, 'साहेब')
+        .replace(/(?<!गुरु\s+ग्रंथ\s+|जपुजी\s+|सुखमनी\s+|आनंद\s+|रहस\s+)साहिब/g, 'साहेब')
+        .replace(/(?<![\u0900-\u097F])(?:नित्यनेम|नित्यम)(?![\u0900-\u097F])/g, 'नितनेम')
+        .replace(/चिन्हित/g, 'चिह्नित')
+        .replace(/(?<![\u0900-\u097F])परब्रह्म(?![\u0900-\u097F])/g, 'पारब्रह्म');
+
+      // b) Punctuation & Chhand Cleanup
+      if (!isSacredInvocation) {
+        line = line
+          .replace(/\|\|/g, '॥')
+          .replace(/\|/g, '।')
+          .replace(/।।+/g, '॥');
+      } else {
+        line = line
+          .replace(/\|\|/g, '।।')
+          .replace(/\|/g, '।');
+      }
+
+      // Remove accidental spaces before punctuation (e.g., "त्याग ।" -> "त्याग।", "जाय ॥" -> "जाय॥")
+      line = line
+        .replace(/[ \t]+([।॥,;:?!])/g, '$1')
+        .replace(/[ \t]{2,}/g, ' ')
+        .trim();
+
+      // c) Accidental Duplicate Word Removal
+      line = collapseDuplicateDevanagariWords(line);
+
+      return line.replace(/[ \t]{2,}/g, ' ').trim();
+    })
+    .join('\n');
+}
+
 /**
  * Devanagari to Gurmukhi script transliterator
  */

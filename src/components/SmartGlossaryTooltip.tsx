@@ -107,43 +107,10 @@ export const SmartGlossaryTooltip: React.FC<SmartGlossaryTooltipProps> = ({
   const definition = term.esotericMeaning[language] || term.esotericMeaning.hi;
   const literal = term.literalMeaning[language] || term.literalMeaning.hi;
 
-  // Compute non-intrusive tooltip position
-  let tooltipStyle: React.CSSProperties = {};
-  if (targetRect) {
-    const isMobile = window.innerWidth < 640;
-    if (isMobile) {
-      tooltipStyle = {
-        bottom: '88px',
-        left: '14px',
-        right: '14px',
-        maxWidth: 'calc(100vw - 28px)',
-        maxHeight: 'calc(100vh - 110px)',
-      };
-    } else {
-      const topPos = targetRect.bottom + 8;
-      const leftPos = Math.max(16, Math.min(window.innerWidth - 380, targetRect.left - 40));
-      tooltipStyle = {
-        top: `${Math.min(window.innerHeight - 420, Math.max(16, topPos))}px`,
-        left: `${leftPos}px`,
-        width: '360px',
-        maxHeight: 'calc(100vh - 40px)',
-      };
-    }
-  } else {
-    tooltipStyle = {
-      bottom: '96px',
-      left: '50%',
-      transform: 'translateX(-50%)',
-      width: 'calc(100vw - 32px)',
-      maxWidth: '380px',
-      maxHeight: 'calc(100vh - 120px)',
-    };
-  }
-
   return (
     <AnimatePresence>
       <div 
-        className="fixed inset-0 z-[150] pointer-events-auto bg-black/25 backdrop-blur-[1.5px]"
+        className="saheb-modal-backdrop z-[150] pointer-events-auto bg-black/35 backdrop-blur-[2px]"
         onClick={onClose}
       >
         <motion.div
@@ -152,17 +119,16 @@ export const SmartGlossaryTooltip: React.FC<SmartGlossaryTooltipProps> = ({
           exit={{ opacity: 0, scale: 0.95, y: 10 }}
           transition={{ duration: 0.18, ease: 'easeOut' }}
           style={{
-            ...tooltipStyle,
             backgroundColor: isDarkMode ? '#1E1915' : '#FFFCF5',
             borderColor: theme.accentGold,
             color: theme.textPrimary,
             boxShadow: '0 16px 40px -4px rgba(180, 83, 9, 0.3), 0 6px 16px rgba(0,0,0,0.12)',
           }}
           onClick={(e) => e.stopPropagation()}
-          className="fixed rounded-3xl border-2 p-3.5 sm:p-4 z-[160] shadow-2xl overflow-y-auto text-left flex flex-col gap-2.5"
+          className="saheb-modal-dialog border-2 shadow-2xl text-left"
         >
-          {/* Top Bar */}
-          <div className="flex items-center justify-between gap-2 border-b pb-2 border-amber-500/20">
+          {/* Pinned Top Bar */}
+          <div className="px-4 py-3 flex items-center justify-between gap-2 border-b border-amber-500/20 shrink-0">
             <div className="flex items-center gap-2">
               <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${badge.color}`}>
                 {badge.label}
@@ -377,25 +343,27 @@ export const SmartGlossaryTooltip: React.FC<SmartGlossaryTooltipProps> = ({
             </AnimatePresence>
           </div>
 
-          {/* Footer Action to open full modal if user wants deep study */}
+          {/* Pinned Footer Action to open full modal if user wants deep study */}
           {onOpenFullModal && (
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onOpenFullModal(term);
-              }}
-              style={{
-                backgroundColor: theme.stepActiveBg,
-                color: theme.sacredMaroon,
-                borderColor: theme.borderOrnament,
-              }}
-              className="w-full py-1.5 px-3 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1.5 hover:opacity-90 transition cursor-pointer"
-            >
-              <BookOpen className="w-3 h-3 text-amber-600" />
-              <span>{language === 'pb' ? 'ਸੰਪੂਰਨ ਵੇਰਵਾ ਤੇ ਗੂੜ੍ਹ ਅਰਥ ਵੇਖੋ' : language === 'en' ? 'View Deep Esoteric Details' : 'संपूर्ण विवरण व गूढ़ रहस्य देखें'}</span>
-              <ArrowUpRight className="w-3 h-3 text-amber-600" />
-            </button>
+            <div className="px-4 py-3 border-t border-amber-500/20 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenFullModal(term);
+                }}
+                style={{
+                  backgroundColor: theme.stepActiveBg,
+                  color: theme.sacredMaroon,
+                  borderColor: theme.borderOrnament,
+                }}
+                className="w-full py-2 px-3 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1.5 hover:opacity-90 transition cursor-pointer"
+              >
+                <BookOpen className="w-3.5 h-3.5 text-amber-600" />
+                <span>{language === 'pb' ? 'ਸੰਪੂਰਨ ਵੇਰਵਾ ਤੇ ਗੂੜ੍ਹ ਅਰਥ ਵੇਖੋ' : language === 'en' ? 'View Deep Esoteric Details' : 'संपूर्ण विवरण व गूढ़ रहस्य देखें'}</span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-amber-600" />
+              </button>
+            </div>
           )}
         </motion.div>
       </div>

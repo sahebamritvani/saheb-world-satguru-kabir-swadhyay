@@ -1407,26 +1407,30 @@ export const AkhandPath: React.FC<AkhandPathProps> = ({
 
       {/* TEXT SHARING EXPORT MODAL */}
       {showExportModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
+        <div
+          className="saheb-modal-backdrop bg-black/60 backdrop-blur-xs animate-fadeIn"
+          onClick={() => setShowExportModal(false)}
+        >
           <div
+            onClick={(e) => e.stopPropagation()}
             style={{
               backgroundColor: theme.cardBg,
               borderColor: theme.cardBorder,
               color: theme.textPrimary,
             }}
-            className="w-full max-w-lg rounded-2xl border shadow-2xl p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+            className="saheb-modal-dialog border shadow-2xl"
           >
-            {/* Modal Header */}
-            <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: theme.cardBorder }}>
-              <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400">
+            {/* Pinned Modal Header */}
+            <div className="px-4 py-3 flex items-center justify-between border-b shrink-0" style={{ borderColor: theme.cardBorder }}>
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="p-2 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400 shrink-0">
                   <FileText className="w-5 h-5" />
                 </div>
-                <div>
-                  <h3 className="text-lg font-bold font-serif" style={{ color: theme.sacredMaroon }}>
+                <div className="min-w-0">
+                  <h3 className="text-base sm:text-lg font-bold font-serif truncate" style={{ color: theme.sacredMaroon }}>
                     {language === 'hi' ? 'साखी पाठ निर्यात व शेयर' : language === 'pb' ? 'ਸਾਖੀ ਪਾਠ ਨਿਰਯਾਤ ਅਤੇ ਸ਼ੇਅਰ' : 'Export & Share Sacred Text'}
                   </h3>
-                  <p className="text-xs" style={{ color: theme.textSecondary }}>
+                  <p className="text-xs truncate" style={{ color: theme.textSecondary }}>
                     {language === 'hi' ? 'पवित्र साखियों को टेक्स्ट के रूप में डाउनलोड अथवा साझा करें' : language === 'pb' ? 'ਪਵਿੱਤਰ ਸਾਖੀਆਂ ਨੂੰ ਟੈਕਸਟ ਵਜੋਂ ਡਾਊਨਲੋਡ ਜਾਂ ਸਾਂਝਾ ਕਰੋ' : 'Export or share sacred couplets as clean text'}
                   </p>
                 </div>
@@ -1434,73 +1438,76 @@ export const AkhandPath: React.FC<AkhandPathProps> = ({
               <button
                 type="button"
                 onClick={() => setShowExportModal(false)}
-                className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition cursor-pointer"
+                className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Scope Selection: Current Active Sakhi vs. All Filtered Sakhis */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider" style={{ color: theme.textSecondary }}>
-                {language === 'hi' ? 'निर्यात की जाने वाली सामग्री' : language === 'pb' ? 'ਨਿਰਯਾਤ ਕੀਤੀ ਜਾਣ ਵਾਲੀ ਸਮੱਗਰੀ' : 'Export Scope'}
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setExportScope('current')}
-                  style={{
-                    backgroundColor: exportScope === 'current' ? theme.accentGoldLight : theme.bgSecondary,
-                    borderColor: exportScope === 'current' ? theme.accentGold : theme.cardBorder,
-                    color: exportScope === 'current' ? theme.sacredMaroon : theme.textPrimary,
-                  }}
-                  className="p-2.5 rounded-xl border text-xs font-bold transition text-center cursor-pointer"
-                >
-                  {language === 'hi' ? `वर्तमान साखी (#${currentActiveSakhi.number})` : language === 'pb' ? `ਮੌਜੂਦਾ ਸਾਖੀ (#${currentActiveSakhi.number})` : `Current Sakhi (#${currentActiveSakhi.number})`}
-                </button>
+            {/* Scrollable Body */}
+            <div className="saheb-modal-body space-y-4">
+              {/* Scope Selection: Current Active Sakhi vs. All Filtered Sakhis */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold uppercase tracking-wider" style={{ color: theme.textSecondary }}>
+                  {language === 'hi' ? 'निर्यात की जाने वाली सामग्री' : language === 'pb' ? 'ਨਿਰਯਾਤ ਕੀਤੀ ਜਾਣ ਵਾਲੀ ਸਮੱਗਰੀ' : 'Export Scope'}
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setExportScope('current')}
+                    style={{
+                      backgroundColor: exportScope === 'current' ? theme.accentGoldLight : theme.bgSecondary,
+                      borderColor: exportScope === 'current' ? theme.accentGold : theme.cardBorder,
+                      color: exportScope === 'current' ? theme.sacredMaroon : theme.textPrimary,
+                    }}
+                    className="p-2.5 rounded-xl border text-xs font-bold transition text-center cursor-pointer"
+                  >
+                    {language === 'hi' ? `वर्तमान साखी (#${currentActiveSakhi.number})` : language === 'pb' ? `ਮੌਜੂਦਾ ਸਾਖੀ (#${currentActiveSakhi.number})` : `Current Sakhi (#${currentActiveSakhi.number})`}
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => setExportScope('all')}
-                  style={{
-                    backgroundColor: exportScope === 'all' ? theme.accentGoldLight : theme.bgSecondary,
-                    borderColor: exportScope === 'all' ? theme.accentGold : theme.cardBorder,
-                    color: exportScope === 'all' ? theme.sacredMaroon : theme.textPrimary,
-                  }}
-                  className="p-2.5 rounded-xl border text-xs font-bold transition text-center cursor-pointer"
-                >
-                  {language === 'hi' ? `समस्त साखियाँ (${filteredSakhis.length})` : language === 'pb' ? `ਸਾਰੀਆਂ ਸਾਖੀਆਂ (${filteredSakhis.length})` : `All Sakhis (${filteredSakhis.length})`}
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => setExportScope('all')}
+                    style={{
+                      backgroundColor: exportScope === 'all' ? theme.accentGoldLight : theme.bgSecondary,
+                      borderColor: exportScope === 'all' ? theme.accentGold : theme.cardBorder,
+                      color: exportScope === 'all' ? theme.sacredMaroon : theme.textPrimary,
+                    }}
+                    className="p-2.5 rounded-xl border text-xs font-bold transition text-center cursor-pointer"
+                  >
+                    {language === 'hi' ? `समस्त साखियाँ (${filteredSakhis.length})` : language === 'pb' ? `ਸਾਰੀਆਂ ਸਾਖੀਆਂ (${filteredSakhis.length})` : `All Sakhis (${filteredSakhis.length})`}
+                  </button>
+                </div>
               </div>
-            </div>
 
-            {/* Live Text Preview Box */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-bold">
-                <span style={{ color: theme.textSecondary }}>
-                  {language === 'hi' ? 'टेक्स्ट पूर्वावलोकन' : language === 'pb' ? 'ਟੈਕਸਟ ਝਲਕ' : 'Text Preview'}
-                </span>
-                {exportCopied && (
-                  <span className="text-green-600 font-bold flex items-center gap-1 animate-fadeIn">
-                    <Check className="w-3.5 h-3.5" />
-                    <span>{language === 'hi' ? 'सफलतापूर्वक कॉपी हुआ!' : language === 'pb' ? 'ਸਫਲਤਾਪੂਰਵਕ ਕਾਪੀ ਹੋਇਆ!' : 'Copied to Clipboard!'}</span>
+              {/* Live Text Preview Box */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs font-bold">
+                  <span style={{ color: theme.textSecondary }}>
+                    {language === 'hi' ? 'टेक्स्ट पूर्वावलोकन' : language === 'pb' ? 'ਟੈਕਸਟ ਝਲਕ' : 'Text Preview'}
                   </span>
-                )}
+                  {exportCopied && (
+                    <span className="text-green-600 font-bold flex items-center gap-1 animate-fadeIn">
+                      <Check className="w-3.5 h-3.5" />
+                      <span>{language === 'hi' ? 'सफलतापूर्वक कॉपी हुआ!' : language === 'pb' ? 'ਸਫਲਤਾਪੂਰਵਕ ਕਾਪੀ ਹੋਇਆ!' : 'Copied to Clipboard!'}</span>
+                    </span>
+                  )}
+                </div>
+                <textarea
+                  readOnly
+                  value={generateExportText(exportScope)}
+                  style={{
+                    backgroundColor: theme.bgSecondary,
+                    borderColor: theme.cardBorder,
+                    color: theme.textPrimary,
+                  }}
+                  className="w-full h-36 p-3 rounded-xl border font-mono text-xs focus:outline-none resize-none select-all"
+                />
               </div>
-              <textarea
-                readOnly
-                value={generateExportText(exportScope)}
-                style={{
-                  backgroundColor: theme.bgSecondary,
-                  borderColor: theme.cardBorder,
-                  color: theme.textPrimary,
-                }}
-                className="w-full h-36 p-3 rounded-xl border font-mono text-xs focus:outline-none resize-none select-all"
-              />
             </div>
 
-            {/* Action Buttons Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
+            {/* Pinned Action Buttons Footer */}
+            <div className="px-4 py-3 border-t grid grid-cols-1 sm:grid-cols-3 gap-2 shrink-0" style={{ borderColor: theme.cardBorder }}>
               {/* Copy to Clipboard */}
               <button
                 type="button"
@@ -1509,7 +1516,7 @@ export const AkhandPath: React.FC<AkhandPathProps> = ({
                   backgroundColor: theme.buttonPrimaryBg,
                   color: theme.buttonPrimaryText,
                 }}
-                className="p-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm hover:opacity-95 transition cursor-pointer active:scale-95"
+                className="p-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm hover:opacity-95 transition cursor-pointer active:scale-95"
               >
                 {exportCopied ? <Check className="w-4 h-4 text-green-300" /> : <Copy className="w-4 h-4" />}
                 <span>{exportCopied ? (language === 'hi' ? 'कॉपी हो गया' : 'Copied') : (language === 'hi' ? 'टेक्स्ट कॉपी करें' : language === 'pb' ? 'ਕਾਪੀ ਕਰੋ' : 'Copy Text')}</span>
@@ -1524,7 +1531,7 @@ export const AkhandPath: React.FC<AkhandPathProps> = ({
                   borderColor: theme.accentGold,
                   color: theme.sacredMaroon,
                 }}
-                className="p-3 rounded-xl border font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm hover:opacity-95 transition cursor-pointer active:scale-95"
+                className="p-2.5 rounded-xl border font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm hover:opacity-95 transition cursor-pointer active:scale-95"
               >
                 <Share2 className="w-4 h-4" />
                 <span>{language === 'hi' ? 'शेयर करें' : language === 'pb' ? 'ਸਾਂਝਾ ਕਰੋ' : 'Share'}</span>
@@ -1539,7 +1546,7 @@ export const AkhandPath: React.FC<AkhandPathProps> = ({
                   borderColor: theme.borderOrnament,
                   color: theme.textPrimary,
                 }}
-                className="p-3 rounded-xl border font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm hover:opacity-95 transition cursor-pointer active:scale-95"
+                className="p-2.5 rounded-xl border font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm hover:opacity-95 transition cursor-pointer active:scale-95"
               >
                 <Download className="w-4 h-4 text-amber-600" />
                 <span>{language === 'hi' ? 'फ़ाइल डाउनलोड (.txt)' : language === 'pb' ? 'ਫਾਈਲ ਡਾਊਨਲੋਡ' : 'Download .txt'}</span>

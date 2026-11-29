@@ -662,53 +662,71 @@ export const PothiFlipBook: React.FC<PothiFlipBookProps> = ({
       </div>
 
       {showSettings && (
-        <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setShowSettings(false)}>
-          <div className="w-full sm:w-96 bg-white dark:bg-zinc-900 p-6 rounded-t-3xl sm:rounded-3xl border border-gray-200 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="font-bold text-lg">Settings</h3>
-              <button onClick={() => setShowSettings(false)}><X size={20}/></button>
+        <div className="saheb-modal-backdrop bg-black/60 backdrop-blur-sm" onClick={() => setShowSettings(false)}>
+          <div className="saheb-modal-dialog bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="px-4 py-3 border-b border-gray-200 dark:border-zinc-800 flex justify-between items-center shrink-0">
+              <h3 className="font-bold text-base sm:text-lg">Settings</h3>
+              <button
+                type="button"
+                onClick={() => setShowSettings(false)}
+                className="p-1.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
+                aria-label="Close"
+              >
+                <X size={20} />
+              </button>
             </div>
             
-            <div className="flex flex-col gap-6">
+            <div className="saheb-modal-body flex flex-col gap-5">
               {/* Font Size */}
-              <div className="flex justify-between items-center">
-                <span>Font Size</span>
-                <div className="flex gap-2">
+              <div className="flex justify-between items-center gap-2">
+                <span className="text-sm font-medium">Font Size</span>
+                <div className="flex flex-wrap gap-1.5">
                   {(['small', 'normal', 'large', 'xlarge'] as ReaderFontSize[]).map(size => (
-                    <button key={size} onClick={() => onFontSizeChange && onFontSizeChange(size)} className={`px-3 py-1 rounded ${fontSize === size ? 'bg-[#8B2500] text-white' : 'bg-gray-200'}`}>{size}</button>
+                    <button key={size} type="button" onClick={() => onFontSizeChange && onFontSizeChange(size)} className={`px-2.5 py-1 rounded text-xs font-bold cursor-pointer ${fontSize === size ? 'bg-[#8B2500] text-white' : 'bg-gray-200 dark:bg-zinc-800'}`}>{size}</button>
                   ))}
                 </div>
               </div>
 
               {/* Bold Toggle */}
               <div className="flex justify-between items-center">
-                <span>Bold Text</span>
-                <input type="checkbox" className="w-5 h-5" />
+                <span className="text-sm font-medium">Bold Text</span>
+                <input type="checkbox" className="w-5 h-5 accent-amber-600" />
               </div>
 
               {/* Day/Night Toggle */}
               <div className="flex justify-between items-center">
-                <span>Day/Night Mode</span>
+                <span className="text-sm font-medium">Day/Night Mode</span>
                 <button 
+                  type="button"
                   onClick={() => onThemeChange && onThemeChange(themeMode === 'pothi' ? 'dark' : 'pothi')} 
-                  className="px-4 py-2 bg-gray-200 rounded-lg cursor-pointer"
+                  className="px-4 py-1.5 bg-gray-200 dark:bg-zinc-800 rounded-lg text-xs font-bold cursor-pointer"
                 >
                   Toggle
                 </button>
               </div>
 
               {/* Language Selection */}
-              <div className="border-t pt-4">
+              <div className="border-t border-gray-200 dark:border-zinc-800 pt-4">
                 <div className="flex gap-2 mb-2">
-                  <button onClick={() => onLanguageChange && onLanguageChange('hi')} className={`flex-1 py-2 rounded ${language === 'hi' ? 'bg-[#8B2500] text-white' : 'bg-gray-200'}`}>Hindi</button>
-                  <button onClick={() => onLanguageChange && onLanguageChange('pb')} className={`flex-1 py-2 rounded ${language === 'pb' ? 'bg-[#8B2500] text-white' : 'bg-gray-200'}`}>Punjabi</button>
-                  <button onClick={() => onLanguageChange && onLanguageChange('en')} className={`flex-1 py-2 rounded ${language === 'en' ? 'bg-[#8B2500] text-white' : 'bg-gray-200'}`}>English</button>
+                  <button type="button" onClick={() => onLanguageChange && onLanguageChange('hi')} className={`flex-1 py-2 rounded-xl text-xs font-bold cursor-pointer ${language === 'hi' ? 'bg-[#8B2500] text-white' : 'bg-gray-200 dark:bg-zinc-800'}`}>Hindi</button>
+                  <button type="button" onClick={() => onLanguageChange && onLanguageChange('pb')} className={`flex-1 py-2 rounded-xl text-xs font-bold cursor-pointer ${language === 'pb' ? 'bg-[#8B2500] text-white' : 'bg-gray-200 dark:bg-zinc-800'}`}>Punjabi</button>
+                  <button type="button" onClick={() => onLanguageChange && onLanguageChange('en')} className={`flex-1 py-2 rounded-xl text-xs font-bold cursor-pointer ${language === 'en' ? 'bg-[#8B2500] text-white' : 'bg-gray-200 dark:bg-zinc-800'}`}>English</button>
                 </div>
                 {/* Script indicator */}
                 <div className="text-xs text-gray-500 text-center">
                   Script: {language === 'hi' ? 'Devanagari' : language === 'pb' ? 'Gurmukhi' : 'ABC'}
                 </div>
               </div>
+            </div>
+
+            <div className="px-4 py-3 border-t border-gray-200 dark:border-zinc-800 flex justify-end shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowSettings(false)}
+                className="px-4 py-2 rounded-xl bg-[#8B2500] text-white text-xs font-bold cursor-pointer"
+              >
+                {language === 'pb' ? 'ਬੰਦ ਕਰੋ' : language === 'hi' ? 'बंद करें' : 'Done'}
+              </button>
             </div>
           </div>
         </div>

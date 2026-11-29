@@ -916,7 +916,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           handleCloseModal();
         }
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-sm transition-opacity overflow-x-hidden"
+      className="saheb-modal-backdrop bg-black/60 backdrop-blur-sm transition-opacity overflow-x-hidden"
     >
       <div
         id="settings-drawer-card"
@@ -926,7 +926,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           borderColor: theme.accentGold,
           color: theme.textPrimary,
         }}
-        className="relative z-20 w-full max-w-lg rounded-2xl border-2 shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] sm:max-h-[85vh] transition-all"
+        className="saheb-modal-dialog relative z-20 border-2 shadow-2xl transition-all"
       >
         {/* Strict Top Center Sacred Branding */}
         <div
@@ -1012,7 +1012,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         )}
 
         {/* Vertically Scrollable Content */}
-        <div className="overflow-y-auto overflow-x-hidden px-3 sm:px-6 py-4 sm:py-5 space-y-5 sm:space-y-6 flex-1 overscroll-contain pb-20 sm:pb-24">
+        <div className="saheb-modal-body overflow-x-hidden sm:px-6 sm:py-5 space-y-5 sm:space-y-6 overscroll-contain custom-scrollbar">
           {activeTab === 'general' && (
             <>
 
@@ -2963,29 +2963,29 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
               )}
 
-              <button
-                type="button"
-                onClick={handleCloseModal}
-                style={{ backgroundColor: theme.buttonPrimaryBg, color: theme.buttonPrimaryText }}
-                className="w-full py-2.5 rounded-xl font-bold font-serif text-sm shadow-md hover:opacity-90 transition cursor-pointer flex items-center justify-center gap-1.5"
-              >
-                <span>{isPb ? 'ਬੰਦ ਕਰੋ (Close)' : isHi ? 'बंद करें (Close)' : 'Close'}</span>
-              </button>
             </div>
           )}
         </div>
 
-        {/* Strict Bottom Center Sacred Branding */}
+        {/* Strict Bottom Center Sacred Branding + Pinned Close Button */}
         <div
           style={{ backgroundColor: theme.stepActiveBg, borderColor: theme.cardBorder }}
-          className="border-t py-2 px-4 text-center select-none shrink-0"
+          className="border-t py-2.5 px-4 select-none shrink-0 flex items-center justify-between gap-3"
         >
           <span
             style={{ color: theme.sacredMaroon }}
-            className="text-xs sm:text-sm font-semibold tracking-wider font-serif block"
+            className="text-xs sm:text-sm font-semibold tracking-wider font-serif truncate"
           >
             {exactBottom}
           </span>
+          <button
+            type="button"
+            onClick={handleCloseModal}
+            style={{ backgroundColor: theme.buttonPrimaryBg, color: theme.buttonPrimaryText }}
+            className="px-4 py-1.5 rounded-xl font-bold font-serif text-xs shadow-sm hover:opacity-90 transition cursor-pointer shrink-0"
+          >
+            {isPb ? 'ਬੰਦ ਕਰੋ' : isHi ? 'बंद करें' : 'Close'}
+          </button>
         </div>
       </div>
     </div>

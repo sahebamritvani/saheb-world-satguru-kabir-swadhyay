@@ -179,7 +179,7 @@ export const DailySadhanaQuizModal: React.FC<DailySadhanaQuizModalProps> = ({
           onClose();
         }
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-md animate-fadeIn"
+      className="saheb-modal-backdrop bg-black/75 backdrop-blur-md animate-fadeIn"
     >
       <div
         style={{
@@ -187,7 +187,7 @@ export const DailySadhanaQuizModal: React.FC<DailySadhanaQuizModalProps> = ({
           borderColor: isDarkMode ? '#F59E0B' : theme.accentGold,
           color: isDarkMode ? '#FFFDF7' : theme.textPrimary,
         }}
-        className="relative z-20 w-full max-w-lg rounded-3xl border-2 shadow-2xl overflow-hidden flex flex-col max-h-[92vh] transition-all"
+        className="saheb-modal-dialog relative z-20 border-2 shadow-2xl transition-all"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Sacred Branding Bar */}
@@ -196,13 +196,13 @@ export const DailySadhanaQuizModal: React.FC<DailySadhanaQuizModalProps> = ({
             backgroundColor: isDarkMode ? '#2A2016' : theme.stepActiveBg,
             borderColor: isDarkMode ? 'rgba(253, 230, 138, 0.3)' : theme.cardBorder,
           }}
-          className="border-b py-2.5 px-4 flex items-center justify-between select-none"
+          className="border-b py-2.5 px-4 flex items-center justify-between select-none shrink-0"
         >
-          <div className="flex items-center gap-2">
-            <span className="text-base select-none">🌹</span>
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-base select-none shrink-0">🌹</span>
             <span
               style={{ color: isDarkMode ? '#FDE68A' : theme.sacredMaroon }}
-              className="font-serif font-black text-xs sm:text-sm tracking-wide"
+              className="font-serif font-black text-xs sm:text-sm tracking-wide truncate"
             >
               {language === 'pb'
                 ? `ਰੋਜ਼ਾਨਾ ਸਾਧਨਾ ਕੁਇਜ਼ (${quizQuestions.length} ਪ੍ਰਸ਼ਨ)`
@@ -214,7 +214,7 @@ export const DailySadhanaQuizModal: React.FC<DailySadhanaQuizModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-1 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition cursor-pointer"
+            className="p-1.5 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition cursor-pointer shrink-0"
             title="Close"
           >
             <X className="w-4 h-4 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200" />
@@ -222,7 +222,7 @@ export const DailySadhanaQuizModal: React.FC<DailySadhanaQuizModalProps> = ({
         </div>
 
         {/* Content Body */}
-        <div className="p-4 sm:p-6 overflow-y-auto space-y-4 text-left flex-1">
+        <div className="saheb-modal-body space-y-4 text-left">
           {!isQuizCompleted ? (
             <>
               {/* Sakhi Context Badge */}
@@ -440,20 +440,27 @@ export const DailySadhanaQuizModal: React.FC<DailySadhanaQuizModalProps> = ({
           )}
         </div>
 
-        {/* Modal Bottom Sacred Invocation */}
+        {/* Pinned Modal Bottom Sacred Invocation + Close */}
         <div
           style={{
             backgroundColor: isDarkMode ? '#2A2016' : theme.stepActiveBg,
             borderColor: isDarkMode ? 'rgba(253, 230, 138, 0.3)' : theme.cardBorder,
           }}
-          className="border-t py-2 px-4 text-center select-none"
+          className="border-t py-2.5 px-4 select-none shrink-0 flex items-center justify-between gap-3"
         >
           <span
             style={{ color: isDarkMode ? '#FDE68A' : theme.sacredMaroon }}
-            className="text-xs sm:text-sm font-semibold tracking-wider font-serif block"
+            className="text-xs sm:text-sm font-semibold tracking-wider font-serif truncate"
           >
             {SACRED_BRANDING.footer[language]}
           </span>
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-3.5 py-1 rounded-xl bg-[#8B2500] text-white text-xs font-bold cursor-pointer shrink-0"
+          >
+            {language === 'pb' ? 'ਬੰਦ ਕਰੋ' : language === 'en' ? 'Close' : 'बंद करें'}
+          </button>
         </div>
       </div>
     </div>

@@ -81,10 +81,14 @@ export const KarNainonDeedarModal: React.FC<KarNainonDeedarModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-200">
+    <div
+      className="saheb-modal-backdrop bg-black/75 backdrop-blur-md animate-in fade-in duration-200"
+      onClick={onClose}
+    >
       <div 
+        onClick={(e) => e.stopPropagation()}
         style={{ backgroundColor: theme.cardBg, color: theme.textPrimary, borderColor: theme.cardBorder }}
-        className="w-full max-w-4xl max-h-[92vh] flex flex-col rounded-3xl border shadow-2xl overflow-hidden"
+        className="saheb-modal-dialog border shadow-2xl"
       >
         {/* Sacred Header (First Bar - Compact & Sleek) */}
         <div 
@@ -203,7 +207,7 @@ export const KarNainonDeedarModal: React.FC<KarNainonDeedarModalProps> = ({
         </div>
 
         {/* Main Content Area */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 pb-16 sm:pb-20 space-y-6">
+        <div className="saheb-modal-body space-y-6">
           {/* TAB 1: ALL 32 VERSES */}
           {activeTab === 'verses' && (
             <div className="space-y-6">
@@ -487,17 +491,25 @@ export const KarNainonDeedarModal: React.FC<KarNainonDeedarModalProps> = ({
           )}
         </div>
 
-        {/* Sacred Footer Bar */}
+        {/* Pinned Sacred Footer Bar + Close */}
         <div 
           style={{ backgroundColor: theme.stepActiveBg, borderColor: theme.cardBorder }}
-          className="p-3 border-t text-center shrink-0 select-none"
+          className="px-4 py-2.5 border-t shrink-0 select-none flex items-center justify-between gap-3"
         >
           <span 
             style={{ color: theme.sacredMaroon }}
-            className="text-sm sm:text-base font-black font-serif tracking-wide block drop-shadow-2xs"
+            className="text-xs sm:text-sm font-black font-serif tracking-wide truncate drop-shadow-2xs"
           >
             {exactBottom}
           </span>
+          <button
+            type="button"
+            onClick={onClose}
+            style={{ backgroundColor: theme.buttonPrimaryBg, color: theme.buttonPrimaryText }}
+            className="px-4 py-1.5 rounded-xl font-bold font-serif text-xs shadow-sm hover:opacity-90 transition cursor-pointer shrink-0"
+          >
+            {language === 'pb' ? 'ਬੰਦ ਕਰੋ' : language === 'en' ? 'Close' : 'बंद करें'}
+          </button>
         </div>
       </div>
     </div>

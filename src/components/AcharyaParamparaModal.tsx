@@ -162,43 +162,27 @@ export const AcharyaParamparaModal: React.FC<AcharyaParamparaModalProps> = ({ is
   const modalContent = (
     <AnimatePresence>
       <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '48px 14px',
-          zIndex: 100,
-        }}
-        className="fixed inset-0 bg-black/85 backdrop-blur-md"
+        className="saheb-modal-backdrop bg-black/85 backdrop-blur-md"
         onClick={onClose}
       >
         <motion.div
           initial={{ opacity: 0, scale: 0.94, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.94, y: 12 }}
-          style={{
-            width: '100%',
-            maxWidth: '480px',
-            maxHeight: 'calc(100dvh - 104px)',
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
-            borderRadius: '16px',
-          }}
-          className="relative border-2 border-amber-400 dark:border-amber-700 bg-white dark:bg-zinc-900 shadow-2xl"
+          className="saheb-modal-dialog relative border-2 border-amber-400 dark:border-amber-700 bg-white dark:bg-zinc-900 shadow-2xl"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="p-4 sm:p-5 border-b border-amber-200 dark:border-zinc-800 bg-gradient-to-r from-amber-600 to-yellow-600 text-white flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center text-xl shadow-sm">
+          <div className="px-4 py-3 border-b border-amber-200 dark:border-zinc-800 bg-gradient-to-r from-amber-600 to-yellow-600 text-white flex items-center justify-between shrink-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-lg shadow-sm shrink-0">
                 🪷
               </div>
-              <div>
-                <h3 className="text-base sm:text-lg font-black font-serif text-white">
+              <div className="min-w-0">
+                <h3 className="text-sm sm:text-base font-black font-serif text-white truncate">
                   {language === 'pb' ? 'ਆਚਾਰੀਆ ਪਰੰਪਰਾ ਇਤਿਹਾਸ' : language === 'en' ? 'Acharya Parampara History' : 'आचार्य परंपरा इतिहास'}
                 </h3>
-                <p className="text-[11px] font-serif opacity-90 text-amber-100">
+                <p className="text-[11px] font-serif opacity-90 text-amber-100 truncate">
                   {language === 'pb' ? 'ਦਾਮਾਖੇੜਾ ਪਾਵਨ ਗੱਦੀ ਦੀ ਆਚਾਰੀਆ ਪਰੰਪਰਾ' : language === 'en' ? 'Lineage of Damakheda Gaddi Acharyas' : 'दामाखेड़ा पावन गद्दी की आचार्य परंपरा'}
                 </p>
               </div>
@@ -206,7 +190,7 @@ export const AcharyaParamparaModal: React.FC<AcharyaParamparaModalProps> = ({ is
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-xl bg-black/20 hover:bg-black/30 text-white transition cursor-pointer"
+              className="p-2 rounded-xl bg-black/20 hover:bg-black/30 text-white transition cursor-pointer shrink-0"
               aria-label="Close"
             >
               <X size={18} />
@@ -214,7 +198,7 @@ export const AcharyaParamparaModal: React.FC<AcharyaParamparaModalProps> = ({ is
           </div>
 
           {/* Scrollable Body */}
-          <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-amber-50/40 dark:bg-zinc-950/40">
+          <div className="saheb-modal-body space-y-4 bg-amber-50/40 dark:bg-zinc-950/40">
             <div className="p-3.5 rounded-2xl bg-amber-500/10 dark:bg-amber-950/40 border border-amber-500/30 text-amber-950 dark:text-amber-100 text-xs sm:text-sm leading-relaxed font-serif">
               {language === 'pb'
                 ? 'ਕਬੀਰ ਧਰਮਨਗਰ ਦਾਮਾਖੇੜਾ (ਛੱਤੀਸਗੜ੍ਹ) ਕਬੀਰ ਪੰਥ ਦੀ ਮੂਲ ਗੱਦੀ ਹੈ ਜਿੱਥੋਂ ਵੰਸ਼ ਬയാਲੀਸ ਆਚਾਰਯ ਪਰੰਪਰਾ ਦੁਆਰਾ ਸਤਯਨਾਮ ਦਾ ਸੁਨੇਹਾ ਪੂਰੀ ਦੁਨੀਆ ਵਿੱਚ ਪ੍ਰਸਾਰਿਤ ਹੋ ਰਿਹਾ ਹੈ।'

@@ -229,7 +229,12 @@ export const AboutDisclaimerModal: React.FC<AboutDisclaimerModalProps> = ({
   return (
     <div
       id="about-disclaimer-modal-overlay"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm transition-opacity"
+      onClick={(e) => {
+        if ((e.target as HTMLElement).id === 'about-disclaimer-modal-overlay') {
+          onClose();
+        }
+      }}
+      className="saheb-modal-backdrop bg-black/60 backdrop-blur-sm transition-opacity"
     >
       <div
         id="about-disclaimer-modal-card"
@@ -238,7 +243,7 @@ export const AboutDisclaimerModal: React.FC<AboutDisclaimerModalProps> = ({
           borderColor: theme.accentGold,
           color: theme.textPrimary,
         }}
-        className="relative z-20 w-full max-w-3xl rounded-3xl border-2 shadow-2xl overflow-hidden flex flex-col max-h-[92vh] transition-all"
+        className="saheb-modal-dialog relative z-20 border-2 shadow-2xl transition-all"
       >
         {/* Top Sacred Branding */}
         <div
@@ -267,7 +272,7 @@ export const AboutDisclaimerModal: React.FC<AboutDisclaimerModalProps> = ({
 
         {/* Dynamic Language Switcher Option Inside Modal */}
         <div 
-          className="flex flex-col sm:flex-row items-center justify-between px-5 sm:px-8 py-3 border-b gap-3 select-none" 
+          className="flex flex-wrap items-center justify-between px-4 py-2.5 border-b gap-2 select-none shrink-0" 
           style={{ backgroundColor: theme.bgSecondary, borderColor: theme.cardBorder }}
         >
           <div className="text-xs sm:text-sm font-black flex items-center gap-2" style={{ color: theme.sacredMaroon }}>
@@ -332,7 +337,7 @@ export const AboutDisclaimerModal: React.FC<AboutDisclaimerModalProps> = ({
         </div>
 
         {/* Scrollable Body — Strictly Separated Sections */}
-        <div className="overflow-y-auto px-5 sm:px-8 py-6 space-y-6 flex-1 overscroll-contain">
+        <div className="saheb-modal-body space-y-6 overscroll-contain">
           {currentTab === 'guide' && (
             <div id="user-guide-section" className="animate-fadeIn">
               <UserGuideView language={language} onClose={onClose} />
@@ -517,17 +522,25 @@ export const AboutDisclaimerModal: React.FC<AboutDisclaimerModalProps> = ({
           )}
         </div>
 
-        {/* Bottom Sacred Footer */}
+        {/* Pinned Bottom Sacred Footer + Close Button */}
         <div
           style={{ backgroundColor: theme.stepActiveBg, borderColor: theme.cardBorder }}
-          className="border-t py-2.5 px-4 text-center select-none shrink-0"
+          className="border-t py-2.5 px-4 select-none shrink-0 flex items-center justify-between gap-3"
         >
           <span
             style={{ color: theme.sacredMaroon }}
-            className="text-xs sm:text-sm font-semibold tracking-wider font-serif block"
+            className="text-xs sm:text-sm font-semibold tracking-wider font-serif truncate"
           >
             {exactBottom}
           </span>
+          <button
+            type="button"
+            onClick={onClose}
+            style={{ backgroundColor: theme.buttonPrimaryBg, color: theme.buttonPrimaryText }}
+            className="px-4 py-1.5 rounded-xl font-bold font-serif text-xs shadow-sm hover:opacity-90 transition cursor-pointer shrink-0"
+          >
+            {language === 'pb' ? 'ਬੰਦ ਕਰੋ' : language === 'en' ? 'Close' : 'बंद करें'}
+          </button>
         </div>
       </div>
     </div>

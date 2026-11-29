@@ -415,7 +415,7 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
           onClose();
         }
       }}
-      className="fixed inset-0 z-[130] flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-md animate-fadeIn"
+      className="saheb-modal-backdrop z-[130] bg-black/70 backdrop-blur-md animate-fadeIn"
     >
       <div
         style={{
@@ -423,7 +423,7 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
           borderColor: theme.accentGold,
           color: theme.textPrimary,
         }}
-        className="relative z-20 w-full max-w-lg rounded-3xl border-2 shadow-2xl overflow-hidden flex flex-col max-h-[90vh] sm:max-h-[85vh] transition-all"
+        className="saheb-modal-dialog relative z-20 border-2 shadow-2xl transition-all"
       >
         {/* Modal Top Sacred Header Bar */}
         <div
@@ -515,7 +515,7 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
 
         {/* Tab 1: Scrollable Body - 9 Sacred Reading Modes & Suite Controls */}
         {activeTab === 'suite' ? (
-          <div className="overflow-y-auto px-4 sm:px-6 py-5 space-y-6 flex-1 overscroll-contain pb-20">
+          <div className="saheb-modal-body space-y-6 overscroll-contain">
             
             {/* 🔱 9 SACRED READING MODES SELECTOR (੯ ਪਾਵਨ ਪਾਠ ਮੋਡ) */}
             <div className="p-4 rounded-3xl bg-amber-500/10 dark:bg-amber-950/30 border-2 border-amber-500/30 space-y-3 shadow-sm">
@@ -894,7 +894,7 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
           </div>
         ) : (
           /* Tab 2: Reading History (अन्तिम १० पठन इतिहास) */
-          <div className="overflow-y-auto px-4 sm:px-6 py-5 space-y-4 flex-1 overscroll-contain">
+          <div className="saheb-modal-body space-y-4 overscroll-contain">
             <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: theme.borderOrnament }}>
               <div className="flex items-center gap-2">
                 <History className="w-4 h-4 text-amber-600" />
@@ -972,11 +972,22 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
         {/* Modal Footer */}
         <div
           style={{ backgroundColor: theme.stepActiveBg, borderColor: theme.cardBorder }}
-          className="border-t py-2.5 px-4 text-center select-none shrink-0"
+          className="border-t py-2.5 px-4 select-none shrink-0 flex items-center justify-between gap-3"
         >
-          <span style={{ color: theme.sacredMaroon }} className="text-xs sm:text-sm font-semibold tracking-wider font-serif block">
+          <span style={{ color: theme.sacredMaroon }} className="text-xs sm:text-sm font-semibold tracking-wider font-serif truncate">
             {exactBottom}
           </span>
+          <button
+            type="button"
+            onClick={() => {
+              sacredHaptics.lightTap();
+              onClose();
+            }}
+            style={{ backgroundColor: theme.buttonPrimaryBg, color: theme.buttonPrimaryText }}
+            className="px-4 py-1.5 rounded-xl font-bold font-serif text-xs shadow-sm hover:opacity-90 transition cursor-pointer shrink-0"
+          >
+            {isPb ? 'ਬੰਦ ਕਰੋ' : isHi ? 'बंद करें' : 'Close'}
+          </button>
         </div>
       </div>
     </div>

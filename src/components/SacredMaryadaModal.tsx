@@ -137,7 +137,7 @@ export const SacredMaryadaModal: React.FC<SacredMaryadaModalProps> = ({
             handleAcknowledge();
           }
         }}
-        className="fixed inset-0 z-[220] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+        className="saheb-modal-backdrop z-[220] bg-black/75 backdrop-blur-sm"
       >
         <motion.div
           ref={modalRef}
@@ -150,7 +150,7 @@ export const SacredMaryadaModal: React.FC<SacredMaryadaModalProps> = ({
             borderColor: theme.accentGold,
             color: theme.textPrimary,
           }}
-          className="relative w-full max-w-lg rounded-3xl border-2 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
+          className="saheb-modal-dialog relative border-2 shadow-2xl"
         >
           {/* Header Banner */}
           <div
@@ -158,10 +158,10 @@ export const SacredMaryadaModal: React.FC<SacredMaryadaModalProps> = ({
               backgroundColor: theme.stepActiveBg,
               borderColor: theme.accentGold,
             }}
-            className="p-5 border-b flex items-start justify-between gap-4"
+            className="px-4 py-3.5 sm:px-5 sm:py-4 border-b flex items-start justify-between gap-3 shrink-0"
           >
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-600 to-amber-500 text-white flex items-center justify-center text-2xl shadow-md shrink-0">
+              <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-amber-600 to-amber-500 text-white flex items-center justify-center text-2xl shadow-md shrink-0">
                 🙏
               </div>
               <div>
@@ -170,7 +170,7 @@ export const SacredMaryadaModal: React.FC<SacredMaryadaModalProps> = ({
                 </span>
                 <h3
                   style={{ color: theme.sacredMaroon }}
-                  className="text-lg sm:text-xl font-black font-serif tracking-wide"
+                  className="text-base sm:text-lg font-black font-serif tracking-wide"
                 >
                   {title}
                 </h3>
@@ -180,14 +180,14 @@ export const SacredMaryadaModal: React.FC<SacredMaryadaModalProps> = ({
             <button
               type="button"
               onClick={handleAcknowledge}
-              className="p-2 rounded-xl bg-black/5 hover:bg-black/10 dark:hover:bg-white/10 text-gray-500 hover:text-gray-800 dark:text-gray-300 transition-colors cursor-pointer"
+              className="p-2 rounded-xl bg-black/5 hover:bg-black/10 dark:hover:bg-white/10 text-gray-500 hover:text-gray-800 dark:text-gray-300 transition-colors cursor-pointer shrink-0"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
           {/* Modal Body */}
-          <div className="p-5 sm:p-6 overflow-y-auto space-y-4">
+          <div className="saheb-modal-body space-y-4">
             <p className="text-xs sm:text-sm font-serif opacity-85 leading-relaxed text-center">
               {subtitle}
             </p>

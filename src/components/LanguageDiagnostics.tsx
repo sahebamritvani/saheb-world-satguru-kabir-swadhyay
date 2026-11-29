@@ -124,15 +124,13 @@ export const LanguageDiagnostics: React.FC<{ isEmbedded?: boolean; isOpen?: bool
           handleClose();
         }
       }}
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fadeIn"
+      className="saheb-modal-backdrop bg-black/75 backdrop-blur-sm animate-fadeIn"
       style={{ direction: 'ltr' }}
     >
       <aside 
         aria-label="Language Diagnostics & Translation Audit"
-        className="w-full sm:max-w-md bg-amber-950 text-amber-100 border-t-2 sm:border-2 border-amber-500/90 rounded-t-2xl sm:rounded-2xl shadow-2xl backdrop-blur-xl overflow-hidden flex flex-col max-h-[88vh] sm:max-h-[82vh] transition-all text-xs font-sans"
+        className="saheb-modal-dialog bg-amber-950 text-amber-100 border-2 border-amber-500/90 shadow-2xl backdrop-blur-xl transition-all text-xs font-sans"
       >
-        {/* Mobile Pull Indicator */}
-        <div className="w-12 h-1 bg-amber-600/40 rounded-full mx-auto my-1.5 sm:hidden shrink-0" />
 
         {/* Header Bar */}
         <header className="px-4 py-3 bg-gradient-to-r from-amber-900 via-amber-950 to-amber-900 border-b border-amber-600/50 flex items-center justify-between gap-2 shrink-0">
@@ -340,22 +338,22 @@ export const LanguageDiagnostics: React.FC<{ isEmbedded?: boolean; isOpen?: bool
               </button>
             </div>
 
-            {/* Bottom Done Action Button */}
-            <div className="pt-1">
-              <button
-                onClick={handleClose}
-                className="w-full py-3 px-4 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-100 font-bold text-xs flex items-center justify-center gap-2 border border-amber-400/40 transition cursor-pointer shadow-sm min-h-[44px]"
-              >
-                <span>{language === 'pb' ? '✓ ਸਮਝ ਗਏ (Done)' : language === 'en' ? '✓ Done (Close)' : '✓ समझ गए (बंद करें)'}</span>
-              </button>
-            </div>
-
             {/* Status Note */}
-            <p className="text-[10px] text-amber-300/70 leading-relaxed italic text-center pb-2">
+            <p className="text-[10px] text-amber-300/70 leading-relaxed italic text-center">
               All scripts (Gurmukhi, Devanagari, English) execute naturally in <code className="text-amber-200">dir=&quot;ltr&quot;</code> mode.
             </p>
           </div>
         )}
+
+        {/* Pinned Bottom Done Action Button */}
+        <div className="px-4 py-3 border-t border-amber-600/40 bg-amber-950/90 shrink-0">
+          <button
+            onClick={handleClose}
+            className="w-full py-2.5 px-4 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-100 font-bold text-xs flex items-center justify-center gap-2 border border-amber-400/40 transition cursor-pointer shadow-sm min-h-[40px]"
+          >
+            <span>{language === 'pb' ? '✓ ਸਮਝ ਗਏ (Done)' : language === 'en' ? '✓ Done (Close)' : '✓ समझ गए (बंद करें)'}</span>
+          </button>
+        </div>
       </aside>
     </div>
   );

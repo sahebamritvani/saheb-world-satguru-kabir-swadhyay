@@ -535,42 +535,44 @@ export const MeditationTimer: React.FC<MeditationTimerProps> = ({ language, onOp
       {/* CELEBRATORY MILESTONE MODAL */}
       <AnimatePresence>
         {showMilestoneModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
+          <div className="saheb-modal-backdrop bg-black/60 backdrop-blur-xs animate-fadeIn" onClick={() => setShowMilestoneModal(false)}>
             <motion.div 
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              onClick={(e) => e.stopPropagation()}
               style={{ backgroundColor: theme.cardBg, borderColor: theme.accentGold }}
-              className="max-md w-full max-w-md p-6 rounded-3xl border-2 shadow-2xl text-center space-y-4 relative overflow-hidden"
+              className="saheb-modal-dialog border-2 shadow-2xl text-center relative"
             >
-              <div className="absolute -top-10 -right-10 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl" />
-              <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-orange-500/10 rounded-full blur-2xl" />
+              <div className="saheb-modal-body space-y-4 relative">
+                <div className="w-16 h-16 mx-auto rounded-full bg-amber-500/10 border-2 border-amber-500/40 flex items-center justify-center text-amber-600 animate-bounce">
+                  <Award className="w-8 h-8" />
+                </div>
 
-              <div className="w-16 h-16 mx-auto rounded-full bg-amber-500/10 border-2 border-amber-500/40 flex items-center justify-center text-amber-600 animate-bounce">
-                <Award className="w-8 h-8" />
+                <div className="space-y-1.5">
+                  <h3 className="text-xl font-black font-serif text-amber-900 dark:text-amber-200">
+                    {language === 'pb' ? '🌹 ਅਨਹਦ ਸਮਾਧੀ ਪੜਾਅ ਪੂਰਾ! 🌹' : language === 'en' ? '🌹 Anhad Stillness Milestone! 🌹' : '🌹 पावन ध्यान पड़ाव पूर्ण! 🌹'}
+                  </h3>
+                  <p className="text-sm font-serif text-amber-950/80 dark:text-amber-100/80 leading-relaxed">
+                    {milestoneMessage}
+                  </p>
+                </div>
+
+                <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs font-serif italic text-amber-900 dark:text-amber-300">
+                  "सतगुरु कबीर साहेब के निह-अक्षर सत्यनाम के स्मरण से घट-घट में अनहद नाद प्रकट होता है।"
+                </div>
               </div>
 
-              <div className="space-y-1.5">
-                <h3 className="text-xl font-black font-serif text-amber-900 dark:text-amber-200">
-                  {language === 'pb' ? '🌹 ਅਨਹਦ ਸਮਾਧੀ ਪੜਾਅ ਪੂਰਾ! 🌹' : language === 'en' ? '🌹 Anhad Stillness Milestone! 🌹' : '🌹 पावन ध्यान पड़ाव पूर्ण! 🌹'}
-                </h3>
-                <p className="text-sm font-serif text-amber-950/80 dark:text-amber-100/80 leading-relaxed">
-                  {milestoneMessage}
-                </p>
+              <div className="px-4 py-3 border-t shrink-0" style={{ borderColor: theme.cardBorder }}>
+                <button
+                  type="button"
+                  onClick={() => setShowMilestoneModal(false)}
+                  className="w-full py-2.5 rounded-xl font-bold font-serif text-white shadow-lg transition active:scale-95 cursor-pointer"
+                  style={{ backgroundColor: theme.sacredMaroon }}
+                >
+                  {language === 'pb' ? 'ਧੰਨਵਾਦ (Continue)' : language === 'en' ? 'Continue Journey' : 'आगे बढ़ें (Continue)'}
+                </button>
               </div>
-
-              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs font-serif italic text-amber-900 dark:text-amber-300">
-                "सतगुरु कबीर साहेब के निह-अक्षर सत्यनाम के स्मरण से घट-घट में अनहद नाद प्रकट होता है।"
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setShowMilestoneModal(false)}
-                className="w-full py-3 rounded-2xl font-bold font-serif text-white shadow-lg transition active:scale-95 cursor-pointer"
-                style={{ backgroundColor: theme.sacredMaroon }}
-              >
-                {language === 'pb' ? 'ਧੰਨਵਾਦ (Continue)' : language === 'en' ? 'Continue Journey' : 'आगे बढ़ें (Continue)'}
-              </button>
             </motion.div>
           </div>
         )}
@@ -579,57 +581,68 @@ export const MeditationTimer: React.FC<MeditationTimerProps> = ({ language, onOp
       {/* RATE SAHEB WORLD MODAL */}
       <AnimatePresence>
         {showRateModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
+          <div
+            className="saheb-modal-backdrop bg-black/60 backdrop-blur-xs animate-fadeIn"
+            onClick={() => {
+              setShowRateModal(false);
+              setRatingGiven(false);
+            }}
+          >
             <motion.div 
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              onClick={(e) => e.stopPropagation()}
               style={{ backgroundColor: theme.cardBg, borderColor: theme.accentGold }}
-              className="max-md w-full max-w-md p-6 rounded-3xl border-2 shadow-2xl text-center space-y-4"
+              className="saheb-modal-dialog border-2 shadow-2xl text-center"
             >
-              <div className="w-14 h-14 mx-auto rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-600">
-                <Star className="w-7 h-7 fill-amber-500 text-amber-500" />
+              <div className="saheb-modal-body space-y-4">
+                <div className="w-14 h-14 mx-auto rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-600">
+                  <Star className="w-7 h-7 fill-amber-500 text-amber-500" />
+                </div>
+
+                <div className="space-y-1">
+                  <h3 className="text-xl font-black font-serif text-amber-900 dark:text-amber-200">
+                    {language === 'pb' ? 'ਸਾਹੇਬ ਵਰਲਡ ਨੂੰ ਰੇਟ ਕਰੋ' : language === 'en' ? 'Rate Saheb World' : 'साहेब वर्ल्ड को रेट करें'}
+                  </h3>
+                  <p className="text-xs font-serif opacity-80" style={{ color: theme.textSecondary }}>
+                    {language === 'pb' ? 'ਤੁਹਾਡਾ ਅਧਿਆਤਮਿਕ ਅਨੁਭਵ ਸਾਡੇ ਲਈ ਅਨਮੋਲ ਹੈ।' : language === 'en' ? 'Your spiritual experience matters immensely to us.' : 'सतगुरु कबीर साहेब की वाणी से ओतप्रोत इस पावन सेवा को अपनी रेटिंग दें।'}
+                  </p>
+                </div>
+
+                {ratingGiven ? (
+                  <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-serif font-bold flex items-center justify-center gap-2">
+                    <CheckCircle2 className="w-5 h-5" />
+                    <span>{language === 'pb' ? 'ਧੰਨਵਾਦ! ਪਾਵਨ ਰੇਟਿੰਗ ਦਰਜ ਹੋ ਗਈ।' : language === 'en' ? 'Thank you for your rating!' : 'धन्यवाद! आपकी पावन रेटिंग दर्ज हो गई।'}</span>
+                  </div>
+                ) : (
+                  <div className="flex justify-center gap-2 py-2">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        onClick={() => setRatingGiven(true)}
+                        className="p-2 hover:scale-125 transition-transform cursor-pointer text-amber-500"
+                      >
+                        <Star className="w-8 h-8 fill-amber-500" />
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
-              <div className="space-y-1">
-                <h3 className="text-xl font-black font-serif text-amber-900 dark:text-amber-200">
-                  {language === 'pb' ? 'ਸਾਹੇਬ ਵਰਲਡ ਨੂੰ ਰੇਟ ਕਰੋ' : language === 'en' ? 'Rate Saheb World' : 'साहेब वर्ल्ड को रेट करें'}
-                </h3>
-                <p className="text-xs font-serif opacity-80" style={{ color: theme.textSecondary }}>
-                  {language === 'pb' ? 'ਤੁਹਾਡਾ ਅਧਿਆਤਮਿਕ ਅਨੁਭਵ ਸਾਡੇ ਲਈ ਅਨਮੋਲ ਹੈ।' : language === 'en' ? 'Your spiritual experience matters immensely to us.' : 'सतगुरु कबीर साहेब की वाणी से ओतप्रोत इस पावन सेवा को अपनी रेटिंग दें।'}
-                </p>
+              <div className="px-4 py-3 border-t shrink-0" style={{ borderColor: theme.cardBorder }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowRateModal(false);
+                    setRatingGiven(false);
+                  }}
+                  className="w-full py-2.5 rounded-xl border font-bold font-serif transition active:scale-95 cursor-pointer"
+                  style={{ borderColor: theme.cardBorder, color: theme.textPrimary }}
+                >
+                  {language === 'pb' ? 'ਬੰਦ ਕਰੋ' : language === 'en' ? 'Close' : 'बंद करें'}
+                </button>
               </div>
-
-              {ratingGiven ? (
-                <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-serif font-bold flex items-center justify-center gap-2">
-                  <CheckCircle2 className="w-5 h-5" />
-                  <span>{language === 'pb' ? 'ਧੰਨਵਾਦ! ਪਾਵਨ ਰੇਟਿੰਗ ਦਰਜ ਹੋ ਗਈ।' : language === 'en' ? 'Thank you for your rating!' : 'धन्यवाद! आपकी पावन रेटिंग दर्ज हो गई।'}</span>
-                </div>
-              ) : (
-                <div className="flex justify-center gap-2 py-2">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      key={star}
-                      onClick={() => setRatingGiven(true)}
-                      className="p-2 hover:scale-125 transition-transform cursor-pointer text-amber-500"
-                    >
-                      <Star className="w-8 h-8 fill-amber-500" />
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              <button
-                type="button"
-                onClick={() => {
-                  setShowRateModal(false);
-                  setRatingGiven(false);
-                }}
-                className="w-full py-2.5 rounded-xl border font-bold font-serif transition active:scale-95 cursor-pointer"
-                style={{ borderColor: theme.cardBorder, color: theme.textPrimary }}
-              >
-                {language === 'pb' ? 'ਬੰਦ ਕਰੋ' : language === 'en' ? 'Close' : 'बंद करें'}
-              </button>
             </motion.div>
           </div>
         )}

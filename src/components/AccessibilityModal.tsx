@@ -47,13 +47,19 @@ export const AccessibilityModal: React.FC<AccessibilityModalProps> = ({ isOpen, 
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-2.5 sm:p-4 animate-fadeIn overflow-x-hidden">
-      <div className="bg-amber-50 dark:bg-zinc-900 border-2 border-amber-500/30 rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
+    <div
+      onClick={() => { handleStopSpeech(); onClose(); }}
+      className="saheb-modal-backdrop bg-black/60 backdrop-blur-sm animate-fadeIn overflow-x-hidden"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="saheb-modal-dialog bg-amber-50 dark:bg-zinc-900 border-2 border-amber-500/30 shadow-2xl"
+      >
         {/* Header - Fixed at top of modal */}
-        <div className="flex justify-between items-center gap-2 border-b border-amber-500/20 p-3.5 sm:p-5 shrink-0">
+        <div className="flex justify-between items-center gap-2 border-b border-amber-500/20 px-4 py-3 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <Volume2 className="w-5 h-5 text-amber-700 dark:text-amber-400 shrink-0" />
-            <h3 className="text-base sm:text-lg font-bold font-serif text-amber-900 dark:text-amber-100 truncate">
+            <h3 className="text-sm sm:text-base font-bold font-serif text-amber-900 dark:text-amber-100 truncate">
               {language === 'pb' ? 'ਸੁਗਮਤਾ ਅਤੇ ਵਾਚਨ ਸੈਟਿੰਗਾਂ' : language === 'en' ? 'Accessibility & Speech Vani' : 'सुगमता एवं वाणी सेटिंग्स'}
             </h3>
           </div>
@@ -63,7 +69,7 @@ export const AccessibilityModal: React.FC<AccessibilityModalProps> = ({ isOpen, 
         </div>
 
         {/* Scrollable Content Container */}
-        <div className="p-4 sm:p-6 space-y-5 overflow-y-auto overflow-x-hidden custom-scrollbar">
+        <div className="saheb-modal-body space-y-5 overflow-x-hidden custom-scrollbar">
 
         {/* Speech / Vani Section */}
         <div className="space-y-3 bg-white/70 dark:bg-zinc-800/70 p-4 rounded-2xl border border-amber-500/20 shadow-xs">
@@ -234,7 +240,7 @@ export const AccessibilityModal: React.FC<AccessibilityModalProps> = ({ isOpen, 
 
         </div>
 
-        <div className="flex justify-end p-6 border-t border-amber-500/10 shrink-0">
+        <div className="flex justify-end px-4 py-3 border-t border-amber-500/10 shrink-0">
           <button 
             type="button"
             onClick={() => { handleStopSpeech(); onClose(); }} 

@@ -54,6 +54,8 @@ export interface GranthVerse {
 
 export interface GranthChapter {
   id: string;
+  sectionId?: string;
+  compositeKey?: string;
   chapterNumber: number;
   title: LocalizedText;
   subtitle: LocalizedText;

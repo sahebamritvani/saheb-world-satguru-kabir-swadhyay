@@ -36,17 +36,18 @@ export const TextCorrectionModal: React.FC<TextCorrectionModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[250] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+      <div className="saheb-modal-backdrop z-[250] bg-black/80 backdrop-blur-md" onClick={onClose}>
         <motion.div
           initial={{ opacity: 0, scale: 0.9, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.9, y: 15 }}
-          className="relative w-full max-w-md rounded-3xl border-2 border-amber-400 dark:border-amber-700 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl shadow-2xl overflow-hidden flex flex-col"
+          onClick={(e) => e.stopPropagation()}
+          className="saheb-modal-dialog relative border-2 border-amber-400 dark:border-amber-700 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl shadow-2xl"
         >
           {/* Header */}
-          <div className="p-4 border-b border-amber-200 dark:border-zinc-800 bg-amber-50 dark:bg-zinc-950 flex items-center justify-between">
+          <div className="px-4 py-3 border-b border-amber-200 dark:border-zinc-800 bg-amber-50 dark:bg-zinc-950 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-orange-600 text-white flex items-center justify-center shadow-sm">
+              <div className="w-9 h-9 rounded-xl bg-orange-600 text-white flex items-center justify-center shadow-sm shrink-0">
                 <MessageSquareWarning size={18} />
               </div>
               <h3 className="text-base font-black font-serif text-amber-950 dark:text-amber-200">
@@ -60,15 +61,15 @@ export const TextCorrectionModal: React.FC<TextCorrectionModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-xl bg-black/5 hover:bg-black/10 dark:hover:bg-white/10 text-gray-500 hover:text-gray-800 dark:text-gray-300 transition cursor-pointer"
+              className="p-2 rounded-xl bg-black/5 hover:bg-black/10 dark:hover:bg-white/10 text-gray-500 hover:text-gray-800 dark:text-gray-300 transition cursor-pointer shrink-0"
             >
               <X size={18} />
             </button>
           </div>
 
-          <div className="p-6">
-            {submitted ? (
-              <div className="py-8 text-center space-y-3 animate-in fade-in">
+          {submitted ? (
+            <>
+              <div className="saheb-modal-body py-8 text-center space-y-3 animate-in fade-in">
                 <CheckCircle2 size={48} className="mx-auto text-green-600 dark:text-green-400" />
                 <h4 className="text-lg font-bold font-serif text-gray-900 dark:text-gray-100">
                   {language === 'pb'
@@ -85,8 +86,19 @@ export const TextCorrectionModal: React.FC<TextCorrectionModalProps> = ({
                     : 'सतगुरु कबीर साहेब की वाणी की शुद्धता एवं पवित्रता बनाए रखने में सहयोग हेतु धन्यवाद। अगले अपडेट में इसे जांचकर तुरंत ठीक कर दिया जाएगा।'}
                 </p>
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="px-4 py-3 border-t border-amber-200 dark:border-zinc-800 shrink-0">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm transition cursor-pointer"
+                >
+                  {language === 'pb' ? 'ਬੰਦ ਕਰੋ' : language === 'en' ? 'Close' : 'बंद करें'}
+                </button>
+              </div>
+            </>
+          ) : (
+            <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
+              <div className="saheb-modal-body space-y-4">
                 <div className="text-xs font-serif opacity-75">
                   <span className="font-bold text-amber-700 dark:text-amber-400">{sectionTitle}</span>
                 </div>
@@ -146,10 +158,12 @@ export const TextCorrectionModal: React.FC<TextCorrectionModalProps> = ({
                     ? 'Your suggestion will be saved safely for review.'
                     : 'आपका सुझाव समीक्षा हेतु सुरक्षित रूप से नोट किया जाएगा।'}
                 </div>
+              </div>
 
+              <div className="px-4 py-3 border-t border-amber-200 dark:border-zinc-800 bg-amber-50/70 dark:bg-zinc-950/70 shrink-0">
                 <button
                   type="submit"
-                  className="w-full py-3 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-2.5 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Send size={16} />
                   <span>
@@ -160,9 +174,9 @@ export const TextCorrectionModal: React.FC<TextCorrectionModalProps> = ({
                       : 'सुझाव नोट सहेजें'}
                   </span>
                 </button>
-              </form>
-            )}
-          </div>
+              </div>
+            </form>
+          )}
         </motion.div>
       </div>
     </AnimatePresence>

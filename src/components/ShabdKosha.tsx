@@ -1657,7 +1657,7 @@ export const ShabdKosha: React.FC<ShabdKoshaProps> = ({
       <AnimatePresence>
         {activeTooltip && (
           <div 
-            className="fixed inset-0 z-[180] pointer-events-auto bg-black/30 backdrop-blur-[2px] flex items-center justify-center p-4"
+            className="saheb-modal-backdrop z-[180] pointer-events-auto bg-black/30 backdrop-blur-[2px]"
             onClick={() => setActiveTooltip(null)}
           >
             <motion.div
@@ -1672,20 +1672,20 @@ export const ShabdKosha: React.FC<ShabdKoshaProps> = ({
                 color: theme.textPrimary,
                 boxShadow: '0 20px 50px -8px rgba(180, 83, 9, 0.4), 0 10px 25px rgba(0,0,0,0.15)',
               }}
-              className="w-full max-w-lg rounded-3xl border-2 p-5 sm:p-6 shadow-2xl overflow-y-auto max-h-[88vh] space-y-4 text-left relative"
+              className="saheb-modal-dialog border-2 shadow-2xl text-left relative"
             >
               {/* Tooltip Header */}
-              <div className="flex items-center justify-between gap-3 border-b pb-3 border-amber-500/20">
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30">
+              <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-amber-500/20 shrink-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 shrink-0">
                     {language === 'pb' ? 'ਸੰਧੁੱਕੜੀ ਸ਼ਬਦਾਰਥ' : language === 'en' ? 'Sacred Glossary' : 'संधुक्कड़ी शब्दार्थ'}
                   </span>
-                  <span className="text-[11px] font-mono font-bold text-amber-700/80 dark:text-amber-400/80">
+                  <span className="text-[11px] font-mono font-bold text-amber-700/80 dark:text-amber-400/80 truncate">
                     {activeTooltip.entry.term.en}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
                     onClick={() => handleSpeakVerse(`${activeTooltip.entry.term.hi}. ${activeTooltip.entry.literalMeaning[language]}. ${activeTooltip.entry.mysticalMeaning[language]}`)}
@@ -1705,6 +1705,8 @@ export const ShabdKosha: React.FC<ShabdKoshaProps> = ({
                 </div>
               </div>
 
+              {/* Scrollable Tooltip Body */}
+              <div className="saheb-modal-body space-y-4">
               {/* Term Title & Transliteration */}
               <div>
                 <h3 
@@ -1833,8 +1835,10 @@ export const ShabdKosha: React.FC<ShabdKoshaProps> = ({
                 )}
               </div>
 
-              {/* Action buttons */}
-              <div className="pt-2 flex items-center gap-2">
+              </div>
+
+              {/* Pinned Action buttons footer */}
+              <div className="px-4 py-3 border-t border-amber-500/20 flex items-center gap-2 shrink-0">
                 {onOpenSwadhyay && (
                   <button
                     type="button"
@@ -1842,7 +1846,7 @@ export const ShabdKosha: React.FC<ShabdKoshaProps> = ({
                       setActiveTooltip(null);
                       onOpenSwadhyay(activeTooltip.entry.term.hi);
                     }}
-                    className="flex-1 py-2 px-3 rounded-2xl text-xs font-bold bg-amber-700 hover:bg-amber-800 text-white transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
+                    className="flex-1 py-2.5 px-3 rounded-2xl text-xs font-bold bg-amber-700 hover:bg-amber-800 text-white transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
                   >
                     <BookOpen className="w-3.5 h-3.5" />
                     <span>{language === 'pb' ? 'ਸਵਾਧਿਆਏ ਵਿੱਚ ਖੋਜੋ' : language === 'en' ? 'Open in Swadhyay' : 'स्वाध्याय में खोजें'}</span>
@@ -1852,7 +1856,7 @@ export const ShabdKosha: React.FC<ShabdKoshaProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveTooltip(null)}
-                  className="py-2 px-4 rounded-2xl text-xs font-bold border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 transition cursor-pointer"
+                  className="py-2.5 px-4 rounded-2xl text-xs font-bold border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 transition cursor-pointer"
                 >
                   {language === 'pb' ? 'ਬੰਦ ਕਰੋ' : language === 'en' ? 'Close' : 'बंद करें'}
                 </button>

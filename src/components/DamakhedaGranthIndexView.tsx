@@ -265,31 +265,33 @@ export const DamakhedaGranthIndexView: React.FC<DamakhedaGranthIndexViewProps> =
 
       {/* Teesa Yantra High-Resolution Modal */}
       {showTeesaModal && (
-        <div className="fixed inset-0 z-[300] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
-          <div className="bg-white dark:bg-zinc-900 border-2 border-amber-500 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between border-b pb-3 border-gray-200 dark:border-zinc-800">
-              <h3 className="text-base font-black font-serif text-amber-900 dark:text-amber-200">
+        <div className="saheb-modal-backdrop z-[300] bg-black/85 backdrop-blur-md" onClick={() => setShowTeesaModal(false)}>
+          <div onClick={(e) => e.stopPropagation()} className="saheb-modal-dialog bg-white dark:bg-zinc-900 border-2 border-amber-500 shadow-2xl animate-in fade-in zoom-in-95">
+            <div className="px-4 py-3 flex items-center justify-between border-b border-gray-200 dark:border-zinc-800 shrink-0">
+              <h3 className="text-sm sm:text-base font-black font-serif text-amber-900 dark:text-amber-200 truncate">
                 🪷 श्री तीसा यंत्र दर्शन व ध्यान (Teesa Yantra)
               </h3>
               <button
                 type="button"
                 onClick={() => setShowTeesaModal(false)}
-                className="p-2 rounded-xl bg-black/5 dark:bg-white/10 text-gray-600 dark:text-gray-300 transition cursor-pointer"
+                className="p-2 rounded-xl bg-black/5 dark:bg-white/10 text-gray-600 dark:text-gray-300 transition cursor-pointer shrink-0"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <div className="p-4 rounded-2xl bg-amber-50 dark:bg-zinc-950 border border-amber-200 dark:border-amber-900 text-center space-y-3">
-              <div className="w-32 h-32 mx-auto rounded-full bg-gradient-to-tr from-amber-500 via-yellow-400 to-amber-600 flex items-center justify-center shadow-xl text-4xl animate-pulse">
-                🪷
+            <div className="saheb-modal-body space-y-4">
+              <div className="p-4 rounded-2xl bg-amber-50 dark:bg-zinc-950 border border-amber-200 dark:border-amber-900 text-center space-y-3">
+                <div className="w-28 h-28 mx-auto rounded-full bg-gradient-to-tr from-amber-500 via-yellow-400 to-amber-600 flex items-center justify-center shadow-xl text-4xl animate-pulse">
+                  🪷
+                </div>
+                <p className="text-xs font-serif italic text-amber-950 dark:text-amber-200 leading-relaxed">
+                  "तीसा यंत्र सतगुरु कबीर साहेब के सतलोक स्वरूप और अमर नाम की साधना का दिव्य प्रतीक है। इस यंत्र के दर्शन व ध्यान से मन एकाग्र होता है।"
+                </p>
               </div>
-              <p className="text-xs font-serif italic text-amber-950 dark:text-amber-200 leading-relaxed">
-                "तीसा यंत्र सतगुरु कबीर साहेब के सतलोक स्वरूप और अमर नाम की साधना का दिव्य प्रतीक है। इस यंत्र के दर्शन व ध्यान से मन एकाग्र होता है।"
-              </p>
             </div>
 
-            <div className="pt-2 flex justify-end">
+            <div className="px-4 py-3 border-t border-gray-200 dark:border-zinc-800 flex justify-end shrink-0">
               <button
                 type="button"
                 onClick={() => setShowTeesaModal(false)}

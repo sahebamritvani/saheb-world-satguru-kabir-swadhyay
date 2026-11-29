@@ -541,10 +541,14 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
   const [scrollBarPos, setScrollBarPos] = useState<{ x: number; y: number } | null>(() => {
     try {
       const saved = localStorage.getItem(SCROLL_BAR_POS_KEY);
-      if (saved) {
+      if (saved && typeof window !== 'undefined') {
         const parsed = JSON.parse(saved);
         if (typeof parsed?.x === 'number' && typeof parsed?.y === 'number') {
-          return { x: parsed.x, y: parsed.y };
+          const x = Math.min(Math.max(8, parsed.x), Math.max(8, window.innerWidth - 52));
+          const y = Math.min(Math.max(8, parsed.y), Math.max(8, window.innerHeight - 120));
+          // Keep clear of left-side Saheb Assistant button
+          if (x < 175 && y > window.innerHeight - 115) return null;
+          return { x, y };
         }
       }
     } catch {}
@@ -1586,12 +1590,12 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
 
   const scrollToContainerBottom = () => {
     sacredHaptics.lightTap();
-    const maxScroll = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight, 5000);
+    const rootEl = document.getElementById('root');
+    const maxScroll = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight, rootEl?.scrollHeight || 0, 5000);
     const scrollOptions: ScrollToOptions = { top: maxScroll, behavior: 'smooth' };
     window.scrollTo(scrollOptions);
     document.documentElement.scrollTo(scrollOptions);
     document.body.scrollTo(scrollOptions);
-    const rootEl = document.getElementById('root');
     if (rootEl) {
       rootEl.scrollTo(scrollOptions);
     }
@@ -2316,12 +2320,12 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
     <div
       ref={containerRef}
       id="nitnem-gutka-reader-root"
-      className={`min-h-screen transition-colors duration-300 ${currentThemeStyle.wrapperBg} ${
+      className={`min-h-screen overflow-y-auto overscroll-y-auto touch-pan-y transition-colors duration-300 ${currentThemeStyle.wrapperBg} ${
         isZenMode || isFullscreen
           ? 'fixed inset-0 z-50 overflow-y-auto p-0' 
           : viewMode === 'reading' 
-          ? 'w-full p-0 pb-36 sm:pb-40' 
-          : 'rounded-3xl p-3 sm:p-6 pb-28'
+          ? 'w-full p-0 pb-48 sm:pb-52' 
+          : 'rounded-3xl p-3 sm:p-6 pb-36'
       }`}
     >
       {/* Top Return Bar for Zen Mode - Centered so it never covers the Settings icon */}
@@ -4440,8 +4444,8 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
         <div className="h-16" />
       </div>
 
-      {/* 🧭 Moveable Floating Scroll Navigation Pill (Drag Anywhere on Screen) */}
-      {viewMode === 'reading' && !isPureVaniMode && (
+      {/* 🧭 Moveable Floating Scroll Navigation Pill (Right-Side Opposite Left Saheb Assistant, Drag Anywhere) */}
+      {!isPureVaniMode && !isPageFlipMode && (
         <aside
           ref={scrollBarRef}
           aria-label="Scroll Navigation"
@@ -4457,7 +4461,11 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
               : undefined
           }
           className={`fixed z-30 flex flex-col items-center gap-1 p-1 rounded-full bg-[#8B2500]/92 dark:bg-stone-900/92 text-white backdrop-blur-md border border-amber-300/40 shadow-xl select-none touch-none transition-shadow ${
-            scrollBarPos ? '' : 'right-2 sm:right-4 bottom-16 sm:bottom-[4.25rem]'
+            scrollBarPos
+              ? ''
+              : viewMode === 'reading'
+              ? 'right-3 sm:right-5 bottom-16 sm:bottom-[4.25rem]'
+              : 'right-3 sm:right-5 bottom-12 sm:bottom-14'
           } ${isDraggingScrollBar ? 'scale-105 ring-2 ring-amber-300/80 cursor-grabbing shadow-2xl' : 'cursor-grab'}`}
           title={
             language === 'pb'
@@ -4802,12 +4810,20 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
 
       {/* Digital Jaap Mala Modal Dialog */}
       {showMalaModal && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-5 bg-black/70 backdrop-blur-xs">
-          <div className="max-w-sm w-full animate-in fade-in zoom-in-95 duration-200">
-            <JaapMalaCounter
-              language={language}
-              onClose={() => setShowMalaModal(false)}
-            />
+        <div
+          className="saheb-modal-backdrop z-[120] bg-black/70 backdrop-blur-xs"
+          onClick={() => setShowMalaModal(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="saheb-modal-dialog animate-in fade-in zoom-in-95 duration-200"
+          >
+            <div className="saheb-modal-body !p-0">
+              <JaapMalaCounter
+                language={language}
+                onClose={() => setShowMalaModal(false)}
+              />
+            </div>
           </div>
         </div>
       )}
@@ -4841,22 +4857,26 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
 
       {/* Full Sandhukkari Vocabulary Explorer Modal */}
       {showAllGlossaryModal && (
-        <div className="fixed inset-0 z-[190] flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-sm">
+        <div
+          className="saheb-modal-backdrop z-[190] bg-black/75 backdrop-blur-sm"
+          onClick={() => setShowAllGlossaryModal(false)}
+        >
           <div
+            onClick={(e) => e.stopPropagation()}
             style={{ backgroundColor: theme.cardBg, borderColor: theme.accentGold, color: theme.textPrimary }}
-            className="border-2 backdrop-blur-xl rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95"
+            className="saheb-modal-dialog border-2 backdrop-blur-xl shadow-2xl animate-in fade-in zoom-in-95"
           >
             {/* Header */}
-            <div style={{ backgroundColor: theme.stepActiveBg, borderColor: theme.cardBorder }} className="p-4 sm:p-5 border-b flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div style={{ backgroundColor: theme.buttonPrimaryBg, color: theme.buttonPrimaryText }} className="w-10 h-10 rounded-2xl flex items-center justify-center text-lg shadow-sm">
+            <div style={{ backgroundColor: theme.stepActiveBg, borderColor: theme.cardBorder }} className="px-4 py-3 border-b flex items-center justify-between gap-2 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div style={{ backgroundColor: theme.buttonPrimaryBg, color: theme.buttonPrimaryText }} className="w-9 h-9 rounded-xl flex items-center justify-center text-base shadow-sm shrink-0">
                   📚
                 </div>
-                <div>
-                  <h3 className="text-base sm:text-lg font-black font-serif text-gray-900 dark:text-gray-100">
+                <div className="min-w-0">
+                  <h3 className="text-sm sm:text-base font-black font-serif text-gray-900 dark:text-gray-100 truncate">
                     {language === 'pb' ? 'ਸਾਧੁੱਕੜੀ ਸ਼ਬਦਕੋਸ਼ (ਖਿਚੜੀ ਭਾਸ਼ਾ)' : language === 'en' ? 'Sandhukkari Spiritual Glossary' : 'साधुक्कड़ी शब्दकोश (संत / खिचड़ी भाषा)'}
                   </h3>
-                  <p className="text-[0.6875rem] text-amber-800 dark:text-amber-400 font-serif">
+                  <p className="text-[0.6875rem] text-amber-800 dark:text-amber-400 font-serif truncate">
                     {language === 'pb' ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਦੇ ਗੂੜ੍ਹ ਸ਼ਬਦਾਰਥ ਤੇ ਆਤਮਿਕ ਰਹੱਸ' : language === 'en' ? 'Deep meanings, etymology & spiritual essence of Satguru Kabir Saheb Bani' : 'सतगुरु कबीर साहेब की वाणी के गूढ़ शब्दार्थ, व्युत्पत्ति एवं आत्मिक रहस्य'}
                   </p>
                 </div>
@@ -4864,25 +4884,25 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
               <button
                 type="button"
                 onClick={() => setShowAllGlossaryModal(false)}
-                className="p-2 rounded-xl bg-black/5 hover:bg-black/10 dark:hover:bg-white/10 text-gray-600 dark:text-gray-300 transition cursor-pointer"
+                className="p-2 rounded-xl bg-black/5 hover:bg-black/10 dark:hover:bg-white/10 text-gray-600 dark:text-gray-300 transition cursor-pointer shrink-0"
               >
                 <X size={18} />
               </button>
             </div>
 
             {/* Search Filter */}
-            <div className="p-3 sm:p-4 border-b border-gray-100 dark:border-zinc-800 bg-amber-50/40 dark:bg-zinc-900/60">
+            <div className="px-4 py-2.5 border-b border-gray-100 dark:border-zinc-800 bg-amber-50/40 dark:bg-zinc-900/60 shrink-0">
               <input
                 type="text"
                 value={glossarySearchQuery}
                 onChange={(e) => setGlossarySearchQuery(e.target.value)}
                 placeholder={language === 'pb' ? 'ਕੋਈ ਵੀ ਸਾਧੁੱਕੜੀ ਸ਼ਬਦ ਖੋਜੋ...' : language === 'en' ? 'Search any Sandhukkari term...' : 'कोई भी साधुक्कड़ी शब्द खोजें (उदा. अनहद, सुरति, हंस)...'}
-                className="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-zinc-800 border border-amber-300/60 dark:border-zinc-700 text-xs sm:text-sm font-serif focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-zinc-800 border border-amber-300/60 dark:border-zinc-700 text-xs sm:text-sm font-serif focus:outline-none focus:ring-2 focus:ring-amber-500"
               />
             </div>
 
             {/* Terms List Grid */}
-            <div className="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1">
+            <div className="saheb-modal-body space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {Object.values(SANDHUKKARI_GLOSSARY)
                   .filter(term => {
@@ -4926,7 +4946,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
             </div>
 
             {/* Footer */}
-            <div className="p-3 sm:p-4 border-t border-gray-100 dark:border-zinc-800 bg-amber-50/50 dark:bg-zinc-950 flex items-center justify-between text-xs">
+            <div className="px-4 py-3 border-t border-gray-100 dark:border-zinc-800 bg-amber-50/50 dark:bg-zinc-950 flex items-center justify-between text-xs shrink-0">
               <span className="font-serif opacity-75 text-[0.6875rem]">
                 {Object.keys(SANDHUKKARI_GLOSSARY).length} {language === 'pb' ? 'ਪਵਿੱਤਰ ਸ਼ਬਦ ਉਪਲਬਧ ਹਨ' : language === 'en' ? 'Sacred Sandhukkari Terms Available' : 'पवित्र साधुक्कड़ी शब्द उपलब्ध'}
               </span>
@@ -5020,80 +5040,72 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
         onTriggerFlowerShower={() => triggerSacredFlowerShower()}
       />
 
-      {/* Collapsible Bottom Sheet Panel for Settings & Controls (Stays hidden until triggered) */}
+      {/* Centered Modal Panel for Settings & Controls (Stays hidden until triggered) */}
                     <AnimatePresence>
                       {isSettingsExpanded && (
-                        <>
-                          {/* Backdrop Overlay */}
+                        <motion.div
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          onClick={() => setIsSettingsExpanded(false)}
+                          className="saheb-modal-backdrop bg-black/55 backdrop-blur-xs z-[130]"
+                        >
                           <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            onClick={() => setIsSettingsExpanded(false)}
-                            className="fixed inset-0 bg-black/50 backdrop-blur-xs z-[120]"
-                          />
-
-                          {/* Bottom Sheet Modal */}
-                          <motion.div
-                            initial={{ opacity: 0, y: '100%' }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: '100%' }}
-                            transition={{ type: 'spring', damping: 25, stiffness: 250 }}
+                            initial={{ opacity: 0, scale: 0.95, y: 12 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.95, y: 12 }}
+                            transition={{ type: 'spring', damping: 25, stiffness: 280 }}
+                            onClick={(e) => e.stopPropagation()}
                             style={{ backgroundColor: theme.cardBg, borderColor: theme.accentGold, color: theme.textPrimary }}
-                            className="fixed bottom-0 left-0 right-0 z-[130] backdrop-blur-xl rounded-t-3xl shadow-2xl p-3 sm:p-6 pb-safe border-t-2 max-h-[86dvh] overflow-y-auto overflow-x-hidden overscroll-contain"
+                            className="saheb-modal-dialog backdrop-blur-xl shadow-2xl border-2"
                           >
-                            <div
-                              onClick={() => setIsSettingsExpanded(false)}
-                              className="w-12 h-1.5 bg-gray-300 dark:bg-zinc-700 rounded-full mx-auto mb-3 cursor-pointer"
-                              aria-hidden="true"
-                            />
-                            <div className="w-full flex flex-col gap-4">
-                              {/* Header with Title & Quick Close button */}
-                              <div className="flex flex-wrap items-center justify-between border-b pb-3 border-amber-200/50 dark:border-zinc-800 gap-2">
-                                <div className="flex items-center gap-2 min-w-0">
-                                  <span className="text-xl shrink-0">⚙️</span>
-                                  <div className="min-w-0">
-                                    <h3 className="font-serif font-black text-base text-gray-800 dark:text-gray-100 leading-tight truncate">
-                                      {language === 'pb' ? 'ਉੱਨਤ ਪਾਠ ਸੁਵਿਧਾਵਾਂ (Advanced Reading Suite)' : language === 'en' ? 'Advanced Reading Suite & Controls' : 'उन्नत पठन साधन (Advanced Reading Suite)'}
-                                    </h3>
-                                    <p className="text-[0.625rem] font-serif text-amber-700 dark:text-amber-400 truncate">
-                                      {language === 'pb'
-                                        ? '੫ ਵਿਸ਼ੇਸ਼ ਸਮੂਹ: ਪ੍ਰਾਰੂਪ, ਸਕ੍ਰੌਲ, ਥੀਮ, ਧਿਆਨ ਸਾਧਨਾ ਤੇ ਜਾਪ ਟੀਚਾ'
-                                        : language === 'en'
-                                        ? '5 Control Groups: Format, Scroll, Themes, Meditation & Jaap Target'
-                                        : '५ विशेष समूह: प्रारूप, स्क्रॉल, थीम, ध्यान साधना एवं जाप लक्ष्य'}
-                                    </p>
-                                  </div>
-                                </div>
-                                <div className="flex items-center gap-2 shrink-0">
-                                  {onOpenSettings && (
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setIsSettingsExpanded(false);
-                                        onOpenSettings();
-                                      }}
-                                      className="min-h-[44px] sm:min-h-[38px] px-3 py-1.5 rounded-xl border border-amber-500/40 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 text-xs font-bold font-serif hover:bg-amber-100 transition cursor-pointer flex items-center gap-1 shadow-2xs"
-                                      title={language === 'pb' ? 'ਐਪ ਸੈਟਿੰਗਜ਼' : language === 'en' ? 'Global App Settings' : 'समग्र ऐप सेटिंग्स'}
-                                    >
-                                      <Settings size={15} />
-                                      <span className="hidden sm:inline">{language === 'pb' ? 'ਐਪ ਸੈਟਿੰਗਜ਼' : language === 'en' ? 'App Settings' : 'ऐप सेटिंग्स'}</span>
-                                    </button>
-                                  )}
-                                  <button
-                                    type='button'
-                                    onClick={() => setIsSettingsExpanded(false)}
-                                    className='min-h-[44px] sm:min-h-[38px] px-3.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 border border-amber-500/40 shadow-sm text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shrink-0'
-                                    title={language === 'pb' ? 'ਵਾਪਸ ਜਾਓ' : language === 'en' ? 'Back' : 'वापस जाएं'}
-                                  >
-                                    <ArrowLeft size={16} />
-                                    <span>{language === 'pb' ? 'ਵਾਪਸ ਜਾਓ' : language === 'en' ? 'Back' : 'वापस जाएं'}</span>
-                                  </button>
+                            {/* Pinned Header with Title & Quick Close button */}
+                            <div className="px-4 py-3 flex flex-wrap items-center justify-between border-b border-amber-200/50 dark:border-zinc-800 gap-2 shrink-0">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <span className="text-xl shrink-0">⚙️</span>
+                                <div className="min-w-0">
+                                  <h3 className="font-serif font-black text-sm sm:text-base text-gray-800 dark:text-gray-100 leading-tight truncate">
+                                    {language === 'pb' ? 'ਉੱਨਤ ਪਾਠ ਸੁਵਿਧਾਵਾਂ' : language === 'en' ? 'Advanced Reading Suite' : 'उन्नत पठन साधन'}
+                                  </h3>
+                                  <p className="text-[0.625rem] font-serif text-amber-700 dark:text-amber-400 truncate">
+                                    {language === 'pb'
+                                      ? '੫ ਵਿਸ਼ੇਸ਼ ਸਮੂਹ: ਪ੍ਰਾਰੂਪ, ਸਕ੍ਰੌਲ, ਥੀਮ, ਧਿਆਨ ਤੇ ਜਾਪ'
+                                      : language === 'en'
+                                      ? '5 Groups: Format, Scroll, Themes, Meditation & Jaap'
+                                      : '५ विशेष समूह: प्रारूप, स्क्रॉल, थीम, ध्यान एवं जाप'}
+                                  </p>
                                 </div>
                               </div>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                {onOpenSettings && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setIsSettingsExpanded(false);
+                                      onOpenSettings();
+                                    }}
+                                    className="min-h-[36px] px-2.5 py-1 rounded-xl border border-amber-500/40 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 text-xs font-bold font-serif hover:bg-amber-100 transition cursor-pointer flex items-center gap-1 shadow-2xs"
+                                    title={language === 'pb' ? 'ਐਪ ਸੈਟਿੰਗਜ਼' : language === 'en' ? 'Global App Settings' : 'समग्र ऐप सेटिंग्स'}
+                                  >
+                                    <Settings size={14} />
+                                    <span className="hidden sm:inline">{language === 'pb' ? 'ਸੈਟਿੰਗਜ਼' : language === 'en' ? 'Settings' : 'सेटिंग्स'}</span>
+                                  </button>
+                                )}
+                                <button
+                                  type='button'
+                                  onClick={() => setIsSettingsExpanded(false)}
+                                  className='min-h-[36px] px-3 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 border border-amber-500/40 shadow-sm text-xs font-bold transition-all cursor-pointer flex items-center gap-1 active:scale-95 shrink-0'
+                                  title={language === 'pb' ? 'ਵਾਪਸ ਜਾਓ' : language === 'en' ? 'Back' : 'वापस जाएं'}
+                                >
+                                  <ArrowLeft size={15} />
+                                  <span>{language === 'pb' ? 'ਵਾਪਸ' : language === 'en' ? 'Back' : 'वापस'}</span>
+                                </button>
+                              </div>
+                            </div>
 
-                              {/* Navigation Group Filter Pills */}
-                              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-hide">
+                            {/* Pinned Navigation Group Filter Pills */}
+                            <div className="px-4 py-2 border-b border-amber-200/40 dark:border-zinc-800 shrink-0">
+                              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
                                 {[
                                   { id: 'all', label: language === 'pb' ? '🌟 ਸਭ ਸੁਵਿਧਾਵਾਂ' : language === 'en' ? '🌟 All Tools' : '🌟 सम्पूर्ण साधन', short: 'All' },
                                   { id: 'framework', label: language === 'pb' ? '📖 ੧. ਪਾਠ ਪ੍ਰਾਰੂਪ' : language === 'en' ? '📖 1. Reader Format' : '📖 १. पठन प्रारूप', short: 'प्रारूप' },
@@ -5106,9 +5118,9 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                                     key={tab.id}
                                     type="button"
                                     onClick={() => setSettingsTab(tab.id as any)}
-                                    className={`min-h-[42px] sm:min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-serif font-bold transition-all whitespace-nowrap border cursor-pointer ${
+                                    className={`min-h-[34px] px-2.5 py-1 rounded-xl text-xs font-serif font-bold transition-all whitespace-nowrap border cursor-pointer ${
                                       settingsTab === tab.id
-                                        ? 'bg-[#8B2500] text-white border-[#7C1D00] shadow-sm scale-[1.02]'
+                                        ? 'bg-[#8B2500] text-white border-[#7C1D00] shadow-sm'
                                         : 'bg-gray-100 dark:bg-zinc-800 text-gray-800 dark:text-gray-200 border-gray-200 dark:border-zinc-700 hover:bg-amber-50'
                                     }`}
                                   >
@@ -5116,6 +5128,10 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                                   </button>
                                 ))}
                               </div>
+                            </div>
+
+                            {/* Scrollable Control Groups Body */}
+                            <div className="saheb-modal-body flex flex-col gap-4 overscroll-contain custom-scrollbar">
 
                               {/* ========================================================= */}
                               {/* GROUP 1: READING FRAMEWORK (निरंतर पाठ vs पेज फ़्लिप)    */}
@@ -5740,8 +5756,19 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                                 </div>
                               )}
                             </div>
+
+                            {/* Pinned Footer */}
+                            <div className="px-4 py-3 border-t border-amber-200/40 dark:border-zinc-800 flex justify-end shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => setIsSettingsExpanded(false)}
+                                className="px-5 py-2 rounded-xl bg-[#8B2500] text-white text-xs font-bold font-serif shadow hover:opacity-95 transition cursor-pointer"
+                              >
+                                {language === 'pb' ? 'ਬੰਦ ਕਰੋ' : language === 'en' ? 'Done' : 'बंद करें'}
+                              </button>
+                            </div>
                           </motion.div>
-                        </>
+                        </motion.div>
                       )}
                     </AnimatePresence>
     </div>

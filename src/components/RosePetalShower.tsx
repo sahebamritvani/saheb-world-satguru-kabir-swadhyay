@@ -234,7 +234,7 @@ export const RosePetalShower: React.FC<RosePetalShowerProps> = ({
   return (
     <div
       id="divine-blessing-overlay"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-md transition-opacity animate-fadeIn"
+      className="saheb-modal-backdrop z-[140] bg-black/75 backdrop-blur-md transition-opacity animate-fadeIn"
       onClick={onClose}
     >
       {/* Fullscreen Canvas for Rose Petal Varsha */}
@@ -243,7 +243,7 @@ export const RosePetalShower: React.FC<RosePetalShowerProps> = ({
         className="pointer-events-none fixed inset-0 z-10 w-full h-full"
       />
 
-      {/* Modal Dialog with mobile scrollability max-h-[90vh] */}
+      {/* Modal Dialog with unified centering and internal scroll */}
       <div
         id="divine-blessing-card"
         style={{
@@ -251,28 +251,37 @@ export const RosePetalShower: React.FC<RosePetalShowerProps> = ({
           borderColor: theme.accentGold,
           color: theme.textPrimary,
         }}
-        className="relative z-20 w-full max-w-lg rounded-2xl border-2 shadow-2xl overflow-hidden flex flex-col max-h-[90vh] transition-all"
+        className="saheb-modal-dialog relative z-20 border-2 shadow-2xl transition-all"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Center Strict Sacred Branding */}
         <div
           style={{ backgroundColor: theme.stepActiveBg, borderColor: theme.cardBorder }}
-          className="border-b py-2.5 px-4 select-none"
+          className="border-b py-2.5 px-4 select-none shrink-0 flex items-center justify-between gap-2"
         >
+          <div className="w-8 shrink-0" />
           <div className="flex flex-row items-center justify-center gap-2 sm:gap-3 flex-nowrap">
             <span className="text-base sm:text-xl select-none shrink-0" aria-hidden="true">🌹</span>
             <span
               style={{ color: theme.sacredMaroon }}
-              className="text-base sm:text-lg md:text-xl font-black tracking-widest font-serif drop-shadow-xs whitespace-nowrap"
+              className="text-base sm:text-lg font-black tracking-widest font-serif drop-shadow-xs whitespace-nowrap"
             >
-              {language === 'pb' ? '।। ਸਤਯਨਾਮ ।।' : language === 'en' ? '|| Satyanaam ||' : '।। सत्यनाम ।।'}
+              {exactTop}
             </span>
             <span className="text-base sm:text-xl select-none shrink-0" aria-hidden="true">🌹</span>
           </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 hover:bg-black/10 dark:hover:bg-white/10 transition cursor-pointer shrink-0 font-bold"
+          >
+            ✕
+          </button>
         </div>
 
         {/* Modal Scrollable Body */}
-        <div className="overflow-y-auto p-4 sm:p-6 space-y-4 text-center flex-1">
+        <div className="saheb-modal-body space-y-4 text-center">
           
           {/* Header Tag */}
           <div className="space-y-1">
@@ -398,8 +407,14 @@ export const RosePetalShower: React.FC<RosePetalShowerProps> = ({
             </p>
           </div>
 
-          {/* Action buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
+        </div>
+
+        {/* Pinned Action Buttons & Sacred Footer */}
+        <div
+          style={{ backgroundColor: theme.stepActiveBg, borderColor: theme.cardBorder }}
+          className="border-t px-4 py-3 space-y-2 shrink-0 select-none"
+        >
+          <div className="flex flex-row items-center justify-center gap-2">
             <button
               id="trigger-more-petals-btn"
               onClick={triggerCelebration}
@@ -407,9 +422,9 @@ export const RosePetalShower: React.FC<RosePetalShowerProps> = ({
                 backgroundColor: theme.buttonPrimaryBg,
                 color: theme.buttonPrimaryText,
               }}
-              className="w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-sm shadow-md hover:opacity-95 transition flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+              className="flex-1 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow-md hover:opacity-95 transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
             >
-              <Flower2 className="w-4 h-4 text-pink-200" />
+              <Flower2 className="w-4 h-4 text-pink-200 shrink-0" />
               <span>{language === 'pb' ? 'ਫੁੱਲ ਮੁੜ ਭੇਟ ਕਰੋ' : language === 'en' ? 'Offer Flowers Again' : 'पुष्प पुनः अर्पित करें'}</span>
             </button>
 
@@ -421,22 +436,15 @@ export const RosePetalShower: React.FC<RosePetalShowerProps> = ({
                 borderColor: theme.cardBorder,
                 color: theme.textPrimary,
               }}
-              className="w-full sm:w-auto px-5 py-2.5 rounded-xl border font-bold text-sm hover:opacity-90 transition flex items-center justify-center gap-2 cursor-pointer"
+              className="px-4 py-2.5 rounded-xl border font-bold text-xs sm:text-sm hover:opacity-90 transition flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
             >
-              <ArrowLeft className="w-4 h-4 text-amber-700 dark:text-amber-300" />
+              <ArrowLeft className="w-4 h-4 text-amber-700 dark:text-amber-300 shrink-0" />
               <span>{language === 'pb' ? 'ਵਾਪਸ ਜਾਓ' : language === 'en' ? 'Back' : 'वापस जाएं'}</span>
             </button>
           </div>
-        </div>
-
-        {/* Bottom Center Strict Sacred Branding */}
-        <div
-          style={{ backgroundColor: theme.stepActiveBg, borderColor: theme.cardBorder }}
-          className="border-t py-2 px-4 text-center select-none"
-        >
           <span
             style={{ color: theme.sacredMaroon }}
-            className="text-sm sm:text-base font-semibold tracking-wider block font-serif"
+            className="text-xs sm:text-sm font-semibold tracking-wider block font-serif text-center"
           >
             {exactBottom}
           </span>

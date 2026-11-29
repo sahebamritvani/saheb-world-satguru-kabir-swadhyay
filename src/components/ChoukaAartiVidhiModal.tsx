@@ -177,43 +177,27 @@ export const ChoukaAartiVidhiModal: React.FC<ChoukaAartiVidhiModalProps> = ({ is
   const modalContent = (
     <AnimatePresence>
       <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '48px 14px',
-          zIndex: 100,
-        }}
-        className="fixed inset-0 bg-black/85 backdrop-blur-md"
+        className="saheb-modal-backdrop bg-black/85 backdrop-blur-md"
         onClick={onClose}
       >
         <motion.div
           initial={{ opacity: 0, scale: 0.94, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.94, y: 12 }}
-          style={{
-            width: '100%',
-            maxWidth: '480px',
-            maxHeight: 'calc(100dvh - 104px)',
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
-            borderRadius: '16px',
-          }}
-          className="relative border-2 border-amber-400 dark:border-amber-700 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl shadow-2xl"
+          className="saheb-modal-dialog relative border-2 border-amber-400 dark:border-amber-700 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl shadow-2xl"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="p-4 sm:p-5 border-b border-amber-200 dark:border-zinc-800 bg-gradient-to-r from-[#7C1D00] via-[#8B2500] to-[#9A3412] text-white flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center text-xl shadow-sm">
+          <div className="p-3.5 sm:p-4 border-b border-amber-200 dark:border-zinc-800 bg-gradient-to-r from-[#7C1D00] via-[#8B2500] to-[#9A3412] text-white flex items-center justify-between gap-2 shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-2xl bg-white/20 flex items-center justify-center text-lg shadow-sm shrink-0">
                 🪷
               </div>
-              <div>
-                <h3 className="text-base sm:text-lg font-black font-serif">
+              <div className="min-w-0">
+                <h3 className="text-sm sm:text-base font-black font-serif truncate">
                   {currentContent.title}
                 </h3>
-                <p className="text-[11px] font-serif opacity-90 text-amber-100">
+                <p className="text-[11px] font-serif opacity-90 text-amber-100 line-clamp-1">
                   {currentContent.subtitle}
                 </p>
               </div>
@@ -221,14 +205,15 @@ export const ChoukaAartiVidhiModal: React.FC<ChoukaAartiVidhiModalProps> = ({ is
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-xl bg-black/20 hover:bg-black/30 text-white transition cursor-pointer"
+              aria-label="Close"
+              className="p-2 rounded-xl bg-black/20 hover:bg-black/30 text-white transition cursor-pointer shrink-0"
             >
               <X size={18} />
             </button>
           </div>
 
           {/* Navigation Tabs */}
-          <div className="grid grid-cols-2 sm:grid-cols-5 border-b border-gray-100 dark:border-zinc-800 bg-amber-50/70 dark:bg-zinc-950 p-2 gap-1.5">
+          <div className="grid grid-cols-2 sm:grid-cols-5 border-b border-gray-100 dark:border-zinc-800 bg-amber-50/70 dark:bg-zinc-950 p-1.5 gap-1 shrink-0">
             <button
               type="button"
               onClick={() => setActiveTab('overview')}
@@ -296,7 +281,7 @@ export const ChoukaAartiVidhiModal: React.FC<ChoukaAartiVidhiModalProps> = ({ is
           </div>
 
           {/* Body Content */}
-          <div className="p-5 sm:p-6 space-y-4 overflow-y-auto">
+          <div className="saheb-modal-body space-y-4">
             {activeTab === 'overview' && (
               <div className="space-y-4">
                 <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-950 dark:text-amber-200 text-xs font-serif leading-relaxed space-y-2">

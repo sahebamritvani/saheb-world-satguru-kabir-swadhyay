@@ -389,12 +389,16 @@ export const SatsangVideoLibrary: React.FC<SatsangVideoLibraryProps> = ({ langua
 
       {/* Embedded Theater Player Modal */}
       {activeVideo && (
-        <div className="fixed inset-0 z-[120] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div
+          className="saheb-modal-backdrop z-[120] bg-black/85 backdrop-blur-sm"
+          onClick={() => setActiveVideo(null)}
+        >
           <div
-            className="w-full max-w-3xl rounded-3xl overflow-hidden border shadow-2xl space-y-4 backdrop-blur-xl"
+            className="saheb-modal-dialog border shadow-2xl backdrop-blur-xl"
             style={{ backgroundColor: theme.cardBg, borderColor: theme.accentGold }}
+            onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-5 py-3 border-b" style={{ borderColor: theme.cardBorder }}>
+            <div className="flex items-center justify-between px-4 py-3 border-b shrink-0" style={{ borderColor: theme.cardBorder }}>
               <div className="flex items-center gap-2 truncate pr-2">
                 <Video className="w-5 h-5 text-amber-600 shrink-0" />
                 <h4 className="font-bold text-sm sm:text-base font-serif truncate" style={{ color: theme.textPrimary }}>
@@ -410,78 +414,89 @@ export const SatsangVideoLibrary: React.FC<SatsangVideoLibraryProps> = ({ langua
               </button>
             </div>
 
-            <div className="relative aspect-video w-full bg-black">
-              {!activeVideo.youtubeId ? (
-                <video
-                  src={activeVideo.mediaUrl}
-                  controls
-                  autoPlay
-                  playsInline
-                  className="w-full h-full object-contain bg-black"
-                />
-              ) : isOnline ? (
-                <iframe
-                  src={`https://www.youtube.com/embed/${activeVideo.youtubeId}?autoplay=1&rel=0`}
-                  title={activeVideo.title[language] || activeVideo.title.hi}
-                  className="w-full h-full border-0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                />
-              ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center text-amber-100 font-serif space-y-2">
-                  <Tv className="w-10 h-10 text-amber-400" />
-                  <p className="text-sm sm:text-base font-bold">
-                    {isPb
-                      ? 'ਵੀਡੀਓ ਸਤਿਸੰਗ ਲਈ ਇੰਟਰਨੈੱਟ ਲੋੜੀਂਦਾ ਹੈ'
-                      : isHi
-                      ? 'वीडियो सत्संग चलाने के लिए इंटरनेट आवश्यक है'
-                      : 'Internet connection is required to stream YouTube videos'}
-                  </p>
-                  <p className="text-xs text-amber-200/80 max-w-md">
-                    {isPb
-                      ? 'ਨਿਤਨੇਮ ਗੁਟਕਾ, ਸਤਯਨਾਮ ਧੁਨ, ਸਾਖੀਆਂ ਅਤੇ ਬਾਕੀ ਗ੍ਰੰਥ ਔਫਲਾਈਨ ਪੂਰੀ ਤਰ੍ਹਾਂ ਉਪਲਬਧ ਹਨ।'
-                      : isHi
-                      ? 'नितनेम गुटका साहेब, सत्यनाम धुन, साखियाँ एवं अन्य समस्त ग्रंथ बिना इंटरनेट पूर्णतः उपलब्ध हैं।'
-                      : 'Nitnem Gutka, Satyanaam Dhun, Sakhis, and all scriptures remain fully usable offline.'}
-                  </p>
-                </div>
-              )}
-            </div>
+            <div className="saheb-modal-body !p-0">
+              <div className="relative aspect-video w-full bg-black">
+                {!activeVideo.youtubeId ? (
+                  <video
+                    src={activeVideo.mediaUrl}
+                    controls
+                    autoPlay
+                    playsInline
+                    className="w-full h-full object-contain bg-black"
+                  />
+                ) : isOnline ? (
+                  <iframe
+                    src={`https://www.youtube.com/embed/${activeVideo.youtubeId}?autoplay=1&rel=0`}
+                    title={activeVideo.title[language] || activeVideo.title.hi}
+                    className="w-full h-full border-0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center p-5 text-center text-amber-100 font-serif space-y-2">
+                    <Tv className="w-10 h-10 text-amber-400" />
+                    <p className="text-sm sm:text-base font-bold">
+                      {isPb
+                        ? 'ਵੀਡੀਓ ਸਤਿਸੰਗ ਲਈ ਇੰਟਰਨੈੱਟ ਲੋੜੀਂਦਾ ਹੈ'
+                        : isHi
+                        ? 'वीडियो सत्संग चलाने के लिए इंटरनेट आवश्यक है'
+                        : 'Internet connection is required to stream YouTube videos'}
+                    </p>
+                    <p className="text-xs text-amber-200/80 max-w-md">
+                      {isPb
+                        ? 'ਨਿਤਨੇਮ ਗੁਟਕਾ, ਸਤਯਨਾਮ ਧੁਨ, ਸਾਖੀਆਂ ਅਤੇ ਬਾਕੀ ਗ੍ਰੰਥ ਔਫਲਾਈਨ ਪੂਰੀ ਤਰ੍ਹਾਂ ਉਪਲਬਧ ਹਨ।'
+                        : isHi
+                        ? 'नितनेम गुटका साहेब, सत्यनाम धुन, साखियाँ एवं अन्य समस्त ग्रंथ बिना इंटरनेट पूर्णतः उपलब्ध हैं।'
+                        : 'Nitnem Gutka, Satyanaam Dhun, Sakhis, and all scriptures remain fully usable offline.'}
+                    </p>
+                  </div>
+                )}
+              </div>
 
-            <div className="p-4 sm:p-5 space-y-3 pt-0">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-mono text-amber-700 dark:text-amber-300 font-bold">
+              <div className="p-4 space-y-2">
+                <span className="font-mono text-xs text-amber-700 dark:text-amber-300 font-bold block">
                   {activeVideo.duration} • {activeVideo.speaker}
                 </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => toggleBookmark(activeVideo.id)}
-                    className="p-2 rounded-xl border flex items-center gap-1.5 cursor-pointer hover:bg-amber-500/10 text-xs font-bold"
-                    style={{ borderColor: theme.cardBorder }}
-                  >
-                    {bookmarkedVideoIds.includes(activeVideo.id) ? (
-                      <BookmarkCheck className="w-4 h-4 text-amber-600" />
-                    ) : (
-                      <Bookmark className="w-4 h-4 opacity-50" />
-                    )}
-                    <span>{bookmarkedVideoIds.includes(activeVideo.id) ? (isHi ? 'सहेजा गया' : isPb ? 'ਸੰਭਾਲਿਆ' : 'Saved') : (isHi ? 'बुकमार्क' : isPb ? 'ਬੁੱਕਮਾਰਕ' : 'Bookmark')}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleCopyShare(activeVideo)}
-                    className="p-2 rounded-xl border flex items-center gap-1.5 cursor-pointer hover:bg-amber-500/10 text-xs font-bold"
-                    style={{ borderColor: theme.cardBorder }}
-                  >
-                    {copiedId === activeVideo.id ? <Check className="w-4 h-4 text-green-600" /> : <Share2 className="w-4 h-4 opacity-50" />}
-                    <span>{copiedId === activeVideo.id ? (isHi ? 'कॉपी हुआ' : isPb ? 'ਕਾਪੀ ਹੋਇਆ' : 'Copied') : (isHi ? 'साझा करें' : isPb ? 'ਸਾਂਝਾ ਕਰੋ' : 'Share')}</span>
-                  </button>
-                </div>
+                <p className="text-xs leading-relaxed opacity-85 font-serif" style={{ color: theme.textSecondary }}>
+                  {activeVideo.description[language] || activeVideo.description.hi}
+                </p>
               </div>
-              <p className="text-xs leading-relaxed opacity-85 font-serif" style={{ color: theme.textSecondary }}>
-                {activeVideo.description[language] || activeVideo.description.hi}
-              </p>
+            </div>
+
+            <div className="px-4 py-3 border-t flex items-center justify-between gap-2 shrink-0" style={{ borderColor: theme.cardBorder }}>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => toggleBookmark(activeVideo.id)}
+                  className="px-3 py-2 rounded-xl border flex items-center gap-1.5 cursor-pointer hover:bg-amber-500/10 text-xs font-bold"
+                  style={{ borderColor: theme.cardBorder }}
+                >
+                  {bookmarkedVideoIds.includes(activeVideo.id) ? (
+                    <BookmarkCheck className="w-4 h-4 text-amber-600" />
+                  ) : (
+                    <Bookmark className="w-4 h-4 opacity-50" />
+                  )}
+                  <span>{bookmarkedVideoIds.includes(activeVideo.id) ? (isHi ? 'सहेजा गया' : isPb ? 'ਸੰਭਾਲਿਆ' : 'Saved') : (isHi ? 'बुकमार्क' : isPb ? 'ਬੁੱਕਮਾਰਕ' : 'Bookmark')}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleCopyShare(activeVideo)}
+                  className="px-3 py-2 rounded-xl border flex items-center gap-1.5 cursor-pointer hover:bg-amber-500/10 text-xs font-bold"
+                  style={{ borderColor: theme.cardBorder }}
+                >
+                  {copiedId === activeVideo.id ? <Check className="w-4 h-4 text-green-600" /> : <Share2 className="w-4 h-4 opacity-50" />}
+                  <span>{copiedId === activeVideo.id ? (isHi ? 'कॉपी हुआ' : isPb ? 'ਕਾਪੀ ਹੋਇਆ' : 'Copied') : (isHi ? 'साझा करें' : isPb ? 'ਸਾਂਝਾ ਕਰੋ' : 'Share')}</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setActiveVideo(null)}
+                className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition cursor-pointer"
+              >
+                {isHi ? 'बंद करें' : isPb ? 'ਬੰਦ ਕਰੋ' : 'Close'}
+              </button>
             </div>
           </div>
         </div>

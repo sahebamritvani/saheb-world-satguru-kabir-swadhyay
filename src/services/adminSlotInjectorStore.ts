@@ -2,9 +2,257 @@ import { GranthChapter, GranthVerse, LocalizedText } from '../data/granths/grant
 import { AppView, NitnemSection, NitnemVersePair, Sakhi } from '../types';
 import { SggsKabirVerse } from '../data/sggsKabirMetadata';
 import { devanagariToGurmukhi } from './transliteration';
+import { sanitizeSacredText } from '../utils/textSanitizer';
+import { db } from '../lib/firebase';
+import { doc, setDoc, onSnapshot, deleteField } from 'firebase/firestore';
 
 export const ADMIN_SLOTS_UPDATED_EVENT = 'sahebworld:admin-slots-updated';
 export const OPEN_ADMIN_INJECTOR_EVENT = 'sahebworld:open-admin-injector';
+
+export type NitnemSectionScopeId =
+  | 'prabhat'
+  | 'sandhya'
+  | 'gayatri'
+  | 'poonam'
+  | 'chalisa'
+  | 'barahmasi'
+  | 'teesa';
+
+export const NITNEM_SCOPE_META: Array<{
+  scope: NitnemSectionScopeId;
+  categoryId: NonNullable<NitnemSection['majorCategoryId']>;
+  title: { hi: string; pb: string; en: string };
+}> = [
+  { scope: 'prabhat', categoryId: 'prabhat-path', title: { hi: '१. प्रभात (प्रातः) पाठ', pb: '੧. ਪ੍ਰਭਾਤ (ਪ੍ਰਾਤਹ) ਪਾਠ', en: '1. Prabhat (Morning) Path' } },
+  { scope: 'sandhya', categoryId: 'sandhya-path', title: { hi: '२. मूल संध्या पाठ', pb: '੨. ਮੂਲ ਸੰਧਿਆ ਪਾਠ', en: '2. Mool Sandhya (Evening) Path' } },
+  { scope: 'gayatri', categoryId: 'gayatri', title: { hi: '३. गायत्री', pb: '੩. ਗਾਇਤਰੀ', en: '3. Gayatri Path' } },
+  { scope: 'poonam', categoryId: 'poonam-mahatmya', title: { hi: '४. पूनो महात्म्य पाठ', pb: '੪. ਪੂਨੋ ਮਹਾਤਮਯ ਪਾਠ', en: '4. Poonam Mahatmya Path' } },
+  { scope: 'chalisa', categoryId: 'chalisa', title: { hi: '५. सतगुरु कबीर चालीसा पाठ', pb: '੫. ਸਤਿਗੁਰੂ ਕਬੀਰ ਚਾਲੀਸਾ ਪਾਠ', en: '5. Satguru Kabir Chalisa Path' } },
+  { scope: 'barahmasi', categoryId: 'barahmasi', title: { hi: '६. बारहमासी पाठ', pb: '੬. ਬਾਰਹਮਾਸੀ ਪਾਠ', en: '6. Barahmasi Path' } },
+  { scope: 'teesa', categoryId: 'teesa-yantra', title: { hi: '७. तीसा यंत्र', pb: '੭. ਤੀਸਾ ਯੰਤਰ', en: '7. Teesa Yantra' } },
+];
+
+export function getScopeFromCategoryId(categoryId?: string): NitnemSectionScopeId {
+  const matched = NITNEM_SCOPE_META.find((m) => m.categoryId === categoryId || m.scope === categoryId);
+  return matched ? matched.scope : 'prabhat';
+}
+
+export function getCategoryMetaForScope(scope: NitnemSectionScopeId) {
+  return NITNEM_SCOPE_META.find((m) => m.scope === scope) || NITNEM_SCOPE_META[0];
+}
+
+export function getNitnemCompositeKey(scope: NitnemSectionScopeId, chapterTitle: string): string {
+  return `${scope}::${(chapterTitle || '').trim()}`;
+}
+
+export function normalizeNitnemTitleLoose(title: string): string {
+  return (title || '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s*[-–—:]\s*/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/आरम्भ/g, 'आरंभ')
+    .replace(/मंगलाचरन/g, 'मंगलाचरण')
+    .replace(/गुदरी|गुदडी|गुदड़ी/g, 'गुदड़ी')
+    .replace(/छंद/g, 'छन्द')
+    .trim();
+}
+
+export function parseNitnemScopeFromToken(token?: string): NitnemSectionScopeId | null {
+  if (!token || typeof token !== 'string') return null;
+  const trimmed = token.trim().toLowerCase();
+  if (!trimmed) return null;
+  const compositePrefix = trimmed.includes('::') ? trimmed.split('::')[0] : '';
+  const candidate = compositePrefix || trimmed;
+
+  if (candidate === 'prabhat' || candidate === 'prabhat-path' || candidate.startsWith('prabhat-') || candidate.startsWith('prabhat_')) {
+    return 'prabhat';
+  }
+  if (candidate === 'sandhya' || candidate === 'sandhya-path' || candidate.startsWith('sandhya-') || candidate.startsWith('sandhya_')) {
+    return 'sandhya';
+  }
+  if (candidate === 'gayatri' || candidate.startsWith('gayatri-') || candidate.startsWith('gayatri_')) {
+    return 'gayatri';
+  }
+  if (candidate === 'poonam' || candidate === 'poonam-mahatmya' || candidate.startsWith('poonam-') || candidate.startsWith('poonam_')) {
+    return 'poonam';
+  }
+  if (candidate === 'chalisa' || candidate.startsWith('chalisa-') || candidate.startsWith('chalisa_')) {
+    return 'chalisa';
+  }
+  if (candidate === 'barahmasi' || candidate.startsWith('barahmasi-') || candidate.startsWith('barahmasi_')) {
+    return 'barahmasi';
+  }
+  if (candidate === 'teesa' || candidate === 'teesa-yantra' || candidate.startsWith('teesa-') || candidate.startsWith('teesa_')) {
+    return 'teesa';
+  }
+  return null;
+}
+
+const SANDHYA_EXCLUSIVE_KEYWORDS = [
+  'संध्या सुमिरन आरती',
+  'गौड़ी',
+  'सुमिरन संध्या',
+  'ज्ञान स्तोत्र',
+  'विज्ञान स्त्रोत',
+  'विज्ञान स्तोत्र',
+  'दया सागर',
+  'अधिक महिमा',
+  'चेतावनी साखी',
+  'सत का शब्द',
+  'अष्टक',
+  'अर्जीनामा - २',
+  'अर्जीनामा 2',
+  'अर्जीनामा २',
+  'मूल संध्या',
+];
+
+export function inferNitnemScopeForEntry(
+  entry: {
+    id?: unknown;
+    sectionId?: unknown;
+    sectionScope?: unknown;
+    majorCategoryId?: unknown;
+    compositeKey?: unknown;
+    title?: unknown;
+  },
+  seenPrabhatTitles?: Set<string>
+): NitnemSectionScopeId {
+  const fromComposite = parseNitnemScopeFromToken(typeof entry.compositeKey === 'string' ? entry.compositeKey : undefined);
+  if (fromComposite) return fromComposite;
+
+  const fromExplicitSection =
+    parseNitnemScopeFromToken(typeof entry.sectionId === 'string' ? entry.sectionId : undefined) ||
+    parseNitnemScopeFromToken(typeof entry.sectionScope === 'string' ? entry.sectionScope : undefined) ||
+    parseNitnemScopeFromToken(typeof entry.majorCategoryId === 'string' ? entry.majorCategoryId : undefined);
+  if (fromExplicitSection) return fromExplicitSection;
+
+  const fromId = parseNitnemScopeFromToken(typeof entry.id === 'string' ? entry.id : undefined);
+  if (fromId) return fromId;
+
+  let rawTitle = '';
+  if (typeof entry.title === 'string') {
+    rawTitle = entry.title;
+  } else if (entry.title && typeof entry.title === 'object') {
+    const tObj = entry.title as Record<string, unknown>;
+    rawTitle = String(tObj.hi ?? tObj.hindi ?? tObj.pb ?? tObj.en ?? '');
+  }
+  const t = rawTitle.trim();
+  const tLower = t.toLowerCase();
+
+  if (SANDHYA_EXCLUSIVE_KEYWORDS.some((kw) => tLower.includes(kw.toLowerCase()))) {
+    return 'sandhya';
+  }
+  if (tLower.includes('गायत्री') || tLower.includes('gayatri')) {
+    return 'gayatri';
+  }
+  if (
+    tLower.includes('पूनो') ||
+    tLower.includes('पूनम') ||
+    tLower.includes('बरसाइत') ||
+    tLower.includes('कहरा') ||
+    (tLower.includes('मंगल') && !tLower.includes('मंगलाचरण'))
+  ) {
+    return 'poonam';
+  }
+  if (tLower.includes('चालीसा') || tLower.includes('chalisa')) {
+    return 'chalisa';
+  }
+  if (tLower.includes('बारहमासी') || tLower.includes('barahmasi')) {
+    return 'barahmasi';
+  }
+  if (tLower.includes('तीसा') || tLower.includes('teesa')) {
+    return 'teesa';
+  }
+
+  // If a second legacy unscoped entry shares the exact same loose title already seen in Prabhat, map it to Sandhya
+  const loose = normalizeNitnemTitleLoose(t);
+  if (seenPrabhatTitles && loose && seenPrabhatTitles.has(loose)) {
+    return 'sandhya';
+  }
+
+  return 'prabhat';
+}
+
+export function migrateNitnemSlotRawJson(rawJson: string): { rawJson: string; migrated: boolean } {
+  if (!rawJson || !rawJson.trim()) return { rawJson, migrated: false };
+  try {
+    const parsed = JSON.parse(rawJson);
+    let containerType: 'array' | 'chapters' | 'sections' | 'items' | null = null;
+    let list: unknown[] | null = null;
+
+    if (Array.isArray(parsed)) {
+      containerType = 'array';
+      list = parsed;
+    } else if (parsed && typeof parsed === 'object') {
+      const obj = parsed as Record<string, unknown>;
+      if (Array.isArray(obj.chapters)) {
+        containerType = 'chapters';
+        list = obj.chapters;
+      } else if (Array.isArray(obj.sections)) {
+        containerType = 'sections';
+        list = obj.sections;
+      } else if (Array.isArray(obj.items)) {
+        containerType = 'items';
+        list = obj.items;
+      }
+    }
+
+    if (!list || !containerType) {
+      return { rawJson, migrated: false };
+    }
+
+    let changed = false;
+    const seenPrabhatTitles = new Set<string>();
+
+    const migratedList = list.map((entry, idx) => {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return entry;
+      const obj = entry as Record<string, unknown>;
+      let titleHi = '';
+      if (typeof obj.title === 'string') {
+        titleHi = obj.title.trim();
+      } else if (obj.title && typeof obj.title === 'object') {
+        const tObj = obj.title as Record<string, unknown>;
+        titleHi = String(tObj.hi ?? tObj.hindi ?? tObj.pb ?? tObj.en ?? '').trim();
+      }
+      if (!titleHi) {
+        titleHi = `खंड ${idx + 1}`;
+      }
+
+      const scope = inferNitnemScopeForEntry(obj, seenPrabhatTitles);
+      if (scope === 'prabhat') {
+        seenPrabhatTitles.add(normalizeNitnemTitleLoose(titleHi));
+      }
+
+      const compositeKey = getNitnemCompositeKey(scope, titleHi);
+      if (obj.sectionId !== scope || obj.compositeKey !== compositeKey) {
+        changed = true;
+        return {
+          ...obj,
+          sectionId: scope,
+          compositeKey,
+        };
+      }
+      return obj;
+    });
+
+    if (!changed) {
+      return { rawJson, migrated: false };
+    }
+
+    const nextRoot =
+      containerType === 'array'
+        ? migratedList
+        : { ...(parsed as Record<string, unknown>), [containerType]: migratedList };
+
+    return {
+      rawJson: JSON.stringify(nextRoot, null, 2),
+      migrated: true,
+    };
+  } catch {
+    return { rawJson, migrated: false };
+  }
+}
 
 const STORAGE_KEY_PREFIX = 'sahebworld_admin_slot_';
 const IDB_NAME = 'sahebworld_admin_injector_db';
@@ -1381,7 +1629,18 @@ export async function hydrateAdminSlotsFromIndexedDB(): Promise<void> {
           const slotId = cursor.key as AdminGranthSlotId;
           const val = cursor.value as StoredSlotEnvelope | undefined;
           if (val && typeof val.rawJson === 'string' && !memoryRawStore.has(slotId)) {
-            memoryRawStore.set(slotId, val);
+            let finalEnv = val;
+            if (slotId === 'slot-1-nitnem') {
+              const mig = migrateNitnemSlotRawJson(val.rawJson);
+              if (mig.migrated) {
+                finalEnv = { ...val, rawJson: mig.rawJson };
+                idbPutSlot(slotId, finalEnv).catch(() => {});
+                try {
+                  localStorage.setItem(getStorageKey(slotId), JSON.stringify(finalEnv));
+                } catch {}
+              }
+            }
+            memoryRawStore.set(slotId, finalEnv);
             changed = true;
           }
           cursor.continue();
@@ -1403,9 +1662,79 @@ export async function hydrateAdminSlotsFromIndexedDB(): Promise<void> {
   }
 }
 
+export function initFirestoreSlotsSync() {
+  if (typeof window === 'undefined') return;
+  try {
+    const slotsDocRef = doc(db, 'saheb_world_public_data', 'slots');
+    onSnapshot(
+      slotsDocRef,
+      (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          let changed = false;
+          for (const [key, val] of Object.entries(data)) {
+            if (val && typeof val === 'object' && 'rawJson' in (val as any)) {
+              let envelope = val as StoredSlotEnvelope;
+              const slotId = key as AdminGranthSlotId;
+              if (slotId === 'slot-1-nitnem') {
+                const mig = migrateNitnemSlotRawJson(envelope.rawJson);
+                if (mig.migrated) {
+                  envelope = { ...envelope, rawJson: mig.rawJson };
+                }
+              }
+              const existing = memoryRawStore.get(slotId);
+              if (!existing || existing.updatedAt < envelope.updatedAt) {
+                memoryRawStore.set(slotId, envelope);
+                try {
+                  localStorage.setItem(getStorageKey(slotId), JSON.stringify(envelope));
+                  idbPutSlot(slotId, envelope).catch(() => {});
+                } catch {}
+                changed = true;
+              }
+            }
+          }
+          if (changed) {
+            window.dispatchEvent(
+              new CustomEvent(ADMIN_SLOTS_UPDATED_EVENT, { detail: { slotId: 'all', action: 'firestore-sync' } })
+            );
+            window.dispatchEvent(new CustomEvent('sahebworld:sakhis-updated'));
+          }
+        }
+      },
+      (err) => {
+        console.warn('Firestore slots sync snapshot notice:', err);
+      }
+    );
+  } catch (err) {
+    console.warn('Failed to initialize Firestore slots listener:', err);
+  }
+}
+
+if (typeof window !== 'undefined') {
+  initFirestoreSlotsSync();
+}
+
+function maybeMigrateNitnemEnvelope(slotId: AdminGranthSlotId, env: StoredSlotEnvelope): StoredSlotEnvelope {
+  if (slotId !== 'slot-1-nitnem') return env;
+  const mig = migrateNitnemSlotRawJson(env.rawJson);
+  if (!mig.migrated) return env;
+  const migratedEnv: StoredSlotEnvelope = {
+    ...env,
+    rawJson: mig.rawJson,
+  };
+  memoryRawStore.set(slotId, migratedEnv);
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.setItem(getStorageKey(slotId), JSON.stringify(migratedEnv));
+      idbPutSlot(slotId, migratedEnv).catch(() => {});
+    } catch {}
+  }
+  return migratedEnv;
+}
+
 function readEnvelope(slotId: AdminGranthSlotId): StoredSlotEnvelope | null {
   if (memoryRawStore.has(slotId)) {
-    return memoryRawStore.get(slotId)!;
+    return maybeMigrateNitnemEnvelope(slotId, memoryRawStore.get(slotId)!);
   }
   if (typeof window === 'undefined') return null;
   try {
@@ -1419,7 +1748,7 @@ function readEnvelope(slotId: AdminGranthSlotId): StoredSlotEnvelope | null {
         itemCount: typeof parsed.itemCount === 'number' ? parsed.itemCount : countParsedItems(JSON.parse(parsed.rawJson)),
       };
       memoryRawStore.set(slotId, envelope);
-      return envelope;
+      return maybeMigrateNitnemEnvelope(slotId, envelope);
     }
     const itemCount = countParsedItems(parsed);
     const envelope: StoredSlotEnvelope = {
@@ -1428,7 +1757,7 @@ function readEnvelope(slotId: AdminGranthSlotId): StoredSlotEnvelope | null {
       itemCount,
     };
     memoryRawStore.set(slotId, envelope);
-    return envelope;
+    return maybeMigrateNitnemEnvelope(slotId, envelope);
   } catch {
     return null;
   }
@@ -1670,7 +1999,13 @@ export async function injectSlotJson(
     };
   }
 
-  const normalizedRaw = rawJson.trim();
+  let normalizedRaw = rawJson.trim();
+  if (slotId === 'slot-1-nitnem') {
+    const mig = migrateNitnemSlotRawJson(normalizedRaw);
+    if (mig.migrated) {
+      normalizedRaw = mig.rawJson;
+    }
+  }
   const envelope: StoredSlotEnvelope = {
     rawJson: normalizedRaw,
     updatedAt: Date.now(),
@@ -1688,6 +2023,13 @@ export async function injectSlotJson(
   }
 
   await idbPutSlot(slotId, envelope);
+
+  try {
+    const slotsDocRef = doc(db, 'saheb_world_public_data', 'slots');
+    await setDoc(slotsDocRef, { [slotId]: envelope, updatedAt: Date.now() }, { merge: true });
+  } catch (err) {
+    console.warn('Firestore slot write notice:', err);
+  }
 
   if (typeof window !== 'undefined') {
     window.dispatchEvent(
@@ -1712,6 +2054,13 @@ export async function purgeSingleInjectedSlot(slotId: AdminGranthSlotId): Promis
   }
   await idbDeleteSlot(slotId);
 
+  try {
+    const slotsDocRef = doc(db, 'saheb_world_public_data', 'slots');
+    await setDoc(slotsDocRef, { [slotId]: deleteField(), updatedAt: Date.now() }, { merge: true });
+  } catch (err) {
+    console.warn('Firestore slot delete notice:', err);
+  }
+
   if (typeof window !== 'undefined') {
     window.dispatchEvent(
       new CustomEvent(ADMIN_SLOTS_UPDATED_EVENT, {
@@ -1734,6 +2083,17 @@ export async function purgeAllInjectedSlots(): Promise<void> {
     }
   }
   await idbClearAllSlots();
+
+  try {
+    const slotsDocRef = doc(db, 'saheb_world_public_data', 'slots');
+    const updatePayload: Record<string, any> = { updatedAt: Date.now() };
+    for (const slot of ADMIN_GRANTH_SLOTS) {
+      updatePayload[slot.id] = deleteField();
+    }
+    await setDoc(slotsDocRef, updatePayload, { merge: true });
+  } catch (err) {
+    console.warn('Firestore purge delete notice:', err);
+  }
 
   if (typeof window !== 'undefined') {
     window.dispatchEvent(
@@ -1874,14 +2234,27 @@ function normalizeRawVerseToGranthVerse(item: unknown, idx: number): GranthVerse
   }
 
   if (lines.hi.length === 0 && !bhavarth?.hi && !explicitEnglish) return null;
+  const sanitizedHiLines = lines.hi.map((l) => sanitizeSacredText(l)).filter(Boolean);
   const finalLines =
-    lines.hi.length > 0
+    sanitizedHiLines.length > 0
+      ? {
+          ...lines,
+          hi: sanitizedHiLines,
+        }
+      : lines.hi.length > 0
       ? lines
       : {
-          hi: [bhavarth?.hi || explicitEnglish || ''],
+          hi: [sanitizeSacredText(bhavarth?.hi || '') || explicitEnglish || ''],
           pb: [bhavarth?.pb || explicitEnglish || ''],
           en: [bhavarth?.en || explicitEnglish || ''],
         };
+
+  if (bhavarth && bhavarth.hi) {
+    bhavarth = {
+      ...bhavarth,
+      hi: sanitizeSacredText(bhavarth.hi),
+    };
+  }
 
   const validTypes = [
     'doha', 'chaupai', 'pada', 'ramaini', 'shabad', 'salok', 'ulatbaasi',
@@ -2061,8 +2434,19 @@ export function getInjectedGranthChapters(slotId: AdminGranthSlotId): GranthChap
       ];
     }
 
+    const chSectionId =
+      typeof chObj.sectionId === 'string' && chObj.sectionId.trim()
+        ? chObj.sectionId.trim()
+        : undefined;
+    const chCompositeKey =
+      typeof chObj.compositeKey === 'string' && chObj.compositeKey.trim()
+        ? chObj.compositeKey.trim()
+        : undefined;
+
     chapters.push({
-      id: String(chObj.id || `${slotId}-ch-${idx + 1}`),
+      id: String(chObj.id || chCompositeKey || `${slotId}-ch-${idx + 1}`),
+      ...(chSectionId ? { sectionId: chSectionId } : {}),
+      ...(chCompositeKey ? { compositeKey: chCompositeKey } : {}),
       chapterNumber: typeof chObj.chapterNumber === 'number' ? chObj.chapterNumber : idx + 1,
       title,
       subtitle: chObj.subtitle
@@ -2129,6 +2513,16 @@ const NITNEM_CATEGORY_DEFS: Array<{
 ];
 
 function inferNitnemCategory(ch: GranthChapter, fallbackIndex: number): { id: NitnemMajorCategoryId; title: { hi: string; pb: string; en: string } } {
+  const scope = inferNitnemScopeForEntry({
+    id: ch.id,
+    sectionId: ch.sectionId,
+    compositeKey: ch.compositeKey,
+    title: ch.title.hi,
+  });
+  const meta = getCategoryMetaForScope(scope);
+  if (meta) {
+    return { id: meta.categoryId, title: meta.title };
+  }
   const haystack = `${ch.id} ${ch.title.hi} ${ch.title.pb} ${ch.title.en}`.toLowerCase();
   for (const cat of NITNEM_CATEGORY_DEFS) {
     if (cat.keywords.some((kw) => haystack.includes(kw.toLowerCase()))) {
@@ -2150,7 +2544,7 @@ function applySlotToNitnemSections(
   }
 
   const updated = sections.map((sec) => ({ ...sec }));
-  const unmatchedChapters: Array<{ ch: GranthChapter; idx: number }> = [];
+  const unmatchedChapters: Array<{ ch: GranthChapter; idx: number; scope: NitnemSectionScopeId }> = [];
 
   injectedChapters.forEach((ch, idx) => {
     const mappedVerses: NitnemVersePair[] = ch.verses.map((v, vIdx) => {
@@ -2173,30 +2567,56 @@ function applySlotToNitnemSections(
       };
     });
 
-    let targetIdx = updated.findIndex(
-      (s) =>
-        s.id === ch.id ||
-        s.title.hi.trim().toLowerCase() === ch.title.hi.trim().toLowerCase() ||
-        s.majorCategoryTitle?.hi.trim().toLowerCase() === ch.title.hi.trim().toLowerCase()
-    );
+    const chScope = inferNitnemScopeForEntry({
+      id: ch.id,
+      sectionId: ch.sectionId,
+      compositeKey: ch.compositeKey,
+      title: ch.title.hi,
+    });
+    const chTitleNorm = normalizeNitnemTitleLoose(ch.title.hi);
+    const chComposite = ch.compositeKey || getNitnemCompositeKey(chScope, ch.title.hi);
 
-    if (targetIdx < 0 && preferredMatchTokens.length > 0 && idx === 0) {
-      targetIdx = updated.findIndex((s) =>
-        preferredMatchTokens.some(
-          (tok) =>
-            s.id.toLowerCase().includes(tok) ||
-            s.title.hi.toLowerCase().includes(tok) ||
-            s.title.en.toLowerCase().includes(tok)
-        )
-      );
-    }
+    let targetIdx = -1;
 
-    if (targetIdx < 0 && slotId === 'slot-1-nitnem') {
-      const inferred = inferNitnemCategory(ch, idx);
-      // Fill first empty stub matching this category if present
+    if (slotId === 'slot-1-nitnem') {
+      // 1) Exact section-scoped stub ID match
       targetIdx = updated.findIndex(
-        (s) => s.majorCategoryId === inferred.id && s.verses.length === 0
+        (s) => getScopeFromCategoryId(s.majorCategoryId) === chScope && s.id === ch.id
       );
+
+      // 2) Exact composite key match: `${sectionId}::${chapterTitle}`
+      if (targetIdx < 0) {
+        targetIdx = updated.findIndex((s) => {
+          const sScope = getScopeFromCategoryId(s.majorCategoryId);
+          return sScope === chScope && getNitnemCompositeKey(sScope, s.title.hi) === chComposite;
+        });
+      }
+
+      // 3) Normalized title match STRICTLY scoped within the same section (`sScope === chScope`)
+      if (targetIdx < 0 && chTitleNorm) {
+        targetIdx = updated.findIndex((s) => {
+          const sScope = getScopeFromCategoryId(s.majorCategoryId);
+          return sScope === chScope && normalizeNitnemTitleLoose(s.title.hi) === chTitleNorm;
+        });
+      }
+    } else {
+      targetIdx = updated.findIndex(
+        (s) =>
+          s.id === ch.id ||
+          s.title.hi.trim().toLowerCase() === ch.title.hi.trim().toLowerCase() ||
+          s.majorCategoryTitle?.hi.trim().toLowerCase() === ch.title.hi.trim().toLowerCase()
+      );
+
+      if (targetIdx < 0 && preferredMatchTokens.length > 0 && idx === 0) {
+        targetIdx = updated.findIndex((s) =>
+          preferredMatchTokens.some(
+            (tok) =>
+              s.id.toLowerCase().includes(tok) ||
+              s.title.hi.toLowerCase().includes(tok) ||
+              s.title.en.toLowerCase().includes(tok)
+          )
+        );
+      }
     }
 
     if (targetIdx >= 0) {
@@ -2209,12 +2629,12 @@ function applySlotToNitnemSections(
         estimatedMinutes: Math.max(2, Math.ceil(mappedVerses.length * 0.6)),
       };
     } else {
-      unmatchedChapters.push({ ch, idx });
+      unmatchedChapters.push({ ch, idx, scope: chScope });
     }
   });
 
   if (unmatchedChapters.length > 0) {
-    unmatchedChapters.forEach(({ ch, idx }) => {
+    unmatchedChapters.forEach(({ ch, idx, scope }) => {
       const mappedVerses: NitnemVersePair[] = ch.verses.map((v, vIdx) => {
         const explicitEn =
           v.englishTranslation ||
@@ -2234,11 +2654,11 @@ function applySlotToNitnemSections(
           spiritualEssence: v.spiritualEssence || v.deepInsight,
         };
       });
-      const inferred = inferNitnemCategory(ch, idx);
+      const catMeta = getCategoryMetaForScope(scope);
       updated.push({
-        id: ch.id || `${slotId}-injected-${idx + 1}`,
-        majorCategoryId: inferred.id,
-        majorCategoryTitle: inferred.title,
+        id: ch.compositeKey || ch.id || `${scope}::${ch.title.hi || idx + 1}`,
+        majorCategoryId: catMeta.categoryId,
+        majorCategoryTitle: catMeta.title,
         title: ch.title,
         subtitle: ch.subtitle,
         iconName: 'BookOpen',

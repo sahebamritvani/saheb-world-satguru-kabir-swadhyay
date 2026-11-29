@@ -349,37 +349,41 @@ export const MantraTracker: React.FC<MantraTrackerProps> = ({ language: propLang
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
+            onClick={() => setShowSpiritualPrefsModal(false)}
+            className="saheb-modal-backdrop bg-black/60 backdrop-blur-xs"
           >
             <motion.div
               initial={{ scale: 0.95, y: 20 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.95, y: 20 }}
+              onClick={(e) => e.stopPropagation()}
               style={{ backgroundColor: theme.cardBg, borderColor: theme.cardBorder }}
-              className="max-w-lg w-full p-6 rounded-3xl border shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto"
+              className="saheb-modal-dialog border shadow-2xl"
             >
-              <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: theme.cardBorder }}>
-                <div className="flex items-center gap-2">
-                  <Sliders className="w-5 h-5 text-amber-600" />
-                  <h3 className="text-base font-serif font-black" style={{ color: theme.sacredMaroon }}>
+              <div className="px-4 py-3 flex items-center justify-between border-b shrink-0" style={{ borderColor: theme.cardBorder }}>
+                <div className="flex items-center gap-2 min-w-0">
+                  <Sliders className="w-5 h-5 text-amber-600 shrink-0" />
+                  <h3 className="text-base font-serif font-black truncate" style={{ color: theme.sacredMaroon }}>
                     {activeLang === 'pb' ? 'ਆਧਿਆਤਮਿਕ ਪ੍ਰਾਥਮਿਕਤਾਵਾਂ' : activeLang === 'en' ? 'Spiritual Preferences' : 'आध्यात्मिक प्राथमिकताएं एवं नित्य नियम'}
                   </h3>
                 </div>
                 <button
                   onClick={() => setShowSpiritualPrefsModal(false)}
-                  className="p-1.5 rounded-full hover:bg-red-100 text-red-600 transition cursor-pointer"
+                  className="p-1.5 rounded-full hover:bg-red-100 text-red-600 transition cursor-pointer shrink-0"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <NityaVaniSettings language={activeLang} />
+              <div className="saheb-modal-body">
+                <NityaVaniSettings language={activeLang} />
+              </div>
 
-              <div className="pt-2 text-center">
+              <div className="px-4 py-3 border-t text-center shrink-0" style={{ borderColor: theme.cardBorder }}>
                 <button
                   onClick={() => setShowSpiritualPrefsModal(false)}
                   style={{ backgroundColor: theme.buttonPrimaryBg, color: theme.buttonPrimaryText }}
-                  className="px-6 py-2 rounded-xl text-xs font-bold font-serif cursor-pointer shadow-md"
+                  className="w-full py-2.5 rounded-xl text-xs font-bold font-serif cursor-pointer shadow-md"
                 >
                   {activeLang === 'pb' ? 'ਸੰਪੂਰਨ' : activeLang === 'en' ? 'Done' : 'पूर्ण'}
                 </button>
@@ -396,28 +400,32 @@ export const MantraTracker: React.FC<MantraTrackerProps> = ({ language: propLang
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+            onClick={() => setShowResetConfirm(false)}
+            className="saheb-modal-backdrop bg-black/60 backdrop-blur-xs"
           >
             <motion.div
               initial={{ scale: 0.9, y: 20 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.9, y: 20 }}
+              onClick={(e) => e.stopPropagation()}
               style={{ backgroundColor: theme.cardBg, borderColor: theme.cardBorder }}
-              className="max-w-md w-full p-6 rounded-3xl border shadow-2xl space-y-4 text-center"
+              className="saheb-modal-dialog border shadow-2xl text-center"
             >
-              <div className="w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 mx-auto flex items-center justify-center">
-                <RotateCcw className="w-6 h-6" />
+              <div className="saheb-modal-body space-y-4">
+                <div className="w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 mx-auto flex items-center justify-center">
+                  <RotateCcw className="w-6 h-6" />
+                </div>
+
+                <h3 className="text-lg font-serif font-black" style={{ color: theme.textPrimary }}>
+                  {t.resetProgressBtn}?
+                </h3>
+
+                <p className="text-xs opacity-70 leading-relaxed">
+                  {language === 'pb' ? 'ਕੀ ਤੁਸੀਂ ਆਪਣੀ ਸਿਮਰਨ ਪ੍ਰਗਤੀ (Malas & History) ਨੂੰ ਰੀਸੈਟ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ? ਇਹ ਕਾਰਵਾਈ ਵਾਪਸ ਨਹੀਂ ਲਈ ਜਾ ਸਕਦੀ।' : language === 'hi' ? 'क्या आप अपनी सिमरन प्रगति (Malas & History) को रीसेट करना चाहते हैं? यह क्रिया पूर्ववत नहीं की जा सकती।' : 'Are you sure you want to reset all Simran progress and history? This action cannot be undone.'}
+                </p>
               </div>
 
-              <h3 className="text-lg font-serif font-black" style={{ color: theme.textPrimary }}>
-                {t.resetProgressBtn}?
-              </h3>
-
-              <p className="text-xs opacity-70 leading-relaxed">
-                {language === 'pb' ? 'ਕੀ ਤੁਸੀਂ ਆਪਣੀ ਸਿਮਰਨ ਪ੍ਰਗਤੀ (Malas & History) ਨੂੰ ਰੀਸੈਟ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ? ਇਹ ਕਾਰਵਾਈ ਵਾਪਸ ਨਹੀਂ ਲਈ ਜਾ ਸਕਦੀ।' : language === 'hi' ? 'क्या आप अपनी सिमरन प्रगति (Malas & History) को रीसेट करना चाहते हैं? यह क्रिया पूर्ववत नहीं की जा सकती।' : 'Are you sure you want to reset all Simran progress and history? This action cannot be undone.'}
-              </p>
-
-              <div className="flex gap-3 pt-2">
+              <div className="px-4 py-3 border-t flex gap-3 shrink-0" style={{ borderColor: theme.cardBorder }}>
                 <button
                   onClick={() => setShowResetConfirm(false)}
                   className="flex-1 py-2.5 rounded-xl border text-xs font-bold transition hover:bg-gray-100 dark:hover:bg-zinc-800 cursor-pointer"

@@ -58,32 +58,17 @@ export const HaziriModal: React.FC<HaziriModalProps> = ({
 
   const modalContent = (
     <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '48px 14px',
-        zIndex: 100,
-      }}
-      className="fixed inset-0 bg-black/85 backdrop-blur-md animate-fadeIn"
+      className="saheb-modal-backdrop bg-black/85 backdrop-blur-md animate-fadeIn"
       onClick={onClose}
     >
       <div
-        style={{
-          width: '100%',
-          maxWidth: '480px',
-          maxHeight: 'calc(100dvh - 104px)',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-        }}
-        className="relative rounded-3xl shadow-2xl border-2 border-amber-500/60 bg-gradient-to-b from-amber-950 via-neutral-900 to-neutral-950 text-white text-center"
+        className="saheb-modal-dialog relative shadow-2xl border-2 border-amber-500/60 bg-gradient-to-b from-amber-950 via-neutral-900 to-neutral-950 text-white text-center"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Pinned Header with Close button */}
         <div className="p-3 border-b border-amber-500/20 flex items-center justify-between shrink-0 relative bg-black/20">
           <span className="text-xs font-serif font-bold text-amber-300">
-            {language === 'pb' ? 'ਨਿਤਨੇਮ ਹਾਜ਼िरी' : language === 'en' ? 'Daily Attendance' : 'नित्य साधना हाज़िरी'}
+            {language === 'pb' ? 'ਨਿਤਨੇਮ ਹਾਜ਼ਰੀ' : language === 'en' ? 'Daily Attendance' : 'नित्य साधना हाज़िरी'}
           </span>
           <button
             type="button"
@@ -99,7 +84,7 @@ export const HaziriModal: React.FC<HaziriModalProps> = ({
         </div>
 
         {/* Scrollable Middle Content */}
-        <div className="overflow-y-auto flex-1 p-4 sm:p-5 space-y-2.5 sm:space-y-3">
+        <div className="saheb-modal-body space-y-2.5 sm:space-y-3">
           {/* Sacred Icon with Compact Top Spacing */}
           <div className="relative mx-auto w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-tr from-amber-600 to-amber-400 p-0.5 shadow-xl flex items-center justify-center">
             <div className="w-full h-full rounded-full bg-neutral-950 flex items-center justify-center">

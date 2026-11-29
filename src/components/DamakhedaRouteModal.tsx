@@ -26,41 +26,31 @@ export const DamakhedaRouteModal: React.FC<DamakhedaRouteModalProps> = ({
   const modalContent = (
     <AnimatePresence>
       <div
-        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px 14px', zIndex: 100 }}
-        className="fixed inset-0 bg-black/85 backdrop-blur-md"
+        className="saheb-modal-backdrop bg-black/85 backdrop-blur-md"
         onClick={onClose}
       >
         <motion.div
           initial={{ opacity: 0, scale: 0.94, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.94, y: 12 }}
-          style={{
-            width: '100%',
-            maxWidth: '480px',
-            maxHeight: 'calc(100dvh - 104px)',
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
-            borderRadius: '16px',
-          }}
-          className="relative border-2 border-amber-400 dark:border-amber-700 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl shadow-2xl"
+          className="saheb-modal-dialog relative border-2 border-amber-400 dark:border-amber-700 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl shadow-2xl"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="p-4 sm:p-5 border-b border-amber-200 dark:border-zinc-800 bg-amber-50/90 dark:bg-zinc-950/90 flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#8B2500] text-white flex items-center justify-center text-xl shadow-sm">
+          <div className="px-4 py-3 border-b border-amber-200 dark:border-zinc-800 bg-amber-50/90 dark:bg-zinc-950/90 flex items-center justify-between shrink-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-[#8B2500] text-white flex items-center justify-center text-lg shadow-sm shrink-0">
                 🚩
               </div>
-              <div>
-                <h3 className="text-base sm:text-lg font-black font-serif text-amber-950 dark:text-amber-200">
+              <div className="min-w-0">
+                <h3 className="text-sm sm:text-base font-black font-serif text-amber-950 dark:text-amber-200 truncate">
                   {isPb
                     ? 'ਦਾਮਾਖੇੜਾ ਆਸ਼ਰਮ ਮਾਰਗ ਤੇ ਠਹਿਰਣ ਦਾ ਪ੍ਰਬੰਧ'
                     : isEn
                     ? 'Damakheda Ashram Route & Stay Guide'
                     : 'दामाखेड़ा आश्रम मार्ग व ठहरने की व्यवस्था'}
                 </h3>
-                <p className="text-[11px] font-serif text-amber-800 dark:text-amber-400">
+                <p className="text-[11px] font-serif text-amber-800 dark:text-amber-400 truncate">
                   {isPb
                     ? 'ਕਬੀਰ ਧਰਮਨਗਰ ਦਾਮਾਖੇੜਾ (ਜ਼ਿਲ੍ਹਾ ਬਲੌਦਾਬਾਜ਼ਾਰ, ਛੱਤੀਸਗੜ੍ਹ)'
                     : isEn
@@ -72,13 +62,13 @@ export const DamakhedaRouteModal: React.FC<DamakhedaRouteModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-xl bg-black/5 hover:bg-black/10 dark:hover:bg-white/10 text-gray-600 dark:text-gray-300 transition cursor-pointer"
+              className="p-2 rounded-xl bg-black/5 hover:bg-black/10 dark:hover:bg-white/10 text-gray-600 dark:text-gray-300 transition cursor-pointer shrink-0"
             >
               <X size={18} />
             </button>
           </div>
 
-          <div className="p-6 space-y-4 overflow-y-auto font-serif text-xs">
+          <div className="saheb-modal-body space-y-4 font-serif text-xs">
             {/* Railway & Airport */}
             <div className="p-4 rounded-2xl bg-gray-50 dark:bg-zinc-800/60 border border-gray-100 dark:border-zinc-800 space-y-2">
               <h4 className="font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1.5 text-sm">

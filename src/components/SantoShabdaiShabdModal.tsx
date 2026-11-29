@@ -80,10 +80,11 @@ export const SantoShabdaiShabdModal: React.FC<SantoShabdaiShabdModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="saheb-modal-backdrop bg-black/75 backdrop-blur-md animate-in fade-in duration-200" onClick={onClose}>
       <div 
+        onClick={(e) => e.stopPropagation()}
         style={{ backgroundColor: theme.cardBg, color: theme.textPrimary, borderColor: theme.cardBorder }}
-        className="w-full max-w-4xl max-h-[92vh] flex flex-col rounded-3xl border shadow-2xl overflow-hidden"
+        className="saheb-modal-dialog border shadow-2xl"
       >
         {/* Sacred Header (First Bar - Compact & Sleek) */}
         <div 
@@ -187,7 +188,7 @@ export const SantoShabdaiShabdModal: React.FC<SantoShabdaiShabdModalProps> = ({
         </div>
 
         {/* Content Body */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-6 pb-16 sm:pb-20 space-y-6">
+        <div className="saheb-modal-body space-y-5">
           {activeTab === 'verses' && (
             <div className="space-y-5">
               {filteredVerses.map((verse, idx) => {

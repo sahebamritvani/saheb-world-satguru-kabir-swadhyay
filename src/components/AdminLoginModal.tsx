@@ -91,7 +91,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm animate-fade-in"
+      className="saheb-modal-backdrop z-[10000] bg-black/65 backdrop-blur-sm animate-fade-in"
       onClick={onClose}
     >
       <div
@@ -103,7 +103,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
           borderColor: theme.accentGold,
           color: theme.textPrimary,
         }}
-        className="w-full max-w-md rounded-3xl border-2 shadow-2xl overflow-hidden flex flex-col"
+        className="saheb-modal-dialog border-2 shadow-2xl"
       >
         <div
           style={{
@@ -111,7 +111,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
             color: theme.buttonPrimaryText,
             borderColor: theme.accentGold,
           }}
-          className="px-5 py-4 border-b flex items-center justify-between gap-3"
+          className="px-4 py-3 border-b flex items-center justify-between gap-3 shrink-0"
         >
           <div className="flex items-center gap-2.5 min-w-0">
             <ShieldCheck className="w-5 h-5 shrink-0" />
@@ -126,14 +126,14 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center hover:bg-black/15 transition cursor-pointer"
+            className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center hover:bg-black/15 transition cursor-pointer shrink-0"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-5 space-y-4">
+        <div className="saheb-modal-body space-y-4">
           {statusNotice && (
             <div
               className={`p-3 rounded-xl border text-xs font-bold text-center font-serif ${

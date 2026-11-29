@@ -192,34 +192,27 @@ export const AmbientSoundPlayer: React.FC<AmbientSoundPlayerProps> = ({
     const portalOverlay =
       isOpenMenu && typeof document !== 'undefined'
         ? createPortal(
-            <div className="fixed inset-0 z-[120]" role="dialog" aria-modal="true" aria-label={headerTitle}>
-              {/* Backdrop */}
+            isMobileViewport ? (
               <div
                 onClick={closeMenu}
-                className={`fixed inset-0 transition-opacity ${
-                  isMobileViewport ? 'bg-black/55 backdrop-blur-xs' : 'bg-black/15'
-                }`}
-              />
-
-              {isMobileViewport ? (
-                /* Mobile Thumb-Zone Bottom Sheet Drawer */
+                className="saheb-modal-backdrop z-[120] bg-black/55 backdrop-blur-xs animate-fadeIn"
+                role="dialog"
+                aria-modal="true"
+                aria-label={headerTitle}
+              >
                 <div
+                  onClick={(e) => e.stopPropagation()}
                   style={{
                     backgroundColor: theme.cardBg,
                     borderColor: theme.cardBorder,
                     color: theme.textPrimary,
                   }}
-                  className="fixed inset-x-0 bottom-0 z-[121] rounded-t-3xl border-t shadow-2xl flex flex-col max-h-[82vh] animate-fadeIn pb-[max(1rem,env(safe-area-inset-bottom))]"
+                  className="saheb-modal-dialog border shadow-2xl"
                 >
-                  {/* Sheet Drag Handle */}
-                  <div className="pt-2.5 pb-1 flex justify-center shrink-0">
-                    <span className="w-10 h-1.5 rounded-full bg-stone-300 dark:bg-stone-700" />
-                  </div>
-
-                  {/* Mobile Sheet Header */}
+                  {/* Sheet Header */}
                   <div
                     style={{ borderColor: theme.cardBorder }}
-                    className="px-4 pb-3 border-b flex items-center justify-between gap-2 shrink-0"
+                    className="px-4 py-3 border-b flex items-center justify-between gap-2 shrink-0"
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <div className="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
@@ -227,7 +220,7 @@ export const AmbientSoundPlayer: React.FC<AmbientSoundPlayerProps> = ({
                       </div>
                       <h3
                         style={{ color: theme.sacredMaroon }}
-                        className="text-sm font-black font-serif leading-snug"
+                        className="text-sm font-black font-serif leading-snug truncate"
                       >
                         {headerTitle}
                       </h3>
@@ -237,14 +230,14 @@ export const AmbientSoundPlayer: React.FC<AmbientSoundPlayerProps> = ({
                       type="button"
                       onClick={closeMenu}
                       aria-label={language === 'pb' ? 'ਧੁਨੀ ਮੀਨੂ ਬੰਦ ਕਰੋ' : language === 'en' ? 'Close sound menu' : 'बंद करें'}
-                      className="min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-stone-500 hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer shrink-0"
+                      className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-stone-500 hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer shrink-0"
                     >
                       <X className="w-5 h-5" />
                     </button>
                   </div>
 
-                  {/* Mobile Interactive Tap List Rows (All 6 sounds, zero clipping) */}
-                  <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2">
+                  {/* Interactive Tap List Rows (All 6 sounds, zero clipping) */}
+                  <div className="saheb-modal-body space-y-2">
                     {AMBIENT_SOUND_OPTIONS.map((opt) => {
                       const isSelected =
                         opt.id === 'none' ? !isPlaying : currentSound === opt.id && isPlaying;
@@ -258,7 +251,7 @@ export const AmbientSoundPlayer: React.FC<AmbientSoundPlayerProps> = ({
                             borderColor: isSelected ? theme.accentGold : theme.cardBorder,
                             color: isSelected ? theme.sacredMaroon : theme.textPrimary,
                           }}
-                          className="w-full min-h-[60px] p-3 rounded-2xl border text-left flex items-center justify-between gap-3 transition active:scale-[0.985] cursor-pointer"
+                          className="w-full min-h-[56px] p-3 rounded-2xl border text-left flex items-center justify-between gap-3 transition active:scale-[0.985] cursor-pointer"
                         >
                           <div className="flex items-center gap-3 min-w-0 flex-1">
                             <div
@@ -294,26 +287,30 @@ export const AmbientSoundPlayer: React.FC<AmbientSoundPlayerProps> = ({
                     })}
                   </div>
 
-                  {/* Mobile Pinned Volume Controls */}
-                  {isPlaying && <div className="px-4 pt-1 shrink-0">{renderVolumeBar(true)}</div>}
+                  {/* Pinned Volume Controls */}
+                  {isPlaying && <div className="px-4 pb-3 shrink-0">{renderVolumeBar(true)}</div>}
                 </div>
-              ) : (
-                /* Desktop / Tablet Viewport-Safe Popover */
+              </div>
+            ) : (
+              <div className="fixed inset-0 z-[120]" role="dialog" aria-modal="true" aria-label={headerTitle}>
+                <div onClick={closeMenu} className="fixed inset-0 bg-black/15 transition-opacity" />
+                {/* Desktop / Tablet Viewport-Safe Popover */}
                 <div
                   style={{
                     backgroundColor: theme.cardBg,
                     borderColor: theme.cardBorder,
                     color: theme.textPrimary,
-                    top: popoverCoords.top !== undefined ? `${popoverCoords.top}px` : undefined,
-                    bottom: popoverCoords.bottom !== undefined ? `${popoverCoords.bottom}px` : undefined,
+                    top: popoverCoords.top !== undefined ? `${Math.max(48, popoverCoords.top)}px` : undefined,
+                    bottom: popoverCoords.bottom !== undefined ? `${Math.max(48, popoverCoords.bottom)}px` : undefined,
                     left: `${popoverCoords.left}px`,
                     width: `${popoverCoords.width}px`,
+                    maxHeight: 'calc(100dvh - 104px)',
                   }}
-                  className="fixed z-[121] rounded-2xl border shadow-2xl p-3 space-y-2.5 animate-fadeIn backdrop-blur-xl"
+                  className="fixed z-[121] rounded-2xl border shadow-2xl p-3 flex flex-col gap-2.5 overflow-hidden animate-fadeIn backdrop-blur-xl"
                 >
                   <div
                     style={{ borderColor: theme.cardBorder }}
-                    className="flex items-center justify-between gap-2 pb-2 border-b"
+                    className="flex items-center justify-between gap-2 pb-2 border-b shrink-0"
                   >
                     <span className="text-xs font-black font-serif leading-snug" style={{ color: theme.sacredMaroon }}>
                       {headerTitle}
@@ -328,7 +325,7 @@ export const AmbientSoundPlayer: React.FC<AmbientSoundPlayerProps> = ({
                     </button>
                   </div>
 
-                  <div className="space-y-1.5 max-h-[60vh] overflow-y-auto pr-0.5">
+                  <div className="space-y-1.5 flex-1 overflow-y-auto pr-0.5">
                     {AMBIENT_SOUND_OPTIONS.map((opt) => {
                       const isSelected =
                         opt.id === 'none' ? !isPlaying : currentSound === opt.id && isPlaying;
@@ -374,10 +371,10 @@ export const AmbientSoundPlayer: React.FC<AmbientSoundPlayerProps> = ({
                     })}
                   </div>
 
-                  {isPlaying && renderVolumeBar(true)}
+                  {isPlaying && <div className="shrink-0">{renderVolumeBar(true)}</div>}
                 </div>
-              )}
-            </div>,
+              </div>
+            ),
             document.body
           )
         : null;

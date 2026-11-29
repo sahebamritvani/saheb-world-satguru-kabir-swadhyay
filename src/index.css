@@ -247,6 +247,33 @@
   .pb-safe {
     padding-bottom: max(1rem, env(safe-area-inset-bottom));
   }
+
+  /* Unified Global Modal & Popup Viewport System (Clear of 36px sticky top/bottom bars) */
+  .saheb-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 14px;
+  }
+
+  .saheb-modal-dialog {
+    width: 100%;
+    max-width: 480px;
+    max-height: calc(100dvh - 104px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 16px;
+  }
+
+  .saheb-modal-body {
+    overflow-y: auto;
+    flex: 1;
+    padding: 16px;
+  }
 }
 
 /* Dark mode optical refinement: prevent harsh halation on glowing cream/white glyphs */

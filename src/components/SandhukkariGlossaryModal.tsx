@@ -60,18 +60,19 @@ export const SandhukkariGlossaryModal: React.FC<SandhukkariGlossaryModalProps> =
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+      <div className="saheb-modal-backdrop z-[200] bg-black/60 backdrop-blur-sm" onClick={onClose}>
         <motion.div
           initial={{ opacity: 0, scale: 0.9, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.9, y: 20 }}
           transition={{ type: 'spring', damping: 25, stiffness: 350 }}
+          onClick={(e) => e.stopPropagation()}
           style={{
             backgroundColor: theme.cardBg,
             borderColor: theme.accentGold,
             color: theme.textPrimary,
           }}
-          className="relative w-full max-w-lg rounded-3xl border-2 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+          className="saheb-modal-dialog relative border-2 shadow-2xl"
         >
           {/* Header Banner */}
           <div
@@ -79,7 +80,7 @@ export const SandhukkariGlossaryModal: React.FC<SandhukkariGlossaryModalProps> =
               backgroundColor: theme.stepActiveBg,
               borderColor: theme.accentGold,
             }}
-            className="p-5 border-b flex items-start justify-between gap-4 relative"
+            className="px-4 py-3.5 sm:px-5 sm:py-4 border-b flex items-start justify-between gap-3 relative shrink-0"
           >
             <div className="space-y-1">
               <div className="flex items-center gap-2">
@@ -130,7 +131,7 @@ export const SandhukkariGlossaryModal: React.FC<SandhukkariGlossaryModalProps> =
           </div>
 
           {/* Modal Content */}
-          <div className="p-5 sm:p-6 overflow-y-auto space-y-4 text-sm">
+          <div className="saheb-modal-body space-y-4 text-sm">
             {/* Esoteric Meaning (सर्वोच्च गूढ़ आध्यात्मिक रहस्य) */}
             <div 
               style={{ 

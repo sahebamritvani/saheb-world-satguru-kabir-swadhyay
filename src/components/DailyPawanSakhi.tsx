@@ -2428,25 +2428,30 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
 
       {/* SAKHI CATEGORIES EXPLORATION MODAL */}
       {showCategorySelector && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
+        <div
+          className="saheb-modal-backdrop bg-black/60 backdrop-blur-xs animate-fadeIn"
+          onClick={() => setShowCategorySelector(false)}
+        >
           <div
+            onClick={(e) => e.stopPropagation()}
             style={{
               backgroundColor: theme.cardBg,
               borderColor: theme.cardBorder,
               color: theme.textPrimary,
             }}
-            className="w-full max-w-xl rounded-2xl border shadow-2xl p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+            className="saheb-modal-dialog border shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: theme.cardBorder }}>
-              <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400">
+            {/* Pinned Header */}
+            <div className="px-4 py-3 flex items-center justify-between border-b shrink-0" style={{ borderColor: theme.cardBorder }}>
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="p-2 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400 shrink-0">
                   <Layers className="w-5 h-5" />
                 </div>
-                <div>
-                  <h3 className="text-lg font-bold font-serif" style={{ color: theme.sacredMaroon }}>
+                <div className="min-w-0">
+                  <h3 className="text-base sm:text-lg font-bold font-serif truncate" style={{ color: theme.sacredMaroon }}>
                     {language === 'hi' ? 'पावन साखी श्रेणियाँ (अंग संग्रह)' : language === 'pb' ? 'ਪਾਵਨ ਸਾਖੀ ਸ਼੍ਰੇਣੀਆਂ (ਅੰਗ ਸੰਗ੍ਰਹਿ)' : 'Sakhi Sacred Categories (Angs)'}
                   </h3>
-                  <p className="text-xs" style={{ color: theme.textSecondary }}>
+                  <p className="text-xs truncate" style={{ color: theme.textSecondary }}>
                     {language === 'hi' ? 'आध्यात्मिक विषय के अनुसार साखियों का चयन करें' : language === 'pb' ? 'ਵਿਸ਼ੇ ਅਨੁਸਾਰ ਸਾਖੀਆਂ ਦੀ ਚੋਣ ਕਰੋ' : 'Select spiritual verses by sacred theme'}
                   </p>
                 </div>
@@ -2454,14 +2459,14 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
               <button
                 type="button"
                 onClick={() => setShowCategorySelector(false)}
-                className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition cursor-pointer"
+                className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Category Pills Selector */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-2 scrollbar-none text-xs">
+            {/* Pinned Category Pills Selector */}
+            <div className="px-4 py-2.5 border-b flex items-center gap-1.5 overflow-x-auto scrollbar-none text-xs shrink-0" style={{ borderColor: theme.cardBorder }}>
               <button
                 type="button"
                 onClick={() => setSelectedCategoryFilter('all')}
@@ -2492,14 +2497,14 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
               ))}
             </div>
 
-            {/* Sakhis in this category */}
-            <div className="space-y-2 max-h-72 overflow-y-auto divide-y" style={{ borderColor: theme.borderOrnament }}>
+            {/* Scrollable Sakhis in this category */}
+            <div className="saheb-modal-body space-y-2 divide-y" style={{ borderColor: theme.borderOrnament }}>
               {categorySakhis.map((item) => (
                 <div
                   key={item.id}
                   className="pt-2 first:pt-0 pb-2 flex items-start justify-between gap-3 hover:bg-black/5 dark:hover:bg-white/5 p-2 rounded-xl transition"
                 >
-                  <div className="space-y-1">
+                  <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span 
                         style={{ backgroundColor: theme.accentGoldLight, color: theme.sacredMaroon }}
@@ -2507,7 +2512,7 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
                       >
                         #{item.number}
                       </span>
-                      <span className="text-[0.6875rem] font-semibold" style={{ color: theme.textSecondary }}>
+                      <span className="text-[0.6875rem] font-semibold truncate" style={{ color: theme.textSecondary }}>
                         {item.categoryTitle[language]}
                       </span>
                     </div>
@@ -2532,32 +2537,47 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
                 </div>
               ))}
             </div>
+
+            {/* Pinned Close Footer */}
+            <div className="px-4 py-3 border-t flex justify-end shrink-0" style={{ borderColor: theme.cardBorder }}>
+              <button
+                type="button"
+                onClick={() => setShowCategorySelector(false)}
+                className="px-4 py-1.5 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-bold cursor-pointer"
+              >
+                {language === 'hi' ? 'बंद करें' : language === 'pb' ? 'ਬੰਦ ਕਰੋ' : 'Close'}
+              </button>
+            </div>
           </div>
         </div>
       )}
 
       {/* TEXT SHARING EXPORT MODAL */}
       {showTextExportModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
+        <div
+          className="saheb-modal-backdrop bg-black/60 backdrop-blur-xs animate-fadeIn"
+          onClick={() => setShowTextExportModal(false)}
+        >
           <div
+            onClick={(e) => e.stopPropagation()}
             style={{
               backgroundColor: theme.cardBg,
               borderColor: theme.cardBorder,
               color: theme.textPrimary,
             }}
-            className="w-full max-w-lg rounded-2xl border shadow-2xl p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+            className="saheb-modal-dialog border shadow-2xl"
           >
-            {/* Modal Header */}
-            <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: theme.cardBorder }}>
-              <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400">
+            {/* Pinned Modal Header */}
+            <div className="px-4 py-3 flex items-center justify-between border-b shrink-0" style={{ borderColor: theme.cardBorder }}>
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="p-2 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400 shrink-0">
                   <FileText className="w-5 h-5" />
                 </div>
-                <div>
-                  <h3 className="text-lg font-bold font-serif" style={{ color: theme.sacredMaroon }}>
+                <div className="min-w-0">
+                  <h3 className="text-base sm:text-lg font-bold font-serif truncate" style={{ color: theme.sacredMaroon }}>
                     {language === 'hi' ? 'साखी पाठ निर्यात व शेयर' : language === 'pb' ? 'ਸਾਖੀ ਪਾਠ ਨਿਰਯਾਤ ਅਤੇ ਸ਼ੇਅਰ' : 'Export & Share Sacred Text'}
                   </h3>
-                  <p className="text-xs" style={{ color: theme.textSecondary }}>
+                  <p className="text-xs truncate" style={{ color: theme.textSecondary }}>
                     {language === 'hi'
                       ? `साखी #${sakhi.number} - ${sakhi.categoryTitle.hi}`
                       : language === 'pb'
@@ -2569,48 +2589,51 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
               <button
                 type="button"
                 onClick={() => setShowTextExportModal(false)}
-                className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition cursor-pointer"
+                className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Options Toggle */}
-            <div className="flex items-center justify-between text-xs px-1">
-              <label className="flex items-center gap-2 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={includeMeanings}
-                  onChange={(e) => setIncludeMeanings(e.target.checked)}
-                  className="rounded accent-amber-600 cursor-pointer"
-                />
-                <span className="font-semibold" style={{ color: theme.textSecondary }}>
-                  {language === 'hi' ? 'विस्तृत शब्दार्थ शामिल करें' : language === 'pb' ? 'ਸ਼ਬਦਾਰਥ ਸ਼ਾਮਲ ਕਰੋ' : 'Include Word Meanings'}
-                </span>
-              </label>
+            {/* Scrollable Body */}
+            <div className="saheb-modal-body space-y-4">
+              {/* Options Toggle */}
+              <div className="flex items-center justify-between text-xs px-1">
+                <label className="flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={includeMeanings}
+                    onChange={(e) => setIncludeMeanings(e.target.checked)}
+                    className="rounded accent-amber-600 cursor-pointer"
+                  />
+                  <span className="font-semibold" style={{ color: theme.textSecondary }}>
+                    {language === 'hi' ? 'विस्तृत शब्दार्थ शामिल करें' : language === 'pb' ? 'ਸ਼ਬਦਾਰਥ ਸ਼ਾਮਲ ਕਰੋ' : 'Include Word Meanings'}
+                  </span>
+                </label>
 
-              {exportCopied && (
-                <span className="text-green-600 font-bold flex items-center gap-1 animate-fadeIn">
-                  <Check className="w-3.5 h-3.5" />
-                  <span>{language === 'hi' ? 'कॉपी हो गया!' : language === 'pb' ? 'ਕਾਪੀ ਹੋ ਗਿਆ!' : 'Copied!'}</span>
-                </span>
-              )}
+                {exportCopied && (
+                  <span className="text-green-600 font-bold flex items-center gap-1 animate-fadeIn">
+                    <Check className="w-3.5 h-3.5" />
+                    <span>{language === 'hi' ? 'कॉपी हो गया!' : language === 'pb' ? 'ਕਾਪੀ ਹੋ ਗਿਆ!' : 'Copied!'}</span>
+                  </span>
+                )}
+              </div>
+
+              {/* Live Text Preview Box */}
+              <textarea
+                readOnly
+                value={generateExportText()}
+                style={{
+                  backgroundColor: theme.bgSecondary,
+                  borderColor: theme.cardBorder,
+                  color: theme.textPrimary,
+                }}
+                className="w-full h-44 p-3 rounded-xl border font-mono text-xs focus:outline-none resize-none select-all"
+              />
             </div>
 
-            {/* Live Text Preview Box */}
-            <textarea
-              readOnly
-              value={generateExportText()}
-              style={{
-                backgroundColor: theme.bgSecondary,
-                borderColor: theme.cardBorder,
-                color: theme.textPrimary,
-              }}
-              className="w-full h-44 p-3 rounded-xl border font-mono text-xs focus:outline-none resize-none select-all"
-            />
-
-            {/* Action Buttons */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
+            {/* Pinned Action Buttons Footer */}
+            <div className="px-4 py-3 border-t grid grid-cols-1 sm:grid-cols-3 gap-2 shrink-0" style={{ borderColor: theme.cardBorder }}>
               <button
                 type="button"
                 onClick={handleCopyTextExport}
@@ -2618,7 +2641,7 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
                   backgroundColor: theme.buttonPrimaryBg,
                   color: theme.buttonPrimaryText,
                 }}
-                className="p-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm hover:opacity-95 transition cursor-pointer active:scale-95"
+                className="p-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm hover:opacity-95 transition cursor-pointer active:scale-95"
               >
                 {exportCopied ? <Check className="w-4 h-4 text-green-300" /> : <Copy className="w-4 h-4" />}
                 <span>
@@ -2644,7 +2667,7 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
                   borderColor: theme.accentGold,
                   color: theme.sacredMaroon,
                 }}
-                className="p-3 rounded-xl border font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm hover:opacity-95 transition cursor-pointer active:scale-95"
+                className="p-2.5 rounded-xl border font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm hover:opacity-95 transition cursor-pointer active:scale-95"
               >
                 <Share2 className="w-4 h-4" />
                 <span>{language === 'hi' ? 'शेयर करें' : language === 'pb' ? 'ਸਾਂਝਾ ਕਰੋ' : 'Share'}</span>
@@ -2658,7 +2681,7 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
                   borderColor: theme.borderOrnament,
                   color: theme.textPrimary,
                 }}
-                className="p-3 rounded-xl border font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm hover:opacity-95 transition cursor-pointer active:scale-95"
+                className="p-2.5 rounded-xl border font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm hover:opacity-95 transition cursor-pointer active:scale-95"
               >
                 <Download className="w-4 h-4 text-amber-600" />
                 <span>{language === 'hi' ? 'फ़ाइल डाउनलोड (.txt)' : language === 'pb' ? 'ਫ਼ਾਈਲ ਡਾਊਨਲੋਡ (.txt)' : 'Download .txt'}</span>

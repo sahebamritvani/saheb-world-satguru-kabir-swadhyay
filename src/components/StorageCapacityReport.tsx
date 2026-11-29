@@ -260,43 +260,45 @@ export const StorageCapacityReport: React.FC<StorageCapacityReportProps> = ({
 
       {/* Confirmation Double Modal */}
       {showConfirmModal && (
-        <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs animate-fadeIn">
+        <div className="saheb-modal-backdrop z-[150] bg-black/75 backdrop-blur-xs animate-fadeIn">
           <div 
             style={{ backgroundColor: theme.cardBg, borderColor: theme.accentGold }}
-            className="relative w-full max-w-sm rounded-2xl border-2 p-5 space-y-4 shadow-2xl animate-scaleUp text-center"
+            className="saheb-modal-dialog relative border-2 shadow-2xl animate-scaleUp text-center"
           >
-            <div className="w-12 h-10 rounded-xl bg-red-500/10 text-red-600 border border-red-500/20 flex items-center justify-center mx-auto mb-1">
-              <ShieldAlert className="w-6 h-6 animate-pulse" />
+            <div className="saheb-modal-body space-y-4">
+              <div className="w-12 h-10 rounded-xl bg-red-500/10 text-red-600 border border-red-500/20 flex items-center justify-center mx-auto">
+                <ShieldAlert className="w-6 h-6 animate-pulse" />
+              </div>
+
+              <div className="space-y-1.5">
+                <h4 className="font-serif font-black text-sm uppercase text-red-600">
+                  {isHi ? '⚠️ अंतिम चेतावनी' : isPb ? '⚠️ ਅੰਤਿਮ ਚੇਤਾਵਨੀ' : '⚠️ Master Reset Confirmation'}
+                </h4>
+                <p style={{ color: theme.textPrimary }} className="text-xs font-serif leading-relaxed">
+                  {resetCategory === 'diary' ? (
+                    isHi
+                      ? 'क्या आप सचमुच अपने सभी साधना जर्नल डायरी के पावन विचारों को हटाना चाहते हैं? यह प्रक्रिया अपरिवर्तनीय है!'
+                      : isPb
+                      ? 'ਕੀ ਤੁਸੀਂ ਸੱਚਮੁੱਚ ਆਪਣੀ ਸਾਧਨਾ ਡਾਇਰੀ ਦੇ ਸਾਰੇ ਨੋਟ ਹਟਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ? ਇਹ ਵਾਪਸ ਨਹੀਂ ਲਏ ਜਾ ਸਕਦੇ।'
+                      : 'Do you really want to permanently delete all your spiritual diary and reflection notes? This cannot be undone.'
+                  ) : resetCategory === 'progress' ? (
+                    isHi
+                      ? 'क्या आप अपने सभी सोपानों की प्रगति और स्वाध्याय पठन इतिहास को रीसेट करना चाहते हैं?'
+                      : isPb
+                      ? 'ਕੀ ਤੁਸੀਂ ਆਪਣੇ ਸਾਰੇ ਪੜਾਵਾਂ ਦੀ ਪ੍ਰਗਤੀ ਅਤੇ ਸਵਾਧਿਆਏ ਇਤਿਹਾਸ ਨੂੰ ਰੀਸੈੱਟ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ?'
+                      : 'Do you really want to reset all step unlocks and study history back to default step 1?'
+                  ) : (
+                    isHi
+                      ? 'क्या आप सचमुच पूरे साहेबवर्ल्ड ऐप के डेटा और स्थानीय फ़ाइलों को मिटाना चाहते हैं? आपकी प्रगति और डायरी दोनों स्थायी रूप से डिलीट हो जाएंगे।'
+                      : isPb
+                      ? 'ਕੀ ਤੁਸੀਂ ਸੱਚਮੁੱਚ ਸਾਹੇਬਵਰਲਡ ਐਪ ਦਾ ਸਾਰਾ ਸਥਾਨਕ ਡੇਟਾ ਮਿਟਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ? ਤੁਹਾਡੀ ਪ੍ਰਗਤੀ ਤੇ ਡਾਇਰੀ ਦੋਵੇਂ ਹਮੇਸ਼ਾ ਲਈ ਮਿਟ ਜਾਣਗੀਆਂ।'
+                      : 'This will perform a full factory reset of SahebWorld, clearing all progress, custom themes, goals, and spiritual diary logs. Are you absolutely certain?'
+                  )}
+                </p>
+              </div>
             </div>
 
-            <div className="space-y-1.5">
-              <h4 className="font-serif font-black text-sm uppercase text-red-600">
-                {isHi ? '⚠️ अंतिम चेतावनी' : isPb ? '⚠️ ਅੰਤਿਮ ਚੇਤਾਵਨੀ' : '⚠️ Master Reset Confirmation'}
-              </h4>
-              <p style={{ color: theme.textPrimary }} className="text-xs font-serif leading-relaxed">
-                {resetCategory === 'diary' ? (
-                  isHi
-                    ? 'क्या आप सचमुच अपने सभी साधना जर्नल डायरी के पावन विचारों को हटाना चाहते हैं? यह प्रक्रिया अपरिवर्तनीय है!'
-                    : isPb
-                    ? 'ਕੀ ਤੁਸੀਂ ਸੱਚਮੁੱਚ ਆਪਣੀ ਸਾਧਨਾ ਡਾਇਰੀ ਦੇ ਸਾਰੇ ਨੋਟ ਹਟਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ? ਇਹ ਵਾਪਸ ਨਹੀਂ ਲਏ ਜਾ ਸਕਦੇ।'
-                    : 'Do you really want to permanently delete all your spiritual diary and reflection notes? This cannot be undone.'
-                ) : resetCategory === 'progress' ? (
-                  isHi
-                    ? 'क्या आप अपने सभी सोपानों की प्रगति और स्वाध्याय पठन इतिहास को रीसेट करना चाहते हैं?'
-                    : isPb
-                    ? 'ਕੀ ਤੁਸੀਂ ਆਪਣੇ ਸਾਰੇ ਪੜਾਵਾਂ ਦੀ ਪ੍ਰਗਤੀ ਅਤੇ ਸਵਾਧਿਆਏ ਇਤਿਹਾਸ ਨੂੰ ਰੀਸੈੱਟ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ?'
-                    : 'Do you really want to reset all step unlocks and study history back to default step 1?'
-                ) : (
-                  isHi
-                    ? 'क्या आप सचमुच पूरे साहेबवर्ल्ड ऐप के डेटा और स्थानीय फ़ाइलों को मिटाना चाहते हैं? आपकी प्रगति और डायरी दोनों स्थायी रूप से डिलीट हो जाएंगे।'
-                    : isPb
-                    ? 'ਕੀ ਤੁਸੀਂ ਸੱਚਮੁੱਚ ਸਾਹੇਬਵਰਲਡ ਐਪ ਦਾ ਸਾਰਾ ਸਥਾਨਕ ਡੇਟਾ ਮਿਟਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ? ਤੁਹਾਡੀ ਪ੍ਰਗਤੀ ਤੇ ਡਾਇਰੀ ਦੋਵੇਂ ਹਮੇਸ਼ਾ ਲਈ ਮਿਟ ਜਾਣਗੀਆਂ।'
-                    : 'This will perform a full factory reset of SahebWorld, clearing all progress, custom themes, goals, and spiritual diary logs. Are you absolutely certain?'
-                )}
-              </p>
-            </div>
-
-            <div className="flex gap-2 pt-2">
+            <div style={{ borderColor: theme.cardBorder }} className="px-4 py-3 border-t flex gap-2 shrink-0">
               <button
                 onClick={() => {
                   sacredHaptics.lightTap();

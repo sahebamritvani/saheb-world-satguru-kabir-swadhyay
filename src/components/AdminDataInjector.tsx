@@ -15,6 +15,7 @@ import {
   PenLine,
   Save,
   RotateCcw,
+  Sparkles,
 } from 'lucide-react';
 import { Language } from '../types';
 import { useAppTheme } from '../theme/ThemeContext';
@@ -24,17 +25,24 @@ import {
   ADMIN_SLOTS_UPDATED_EVENT,
   AdminGranthSlotId,
   AdminSlotCategoryId,
+  NitnemSectionScopeId,
+  NITNEM_SCOPE_META,
   SlotStatusInfo,
   getAllSlotStatuses,
+  getCategoryMetaForScope,
+  getNitnemCompositeKey,
   getSampleJsonForSlot,
+  getScopeFromCategoryId,
   getSlotRawJson,
+  inferNitnemScopeForEntry,
   injectSlotJson,
   purgeAllInjectedSlots,
   purgeSingleInjectedSlot,
   validateAdminSlotJson,
 } from '../services/adminSlotInjectorStore';
+import { sanitizeSacredText } from '../utils/textSanitizer';
 import { isAdminAuthenticated } from '../services/adminAuth';
-import { MAJOR_GRANTH_CATEGORIES, loadAllNitnemSections } from '../data/nitnemData';
+import { loadAllNitnemSections } from '../data/nitnemData';
 import { loadMasterGranth } from '../data/granths/masterGranthIndex';
 
 interface AdminDataInjectorProps {
@@ -49,6 +57,8 @@ type CmsMode = 'easy' | 'raw';
 
 interface EasyHindiItem {
   id?: string;
+  sectionId?: string;
+  compositeKey?: string;
   title: string;
   lines: string[];
   bhavarth?: string;
@@ -63,6 +73,25 @@ const BUILTIN_GRANTH_SLUGS = new Set([
   'granthavali',
   'sakhi-sangrah',
 ]);
+
+function getNitnemItemScope(item: EasyHindiItem): NitnemSectionScopeId {
+  return inferNitnemScopeForEntry({
+    id: item.id,
+    sectionId: item.sectionId,
+    compositeKey: item.compositeKey,
+    title: item.title,
+    majorCategoryId:
+      item.extra && typeof item.extra.majorCategoryId === 'string'
+        ? item.extra.majorCategoryId
+        : undefined,
+  });
+}
+
+function getNitnemParentInfo(item: EasyHindiItem): { scope: NitnemSectionScopeId; id: string; hi: string } {
+  const scope = getNitnemItemScope(item);
+  const meta = getCategoryMetaForScope(scope);
+  return { scope, id: meta.categoryId, hi: meta.title.hi };
+}
 
 function extractTitleString(rawTitle: unknown, fallbackIndex: number): string {
   if (typeof rawTitle === 'string') {
@@ -176,6 +205,9 @@ function parseJsonToEasyItems(raw: string): EasyHindiItem[] {
           if (
             ![
               'id',
+              'sectionId',
+              'sectionScope',
+              'compositeKey',
               'title',
               'lines',
               'content',
@@ -197,6 +229,11 @@ function parseJsonToEasyItems(raw: string): EasyHindiItem[] {
         }
         return {
           id: typeof item.id === 'string' && item.id.trim() ? item.id.trim() : undefined,
+          sectionId: typeof item.sectionId === 'string' && item.sectionId.trim() ? item.sectionId.trim() : undefined,
+          compositeKey:
+            typeof item.compositeKey === 'string' && item.compositeKey.trim()
+              ? item.compositeKey.trim()
+              : undefined,
           title,
           lines,
           bhavarth: bhavarth.trim() || undefined,
@@ -209,14 +246,25 @@ function parseJsonToEasyItems(raw: string): EasyHindiItem[] {
   }
 }
 
-function compileEasyItemsToJson(items: EasyHindiItem[]): string {
+function compileEasyItemsToJson(items: EasyHindiItem[], slotId?: AdminGranthSlotId): string {
   const normalized = items.map((it) => {
-    const cleanLines = it.lines.map((l) => l.trim()).filter(Boolean);
+    const cleanTitle = sanitizeSacredText(it.title).trim();
+    const cleanLines = it.lines
+      .map((l) => sanitizeSacredText(l).trim())
+      .filter(Boolean);
+    const cleanBhavarth = it.bhavarth ? sanitizeSacredText(it.bhavarth).trim() : '';
+
+    const isNitnem = slotId === 'slot-1-nitnem';
+    const scope = isNitnem ? getNitnemItemScope({ ...it, title: cleanTitle }) : undefined;
+    const compositeKey = isNitnem && scope ? getNitnemCompositeKey(scope, cleanTitle) : it.compositeKey;
+
     return {
       ...(it.id ? { id: it.id } : {}),
-      title: it.title.trim(),
+      ...(scope ? { sectionId: scope } : it.sectionId ? { sectionId: it.sectionId } : {}),
+      ...(compositeKey ? { compositeKey } : {}),
+      title: cleanTitle,
       lines: cleanLines,
-      ...(it.bhavarth?.trim() ? { bhavarth: it.bhavarth.trim() } : {}),
+      ...(cleanBhavarth ? { bhavarth: cleanBhavarth } : {}),
       ...(it.englishTranslation?.trim() ? { englishTranslation: it.englishTranslation.trim() } : {}),
       ...(it.extra || {}),
     };
@@ -237,6 +285,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
   const [selectedCategory, setSelectedCategory] = useState<'all' | AdminSlotCategoryId>('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [nitnemSectionFilter, setNitnemSectionFilter] = useState<string>('all');
 
   // Default Mode = 'easy' (आसान हिंदी लेखन मोड)
   const [cmsMode, setCmsMode] = useState<CmsMode>('easy');
@@ -248,6 +297,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
   // Direct Easy Hindi Form State
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [editingId, setEditingId] = useState<string | undefined>(undefined);
+  const [nitnemFormSectionScope, setNitnemFormSectionScope] = useState<NitnemSectionScopeId>('prabhat');
   const [sectionTitleInput, setSectionTitleInput] = useState<string>('');
   const [sectionLinesInput, setSectionLinesInput] = useState<string>('');
   const [sectionBhavarthInput, setSectionBhavarthInput] = useState<string>('');
@@ -309,8 +359,11 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     setItemsList(parseJsonToEasyItems(existingRaw));
     setEditingIndex(null);
     setEditingId(undefined);
+    setNitnemFormSectionScope('prabhat');
     setSectionTitleInput('');
     setSectionLinesInput('');
+    setSectionBhavarthInput('');
+    setSectionEnglishInput('');
     setActionError(null);
     setShowPurgeConfirm(false);
     setShowBuiltinList(false);
@@ -323,6 +376,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
           if (!cancelled) {
             setBuiltinItems(
               nitnemSecs.map((sec) => {
+                const secScope = getScopeFromCategoryId(sec.majorCategoryId);
                 const combinedBhavarth = sec.verses.map((v) => v.bhavarth?.hi?.trim()).filter(Boolean).join('\n\n');
                 const combinedEnglish = sec.verses
                   .map((v) => {
@@ -336,6 +390,8 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                   .join('\n\n');
                 return {
                   id: sec.id,
+                  sectionId: secScope,
+                  compositeKey: getNitnemCompositeKey(secScope, sec.title.hi),
                   title: sec.title.hi,
                   lines: sec.verses.flatMap((v) => v.lines.hi),
                   ...(combinedBhavarth ? { bhavarth: combinedBhavarth } : {}),
@@ -426,6 +482,26 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     });
   }, [searchQuery, selectedCategory, statusFilter, slotStatuses]);
 
+  const displayedItemsList = useMemo(() => {
+    if (selectedSlotId !== 'slot-1-nitnem' || nitnemSectionFilter === 'all') {
+      return itemsList;
+    }
+    return itemsList.filter((item) => {
+      const parent = getNitnemParentInfo(item);
+      return parent.id === nitnemSectionFilter;
+    });
+  }, [itemsList, selectedSlotId, nitnemSectionFilter]);
+
+  const displayedBuiltinItems = useMemo(() => {
+    if (selectedSlotId !== 'slot-1-nitnem' || nitnemSectionFilter === 'all') {
+      return builtinItems;
+    }
+    return builtinItems.filter((item) => {
+      const parent = getNitnemParentInfo(item);
+      return parent.id === nitnemSectionFilter;
+    });
+  }, [builtinItems, selectedSlotId, nitnemSectionFilter]);
+
   if (!isOpen || !isAdmin) return null;
 
   const showSuccessToast = (msg: string) => {
@@ -433,6 +509,13 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     window.setTimeout(() => {
       setToastMessage((prev) => (prev === msg ? null : prev));
     }, 4000);
+  };
+
+  const handleSanitizeFormText = () => {
+    setSectionTitleInput((prev) => sanitizeSacredText(prev));
+    setSectionLinesInput((prev) => sanitizeSacredText(prev));
+    setSectionBhavarthInput((prev) => sanitizeSacredText(prev));
+    showSuccessToast('✓ पावन वाणी शुद्ध की गई (Auto-Sanitized)!');
   };
 
   const persistEasyItems = async (nextItems: EasyHindiItem[], successMsg: string) => {
@@ -448,7 +531,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
         return true;
       }
 
-      const payload = compileEasyItemsToJson(nextItems);
+      const payload = compileEasyItemsToJson(nextItems, selectedSlotId);
       const valResult = validateAdminSlotJson(payload);
       if (!valResult.valid) {
         setActionError(valResult.errorHi || valResult.errorEn || 'अमान्य डेटा संरचना');
@@ -461,7 +544,8 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
         return false;
       }
 
-      setItemsList(nextItems);
+      const syncedItems = parseJsonToEasyItems(payload);
+      setItemsList(syncedItems);
       setJsonInput(payload);
       refreshStatuses();
       showSuccessToast(successMsg);
@@ -475,12 +559,12 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     if (e) e.preventDefault();
     setActionError(null);
 
-    const trimmedTitle = sectionTitleInput.trim();
-    const lines = sectionLinesInput
+    const trimmedTitle = sanitizeSacredText(sectionTitleInput).trim();
+    const lines = sanitizeSacredText(sectionLinesInput)
       .split('\n')
       .map((l) => l.trim())
       .filter((l) => l.length > 0);
-    const bhavarth = sectionBhavarthInput.trim();
+    const bhavarth = sanitizeSacredText(sectionBhavarthInput).trim();
     const englishTranslation = sectionEnglishInput.trim();
 
     if (!trimmedTitle) {
@@ -493,6 +577,11 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
       return;
     }
 
+    const isNitnemSlot = selectedSlotId === 'slot-1-nitnem';
+    const targetScope: NitnemSectionScopeId | undefined = isNitnemSlot ? nitnemFormSectionScope : undefined;
+    const targetCompositeKey =
+      isNitnemSlot && targetScope ? getNitnemCompositeKey(targetScope, trimmedTitle) : undefined;
+
     let nextItems: EasyHindiItem[];
     if (editingIndex !== null) {
       nextItems = itemsList.map((item, idx) =>
@@ -500,6 +589,8 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
           ? {
               ...item,
               id: editingId || item.id,
+              ...(targetScope ? { sectionId: targetScope } : {}),
+              ...(targetCompositeKey ? { compositeKey: targetCompositeKey } : {}),
               title: trimmedTitle,
               lines,
               bhavarth: bhavarth || undefined,
@@ -508,13 +599,23 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
           : item
       );
     } else {
-      const existingByIdIdx = editingId ? itemsList.findIndex((it) => it.id === editingId) : -1;
-      if (existingByIdIdx >= 0) {
+      const existingMatchIdx = itemsList.findIndex((it) => {
+        if (editingId && it.id === editingId) return true;
+        if (isNitnemSlot && targetCompositeKey) {
+          const itComposite = it.compositeKey || getNitnemCompositeKey(getNitnemItemScope(it), it.title);
+          return itComposite === targetCompositeKey;
+        }
+        return false;
+      });
+
+      if (existingMatchIdx >= 0) {
         nextItems = itemsList.map((item, idx) =>
-          idx === existingByIdIdx
+          idx === existingMatchIdx
             ? {
                 ...item,
-                id: editingId,
+                id: editingId || item.id,
+                ...(targetScope ? { sectionId: targetScope } : {}),
+                ...(targetCompositeKey ? { compositeKey: targetCompositeKey } : {}),
                 title: trimmedTitle,
                 lines,
                 bhavarth: bhavarth || undefined,
@@ -527,6 +628,8 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
           ...itemsList,
           {
             ...(editingId ? { id: editingId } : {}),
+            ...(targetScope ? { sectionId: targetScope } : {}),
+            ...(targetCompositeKey ? { compositeKey: targetCompositeKey } : {}),
             title: trimmedTitle,
             lines,
             ...(bhavarth ? { bhavarth } : {}),
@@ -539,8 +642,8 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     const ok = await persistEasyItems(
       nextItems,
       editingIndex !== null
-        ? `✓ "${trimmedTitle}" सफलतापूर्वक संपादित व सहेजा गया!`
-        : `✓ नया खंड "${trimmedTitle}" जोड़ा व सहेजा गया! (${nextItems.length} खंड लोडेड)`
+        ? `✓ "${trimmedTitle}" संपादित, शुद्ध व सहेजा गया!`
+        : `✓ "${trimmedTitle}" (${isNitnemSlot && targetCompositeKey ? targetCompositeKey : `${nextItems.length} खंड`}) सहेजा गया!`
     );
 
     if (ok) {
@@ -558,6 +661,9 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     if (!target) return;
     setEditingIndex(idx);
     setEditingId(target.id);
+    if (selectedSlotId === 'slot-1-nitnem') {
+      setNitnemFormSectionScope(getNitnemItemScope(target));
+    }
     setSectionTitleInput(target.title);
     setSectionLinesInput(target.lines.join('\n'));
     setSectionBhavarthInput(target.bhavarth || '');
@@ -568,15 +674,33 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
   };
 
   const handleEditBuiltinItem = (item: EasyHindiItem) => {
-    const existingIdx = itemsList.findIndex(
-      (it) => (item.id && it.id === item.id) || it.title.trim() === item.title.trim()
-    );
+    const isNitnemSlot = selectedSlotId === 'slot-1-nitnem';
+    const itemScope = isNitnemSlot ? getNitnemItemScope(item) : undefined;
+    const itemComposite =
+      isNitnemSlot && itemScope ? getNitnemCompositeKey(itemScope, item.title) : undefined;
+
+    const existingIdx = itemsList.findIndex((it) => {
+      if (item.id && it.id === item.id) return true;
+      if (isNitnemSlot && itemComposite) {
+        const itComposite = it.compositeKey || getNitnemCompositeKey(getNitnemItemScope(it), it.title);
+        return itComposite === itemComposite;
+      }
+      if (!isNitnemSlot) {
+        return it.title.trim() === item.title.trim();
+      }
+      return false;
+    });
+
     if (existingIdx >= 0) {
       handleEditLoadedItem(existingIdx);
       return;
     }
+
     setEditingIndex(null);
     setEditingId(item.id);
+    if (itemScope) {
+      setNitnemFormSectionScope(itemScope);
+    }
     setSectionTitleInput(item.title);
     setSectionLinesInput(item.lines.join('\n'));
     setSectionBhavarthInput(item.bhavarth || '');
@@ -608,6 +732,11 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
   const handleCancelEdit = () => {
     setEditingIndex(null);
     setEditingId(undefined);
+    if (selectedSlotId === 'slot-1-nitnem') {
+      setNitnemFormSectionScope(
+        nitnemSectionFilter !== 'all' ? getScopeFromCategoryId(nitnemSectionFilter) : 'prabhat'
+      );
+    }
     setSectionTitleInput('');
     setSectionLinesInput('');
     setSectionBhavarthInput('');
@@ -631,7 +760,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
       }
       await persistEasyItems(
         itemsList,
-        `✓ #${selectedSlotMeta.slotNumber} (${selectedSlotMeta.label}) ग्लोबल ऐप में सहेजा गया!`
+        `✓ #${selectedSlotMeta.slotNumber} (${selectedSlotMeta.label}) शुद्ध होकर ग्लोबल ऐप में सहेजा गया!`
       );
       return;
     }
@@ -644,12 +773,17 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
 
     setIsSaving(true);
     try {
-      const result = await injectSlotJson(selectedSlotId, jsonInput);
+      const parsedEasy = parseJsonToEasyItems(jsonInput);
+      const sanitizedPayload =
+        parsedEasy.length > 0 ? compileEasyItemsToJson(parsedEasy, selectedSlotId) : jsonInput;
+
+      const result = await injectSlotJson(selectedSlotId, sanitizedPayload);
       if (!result.ok) {
         setActionError(result.errorHi || result.errorEn || 'डेटा सेव करने में त्रुटि हुई');
         return;
       }
-      setItemsList(parseJsonToEasyItems(jsonInput));
+      setJsonInput(sanitizedPayload);
+      setItemsList(parseJsonToEasyItems(sanitizedPayload));
       refreshStatuses();
       showSuccessToast(`✓ #${selectedSlotMeta.slotNumber} (${selectedSlotMeta.label}) सफलतापूर्वक सहेजा गया!`);
     } finally {
@@ -704,7 +838,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[105] bg-black/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 animate-fade-in"
+      className="saheb-modal-backdrop z-[105] bg-black/70 backdrop-blur-sm animate-fade-in"
       role="dialog"
       aria-modal="true"
       onClick={onClose}
@@ -716,7 +850,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
           borderColor: theme.accentGold,
           color: theme.textPrimary,
         }}
-        className="w-full max-w-4xl max-h-[94dvh] rounded-2xl border-2 shadow-2xl overflow-hidden flex flex-col"
+        className="saheb-modal-dialog border-2 shadow-2xl"
       >
         {/* Top Header with Data Backup Download Button */}
         <div
@@ -746,7 +880,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
               >
                 <span>लोडेड स्लॉट्स: {loadedSlotsCount} / {totalSlots}</span>
                 <span>·</span>
-                <span className="text-emerald-700 dark:text-emerald-400 font-bold">ऑफ़लाइन IndexedDB सुरक्षित</span>
+                <span className="text-emerald-700 dark:text-emerald-400 font-bold">☁️ Firebase Live Sync + ऑफ़लाइन IndexedDB सुरक्षित</span>
               </p>
             </div>
           </div>
@@ -774,7 +908,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-3.5 sm:p-6 space-y-4 custom-scrollbar">
+        <div className="saheb-modal-body space-y-4 custom-scrollbar">
           {toastMessage && (
             <div className="p-3 rounded-xl border border-emerald-600/40 bg-emerald-600/12 text-emerald-900 dark:text-emerald-200 text-xs sm:text-sm font-bold font-serif flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -922,7 +1056,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                 id="admin-mode-json-btn"
                 onClick={() => {
                   if (cmsMode === 'easy' && itemsList.length > 0) {
-                    setJsonInput(compileEasyItemsToJson(itemsList));
+                    setJsonInput(compileEasyItemsToJson(itemsList, selectedSlotId));
                   }
                   setCmsMode('raw');
                 }}
@@ -992,30 +1126,35 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                   )}
                 </div>
 
-                {/* Quick 7-Section Chips for Nitnem Gutka Saheb */}
+                {/* Parent Section Selector for Nitnem Gutka Saheb (Composite Key Scoping) */}
                 {selectedSlotId === 'slot-1-nitnem' && (
-                  <div className="space-y-1.5">
-                    <p className="text-[11px] font-bold font-serif text-amber-900 dark:text-amber-200">
-                      नितनेम गुटका साहेब के ७ खंड (किसी पर भी क्लिक कर शीर्षक चुनें):
-                    </p>
+                  <div className="space-y-1.5 p-3 rounded-xl border border-amber-500/35 bg-amber-500/5">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <p className="text-[11px] font-bold font-serif text-amber-900 dark:text-amber-200">
+                        मूल खंड चुनें (Parent Section) * — समान नाम वाले पाठ कभी आपस में नहीं मिलेंगें:
+                      </p>
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-[#8B2500]/12 text-[#8B2500] dark:bg-amber-400/15 dark:text-amber-200 border border-amber-500/30">
+                        Key: {getNitnemCompositeKey(nitnemFormSectionScope, sectionTitleInput.trim() || 'अध्याय_शीर्षक')}
+                      </span>
+                    </div>
                     <div className="flex flex-wrap gap-1.5">
-                      {MAJOR_GRANTH_CATEGORIES.map((cat) => {
-                        const isSelectedChip = sectionTitleInput.trim() === cat.title.hi.trim();
+                      {NITNEM_SCOPE_META.map((meta) => {
+                        const isSelectedScope = nitnemFormSectionScope === meta.scope;
                         return (
                           <button
-                            key={cat.id}
+                            key={meta.scope}
                             type="button"
                             onClick={() => {
-                              setSectionTitleInput(cat.title.hi);
+                              setNitnemFormSectionScope(meta.scope);
                               titleInputRef.current?.focus();
                             }}
                             className={`px-2.5 py-1 rounded-lg text-[11px] font-bold font-serif border transition cursor-pointer ${
-                              isSelectedChip
-                                ? 'bg-[#8B2500] text-white border-[#8B2500]'
+                              isSelectedScope
+                                ? 'bg-[#8B2500] text-white border-[#8B2500] shadow-xs'
                                 : 'bg-white/80 dark:bg-zinc-900 border-amber-500/40 hover:bg-amber-500/15'
                             }`}
                           >
-                            {cat.title.hi}
+                            {meta.title.hi}
                           </button>
                         );
                       })}
@@ -1038,7 +1177,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                     onChange={(e) => setSectionTitleInput(e.target.value)}
                     placeholder={
                       selectedSlotId === 'slot-1-nitnem'
-                        ? 'उदा. १. प्रभात (प्रातः) पाठ'
+                        ? 'उदा. मंगलाचरण / आरंभ वंदना / आरती - १'
                         : 'उदा. गुरु को अंग / अध्याय १'
                     }
                     style={{
@@ -1051,12 +1190,24 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                 </div>
 
                 <div className="space-y-1">
-                  <label
-                    htmlFor="easy-section-lines"
-                    className="block text-xs font-bold font-serif text-amber-950 dark:text-amber-200"
-                  >
-                    मुख्य वाणी/पाठ * <span className="font-normal opacity-75">(हर नई लाइन अपने आप अलग पंक्ति बनेगी)</span>
-                  </label>
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <label
+                      htmlFor="easy-section-lines"
+                      className="block text-xs font-bold font-serif text-amber-950 dark:text-amber-200"
+                    >
+                      मुख्य वाणी/पाठ * <span className="font-normal opacity-75">(हर नई लाइन अपने आप अलग पंक्ति बनेगी)</span>
+                    </label>
+                    <button
+                      type="button"
+                      id="admin-sanitize-text-btn"
+                      onClick={handleSanitizeFormText}
+                      className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-600/45 text-amber-950 dark:text-amber-200 text-[11px] font-bold font-serif flex items-center gap-1 transition cursor-pointer shadow-2xs"
+                      title="सद्गुरु->सतगुरु, सतनाम->सत्यनाम, साहब->साहेब, विराम चिह्न व दोहराए शब्द स्वतः शुद्ध करें"
+                    >
+                      <Sparkles className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300 shrink-0" />
+                      <span>✨ वाणी शुद्ध करें</span>
+                    </button>
+                  </div>
                   <textarea
                     id="easy-section-lines"
                     rows={6}
@@ -1144,7 +1295,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                     style={{ color: theme.sacredMaroon }}
                     className="text-xs sm:text-sm font-black font-serif"
                   >
-                    इस स्लॉट में सहेजे गए पाठ ({itemsList.length})
+                    इस स्लॉट में सहेजे गए पाठ ({itemsList.length}) {nitnemSectionFilter !== 'all' ? `(फ़िल्टर्ड: ${displayedItemsList.length})` : ''}
                   </h4>
 
                   {builtinItems.length > 0 && (
@@ -1160,6 +1311,45 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                   )}
                 </div>
 
+                {/* Nitnem Section Filter Pills */}
+                {selectedSlotId === 'slot-1-nitnem' && (
+                  <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/5 space-y-1.5">
+                    <p className="text-xs font-bold font-serif text-amber-900 dark:text-amber-200">
+                      नितनेम खंड फ़िल्टर (Filter by Section):
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {[
+                        { id: 'all', label: 'सभी खण्ड (All)' },
+                        { id: 'prabhat-path', label: '१. प्रभात' },
+                        { id: 'sandhya-path', label: '२. मूल संध्या' },
+                        { id: 'gayatri', label: '३. गायत्री' },
+                        { id: 'poonam-mahatmya', label: '४. पूनो' },
+                        { id: 'chalisa', label: '५. चालीसा' },
+                        { id: 'barahmasi', label: '६. बारहमासी' },
+                        { id: 'teesa-yantra', label: '७. तीसा यंत्र' },
+                      ].map((tab) => (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => {
+                            setNitnemSectionFilter(tab.id);
+                            if (editingIndex === null && !editingId && tab.id !== 'all') {
+                              setNitnemFormSectionScope(getScopeFromCategoryId(tab.id));
+                            }
+                          }}
+                          className={`px-2.5 py-1 rounded-xl text-[11px] font-bold font-serif border transition cursor-pointer ${
+                            nitnemSectionFilter === tab.id
+                              ? 'bg-[#8B2500] text-white border-[#8B2500]'
+                              : 'bg-white/80 dark:bg-zinc-900 border-amber-500/40 text-amber-950 dark:text-amber-200 hover:bg-amber-500/15'
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {itemsList.length === 0 ? (
                   <div className="p-6 text-center rounded-2xl border border-dashed border-amber-500/35 space-y-2">
                     <BookOpen className="w-8 h-8 mx-auto text-amber-600 opacity-60" />
@@ -1167,21 +1357,47 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                       इस स्लॉट में अभी कोई नया/संपादित पाठ सहेजा नहीं गया है। ऊपर दिए गए बॉक्स में <b>"खंड/अध्याय का शीर्षक"</b> और <b>"मुख्य वाणी/पाठ"</b> लिखकर <b>"+ नया खंड जोड़ें"</b> दबाएं।
                     </p>
                   </div>
+                ) : displayedItemsList.length === 0 ? (
+                  <div className="p-6 text-center rounded-2xl border border-dashed border-amber-500/35 space-y-2">
+                    <BookOpen className="w-8 h-8 mx-auto text-amber-600 opacity-60" />
+                    <p className="text-xs font-serif opacity-80">
+                      इस चयनित खंड (Section Filter) में कोई पाठ नहीं मिला। सभी पाठ देखने के लिए ऊपर "सभी खण्ड (All)" चुनें।
+                    </p>
+                  </div>
                 ) : (
                   <div className="space-y-2.5">
-                    {itemsList.map((item, idx) => (
+                    {displayedItemsList.map((item, filteredIdx) => {
+                      const realIdx = itemsList.indexOf(item);
+                      const parentInfo = selectedSlotId === 'slot-1-nitnem' ? getNitnemParentInfo(item) : null;
+                      const compositeKeyLabel =
+                        selectedSlotId === 'slot-1-nitnem' && parentInfo
+                          ? item.compositeKey || getNitnemCompositeKey(parentInfo.scope, item.title)
+                          : null;
+                      return (
                       <div
-                        key={item.id || `${item.title}-${idx}`}
+                        key={compositeKeyLabel || item.id || `${item.title}-${realIdx}`}
                         style={{
-                          backgroundColor: editingIndex === idx ? (isDarkMode ? '#241B12' : '#FFFBEB') : theme.cardBg,
-                          borderColor: editingIndex === idx ? theme.accentGold : theme.cardBorder,
+                          backgroundColor: editingIndex === realIdx ? (isDarkMode ? '#241B12' : '#FFFBEB') : theme.cardBg,
+                          borderColor: editingIndex === realIdx ? theme.accentGold : theme.cardBorder,
                         }}
                         className="p-3.5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs transition"
                       >
                         <div className="space-y-1 min-w-0 flex-1">
+                          {parentInfo && (
+                            <div className="mb-1 flex flex-wrap items-center gap-1.5">
+                              <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold font-serif bg-amber-600/20 text-amber-900 dark:text-amber-200 border border-amber-600/30">
+                                {parentInfo.hi}
+                              </span>
+                              {compositeKeyLabel && (
+                                <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-mono bg-stone-500/10 text-stone-700 dark:text-stone-300 border border-stone-500/20">
+                                  {compositeKeyLabel}
+                                </span>
+                              )}
+                            </div>
+                          )}
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="px-2 py-0.5 rounded text-[11px] font-black bg-[#8B2500] text-white shrink-0">
-                              #{idx + 1}
+                              #{filteredIdx + 1}
                             </span>
                             <h5 className="font-serif font-bold text-xs sm:text-sm text-amber-950 dark:text-amber-100">
                               {item.title}
@@ -1200,7 +1416,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                         <div className="flex items-center gap-2 shrink-0">
                           <button
                             type="button"
-                            onClick={() => handleEditLoadedItem(idx)}
+                            onClick={() => handleEditLoadedItem(realIdx)}
                             className="min-h-[36px] px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-600/35 text-amber-950 dark:text-amber-200 text-xs font-bold font-serif flex items-center gap-1.5 transition cursor-pointer"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
@@ -1208,7 +1424,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleDeleteLoadedItem(idx)}
+                            onClick={() => handleDeleteLoadedItem(realIdx)}
                             disabled={isSaving}
                             className="min-h-[36px] px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-600/30 text-red-700 dark:text-red-300 text-xs font-bold font-serif flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
                           >
@@ -1217,24 +1433,32 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                           </button>
                         </div>
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
 
                 {/* Built-in Preloaded Chapters List (for fixing matras on pre-loaded texts) */}
-                {showBuiltinList && builtinItems.length > 0 && (
+                {showBuiltinList && displayedBuiltinItems.length > 0 && (
                   <div className="p-3.5 rounded-2xl border border-amber-500/30 bg-amber-500/5 space-y-2.5">
                     <p className="text-xs font-bold font-serif text-amber-900 dark:text-amber-200">
-                      ऐप में पहले से लोड मूल पाठ — किसी भी पाठ पर "✏️ संपादित करें" दबाकर उसकी मात्राएं सुधारें:
+                      ऐप में पहले से लोड मूल पाठ ({displayedBuiltinItems.length}) — किसी भी पाठ पर "✏️ संपादित करें" दबाकर उसकी मात्राएं सुधारें:
                     </p>
                     <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
-                      {builtinItems.map((bItem, bIdx) => (
+                      {displayedBuiltinItems.map((bItem, bIdx) => {
+                        const bParent = selectedSlotId === 'slot-1-nitnem' ? getNitnemParentInfo(bItem) : null;
+                        return (
                         <div
-                          key={bItem.id || bIdx}
+                          key={bItem.compositeKey || bItem.id || bIdx}
                           style={{ backgroundColor: theme.cardBg, borderColor: theme.cardBorder }}
                           className="p-2.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                         >
                           <div className="min-w-0 flex-1">
+                            {bParent && (
+                              <span className="inline-block mb-1 px-2 py-0.5 rounded text-[10px] font-bold font-serif bg-amber-600/15 text-amber-900 dark:text-amber-200">
+                                {bParent.hi}
+                              </span>
+                            )}
                             <p className="text-xs font-bold font-serif truncate">{bItem.title}</p>
                             <p className="text-[11px] font-serif opacity-75 truncate">
                               {bItem.lines.length > 0
@@ -1251,7 +1475,8 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                             <span>✏️ संपादित करें</span>
                           </button>
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 )}

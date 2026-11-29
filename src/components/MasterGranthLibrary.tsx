@@ -1783,6 +1783,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
       )}
 
       {/* Top Moveable / Sticky Quick-Action Bar */}
+      {selectedGranthSlug !== 'kabir-sagar' && (
       <div
         id="master-reader-controls"
         style={{
@@ -2418,24 +2419,21 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
           </div>
         )}
       </div>
+      )}
 
-      {/* Advanced Reading Suite Modal / Mobile Bottom Sheet (उन्नत पठन साधन) */}
+      {/* Advanced Reading Suite Modal (उन्नत पठन साधन) */}
       {showAdvancedSuiteModal && (
         <div
           onClick={() => setShowAdvancedSuiteModal(false)}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fadeIn"
+          className="saheb-modal-backdrop bg-black/60 backdrop-blur-sm animate-fadeIn"
         >
           <div
             onClick={(e) => e.stopPropagation()}
             style={{ backgroundColor: themeStyle.card, borderColor: themeStyle.border, color: themeStyle.text }}
-            className="rounded-t-3xl sm:rounded-3xl border-t-2 sm:border-2 shadow-2xl backdrop-blur-xl max-w-xl w-full max-h-[88dvh] sm:max-h-[90vh] overflow-y-auto overflow-x-hidden overscroll-contain p-3.5 sm:p-7 pb-safe space-y-6"
+            className="saheb-modal-dialog border-2 shadow-2xl backdrop-blur-xl"
           >
-            <div
-              onClick={() => setShowAdvancedSuiteModal(false)}
-              className="sm:hidden w-12 h-1.5 bg-amber-500/40 rounded-full mx-auto -mt-1 mb-1 cursor-pointer"
-              aria-hidden="true"
-            />
-            <div className="flex flex-wrap items-center justify-between border-b pb-3 gap-2" style={{ borderColor: themeStyle.border }}>
+            {/* Pinned Header */}
+            <div className="flex flex-wrap items-center justify-between border-b px-4 py-3 gap-2 shrink-0" style={{ borderColor: themeStyle.border }}>
               <div className="flex items-center gap-2 min-w-0">
                 <div className="w-9 h-9 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-600 shrink-0">
                   <Settings size={20} />
@@ -2452,55 +2450,59 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
               <button
                 type="button"
                 onClick={() => setShowAdvancedSuiteModal(false)}
-                className="min-h-[44px] sm:min-h-[38px] px-3.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shrink-0"
+                className="min-h-[38px] px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shrink-0"
               >
                 <ArrowLeft size={16} />
                 <span>{language === 'pb' ? 'ਵਾਪਸ ਜਾਓ' : language === 'en' ? 'Back' : 'वापस जाएं'}</span>
               </button>
             </div>
 
-            {/* Modal Tabs Navigation */}
-            <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-black/5 dark:bg-white/5 border" style={{ borderColor: themeStyle.border }}>
-              <button
-                type="button"
-                onClick={() => {
-                  sacredHaptics.lightTap();
-                  setSuiteActiveTab('controls');
-                }}
-                className={`flex-1 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
-                  suiteActiveTab === 'controls'
-                    ? 'bg-[#8B2500] text-white shadow-sm'
-                    : 'hover:bg-black/5 text-amber-900 dark:text-amber-200'
-                }`}
-              >
-                <Sliders size={16} />
-                <span>{language === 'pb' ? 'ਪਠਨ ਸਾਧਨ ਤੇ ਸੈਟਿੰਗਜ਼' : language === 'en' ? 'Controls & Settings' : 'पठन साधन व सेटिंग्स'}</span>
-              </button>
+            {/* Pinned Modal Tabs Navigation */}
+            <div className="px-4 pt-3 pb-2 border-b shrink-0" style={{ borderColor: themeStyle.border }}>
+              <div className="flex items-center gap-2 p-1 rounded-2xl bg-black/5 dark:bg-white/5 border" style={{ borderColor: themeStyle.border }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sacredHaptics.lightTap();
+                    setSuiteActiveTab('controls');
+                  }}
+                  className={`flex-1 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                    suiteActiveTab === 'controls'
+                      ? 'bg-[#8B2500] text-white shadow-sm'
+                      : 'hover:bg-black/5 text-amber-900 dark:text-amber-200'
+                  }`}
+                >
+                  <Sliders size={15} />
+                  <span>{language === 'pb' ? 'ਪਠਨ ਸਾਧਨ' : language === 'en' ? 'Controls' : 'पठन साधन'}</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  sacredHaptics.lightTap();
-                  setSuiteActiveTab('history');
-                }}
-                className={`flex-1 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition cursor-pointer relative ${
-                  suiteActiveTab === 'history'
-                    ? 'bg-[#8B2500] text-white shadow-sm'
-                    : 'hover:bg-black/5 text-amber-900 dark:text-amber-200'
-                }`}
-              >
-                <RotateCcw size={16} />
-                <span>{language === 'pb' ? 'ਪਠਨ ਇਤਿਹਾਸ' : language === 'en' ? 'Reading History' : 'पठन इतिहास (History)'}</span>
-                {readingHistory.length > 0 && (
-                  <span className={`px-1.5 py-0.5 text-[0.625rem] rounded-full font-bold ${
-                    suiteActiveTab === 'history' ? 'bg-white text-amber-900' : 'bg-[#8B2500] text-white'
-                  }`}>
-                    {readingHistory.length}
-                  </span>
-                )}
-              </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sacredHaptics.lightTap();
+                    setSuiteActiveTab('history');
+                  }}
+                  className={`flex-1 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer relative ${
+                    suiteActiveTab === 'history'
+                      ? 'bg-[#8B2500] text-white shadow-sm'
+                      : 'hover:bg-black/5 text-amber-900 dark:text-amber-200'
+                  }`}
+                >
+                  <RotateCcw size={15} />
+                  <span>{language === 'pb' ? 'ਪਠਨ ਇਤਿਹਾਸ' : language === 'en' ? 'History' : 'पठन इतिहास'}</span>
+                  {readingHistory.length > 0 && (
+                    <span className={`px-1.5 py-0.5 text-[0.625rem] rounded-full font-bold ${
+                      suiteActiveTab === 'history' ? 'bg-white text-amber-900' : 'bg-[#8B2500] text-white'
+                    }`}>
+                      {readingHistory.length}
+                    </span>
+                  )}
+                </button>
+              </div>
             </div>
 
+            {/* Scrollable Body */}
+            <div className="saheb-modal-body space-y-6 overscroll-contain custom-scrollbar">
             {/* TAB 1: READING CONTROLS & 8 SACRED READING MODES */}
             {suiteActiveTab === 'controls' && (
               <div className="space-y-6">
@@ -3164,8 +3166,10 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                 )}
               </div>
             )}
+            </div>
 
-            <div className="pt-2 border-t flex justify-end" style={{ borderColor: themeStyle.border }}>
+            {/* Pinned Footer */}
+            <div className="px-4 py-3 border-t flex justify-end shrink-0" style={{ borderColor: themeStyle.border }}>
               <button
                 type="button"
                 onClick={() => setShowAdvancedSuiteModal(false)}

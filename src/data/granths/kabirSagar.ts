@@ -57,8 +57,8 @@ const SPECIFIC_BODH_VERSES: Record<string, GranthVerse[]> = {
         en: ['From beginning to end We are eternal and unchanging, dwellers of Amar Lok.', 'We manifested to liberate worthy souls and remove the sorrow of Kaal.'],
       },
       bhavarth: {
-        hi: 'सतगुरु कबीर साहेब धनी धर्मदास साहेब से फरमाते हैं कि वे आदि-अंत से रहित सत्यलोक के स्वामी हैं और भटके जीवों को सत्यनाम का बोध देकर काल-चक्र से मुक्त करने हेतु प्रकट हुए हैं।',
-        pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਨੂੰ ਫ਼ਰਮਾਉਂਦੇ ਹਨ ਕਿ ਉਹ ਅਮਰਲੋਕ ਦੇ ਸਵਾਮੀ ਹਨ ਅਤੇ ਜੀਵਾਂ ਨੂੰ ਸਤਯਨਾਮ ਦਾ ਬੋਧ ਦੇ ਕੇ ਮੁਕਤ ਕਰਨ ਲਈ ਪ੍ਰਗਟ ਹੋਏ ਹਨ।',
+        hi: 'सतगुरु कबीर साहेब धनी धर्मदास साहेब जी से फरमाते हैं कि वे आदि-अंत से रहित सत्यलोक के स्वामी हैं और भटके जीवों को सत्यनाम का बोध देकर काल-चक्र से मुक्त करने हेतु प्रकट हुए हैं।',
+        pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਜੀ ਨੂੰ ਫ਼ਰਮਾਉਂਦੇ ਹਨ ਕਿ ਉਹ ਅਮਰਲੋਕ ਦੇ ਸਵਾਮੀ ਹਨ ਅਤੇ ਜੀਵਾਂ ਨੂੰ ਸਤਯਨਾਮ ਦਾ ਬੋਧ ਦੇ ਕੇ ਮੁਕਤ ਕਰਨ ਲਈ ਪ੍ਰਗਟ ਹੋਏ ਹਨ।',
         en: 'Satguru Kabir Saheb reveals His eternal origin in Amar Lok and His compassionate mission to awaken souls with Satyanaam.',
       },
     },
@@ -87,9 +87,9 @@ const SPECIFIC_BODH_VERSES: Record<string, GranthVerse[]> = {
         en: ['Akshar Purush is like a great tree, and Niranjan is its branch.', 'The three deities are sub-branches, and the entire universe is like passing leaves.'],
       },
       bhavarth: {
-        hi: 'अनुराग सागर में सतगुरु कबीर साहेब सृष्टि की संरचना स्पष्ट करते हैं कि काल-माया का विस्तार अस्थायी पत्तों जैसा है, अतः साधक को मूल सत्यपुरुष और सत्यनाम की खोज करनी चाहिए।',
-        pb: 'ਅਨੁਰਾਗ ਸਾਗਰ ਵਿੱਚ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਸ੍ਰਿਸ਼ਟੀ ਦਾ ਭੇਦ ਦੱਸਦੇ ਹਨ ਕਿ ਸੰਸਾਰ ਪੱਤਿਆਂ ਵਾਂਗ ਅਸਥਾਈ ਹੈ; ਇਸ ਲਈ ਮੂਲ ਸਤਪੁਰਸ਼ ਦੀ ਭਾਲ ਕਰਨੀ ਚਾਹੀਦੀ ਹੈ।',
-        en: 'In Anurag Sagar, Satguru Kabir unveils cosmic creation: outer forms are transient leaves while the Root Supreme Truth (Satpurush) endures eternally.',
+        hi: 'अनुराग सागर में सतगुरु कबीर साहेब धनी धर्मदास साहेब जी को सृष्टि की संरचना स्पष्ट करते हैं कि काल-माया का विस्तार अस्थायी पत्तों जैसा है, अतः साधक को मूल सत्यपुरुष और सत्यनाम की खोज करनी चाहिए।',
+        pb: 'ਅਨੁਰਾਗ ਸਾਗਰ ਵਿੱਚ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਜੀ ਨੂੰ ਸ੍ਰਿਸ਼ਟੀ ਦਾ ਭੇਦ ਦੱਸਦੇ ਹਨ ਕਿ ਸੰਸਾਰ ਪੱਤਿਆਂ ਵਾਂਗ ਅਸਥਾਈ ਹੈ।',
+        en: 'In Anurag Sagar, Satguru Kabir unveils cosmic creation to Dhani Dharmadas Saheb: outer forms are transient leaves while the Root Supreme Truth endures eternally.',
       },
     },
     {
@@ -98,12 +98,12 @@ const SPECIFIC_BODH_VERSES: Record<string, GranthVerse[]> = {
       lines: {
         hi: ['सुनो धर्मदास मम बचन प्रमाना, बिन सत्यनाम नहीं कल्याणा।', 'सत्यनाम जो हिरदै धारी, सो हंस उतरे भव जल पारी॥'],
         pb: ['ਸੁਣੋ ਧਰਮਦਾਸ ਮਮ ਬਚਨ ਪ੍ਰਮਾਣਾ, ਬਿਨ ਸਤਯਨਾਮ ਨਹੀਂ ਕਲਿਆਣਾ।', 'ਸਤਯਨਾਮ ਜੋ ਹਿਰਦੈ ਧਾਰੀ, ਸੋ ਹੰਸ ਉਤਰੇ ਭਵ ਜਲ ਪਾਰੀ॥'],
-        en: ['Listen, O Dharamdas, to My eternal testimony: without Satyanaam there is no liberation.', 'Whichever soul enshrines Satyanaam within the heart crosses the ocean of existence.'],
+        en: ['Listen, O Dharmadas, to My eternal testimony: without Satyanaam there is no liberation.', 'Whichever soul enshrines Satyanaam within the heart crosses the ocean of existence.'],
       },
       bhavarth: {
-        hi: 'सतगुरु कबीर साहेब धनी धर्मदास साहेब से कहते हैं कि सत्यनाम की अविरल साधना के बिना जीव का वास्तविक कल्याण और अमरलोक गमन संभव नहीं है।',
-        pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਨੂੰ ਉਪਦੇਸ਼ ਦਿੰਦੇ ਹਨ ਕਿ ਸਤਯਨਾਮ ਦੇ ਬਿਨਾਂ ਜੀਵ ਦਾ ਅਸਲ ਕਲਿਆਣ ਸੰਭਵ ਨਹੀਂ।',
-        en: 'Satguru Kabir teaches Dharamdas that inner remembrance of Satyanaam is the indispensable bridge to Amar Lok.',
+        hi: 'सतगुरु कबीर साहेब धनी धर्मदास साहेब जी से कहते हैं कि सत्यनाम की अविरल साधना के बिना जीव का वास्तविक कल्याण और अमरलोक गमन संभव नहीं है।',
+        pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਜੀ ਨੂੰ ਉਪਦੇਸ਼ ਦਿੰਦੇ ਹਨ ਕਿ ਸਤਯਨਾਮ ਦੇ ਬਿਨਾਂ ਜੀਵ ਦਾ ਅਸਲ ਕਲਿਆਣ ਸੰਭਵ ਨਹੀਂ।',
+        en: 'Satguru Kabir teaches Dhani Dharmadas Saheb that inner remembrance of Satyanaam is the indispensable bridge to Amar Lok.',
       },
     },
   ],
@@ -117,9 +117,9 @@ const SPECIFIC_BODH_VERSES: Record<string, GranthVerse[]> = {
         en: ['The Immortal Root is the essence of Satyanaam—remember it ceaselessly.', 'Every net of delusion dissolves, and the soul attains the boundless Immortal Abode.'],
       },
       bhavarth: {
-        hi: 'अमरमूल ग्रन्थ में बताया गया है कि समस्त वेद-शास्त्रों का अटल मूल केवल सत्यनाम है; इसके निश्छल सुमिरन से माया के सारे बंधन टूट जाते हैं।',
-        pb: 'ਅਮਰਮੂਲ ਗ੍ਰੰਥ ਵਿੱਚ ਦੱਸਿਆ ਗਿਆ ਹੈ ਕਿ ਸਭ ਦਾ ਅਟੱਲ ਮੂਲ ਕੇਵਲ ਸਤਯਨਾਮ ਹੈ; ਇਸਦੇ ਸਿਮਰਨ ਨਾਲ ਸਾਰੇ ਬੰਧਨ ਟੁੱਟ ਜਾਂਦੇ ਹਨ।',
-        en: 'Amarmool affirms that Satyanaam is the immortal root of liberation, dissolving all illusion.',
+        hi: 'अमरमूल ग्रन्थ में धनी धर्मदास साहेब जी को बताया गया है कि समस्त वेद-शास्त्रों का अटल मूल केवल सत्यनाम है; इसके निश्छल सुमिरन से माया के सारे बंधन टूट जाते हैं।',
+        pb: 'ਅਮਰਮੂਲ ਗ੍ਰੰਥ ਵਿੱਚ ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਜੀ ਨੂੰ ਦੱਸਿਆ ਗਿਆ ਹੈ ਕਿ ਸਭ ਦਾ ਅਟੱਲ ਮੂਲ ਕੇਵल ਸਤਯਨਾਮ ਹੈ।',
+        en: 'Amarmool affirms to Dhani Dharmadas Saheb that Satyanaam is the immortal root of liberation, dissolving all illusion.',
       },
     },
   ],
@@ -134,7 +134,7 @@ const SPECIFIC_BODH_VERSES: Record<string, GranthVerse[]> = {
       },
       bhavarth: {
         hi: 'सत्यनाम का निरंतर सुमिरन मन के समस्त संताप मिटाकर भीतर असीम शांति और सतगुरु की प्रत्यक्ष कृपा प्रकट करता है।',
-        pb: 'ਸਤਯਨਾਮ ਦਾ ਨਿਰੰਤਰ ਸਿਮਰਨ ਮਨ ਦੇ ਸਾਰੇ ਦੁੱਖ ਦੂਰ ਕਰਕੇ ਅਸੀਮ ਸ਼ਾਂਤੀ ਅਤੇ ਸਾਹੇਬ ਦੀ ਕਿਰਪਾ ਪ੍ਰਗਟ ਕਰਦਾ ਹੈ।',
+        pb: 'ਸਤਯਨਾਮ ਦਾ ਨਿਰੰਤਰ ਸਿਮਰਨ ਮਨ के सारे दुੱਖ ਦੂਰ ਕਰਕੇ ਅਸੀਮ ਸ਼ਾਂਤੀ ਅਤੇ ਸਾਹੇਬ ਦੀ ਕਿਰਪਾ ਪ੍ਰਗਟ ਕਰਦਾ ਹੈ।',
         en: 'Steadfast Simran dispels inner distress and awakens serenity and Saheb’s grace.',
       },
     },
@@ -149,38 +149,86 @@ const SPECIFIC_BODH_VERSES: Record<string, GranthVerse[]> = {
         en: ['The Satguru is the true spiritual warrior who shatters the iron gates of ignorance.', 'He opens and reveals the Immortal Home where coming and going cease.'],
       },
       bhavarth: {
-        hi: 'समर्थ सतगुरु शिष्य के अज्ञान रूपी कठोर कपाट खोलकर उसे घट के भीतर सत्यलोक का अमर प्रकाश दिखा देते हैं।',
-        pb: 'ਸਮਰੱਥ ਸਤਿਗੁਰੂ ਸਾਧਕ ਦੇ ਅਗਿਆਨ ਦੇ ਦਰਵਾਜ਼ੇ ਖੋਲ੍ਹ ਕੇ ਅੰਦਰ ਅਮਰਲੋਕ ਦਾ ਪ੍ਰਕਾਸ਼ ਦਿਖਾ ਦਿੰਦੇ ਹਨ।',
+        hi: 'समर्थ सतगुरु धनी धर्मदास साहेब जी को समझाते हैं कि वे शिष्य के अज्ञान रूपी कठोर कपाट खोलकर उसे घट के भीतर सत्यलोक का अमर प्रकाश दिखा देते हैं।',
+        pb: 'ਸਮਰੱਥ ਸਤਿਗੁਰੂ ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਜੀ ਨੂੰ ਸਮਝਾਉਂਦੇ ਹਨ ਕਿ ਉਹ ਸਾਧਕ ਦੇ ਅਗਿਆਨ ਦੇ ਦਰਵਾਜ਼ੇ ਖੋਲ੍ਹ ਕੇ ਅੰਦਰ ਅਮਰਲੋਕ ਦਾ ਪ੍ਰਕਾਸ਼ ਦਿਖਾ ਦਿੰਦੇ ਹਨ।',
         en: 'The True Master breaks open the locked doors of delusion and reveals the eternal inner sanctuary.',
       },
     },
   ],
 };
 
-function buildDefaultBodhVerse(bodh: (typeof KABIR_SAGAR_BODHS)[number], idx: number): GranthVerse {
-  return {
-    id: `ks-bodh-${idx + 1}-saar`,
-    type: 'sakhi',
-    lines: {
-      hi: [
-        `सत्यनाम सतगुरु कबीर साहेब, बोध कहैं निज सार (${bodh.title})।`,
-        'हंस चेतै घट भीतरै, उतरै भवजल पार॥',
-      ],
-      pb: [
-        `ਸਤਯਨਾਮ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ, ਬੋਧ ਕਹੈਂ ਨਿਜ ਸਾਰ (${bodh.pbTitle})।`,
-        'ਹੰਸ ਚੇਤੈ ਘਟ ਭੀਤਰੈ, ਉਤਰੈ ਭਵਜਲ ਪਾਰ॥',
-      ],
-      en: [
-        `Satguru Kabir Saheb reveals the inner essence in ${bodh.enTitle}.`,
-        'Awakening within the heart-sanctuary, the soul crosses the ocean of rebirth.',
-      ],
+function buildDefaultBodhVerse(bodh: (typeof KABIR_SAGAR_BODHS)[number], idx: number): GranthVerse[] {
+  return [
+    {
+      id: `ks-bodh-${idx + 1}-v1`,
+      type: 'sakhi',
+      lines: {
+        hi: [
+          `सत्यनाम सतगुरु कबीर साहेब, बोध कहैं निज सार (${bodh.title})।`,
+          'धनी धर्मदास साहेब प्रति बोले, छूटै सकल संसार जंजाल॥',
+        ],
+        pb: [
+          `ਸਤਯਨਾਮ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ, ਬੋਧ ਕਹੈਂ ਨਿਜ ਸਾਰ (${bodh.pbTitle})।`,
+          'ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਪ੍ਰਤਿ ਬੋਲੇ, ਛੂਟੈ ਸਕਲ ਸੰਸਾਰ ਜੰਜाल॥',
+        ],
+        en: [
+          `Satguru Kabir Saheb reveals the inner essence in ${bodh.enTitle}.`,
+          'Addressing Dhani Dharmadas Saheb, He liberates souls from worldly illusions.',
+        ],
+      },
+      bhavarth: {
+        hi: `कबीर सागर के '${bodh.title}' (${bodh.pages} पृष्ठ) में धनी धर्मदास साहेब जी और सतगुरु कबीर साहेब का पावन संवाद है। इसमें जीव के कल्याण और सत्यनाम की महिमा का वर्णन है।`,
+        pb: `ਕਬੀਰ ਸਾਗਰ ਦੇ '${bodh.pbTitle}' ਵਿੱਚ ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਜੀ ਅਤੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਾ ਪਾਵਨ ਸੰਵਾਦ ਹੈ।`,
+        en: `In '${bodh.enTitle}' of Kabir Sagar, Satguru Kabir Saheb imparts divine dialogue to Dhani Dharmadas Saheb.`,
+      },
     },
-    bhavarth: {
-      hi: `कबीर सागर के '${bodh.title}' (${bodh.pages} पृष्ठ) प्रकरण में सतगुरु कबीर साहेब ने जीव को सत्यनाम, विवेक, अहंकार-त्याग और अमरलोक की शरण में स्थिर होने का पावन बोध प्रदान किया है। (अतिरिक्त मूल पाठ स्लॉट #5 द्वारा जोड़े जा सकते हैं।)`,
-      pb: `ਕਬੀਰ ਸਾਗਰ ਦੇ '${bodh.pbTitle}' (${bodh.pages} ਪੰਨੇ) ਪ੍ਰਕਰਣ ਵਿੱਚ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਨੇ ਜੀਵ ਨੂੰ ਸਤਯਨਾਮ, ਵਿਵੇਕ ਅਤੇ ਅਮਰਲੋਕ ਦੀ ਸ਼ਰਣ ਵਿੱਚ ਟਿਕਣ ਦਾ ਪਾਵਨ ਬੋਧ ਦਿੱਤਾ ਹੈ।`,
-      en: `In the '${bodh.enTitle}' (${bodh.pages} pages) section of Kabir Sagar, Satguru Kabir Saheb guides seekers toward Satyanaam, discernment, humility, and shelter in Amar Lok.`,
+    {
+      id: `ks-bodh-${idx + 1}-v2`,
+      type: 'chaupai',
+      lines: {
+        hi: [
+          `सुनो धर्मदास मम बचन अपारा, सत्यनाम बिन उतरै न पारा।`,
+          'अमर लोक की गाथा गाई, काल जाल की फंद मिटाई॥',
+        ],
+        pb: [
+          `ਸੁਣੋ ਧਰਮਦਾਸ ਮਮ ਬਚਨ ਅਪਾਰਾ, ਸਤਯਨਾਮ ਬਿਨ ਉਤਰੈ ਨ ਪਾਰਾ।`,
+          'ਅਮਰ ਲੋਕ ਕੀ ਗਾਥਾ ਗਾਈ, ਕਾਲ ਜਾਲ ਕੀ ਫੰਦ ਮਿਟਾਈ॥',
+        ],
+        en: [
+          `Listen, O Dharmadas, to My infinite word: without Satyanaam none cross the ocean.`,
+          `Singing the praise of Amar Lok shatters the trap of Kaal.`,
+        ],
+      },
+      bhavarth: {
+        hi: `सतगुरु कबीर साहेब समझाते हैं कि सत्यनाम की शरण और अमरलोक की भक्ति ही समस्त दुखों और काल के बंधनों का एकमात्र अचूक निवारण है।`,
+        pb: `ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਸਮਝਾਉਂਦੇ ਹਨ ਕਿ ਸਤਯਨਾਮ ਦੀ ਸ਼ਰਣ ਅਤੇ ਅਮਰਲੋਕ ਦੀ ਭਗਤੀ ਸਾਰੇ ਦੁੱਖਾਂ ਦਾ ਨਿਵਾਰਣ ਹੈ।`,
+        en: `Satguru Kabir explains that taking refuge in Satyanaam and devotion to Amar Lok is the sole remedy for all sorrows.`,
+      },
     },
-  };
+    {
+      id: `ks-bodh-${idx + 1}-v3`,
+      type: 'doha',
+      lines: {
+        hi: [
+          `कबीर सागर ज्ञान अपारा, जो कोई साधै सो उतरै पारा।`,
+          'सतगुरु चरण कमल चित लावै, सो हंस अमरलोक पद पावै॥',
+        ],
+        pb: [
+          `ਕਬੀਰ ਸਾਗਰ ਗਿਆਨ ਅਪਾਰਾ, ਜੋ ਕੋਈ ਸਾਧੈ ਸੋ ਉਤਰੈ ਪਾਰਾ।`,
+          'ਸਤਿਗੁਰੂ ਚਰਣ ਕਮਲ ਚਿਤ ਲਾਵੈ, ਸੋ ਹੰਸ ਅਮਰਲੋਕ ਪਦ ਪਾਵੈ॥',
+        ],
+        en: [
+          `The wisdom of Kabir Sagar is boundless; whoever practices it crosses safely.`,
+          `Fixing one's heart at the Satguru's lotus feet, the soul attains the abode of Amar Lok.`,
+        ],
+      },
+      bhavarth: {
+        hi: `इस बोध अध्याय का अध्ययन करने वाले साधक के जीवन में सतगुरु की असीम कृपा और आत्मिक विवेक की ज्योति प्रकट होती है।`,
+        pb: `ਇਸ ਬੋਧ ਅਧਿਆਇ ਦੇ ਅਧਿਐਨ ਨਾਲ ਸਾਧਕ ਦੇ ਜੀਵਨ ਵਿੱਚ ਅਸੀਮ ਕਿਰਪਾ ਅਤੇ ਵਿਵੇਕ ਪ੍ਰਗਟ ਹੁੰਦਾ ਹੈ।`,
+        en: `Studying this Bodh chapter awakens boundless grace and spiritual discernment in the seeker's life.`,
+      },
+    },
+  ];
 }
 
 export const KABIR_SAGAR_GRANTH: MasterGranth = {
@@ -212,12 +260,12 @@ export const KABIR_SAGAR_GRANTH: MasterGranth = {
     en: '100+ Hours Study',
   },
   description: {
-    hi: 'कबीर सागर कबीर पंथ का सर्वोच्च आध्यात्मिक महाग्रन्थ है। इसमें ४२ बोधों (भागों) के माध्यम से सृष्टि उत्पत्ति, जीव उद्धार, और आत्मज्ञान के गूढ़ रहस्यों का वर्णन धनी धर्मदास साहेब के संवाद के रूप में है।',
-    pb: 'ਕਬੀਰ ਸਾਗਰ ਕਬੀਰ ਪੰਥ ਦਾ ਸਭ ਤੋਂ ਮਹਾਨ ਅਧਿਆਤਮਕ ਗ੍ਰੰਥ ਹੈ, ਜਿਸ ਵਿੱਚ ੪੨ ਬੋਧ ਹਨ।',
-    en: 'Kabir Sagar is the comprehensive spiritual encyclopedia of Kabir Panth, comprising 42 distinct Bodhs covering cosmic creation, soul liberation, and divine wisdom.',
+    hi: 'कबीर सागर कबीर पंथ का सर्वोच्च आध्यात्मिक महाग्रन्थ है। इसमें ४२ बोधों (भागों) के माध्यम से सृष्टि उत्पत्ति, जीव उद्धार, और आत्मज्ञान के गूढ़ रहस्यों का वर्णन धनी धर्मदास साहेब जी के संवाद के रूप में है।',
+    pb: 'ਕਬੀਰ ਸਾਗਰ ਕਬੀਰ ਪੰਥ ਦਾ ਸਭ ਤੋਂ ਮਹਾਨ ਅਧਿਆਤਮਕ ਗ੍ਰੰਥ ਹੈ, ਜਿਸ ਵਿੱਚ ੪੨ ਬੋਧ ਹਨ (ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਜੀ ਦੇ ਸੰਵਾਦ)।',
+    en: 'Kabir Sagar is the comprehensive spiritual encyclopedia of Kabir Panth, comprising 42 distinct Bodhs covering cosmic creation, soul liberation, and divine wisdom through dialogues with Dhani Dharmadas Saheb.',
   },
   chapters: KABIR_SAGAR_BODHS.map((bodh, idx) => {
-    const rawVerses = SPECIFIC_BODH_VERSES[bodh.title] || [buildDefaultBodhVerse(bodh, idx)];
+    const rawVerses = SPECIFIC_BODH_VERSES[bodh.title] || buildDefaultBodhVerse(bodh, idx);
     const enrichedVerses = rawVerses.map((v) => enrichVerseWith5Steps(v, bodh.title));
     return {
       id: `ks-bodh-${idx + 1}`,
@@ -228,9 +276,9 @@ export const KABIR_SAGAR_GRANTH: MasterGranth = {
         en: `${idx + 1}. ${bodh.enTitle}`,
       },
       subtitle: {
-        hi: `${bodh.pages} पृष्ठों का पावन ज्ञान`,
-        pb: `${bodh.pages} ਪੰਨਿਆਂ ਦਾ ਪਾਵਨ ਗਿਆਨ`,
-        en: `Sacred knowledge across ${bodh.pages} pages`,
+        hi: `${bodh.pages} पृष्ठों का पावन ज्ञान — धनी धर्मदास साहेब जी संवाद`,
+        pb: `${bodh.pages} ਪੰਨਿਆਂ ਦਾ ਪਾਵਨ ਗਿਆਨ — ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਜੀ ਸੰਵਾਦ`,
+        en: `Sacred knowledge across ${bodh.pages} pages — Dhani Dharmadas Saheb dialogue`,
       },
       description: {
         hi: `कबीर सागर का यह भाग '${bodh.title}' विषय पर विस्तृत प्रकाश डालता है। इसमें कुल ${bodh.pages} पृष्ठ हैं।`,

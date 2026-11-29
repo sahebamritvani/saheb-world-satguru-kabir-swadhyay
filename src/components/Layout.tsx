@@ -229,40 +229,79 @@ export const Layout: React.FC<LayoutProps> = ({
   const [showScrollControls, setShowScrollControls] = useState(false);
   const [isAtBottom, setIsAtBottom] = useState(false);
 
-  // Draggable floating scroll pill position state
-  const [scrollPillPos, setScrollPillPos] = useState<{ x: number; y: number }>(() => {
+  // Draggable floating scroll pill position state (defaults to right-side anchor opposite left-side Saheb Assistant)
+  const [scrollPillPos, setScrollPillPos] = useState<{ x: number; y: number } | null>(() => {
     try {
       const saved = localStorage.getItem('sahebworld_scroll_pill_pos');
-      if (saved) return JSON.parse(saved);
+      if (saved && typeof window !== 'undefined') {
+        const parsed = JSON.parse(saved);
+        if (typeof parsed?.x === 'number' && typeof parsed?.y === 'number') {
+          const x = Math.max(10, Math.min(window.innerWidth - 56, parsed.x));
+          const y = Math.max(56, Math.min(window.innerHeight - 90, parsed.y));
+          // Keep clear of left-side Saheb Assistant button
+          if (x < 175 && y > window.innerHeight - 115) return null;
+          return { x, y };
+        }
+      }
     } catch {}
-    return { x: typeof window !== 'undefined' ? window.innerWidth - 60 : 360, y: typeof window !== 'undefined' ? window.innerHeight - 140 : 500 };
+    return null;
   });
   const isDraggingPillRef = useRef(false);
+  const pillDidDragRef = useRef(false);
+  const dragStartPillPosRef = useRef({ x: 0, y: 0 });
   const dragOffsetRef = useRef({ x: 0, y: 0 });
+
+  useEffect(() => {
+    if (!scrollPillPos) return;
+    const handleResize = () => {
+      setScrollPillPos((prev) =>
+        prev
+          ? {
+              x: Math.max(10, Math.min(window.innerWidth - 56, prev.x)),
+              y: Math.max(56, Math.min(window.innerHeight - 90, prev.y)),
+            }
+          : null
+      );
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [scrollPillPos]);
 
   const handlePillPointerDown = (e: React.PointerEvent) => {
     isDraggingPillRef.current = true;
+    pillDidDragRef.current = false;
     const target = e.currentTarget as HTMLElement;
+    const rect = target.getBoundingClientRect();
     target.setPointerCapture(e.pointerId);
+    dragStartPillPosRef.current = { x: e.clientX, y: e.clientY };
     dragOffsetRef.current = {
-      x: e.clientX - scrollPillPos.x,
-      y: e.clientY - scrollPillPos.y,
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
     };
   };
 
   const handlePillPointerMove = (e: React.PointerEvent) => {
     if (!isDraggingPillRef.current) return;
-    const nextX = Math.max(10, Math.min(window.innerWidth - 60, e.clientX - dragOffsetRef.current.x));
-    const nextY = Math.max(50, Math.min(window.innerHeight - 80, e.clientY - dragOffsetRef.current.y));
+    if (!pillDidDragRef.current && Math.hypot(e.clientX - dragStartPillPosRef.current.x, e.clientY - dragStartPillPosRef.current.y) > 5) {
+      pillDidDragRef.current = true;
+    }
+    if (!pillDidDragRef.current) return;
+    const nextX = Math.max(10, Math.min(window.innerWidth - 56, e.clientX - dragOffsetRef.current.x));
+    const nextY = Math.max(56, Math.min(window.innerHeight - 90, e.clientY - dragOffsetRef.current.y));
     setScrollPillPos({ x: nextX, y: nextY });
   };
 
-  const handlePillPointerUp = (e: React.PointerEvent) => {
+  const handlePillPointerUp = () => {
     if (!isDraggingPillRef.current) return;
     isDraggingPillRef.current = false;
-    try {
-      localStorage.setItem('sahebworld_scroll_pill_pos', JSON.stringify(scrollPillPos));
-    } catch {}
+    if (pillDidDragRef.current && scrollPillPos) {
+      try {
+        localStorage.setItem('sahebworld_scroll_pill_pos', JSON.stringify(scrollPillPos));
+      } catch {}
+    }
+    window.setTimeout(() => {
+      pillDidDragRef.current = false;
+    }, 60);
   };
 
   // 🎙️ Voice-Controlled Navigation States
@@ -3397,27 +3436,48 @@ export const Layout: React.FC<LayoutProps> = ({
       </footer>
       )}
 
-      {/* 🧭 Compact Floating Quick Scroll Navigation Pill (Draggable) */}
+      {/* 🧭 Compact Floating Quick Scroll Navigation Pill (Right-Side Opposite Left Saheb Assistant, Draggable) */}
       {showScrollControls && currentView !== 'nitnem-gutka' && (
         <aside
           id="floating-quick-scroll-pill"
           aria-label="Scroll Navigation"
-          style={{
-            left: `${scrollPillPos.x}px`,
-            top: `${scrollPillPos.y}px`,
-            touchAction: 'none',
-          }}
+          style={
+            scrollPillPos
+              ? {
+                  left: `${scrollPillPos.x}px`,
+                  top: `${scrollPillPos.y}px`,
+                  right: 'auto',
+                  bottom: 'auto',
+                  touchAction: 'none',
+                }
+              : { touchAction: 'none' }
+          }
           onPointerDown={handlePillPointerDown}
           onPointerMove={handlePillPointerMove}
           onPointerUp={handlePillPointerUp}
           onPointerCancel={handlePillPointerUp}
-          className="fixed z-40 flex flex-col items-center gap-1 p-1 rounded-full bg-white/90 dark:bg-stone-900/90 backdrop-blur-md border border-amber-500/35 shadow-xl transition-shadow duration-200 cursor-grab active:cursor-grabbing select-none"
-          title="खींचकर कहीं भी ले जाएं (Draggable Scroll Pill)"
+          onDoubleClick={() => {
+            setScrollPillPos(null);
+            try {
+              localStorage.removeItem('sahebworld_scroll_pill_pos');
+            } catch {}
+          }}
+          className={`fixed z-40 flex flex-col items-center gap-1 p-1 rounded-full bg-white/90 dark:bg-stone-900/90 backdrop-blur-md border border-amber-500/35 shadow-xl transition-shadow duration-200 cursor-grab active:cursor-grabbing select-none ${
+            scrollPillPos ? '' : 'right-3 sm:right-5 bottom-12 sm:bottom-14'
+          }`}
+          title="खींचकर कहीं भी ले जाएं (डबल क्लिक से दाईं ओर रीसेट करें)"
         >
           {/* Scroll To Top Button */}
           <button
             type="button"
-            onClick={scrollToTop}
+            onClick={(e) => {
+              if (pillDidDragRef.current) {
+                e.preventDefault();
+                e.stopPropagation();
+                return;
+              }
+              scrollToTop();
+            }}
             className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center bg-amber-500/15 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 border border-amber-500/25 active:scale-95 transition-all cursor-pointer group"
             title={language === 'pb' ? 'ਸਭ ਤੋਂ ਉੱਪਰ ਜਾਓ (Top)' : language === 'en' ? 'Scroll to Top' : 'सबसे ऊपर जाएं (Top)'}
             aria-label="Scroll to Top"
@@ -3431,7 +3491,14 @@ export const Layout: React.FC<LayoutProps> = ({
           {/* Scroll To Bottom Button */}
           <button
             type="button"
-            onClick={scrollToBottom}
+            onClick={(e) => {
+              if (pillDidDragRef.current) {
+                e.preventDefault();
+                e.stopPropagation();
+                return;
+              }
+              scrollToBottom();
+            }}
             className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center bg-amber-500/15 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 border border-amber-500/25 active:scale-95 transition-all cursor-pointer group"
             title={language === 'pb' ? 'ਸਭ ਤੋਂ ਹੇਠਾਂ ਜਾਓ (Bottom)' : language === 'en' ? 'Scroll to Bottom' : 'सबसे नीचे जाएं (Bottom)'}
             aria-label="Scroll to Bottom"
@@ -3475,16 +3542,20 @@ export const Layout: React.FC<LayoutProps> = ({
       {/* PWA App Install Guidance Modal */}
       <AnimatePresence>
         {showInstallModal && (
-          <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 bg-black/70 backdrop-blur-md animate-fade-in">
+          <div
+            className="saheb-modal-backdrop z-[9999] bg-black/70 backdrop-blur-md animate-fade-in"
+            onClick={() => setShowInstallModal(false)}
+          >
             <motion.div
               initial={{ scale: 0.9, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
+              onClick={(e) => e.stopPropagation()}
               style={{
                 backgroundColor: theme.cardBg,
                 borderColor: theme.accentGold,
               }}
-              className="w-full max-w-lg rounded-3xl border-2 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+              className="saheb-modal-dialog border-2 shadow-2xl"
             >
               {/* Modal Header */}
               <div
@@ -3493,30 +3564,30 @@ export const Layout: React.FC<LayoutProps> = ({
                   color: theme.buttonPrimaryText,
                   borderColor: theme.accentGold,
                 }}
-                className="p-4 sm:p-5 flex items-center justify-between gap-3 border-b shrink-0"
+                className="px-4 py-3 flex items-center justify-between gap-3 border-b shrink-0"
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 min-w-0">
                   <div 
                     style={{
                       backgroundColor: theme.mode === 'mystic_dark' ? '#18130E' : '#FEF3C7',
                       borderColor: theme.mode === 'mystic_dark' ? '#F59E0B' : '#FCD34D',
                     }}
-                    className="w-10 h-10 rounded-full border-2 flex items-center justify-center shrink-0"
+                    className="w-9 h-9 rounded-full border-2 flex items-center justify-center shrink-0"
                   >
                     <Smartphone 
-                      className="w-5 h-5" 
+                      className="w-4 h-4" 
                       style={{ color: theme.mode === 'mystic_dark' ? '#F59E0B' : '#B45309' }} 
                     />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <h3 
-                      className="text-base sm:text-lg font-black font-serif tracking-wide leading-tight"
+                      className="text-sm sm:text-base font-black font-serif tracking-wide leading-tight truncate"
                       style={{ color: theme.buttonPrimaryText }}
                     >
                       {language === 'pb' ? 'ਸਾਹੇਬ ਵਰਲਡ ਐਪ ਇੰਸਟਾਲ ਕਰੋ' : language === 'en' ? 'Install Saheb World App' : 'साहेब वर्ल्ड ऐप फोन में इनस्टॉल करें'}
                     </h3>
                     <p 
-                      className="text-[0.6875rem] sm:text-xs font-medium opacity-90"
+                      className="text-[0.6875rem] font-medium opacity-90 truncate"
                       style={{ color: theme.buttonPrimaryText }}
                     >
                       {language === 'pb' ? 'ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਸਹਿਜ ਸਵਾਧਿਆਏ ਲਈ' : language === 'en' ? 'For uninterrupted offline spiritual reading' : 'बिना इंटरनेट सहज स्वाध्याय हेतु 1-क्लिक गाइड'}
@@ -3532,7 +3603,7 @@ export const Layout: React.FC<LayoutProps> = ({
               </div>
 
               {/* Modal Body */}
-              <div className="p-4 sm:p-6 overflow-y-auto space-y-4 text-left">
+              <div className="saheb-modal-body space-y-4 text-left">
                 {/* Instant Feedback Toast */}
                 {installFeedbackToast && (
                   <motion.div
@@ -3985,57 +4056,68 @@ export const Layout: React.FC<LayoutProps> = ({
       {/* RATE SAHEB WORLD MODAL */}
       <AnimatePresence>
         {showRateModal && (
-          <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
+          <div
+            className="saheb-modal-backdrop z-[150] bg-black/60 backdrop-blur-xs animate-fadeIn"
+            onClick={() => {
+              setShowRateModal(false);
+              setRatingGiven(false);
+            }}
+          >
             <motion.div 
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              onClick={(e) => e.stopPropagation()}
               style={{ backgroundColor: theme.cardBg, borderColor: theme.accentGold }}
-              className="max-md w-full max-w-md p-6 rounded-3xl border-2 shadow-2xl text-center space-y-4"
+              className="saheb-modal-dialog border-2 shadow-2xl text-center"
             >
-              <div className="w-14 h-14 mx-auto rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-600">
-                <Star className="w-7 h-7 fill-amber-500 text-amber-500" />
+              <div className="saheb-modal-body space-y-4">
+                <div className="w-14 h-14 mx-auto rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-600">
+                  <Star className="w-7 h-7 fill-amber-500 text-amber-500" />
+                </div>
+
+                <div className="space-y-1">
+                  <h3 className="text-xl font-black font-serif text-amber-900 dark:text-amber-200">
+                    {language === 'pb' ? 'ਸਾਹੇਬ ਵਰਲਡ ਨੂੰ ਰੇਟ ਕਰੋ' : language === 'en' ? 'Rate Saheb World' : 'साहेब वर्ल्ड को रेट करें'}
+                  </h3>
+                  <p className="text-xs font-serif opacity-80" style={{ color: theme.textSecondary }}>
+                    {language === 'pb' ? 'ਤੁਹਾਡਾ ਅਧਿਆਤਮਿਕ ਅਨੁਭਵ ਸਾਡੇ ਲਈ ਅਨਮੋਲ ਹੈ।' : language === 'en' ? 'Your spiritual experience matters immensely to us.' : 'सतगुरु कबीर साहेब की वाणी से ओतप्रोत इस पावन सेवा को अपनी रेटिंग दें।'}
+                  </p>
+                </div>
+
+                {ratingGiven ? (
+                  <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-serif font-bold flex items-center justify-center gap-2">
+                    <CheckCircle2 className="w-5 h-5" />
+                    <span>{language === 'pb' ? 'ਧੰਨਵਾਦ! ਪਾਵਨ ਰੇਟਿੰਗ ਦਰਜ ਹੋ ਗਈ।' : language === 'en' ? 'Thank you for your rating!' : 'धन्यवाद! आपकी पावन रेटिंग दर्ज हो गई।'}</span>
+                  </div>
+                ) : (
+                  <div className="flex justify-center gap-2 py-2">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        onClick={() => setRatingGiven(true)}
+                        className="p-2 hover:scale-125 transition-transform cursor-pointer text-amber-500"
+                      >
+                        <Star className="w-8 h-8 fill-amber-500" />
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
-              <div className="space-y-1">
-                <h3 className="text-xl font-black font-serif text-amber-900 dark:text-amber-200">
-                  {language === 'pb' ? 'ਸਾਹੇਬ ਵਰਲਡ ਨੂੰ ਰੇਟ ਕਰੋ' : language === 'en' ? 'Rate Saheb World' : 'साहेब वर्ल्ड को रेट करें'}
-                </h3>
-                <p className="text-xs font-serif opacity-80" style={{ color: theme.textSecondary }}>
-                  {language === 'pb' ? 'ਤੁਹਾਡਾ ਅਧਿਆਤਮਿਕ ਅਨੁਭਵ ਸਾਡੇ ਲਈ ਅਨਮੋਲ ਹੈ।' : language === 'en' ? 'Your spiritual experience matters immensely to us.' : 'सतगुरु कबीर साहेब की वाणी से ओतप्रोत इस पावन सेवा को अपनी रेटिंग दें।'}
-                </p>
+              <div className="px-4 py-3 border-t shrink-0" style={{ borderColor: theme.cardBorder }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowRateModal(false);
+                    setRatingGiven(false);
+                  }}
+                  className="w-full py-2.5 rounded-xl border font-bold font-serif transition active:scale-95 cursor-pointer"
+                  style={{ borderColor: theme.cardBorder, color: theme.textPrimary }}
+                >
+                  {language === 'pb' ? 'ਬੰਦ ਕਰੋ' : language === 'en' ? 'Close' : 'बंद करें'}
+                </button>
               </div>
-
-              {ratingGiven ? (
-                <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-serif font-bold flex items-center justify-center gap-2">
-                  <CheckCircle2 className="w-5 h-5" />
-                  <span>{language === 'pb' ? 'ਧੰਨਵਾਦ! ਪਾਵਨ ਰੇਟਿੰਗ ਦਰਜ ਹੋ ਗਈ।' : language === 'en' ? 'Thank you for your rating!' : 'धन्यवाद! आपकी पावन रेटिंग दर्ज हो गई।'}</span>
-                </div>
-              ) : (
-                <div className="flex justify-center gap-2 py-2">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      key={star}
-                      onClick={() => setRatingGiven(true)}
-                      className="p-2 hover:scale-125 transition-transform cursor-pointer text-amber-500"
-                    >
-                      <Star className="w-8 h-8 fill-amber-500" />
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              <button
-                type="button"
-                onClick={() => {
-                  setShowRateModal(false);
-                  setRatingGiven(false);
-                }}
-                className="w-full py-2.5 rounded-xl border font-bold font-serif transition active:scale-95 cursor-pointer"
-                style={{ borderColor: theme.cardBorder, color: theme.textPrimary }}
-              >
-                {language === 'pb' ? 'ਬੰਦ ਕਰੋ' : language === 'en' ? 'Close' : 'बंद करें'}
-              </button>
             </motion.div>
           </div>
         )}

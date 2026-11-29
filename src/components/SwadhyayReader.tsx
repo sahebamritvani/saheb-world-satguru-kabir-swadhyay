@@ -4578,23 +4578,23 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
 
       {/* ℹ️ Non-Intrusive Swipe Gesture Help Overlay */}
       {showSwipeHelp && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-[110]" onClick={() => setShowSwipeHelp(false)}>
+        <div className="saheb-modal-backdrop z-[110] bg-black/60 backdrop-blur-xs" onClick={() => setShowSwipeHelp(false)}>
           <div 
             style={{ backgroundColor: rc.cardBg, borderColor: rc.accent }}
-            className="w-full max-w-sm rounded-3xl p-5 border-2 shadow-2xl space-y-4 animate-scaleUp"
+            className="saheb-modal-dialog border-2 shadow-2xl animate-scaleUp"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex justify-between items-center pb-2 border-b border-amber-500/10">
+            <div className="px-4 py-3 flex justify-between items-center border-b border-amber-500/10 shrink-0">
               <div className="flex items-center gap-1.5 font-serif font-black text-sm" style={{ color: rc.maroon }}>
                 <Sparkles className="w-4 h-4 text-amber-600" />
                 <span>{language === 'pb' ? 'ਸਵਾਈਪ ਗਾਈਡ' : language === 'en' ? 'Swipe Gestures Guide' : 'स्वाइप (Swipe) संचालन मार्गदर्शिका'}</span>
               </div>
-              <button onClick={() => setShowSwipeHelp(false)} className="text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 cursor-pointer">
+              <button onClick={() => setShowSwipeHelp(false)} className="p-1.5 rounded-lg text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 cursor-pointer shrink-0">
                 ✕
               </button>
             </div>
             
-            <div className="space-y-3.5 text-xs font-serif leading-relaxed">
+            <div className="saheb-modal-body space-y-3.5 text-xs font-serif leading-relaxed">
               <div className="flex items-start gap-2.5">
                 <span className="text-lg">👈</span>
                 <div>
@@ -4632,11 +4632,11 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
               </div>
             </div>
 
-            <div className="pt-2 text-center">
+            <div className="px-4 py-3 border-t border-amber-500/10 text-center shrink-0">
               <button 
                 onClick={() => setShowSwipeHelp(false)} 
                 style={{ backgroundColor: rc.accent, color: '#FFFFFF' }}
-                className="w-full py-2 rounded-xl text-xs font-bold transition hover:opacity-95 cursor-pointer shadow-sm"
+                className="w-full py-2.5 rounded-xl text-xs font-bold transition hover:opacity-95 cursor-pointer shadow-sm"
               >
                 {language === 'pb' ? 'ਸਮਝ ਲਿਆ' : language === 'en' ? 'Got It' : 'ठीक है, समझ गए'}
               </button>
