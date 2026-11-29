@@ -34,9 +34,6 @@ import {
   FileText,
   Compass,
   X,
-  ChevronsUp,
-  ChevronsDown,
-  GripHorizontal,
   Settings,
   ArrowLeft,
   Palette,
@@ -535,98 +532,6 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
 
   // Sikhworld Style View Mode: Selection Grid vs Actual Reader
   const [viewMode, setViewMode] = useState<'selection' | 'reading'>('selection');
-
-  // Moveable Floating Scroll Up / Scroll Down Bar (Persisted in localStorage)
-  const SCROLL_BAR_POS_KEY = 'sahebworld_nitnem_scroll_bar_pos';
-  const [scrollBarPos, setScrollBarPos] = useState<{ x: number; y: number } | null>(() => {
-    try {
-      const saved = localStorage.getItem(SCROLL_BAR_POS_KEY);
-      if (saved && typeof window !== 'undefined') {
-        const parsed = JSON.parse(saved);
-        if (typeof parsed?.x === 'number' && typeof parsed?.y === 'number') {
-          const x = Math.min(Math.max(8, parsed.x), Math.max(8, window.innerWidth - 52));
-          const y = Math.min(Math.max(8, parsed.y), Math.max(8, window.innerHeight - 120));
-          // Keep clear of left-side Saheb Assistant button
-          if (x < 175 && y > window.innerHeight - 115) return null;
-          return { x, y };
-        }
-      }
-    } catch {}
-    return null;
-  });
-  const [isDraggingScrollBar, setIsDraggingScrollBar] = useState<boolean>(false);
-  const scrollBarRef = useRef<HTMLElement | null>(null);
-  const scrollBarDidDragRef = useRef<boolean>(false);
-
-  const clampScrollBarCoords = useCallback((x: number, y: number) => {
-    if (typeof window === 'undefined') return { x, y };
-    const barWidth = scrollBarRef.current?.offsetWidth || 44;
-    const barHeight = scrollBarRef.current?.offsetHeight || 112;
-    const margin = 8;
-    const maxX = Math.max(margin, window.innerWidth - barWidth - margin);
-    const maxY = Math.max(margin, window.innerHeight - barHeight - margin);
-    return {
-      x: Math.min(maxX, Math.max(margin, x)),
-      y: Math.min(maxY, Math.max(margin, y)),
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!scrollBarPos) return;
-    const handleResize = () => {
-      setScrollBarPos((prev) => (prev ? clampScrollBarCoords(prev.x, prev.y) : null));
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, [scrollBarPos, clampScrollBarCoords]);
-
-  const handleScrollBarPointerDown = (e: React.PointerEvent<HTMLElement>) => {
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
-    const el = scrollBarRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const startClientX = e.clientX;
-    const startClientY = e.clientY;
-    const startLeft = rect.left;
-    const startTop = rect.top;
-    scrollBarDidDragRef.current = false;
-
-    const handlePointerMove = (moveEvent: PointerEvent) => {
-      const dx = moveEvent.clientX - startClientX;
-      const dy = moveEvent.clientY - startClientY;
-      if (!scrollBarDidDragRef.current && Math.hypot(dx, dy) > 6) {
-        scrollBarDidDragRef.current = true;
-        setIsDraggingScrollBar(true);
-      }
-      if (scrollBarDidDragRef.current) {
-        const next = clampScrollBarCoords(startLeft + dx, startTop + dy);
-        setScrollBarPos(next);
-      }
-    };
-
-    const handlePointerUp = (upEvent: PointerEvent) => {
-      window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('pointerup', handlePointerUp);
-      window.removeEventListener('pointercancel', handlePointerUp);
-      setIsDraggingScrollBar(false);
-      if (scrollBarDidDragRef.current) {
-        const dx = upEvent.clientX - startClientX;
-        const dy = upEvent.clientY - startClientY;
-        const finalPos = clampScrollBarCoords(startLeft + dx, startTop + dy);
-        setScrollBarPos(finalPos);
-        try {
-          localStorage.setItem(SCROLL_BAR_POS_KEY, JSON.stringify(finalPos));
-        } catch {}
-        window.setTimeout(() => {
-          scrollBarDidDragRef.current = false;
-        }, 60);
-      }
-    };
-
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    window.addEventListener('pointerup', handlePointerUp);
-    window.addEventListener('pointercancel', handlePointerUp);
-  };
 
   // Auto-Advance / Auto-Scroll & Pure Vani (Sirf Vani Auto-Path)
   const [isAutoPlaying, setIsAutoPlaying] = useState<boolean>(false);
@@ -1458,23 +1363,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
     }
   };
 
-  // --- 물리적 볼륨 버튼 & ARROW KEY NAVIGATION ---
-  const scrollSegmentUp = () => {
-    if (smoothScrollRef.current) {
-      smoothScrollRef.current.scrollBy({ top: -350, behavior: 'smooth' });
-    } else {
-      window.scrollBy({ top: -350, behavior: 'smooth' });
-    }
-  };
-
-  const scrollSegmentDown = () => {
-    if (smoothScrollRef.current) {
-      smoothScrollRef.current.scrollBy({ top: 350, behavior: 'smooth' });
-    } else {
-      window.scrollBy({ top: 350, behavior: 'smooth' });
-    }
-  };
-
+  // --- ARROW KEY & VOLUME NAVIGATION ---
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'AudioVolumeUp') {
@@ -1586,24 +1475,6 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
       topBanner.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     setActiveVerseIndex(0);
-  };
-
-  const scrollToContainerBottom = () => {
-    sacredHaptics.lightTap();
-    const rootEl = document.getElementById('root');
-    const maxScroll = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight, rootEl?.scrollHeight || 0, 5000);
-    const scrollOptions: ScrollToOptions = { top: maxScroll, behavior: 'smooth' };
-    window.scrollTo(scrollOptions);
-    document.documentElement.scrollTo(scrollOptions);
-    document.body.scrollTo(scrollOptions);
-    if (rootEl) {
-      rootEl.scrollTo(scrollOptions);
-    }
-    if (smoothScrollRef.current) {
-      smoothScrollRef.current.scrollTo({ top: smoothScrollRef.current.scrollHeight, behavior: 'smooth' });
-    } else if (containerRef.current) {
-      containerRef.current.scrollTo({ top: containerRef.current.scrollHeight, behavior: 'smooth' });
-    }
   };
 
   useEffect(() => {
@@ -3759,57 +3630,6 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                                     {renderInteractiveLine(line, langCode)}
                                   </div>
 
-                                  {/* Bhavarth (meaning) section displayed after every two lines (suppressed in Pure Vani Mode) */}
-                                  {!isPureVaniMode && (() => {
-                                    const sid = (selectedSectionId || currentSection.id || '').toLowerCase();
-                                    const isTargetPrayer = 
-                                      sid.includes('sandhya-sakhi') ||
-                                      sid.includes('gudadi') ||
-                                      sid.includes('gudri') ||
-                                      sid.includes('guddi') ||
-                                      sid.includes('aarti') ||
-                                      (currentSection.title?.hi || '').includes('साखी') ||
-                                      (currentSection.title?.hi || '').includes('गुदड़ी') ||
-                                      (currentSection.title?.hi || '').includes('आरती');
-
-                                    const isTwoLineInterval = (lIdx % 2 === 1) || (lIdx === lines.length - 1 && lines.length === 1);
-
-                                    if (isTargetPrayer && isTwoLineInterval && verse.bhavarth && isVerseBhavarthVisible(verse.id)) {
-                                      return (
-                                        <div className="my-3.5 p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-amber-500/10 dark:from-amber-950/40 dark:to-orange-950/30 border border-amber-400/40 dark:border-amber-700/50 shadow-xs text-xs sm:text-sm text-left not-italic font-normal">
-                                          <div className="flex items-center justify-between mb-1.5 pb-1 border-b border-amber-400/25 text-amber-900 dark:text-amber-300 font-bold">
-                                            <span className="flex items-center gap-1.5 font-serif font-black text-xs sm:text-sm">
-                                              <span>✨</span>
-                                              <span>
-                                                {language === 'pb' ? '।। ਭਾਵਾਰਥ ।। (ਦੋਹੇ / ਚੌਪਾਈ ਦਾ ਸਰਲ ਅਰਥ)' : language === 'en' ? '|| Spiritual Meaning ||' : '।। भावार्थ ।। (दोहे/चौपाई का सरल भावार्थ)'}
-                                              </span>
-                                            </span>
-                                            <span className="text-[0.625rem] font-mono font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-900 dark:text-amber-200">
-                                              {language === 'pb' ? `ਪਦ ${vIdx + 1}` : language === 'en' ? `Couplet ${vIdx + 1}` : `चरण ${vIdx + 1}`}
-                                            </span>
-                                          </div>
-                                          <div className={`${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} sacred-meaning-typography ${getLineHeightClass(lineHeight)} text-sm sm:text-base ${currentThemeStyle.textColor}`}>
-                                            <SmartGlossaryText 
-                                              text={
-                                                language === 'en'
-                                                  ? (verse.englishTranslation || verse.translationEn || verse.bhavarth.en || verse.bhavarth.hi)
-                                                  : (verse.bhavarth[language] || verse.bhavarth.hi)
-                                              }
-                                              language={language}
-                                            />
-                                          </div>
-                                          {(verse.englishTranslation || (verse.bhavarth.en && verse.bhavarth.en !== verse.bhavarth.hi)) && language !== 'en' && (
-                                            <div className="mt-2 pt-1.5 border-t border-amber-400/20 text-xs text-stone-600 dark:text-amber-200/80 italic font-serif">
-                                              <span className="font-bold not-italic block text-[0.625rem] uppercase font-mono text-amber-800 dark:text-amber-300">English Meaning:</span>
-                                              "{verse.englishTranslation || verse.bhavarth.en}"
-                                            </div>
-                                          )}
-                                        </div>
-                                      );
-                                    }
-                                    return null;
-                                  })()}
-
                                   {/* Subtle visual divider between every two lines of text (couplets) */}
                                   {isCoupletDivider && (
                                     <div className="my-2 h-[1px] w-2/3 mx-auto bg-gradient-to-r from-transparent via-amber-500/35 to-transparent select-none pointer-events-none" />
@@ -4134,8 +3954,15 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                                             <SmartGlossaryText 
                                               text={
                                                 language === 'en'
-                                                  ? (verse.englishTranslation || verse.translationEn || verse.bhavarth?.en || verse.bhavarth?.hi || 'Satguru Kabir Saheb reveals the immortal path of Satyanaam and inner awakening.')
-                                                  : (verse.bhavarth?.[language] || verse.bhavarth?.hi || 'सतगुरु कबीर साहेब की यह पावन वाणी जीवात्मा को सत्य का दर्शन कराती है।')
+                                                  ? (verse.englishTranslation?.trim() ||
+                                                    verse.translationEn?.trim() ||
+                                                    (verse.bhavarth?.en && verse.bhavarth.en.trim() !== (verse.bhavarth.hi || '').trim()
+                                                      ? verse.bhavarth.en.trim()
+                                                      : '') ||
+                                                    steekData.englishTranslation)
+                                                  : (verse.bhavarth?.[language]?.trim() ||
+                                                    verse.bhavarth?.hi?.trim() ||
+                                                    'सतगुरु कबीर साहेब की यह पावन वाणी जीवात्मा को सत्य का दर्शन कराती है।')
                                               }
                                               language={language}
                                             />
@@ -4148,7 +3975,12 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                                             🌐 English Translation (English Arth)
                                           </span>
                                           <p className={`italic ${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} leading-relaxed whitespace-pre-line`}>
-                                            "{verse.englishTranslation?.trim() || verse.translationEn?.trim() || steekData.englishTranslation}"
+                                            "{verse.englishTranslation?.trim() ||
+                                              verse.translationEn?.trim() ||
+                                              (verse.bhavarth?.en && verse.bhavarth.en.trim() !== (verse.bhavarth.hi || '').trim()
+                                                ? verse.bhavarth.en.trim()
+                                                : '') ||
+                                              steekData.englishTranslation}"
                                           </p>
                                         </div>
                                       </div>
@@ -4443,84 +4275,6 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
         {/* View Transition Padding */}
         <div className="h-16" />
       </div>
-
-      {/* 🧭 Moveable Floating Scroll Navigation Pill (Right-Side Opposite Left Saheb Assistant, Drag Anywhere) */}
-      {!isPureVaniMode && !isPageFlipMode && (
-        <aside
-          ref={scrollBarRef}
-          aria-label="Scroll Navigation"
-          onPointerDown={handleScrollBarPointerDown}
-          style={
-            scrollBarPos
-              ? {
-                  left: `${scrollBarPos.x}px`,
-                  top: `${scrollBarPos.y}px`,
-                  right: 'auto',
-                  bottom: 'auto',
-                }
-              : undefined
-          }
-          className={`fixed z-30 flex flex-col items-center gap-1 p-1 rounded-full bg-[#8B2500]/92 dark:bg-stone-900/92 text-white backdrop-blur-md border border-amber-300/40 shadow-xl select-none touch-none transition-shadow ${
-            scrollBarPos
-              ? ''
-              : viewMode === 'reading'
-              ? 'right-3 sm:right-5 bottom-16 sm:bottom-[4.25rem]'
-              : 'right-3 sm:right-5 bottom-12 sm:bottom-14'
-          } ${isDraggingScrollBar ? 'scale-105 ring-2 ring-amber-300/80 cursor-grabbing shadow-2xl' : 'cursor-grab'}`}
-          title={
-            language === 'pb'
-              ? 'ਖਿੱਚ ਕੇ ਸਕ੍ਰੀਨ ਉੱਤੇ ਕਿਤੇ ਵੀ ਰੱਖੋ'
-              : language === 'en'
-              ? 'Drag to move anywhere'
-              : 'खींचकर स्क्रीन पर कहीं भी रखें'
-          }
-        >
-          <div
-            className="w-8 h-4 rounded-full flex items-center justify-center text-amber-200/90 hover:text-white cursor-grab active:cursor-grabbing"
-            aria-hidden="true"
-            onDoubleClick={() => {
-              setScrollBarPos(null);
-              try {
-                localStorage.removeItem(SCROLL_BAR_POS_KEY);
-              } catch {}
-            }}
-          >
-            <GripHorizontal size={13} />
-          </div>
-          <button
-            type="button"
-            onClick={(e) => {
-              if (scrollBarDidDragRef.current) {
-                e.preventDefault();
-                e.stopPropagation();
-                return;
-              }
-              scrollToContainerTop();
-            }}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center bg-white/15 hover:bg-white/30 active:scale-95 transition cursor-pointer"
-            title={language === 'pb' ? 'ਸਭ ਤੋਂ ਉੱਪਰ ਜਾਓ (Top)' : language === 'en' ? 'Scroll to Top' : 'सबसे ऊपर जाएं (Top)'}
-            aria-label="Scroll to Top"
-          >
-            <ChevronsUp size={15} />
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              if (scrollBarDidDragRef.current) {
-                e.preventDefault();
-                e.stopPropagation();
-                return;
-              }
-              scrollToContainerBottom();
-            }}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center bg-white/15 hover:bg-white/30 active:scale-95 transition cursor-pointer"
-            title={language === 'pb' ? 'ਸਭ ਤੋਂ ਹੇਠਾਂ ਜਾਓ (Bottom)' : language === 'en' ? 'Scroll to Bottom' : 'सबसे नीचे जाएं (Bottom)'}
-            aria-label="Scroll to Bottom"
-          >
-            <ChevronsDown size={15} />
-          </button>
-        </aside>
-      )}
 
       {/* FIXED FOOTER NAVIGATION PANEL ("पिछला पाठ / अगला पाठ") - Hidden in Pure Vani Audio Mode to keep mobile sticky footprint <= 15% */}
       {viewMode === 'reading' && !isPureVaniMode && (

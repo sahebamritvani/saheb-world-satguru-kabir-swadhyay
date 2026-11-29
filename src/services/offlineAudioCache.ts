@@ -261,6 +261,42 @@ export async function pinAudioForOffline(
   }
 }
 
+export async function pinAudioBlobForOffline(
+  input: {
+    id: string;
+    title: string;
+    artist?: string;
+    category?: string;
+    duration?: string;
+    mediaUrl?: string;
+  },
+  blob: Blob
+): Promise<{ success: boolean; meta?: OfflineAudioMeta; objectUrl?: string }> {
+  try {
+    const meta: OfflineAudioMeta = {
+      id: input.id,
+      title: input.title,
+      artist: input.artist,
+      category: input.category,
+      duration: input.duration,
+      mediaUrl: input.mediaUrl || `offline-blob://${input.id}`,
+      mimeType: blob.type || 'audio/mpeg',
+      sizeBytes: blob.size,
+      storageMode: 'idb-blob',
+      pinnedAt: Date.now(),
+    };
+    await putBlobRecord({ ...meta, audioBlob: blob });
+    const prevUrl = objectUrlCache.get(input.id);
+    if (prevUrl) URL.revokeObjectURL(prevUrl);
+    const objectUrl = URL.createObjectURL(blob);
+    objectUrlCache.set(input.id, objectUrl);
+    writeMetaToStorage({ ...memoryMetaCache, [input.id]: meta });
+    return { success: true, meta, objectUrl };
+  } catch {
+    return { success: false };
+  }
+}
+
 export async function unpinOfflineAudio(id: string): Promise<void> {
   const existing = memoryMetaCache[id];
   const prevUrl = objectUrlCache.get(id);
@@ -311,7 +347,11 @@ export async function getOfflinePlayableUrl(id: string, fallbackUrl?: string): P
   const cachedObjUrl = objectUrlCache.get(id);
   if (cachedObjUrl) return cachedObjUrl;
 
-  if (memoryMetaCache[id]?.storageMode === 'idb-blob' || !navigator.onLine) {
+  if (
+    memoryMetaCache[id]?.storageMode === 'idb-blob' ||
+    !navigator.onLine ||
+    fallbackUrl?.startsWith('offline-blob://')
+  ) {
     const record = await getBlobRecord(id);
     if (record?.audioBlob) {
       const url = URL.createObjectURL(record.audioBlob);

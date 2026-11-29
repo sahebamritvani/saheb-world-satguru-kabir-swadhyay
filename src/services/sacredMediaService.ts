@@ -12,6 +12,8 @@ import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { db, auth, storage, handleFirestoreError, OperationType } from '../lib/firebase';
 import { isAdminAuthenticated, isAuthorizedAdminEmail } from './adminAuth';
 import { compressDarshanImage } from './customPortraitStore';
+import { sanitizeSacredText } from '../utils/textSanitizer';
+import { pinAudioBlobForOffline, pinAudioForOffline } from './offlineAudioCache';
 
 export type SacredMediaType = 'audio' | 'video' | 'image';
 
@@ -182,20 +184,24 @@ export interface MediaPublishResult {
 }
 
 export async function publishAdminSacredMedia(input: MediaPublishInput): Promise<MediaPublishResult> {
-  if (!isAdminAuthenticated() || !isFirebaseAdminReady()) {
+  if (!isAdminAuthenticated()) {
     return {
       success: false,
       error: 'केवल अधिकृत एडमिन ही ऑडियो, वीडियो या चित्र अपलोड कर सकते हैं।',
     };
   }
 
-  const cleanTitle = input.title.trim().slice(0, 200);
+  const cleanTitle = sanitizeSacredText(input.title.trim()).slice(0, 200);
   if (!cleanTitle) {
     return { success: false, error: 'कृपया शीर्षक (Title) अवश्य दर्ज करें।' };
   }
 
+  const cleanDescription = input.description?.trim() ? sanitizeSacredText(input.description.trim()).slice(0, 2000) : '';
+  const cleanArtist = input.speakerOrArtist?.trim() ? sanitizeSacredText(input.speakerOrArtist.trim()).slice(0, 120) : '';
+
   let finalUrl = (input.mediaUrl || '').trim();
   let youtubeId = '';
+  const mediaId = `sm_${input.mediaType}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
   if (input.mediaType === 'video' && finalUrl && !input.file) {
     const yt = extractYouTubeId(finalUrl);
@@ -211,10 +217,13 @@ export async function publishAdminSacredMedia(input: MediaPublishInput): Promise
       if (input.mediaType === 'image') {
         finalUrl = await compressDarshanImage(file);
       } else {
-        // Upload audio/video to Firebase Storage first; if small <= 450KB and Storage blocked, fallback to data URL
+        // Upload audio/video to Firebase Storage first; cache local Blob offline as fallback or companion
         const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
         const storagePath = `sacred_media/${input.mediaType}/${Date.now()}_${safeFileName}`;
         try {
+          if (!isFirebaseAdminReady()) {
+            throw new Error('Offline / PIN Admin mode');
+          }
           const storageRef = ref(storage, storagePath);
           const snap = await uploadBytes(storageRef, file, { contentType: file.type || undefined });
           finalUrl = await getDownloadURL(snap.ref);
@@ -223,16 +232,38 @@ export async function publishAdminSacredMedia(input: MediaPublishInput): Promise
             const dataUrl = await readFileAsDataUrl(file);
             if (dataUrl.length <= MAX_DIRECT_DATA_URL_LENGTH && /^data:(audio|video|image)\//.test(dataUrl)) {
               finalUrl = dataUrl;
+            } else if (input.mediaType === 'audio') {
+              await pinAudioBlobForOffline(
+                {
+                  id: mediaId,
+                  title: cleanTitle,
+                  artist: cleanArtist || 'सतगुरु कबीर साहेब आश्रम',
+                  category: input.category || 'satsang',
+                  duration: input.duration || '05:00',
+                },
+                file
+              );
+              finalUrl = `offline-blob://${mediaId}`;
             } else {
               throw storageErr;
             }
+          } else if (input.mediaType === 'audio') {
+            await pinAudioBlobForOffline(
+              {
+                id: mediaId,
+                title: cleanTitle,
+                artist: cleanArtist || 'सतगुरु कबीर साहेब आश्रम',
+                category: input.category || 'satsang',
+                duration: input.duration || '05:00',
+              },
+              file
+            );
+            finalUrl = `offline-blob://${mediaId}`;
           } else {
             return {
               success: false,
               error:
-                input.mediaType === 'video'
-                  ? 'बड़ी वीडियो फ़ाइल के लिए कृपया YouTube लिंक या HTTPS वीडियो URL दर्ज करें (या Firebase Storage सक्षम करें)।'
-                  : 'बड़ी ऑडियो फ़ाइल (450KB से अधिक) के लिए कृपया Firebase Storage सक्षम करें या सीधा HTTPS MP3 लिंक दर्ज करें।',
+                'बड़ी वीडियो फ़ाइल के लिए कृपया YouTube लिंक या HTTPS वीडियो URL दर्ज करें (या Firebase Storage सक्षम करें)।',
             };
           }
         }
@@ -242,53 +273,82 @@ export async function publishAdminSacredMedia(input: MediaPublishInput): Promise
     }
   }
 
-  if (!finalUrl || !/^(https:\/\/|data:(image|audio|video)\/)/.test(finalUrl) || finalUrl.length > 750_000) {
+  const isLocalOfflineBlob = finalUrl.startsWith('offline-blob://');
+  if (!finalUrl || (!isLocalOfflineBlob && !/^(https:\/\/|data:(image|audio|video)\/)/.test(finalUrl)) || finalUrl.length > 750_000) {
     return {
       success: false,
       error: 'कृपया मान्य फ़ाइल या HTTPS / YouTube लिंक प्रदान करें।',
     };
   }
 
-  const mediaId = `sm_${input.mediaType}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-  const adminEmail = auth.currentUser!.email!;
+  // Always pre-pin audio file/dataUrl for instant offline playback
+  if (input.mediaType === 'audio' && input.file && !isLocalOfflineBlob) {
+    pinAudioBlobForOffline(
+      {
+        id: mediaId,
+        title: cleanTitle,
+        artist: cleanArtist || 'सतगुरु कबीर साहेब आश्रम',
+        category: input.category || 'satsang',
+        duration: input.duration || '05:00',
+        mediaUrl: finalUrl,
+      },
+      input.file
+    ).catch(() => {});
+  } else if (input.mediaType === 'audio' && finalUrl.startsWith('https://')) {
+    pinAudioForOffline({
+      id: mediaId,
+      title: cleanTitle,
+      artist: cleanArtist || 'सतगुरु कबीर साहेब आश्रम',
+      category: input.category || 'satsang',
+      duration: input.duration || '05:00',
+      mediaUrl: finalUrl,
+    }).catch(() => {});
+  }
 
-  const payload: Record<string, unknown> = {
+  const adminEmail = auth?.currentUser?.email || 'admin@sahebworld.local';
+  const nowIso = new Date().toISOString();
+  const createdItem: SacredMediaItem = {
+    id: mediaId,
     mediaType: input.mediaType,
     title: cleanTitle,
+    description: cleanDescription,
+    category: input.category?.trim() || '',
+    speakerOrArtist: cleanArtist,
+    duration: input.duration?.trim() || '',
     mediaUrl: finalUrl,
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-    updatedBy: adminEmail.slice(0, 128),
+    youtubeId,
+    createdAt: nowIso,
+    updatedAt: nowIso,
+    updatedBy: adminEmail,
   };
 
-  if (input.description?.trim()) payload.description = input.description.trim().slice(0, 2000);
-  if (input.category?.trim()) payload.category = input.category.trim().slice(0, 100);
-  if (input.speakerOrArtist?.trim()) payload.speakerOrArtist = input.speakerOrArtist.trim().slice(0, 120);
-  if (input.duration?.trim()) payload.duration = input.duration.trim().slice(0, 32);
-  if (youtubeId) payload.youtubeId = youtubeId.slice(0, 32);
+  // Update local cache immediately so Settings Media Studio & Slot #31 reflect it at once
+  notifyAll([createdItem, ...cachedItems.filter((it) => it.id !== mediaId)]);
 
-  try {
-    await setDoc(doc(db, SACRED_MEDIA_COLLECTION, mediaId), payload);
-    const nowIso = new Date().toISOString();
-    const createdItem: SacredMediaItem = {
-      id: mediaId,
+  if (!isLocalOfflineBlob && isFirebaseAdminReady()) {
+    const payload: Record<string, unknown> = {
       mediaType: input.mediaType,
       title: cleanTitle,
-      description: input.description?.trim() || '',
-      category: input.category?.trim() || '',
-      speakerOrArtist: input.speakerOrArtist?.trim() || '',
-      duration: input.duration?.trim() || '',
       mediaUrl: finalUrl,
-      youtubeId,
-      createdAt: nowIso,
-      updatedAt: nowIso,
-      updatedBy: adminEmail,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      updatedBy: adminEmail.slice(0, 128),
     };
-    return { success: true, item: createdItem };
-  } catch (error: any) {
-    handleFirestoreError(error, OperationType.CREATE, `${SACRED_MEDIA_COLLECTION}/${mediaId}`);
-    return { success: false, error: error?.message || 'क्लाउड सेव विफल रहा।' };
+
+    if (cleanDescription) payload.description = cleanDescription;
+    if (input.category?.trim()) payload.category = input.category.trim().slice(0, 100);
+    if (cleanArtist) payload.speakerOrArtist = cleanArtist;
+    if (input.duration?.trim()) payload.duration = input.duration.trim().slice(0, 32);
+    if (youtubeId) payload.youtubeId = youtubeId.slice(0, 32);
+
+    try {
+      await setDoc(doc(db, SACRED_MEDIA_COLLECTION, mediaId), payload);
+    } catch (error: any) {
+      handleFirestoreError(error, OperationType.CREATE, `${SACRED_MEDIA_COLLECTION}/${mediaId}`);
+    }
   }
+
+  return { success: true, item: createdItem };
 }
 
 export async function deleteAdminSacredMedia(mediaId: string): Promise<{ success: boolean; error?: string }> {

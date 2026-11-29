@@ -242,6 +242,27 @@ const SAFE_STANDALONE_SUFFIX_WORDS = new Set([
  * Fixes OCR/typing mistakes safely while preserving poetic Braj/Avadhi/Sandhukkari words
  * and sacred invocations (e.g., 🌹।। सत्यनाम ।।🌹, ।। साहेब बंदगी साहेब।।🙏).
  */
+export function sanitizeEnglishSacredText(text: string): string {
+  if (!text) return '';
+  return text
+    .split(/\r?\n/)
+    .map((rawLine) => {
+      let line = rawLine.replace(/\u00A0/g, ' ').replace(/[\u200B\uFEFF]/g, '').replace(/[ \t]+/g, ' ').trim();
+      if (!line) return '';
+      line = line
+        .replace(/\|\|/g, '॥')
+        .replace(/\|/g, '।')
+        .replace(/\bSadguru\b(?!\s+Tannamaami|\s+Sannidham)/gi, 'Satguru')
+        .replace(/\b(?:Satyaanaam|Satnaam|Satnam)\b/gi, 'Satyanaam')
+        .replace(/(?<!Guru\s+Granth\s+|Japuji\s+|Sukhmani\s+|Anand\s+|Rehras\s+)\bSahib\b/gi, 'Saheb')
+        .replace(/\bParbrahm(?:a)?\b/gi, 'Paarbrahma')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return line;
+    })
+    .join('\n');
+}
+
 export function sanitizeSacredText(text: string): string {
   if (!text) return '';
 
@@ -291,7 +312,18 @@ export function sanitizeSacredText(text: string): string {
   return text
     .split(/\r?\n/)
     .map((rawLine) => {
-      let line = rawLine.replace(/\u00A0/g, ' ').replace(/[ \t]+/g, ' ').trim();
+      let line = rawLine
+        .replace(/\u00A0/g, ' ')
+        .replace(/[\u200B\uFEFF]/g, '')
+        // Rejoin accidental whitespace before Devanagari/Gurmukhi dependent vowel signs (matras)
+        .replace(/[ \t]+([\u093E-\u094D\u0901-\u0903\u0962\u0963\u0A3E-\u0A4D\u0A01-\u0A03\u0A70\u0A71])/g, '$1')
+        // Fix common broken OCR matra glitches
+        .replace(/इਿ/g, 'इ')
+        .replace(/उਿ/g, 'उ')
+        .replace(/एਿ/g, 'ए')
+        .replace(/िा/g, 'ा')
+        .replace(/[ \t]+/g, ' ')
+        .trim();
       if (!line) return '';
 
       const isSacredInvocation =
@@ -300,14 +332,22 @@ export function sanitizeSacredText(text: string): string {
 
       // a) Sacred Terminology Standardization (without altering Braj/Sandhukkari words)
       line = line
-        .replace(/सद्\u200C?गुरू?(?!\s+लाजा|\s+तन्नमामि)/g, 'सतगुरु')
-        .replace(/सदगुरू?(?!\s+लाजा|\s+तन्नमामि)/g, 'सतगुरु')
-        .replace(/(?<![\u0900-\u097F])(?:सतनाम|सत्नाम|सत्य\s+नाम)(?![\u0900-\u097F])/g, 'सत्यनाम')
+        .replace(/(?:सद्|सद|सत्)[\u200C\u200D]?गुरू?(?!\s+लाजा|\s+तन्नमामि)/g, 'सतगुरु')
+        .replace(/(?<![\u0900-\u097F])(?:सतनाम|सत्[\u200C\u200D]?नाम|सत्य\s+नाम)(?![\u0900-\u097F])/g, 'सत्यनाम')
         .replace(/(?<![\u0900-\u097F])(?:साहब|साहीब)/g, 'साहेब')
         .replace(/(?<!गुरु\s+ग्रंथ\s+|जपुजी\s+|सुखमनी\s+|आनंद\s+|रहस\s+)साहिब/g, 'साहेब')
         .replace(/(?<![\u0900-\u097F])(?:नित्यनेम|नित्यम)(?![\u0900-\u097F])/g, 'नितनेम')
+        .replace(/बन्दगी/g, 'बंदगी')
         .replace(/चिन्हित/g, 'चिह्नित')
-        .replace(/(?<![\u0900-\u097F])परब्रह्म(?![\u0900-\u097F])/g, 'पारब्रह्म');
+        .replace(/(?<![\u0900-\u097F])परब्रह्म(?![\u0900-\u097F])/g, 'पारब्रह्म')
+        .replace(/पूज्य\s+आचार्य\s+श्री\s+जी/g, 'पूज्य पंथ श्री हुजूर आचार्य श्री')
+        // Gurmukhi & English sacred spelling consistency
+        .replace(/ਸਦਗੁਰੂ/g, 'ਸਤਿਗੁਰੂ')
+        .replace(/ਸਤਨਾਮ/g, 'ਸਤਯਨਾਮ')
+        .replace(/(?<!ਗੁਰੂ\s+ਗ੍ਰੰਥ\s+|ਜਪੁਜੀ\s+|ਸੁਖਮਨੀ\s+|ਅਨੰਦ\s+|ਰਹਰਾਸਿ\s+)ਸਾਹਿਬ/g, 'ਸਾਹੇਬ')
+        .replace(/\bSadguru\b(?!\s+Tannamaami|\s+Sannidham)/gi, 'Satguru')
+        .replace(/\b(?:Satyaanaam|Satnaam|Satnam)\b/gi, 'Satyanaam')
+        .replace(/(?<!Guru\s+Granth\s+|Japuji\s+|Sukhmani\s+|Anand\s+|Rehras\s+)\bSahib\b/gi, 'Saheb');
 
       // b) Punctuation & Chhand Cleanup
       if (!isSacredInvocation) {

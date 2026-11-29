@@ -237,9 +237,9 @@ export const Layout: React.FC<LayoutProps> = ({
         const parsed = JSON.parse(saved);
         if (typeof parsed?.x === 'number' && typeof parsed?.y === 'number') {
           const x = Math.max(10, Math.min(window.innerWidth - 56, parsed.x));
-          const y = Math.max(56, Math.min(window.innerHeight - 90, parsed.y));
+          const y = Math.max(56, Math.min(window.innerHeight - 170, parsed.y));
           // Keep clear of left-side Saheb Assistant button
-          if (x < 175 && y > window.innerHeight - 115) return null;
+          if (x < 175 && y > window.innerHeight - 170) return null;
           return { x, y };
         }
       }
@@ -258,7 +258,7 @@ export const Layout: React.FC<LayoutProps> = ({
         prev
           ? {
               x: Math.max(10, Math.min(window.innerWidth - 56, prev.x)),
-              y: Math.max(56, Math.min(window.innerHeight - 90, prev.y)),
+              y: Math.max(56, Math.min(window.innerHeight - 170, prev.y)),
             }
           : null
       );
@@ -287,7 +287,7 @@ export const Layout: React.FC<LayoutProps> = ({
     }
     if (!pillDidDragRef.current) return;
     const nextX = Math.max(10, Math.min(window.innerWidth - 56, e.clientX - dragOffsetRef.current.x));
-    const nextY = Math.max(56, Math.min(window.innerHeight - 90, e.clientY - dragOffsetRef.current.y));
+    const nextY = Math.max(56, Math.min(window.innerHeight - 170, e.clientY - dragOffsetRef.current.y));
     setScrollPillPos({ x: nextX, y: nextY });
   };
 
@@ -858,63 +858,131 @@ export const Layout: React.FC<LayoutProps> = ({
   const exactTop = SACRED_BRANDING.header[language];
   const exactBottom = SACRED_BRANDING.footer[language];
 
-  // Detect scroll position to show scroll up / scroll down buttons (hide in dedicated readers like nitnem-gutka)
-  useEffect(() => {
-    const handleScroll = () => {
-      if (currentView === 'nitnem-gutka' || currentView === 'grantha') {
-        setShowScrollControls(false);
-        return;
+  const getActiveScrollTargets = (): HTMLElement[] => {
+    const targets: HTMLElement[] = [];
+    const seen = new Set<HTMLElement>();
+    const addIfScrollable = (el: Element | null | undefined, minOverflow = 40, minHeight = 160) => {
+      if (!(el instanceof HTMLElement) || seen.has(el)) return;
+      const style = window.getComputedStyle(el);
+      if (style.display === 'none' || style.visibility === 'hidden') return;
+      if (el.clientHeight >= minHeight && el.scrollHeight > el.clientHeight + minOverflow) {
+        seen.add(el);
+        targets.push(el);
       }
-      const rootEl = document.getElementById('root');
-      const scrollY = (rootEl ? rootEl.scrollTop : 0) || window.scrollY || window.pageYOffset;
-      const scrollHeight = (rootEl ? rootEl.scrollHeight : 0) || document.documentElement.scrollHeight;
-      const clientHeight = (rootEl ? rootEl.clientHeight : 0) || document.documentElement.clientHeight;
+    };
 
-      // Show scroll controls if page has scrollable content
-      setShowScrollControls(scrollHeight > clientHeight + 150);
-      setIsAtBottom(scrollY + clientHeight >= scrollHeight - 60);
+    // 1) Nitnem reader dedicated fixed container
+    addIfScrollable(document.getElementById('nitnem-gutka-reader-root'), 40, 160);
+
+    // 2) Active fullscreen overlays/readers (e.g. SwadhyayReader fullscreen), excluding modals
+    document.querySelectorAll<HTMLElement>('.fixed.inset-0').forEach((overlay) => {
+      if (overlay.classList.contains('saheb-modal-backdrop')) return;
+      addIfScrollable(overlay, 40, 160);
+      overlay.querySelectorAll<HTMLElement>('.overflow-y-auto, .overflow-y-scroll').forEach((child) => {
+        addIfScrollable(child, 40, 160);
+      });
+    });
+
+    // 3) Root / document scrollers
+    addIfScrollable(document.getElementById('root'), 40, 160);
+    addIfScrollable(document.scrollingElement, 40, 160);
+    addIfScrollable(document.documentElement, 40, 160);
+    addIfScrollable(document.body, 40, 160);
+
+    // 4) Any primary scrollable container within main view
+    const mainEl = document.querySelector('main');
+    if (mainEl) {
+      addIfScrollable(mainEl, 40, 160);
+      mainEl.querySelectorAll<HTMLElement>('.overflow-y-auto, .overflow-y-scroll').forEach((child) => {
+        addIfScrollable(child, 40, 200);
+      });
+    }
+
+    return targets;
+  };
+
+  // Detect scroll position across ALL app views and slots (including Nitnem, Granth readers, and overlays)
+  useEffect(() => {
+    let rafId = 0;
+    const handleScroll = () => {
+      const targets = getActiveScrollTargets();
+      const docScrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+      const docScrollHeight = Math.max(
+        document.documentElement.scrollHeight,
+        document.body?.scrollHeight || 0
+      );
+      const docClientHeight = window.innerHeight || document.documentElement.clientHeight;
+      const windowHasOverflow = docScrollHeight > docClientHeight + 80;
+
+      if (targets.length > 0) {
+        const primary = targets[0];
+        setShowScrollControls(true);
+        setIsAtBottom(primary.scrollTop + primary.clientHeight >= primary.scrollHeight - 60);
+      } else {
+        setShowScrollControls(windowHasOverflow);
+        setIsAtBottom(docScrollY + docClientHeight >= docScrollHeight - 60);
+      }
+    };
+
+    const scheduleCheck = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(handleScroll);
     };
 
     const rootEl = document.getElementById('root');
+    document.addEventListener('scroll', handleScroll, { passive: true, capture: true });
     window.addEventListener('scroll', handleScroll, { passive: true });
-    if (rootEl) {
-      rootEl.addEventListener('scroll', handleScroll, { passive: true });
-    }
-    handleScroll(); // Initial check
+    window.addEventListener('resize', scheduleCheck, { passive: true });
+
+    const observer = new MutationObserver(scheduleCheck);
+    observer.observe(rootEl || document.body, { childList: true, subtree: true });
+
+    handleScroll();
+    const t1 = window.setTimeout(handleScroll, 150);
+    const t2 = window.setTimeout(handleScroll, 550);
 
     return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      observer.disconnect();
+      document.removeEventListener('scroll', handleScroll, { capture: true });
       window.removeEventListener('scroll', handleScroll);
-      if (rootEl) {
-        rootEl.removeEventListener('scroll', handleScroll);
-      }
+      window.removeEventListener('resize', scheduleCheck);
     };
   }, [currentView]);
 
   const scrollToTop = () => {
     sacredHaptics.lightTap();
     const scrollOptions: ScrollToOptions = { top: 0, behavior: 'smooth' };
-    
-    // Comprehensive cross-browser / cross-container scroll to top
+    const targets = getActiveScrollTargets();
+    targets.forEach((el) => el.scrollTo(scrollOptions));
+
     window.scrollTo(scrollOptions);
     document.body.scrollTo(scrollOptions);
     document.documentElement.scrollTo(scrollOptions);
-    
+
     const rootEl = document.getElementById('root');
     if (rootEl) rootEl.scrollTo(scrollOptions);
 
-    // Fallback if smooth is not supported or behaving weirdly
-    setTimeout(() => {
-      if (window.scrollY > 0) window.scrollTo(0, 0);
-      if (rootEl && rootEl.scrollTop > 0) rootEl.scrollTop = 0;
-    }, 500);
+    const nitnemRoot = document.getElementById('nitnem-gutka-reader-root');
+    if (nitnemRoot) nitnemRoot.scrollTo(scrollOptions);
   };
 
   const scrollToBottom = () => {
     sacredHaptics.lightTap();
+    const targets = getActiveScrollTargets();
+    if (targets.length > 0) {
+      targets.forEach((el) => el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }));
+      return;
+    }
     const rootEl = document.getElementById('root');
-    const scrollHeight = rootEl ? rootEl.scrollHeight : document.documentElement.scrollHeight;
+    const scrollHeight = Math.max(
+      rootEl?.scrollHeight || 0,
+      document.documentElement.scrollHeight,
+      document.body?.scrollHeight || 0
+    );
     const scrollOptions: ScrollToOptions = { top: scrollHeight, behavior: 'smooth' };
-    
     window.scrollTo(scrollOptions);
     document.body.scrollTo(scrollOptions);
     document.documentElement.scrollTo(scrollOptions);
@@ -923,32 +991,30 @@ export const Layout: React.FC<LayoutProps> = ({
 
   const scrollSegmentUp = () => {
     sacredHaptics.lightTap();
-    const scrollAmount = -450;
-    const scrollOptions: ScrollToOptions = { top: scrollAmount, behavior: 'smooth' };
-    
-    // Check which element is actually scrollable
-    const rootEl = document.getElementById('root');
-    if (rootEl && rootEl.scrollHeight > rootEl.clientHeight) {
-      rootEl.scrollBy({ top: scrollAmount, behavior: 'smooth' });
-    } else {
-      window.scrollBy({ top: scrollAmount, behavior: 'smooth' });
-      document.documentElement.scrollBy({ top: scrollAmount, behavior: 'smooth' });
+    const targets = getActiveScrollTargets();
+    if (targets.length > 0) {
+      const primary = targets[0];
+      const step = Math.max(360, Math.round(primary.clientHeight * 0.65));
+      primary.scrollBy({ top: -step, behavior: 'smooth' });
+      return;
     }
+    const step = Math.max(360, Math.round(window.innerHeight * 0.65));
+    window.scrollBy({ top: -step, behavior: 'smooth' });
+    document.documentElement.scrollBy({ top: -step, behavior: 'smooth' });
   };
 
   const scrollSegmentDown = () => {
     sacredHaptics.lightTap();
-    const scrollAmount = 450;
-    const scrollOptions: ScrollToOptions = { top: scrollAmount, behavior: 'smooth' };
-    
-    // Check which element is actually scrollable
-    const rootEl = document.getElementById('root');
-    if (rootEl && rootEl.scrollHeight > rootEl.clientHeight) {
-      rootEl.scrollBy({ top: scrollAmount, behavior: 'smooth' });
-    } else {
-      window.scrollBy({ top: scrollAmount, behavior: 'smooth' });
-      document.documentElement.scrollBy({ top: scrollAmount, behavior: 'smooth' });
+    const targets = getActiveScrollTargets();
+    if (targets.length > 0) {
+      const primary = targets[0];
+      const step = Math.max(360, Math.round(primary.clientHeight * 0.65));
+      primary.scrollBy({ top: step, behavior: 'smooth' });
+      return;
     }
+    const step = Math.max(360, Math.round(window.innerHeight * 0.65));
+    window.scrollBy({ top: step, behavior: 'smooth' });
+    document.documentElement.scrollBy({ top: step, behavior: 'smooth' });
   };
 
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
@@ -3436,8 +3502,8 @@ export const Layout: React.FC<LayoutProps> = ({
       </footer>
       )}
 
-      {/* 🧭 Compact Floating Quick Scroll Navigation Pill (Right-Side Opposite Left Saheb Assistant, Draggable) */}
-      {showScrollControls && currentView !== 'nitnem-gutka' && (
+      {/* 🧭 Global Compact Floating Quick Scroll Navigation Pill (Works Across All Slots #1-#59 & Readers) */}
+      {showScrollControls && (
         <aside
           id="floating-quick-scroll-pill"
           aria-label="Scroll Navigation"
@@ -3462,12 +3528,12 @@ export const Layout: React.FC<LayoutProps> = ({
               localStorage.removeItem('sahebworld_scroll_pill_pos');
             } catch {}
           }}
-          className={`fixed z-40 flex flex-col items-center gap-1 p-1 rounded-full bg-white/90 dark:bg-stone-900/90 backdrop-blur-md border border-amber-500/35 shadow-xl transition-shadow duration-200 cursor-grab active:cursor-grabbing select-none ${
-            scrollPillPos ? '' : 'right-3 sm:right-5 bottom-12 sm:bottom-14'
+          className={`fixed z-[60] flex flex-col items-center gap-1 p-1 rounded-full bg-white/92 dark:bg-stone-900/92 backdrop-blur-md border border-amber-500/40 shadow-xl transition-shadow duration-200 cursor-grab active:cursor-grabbing select-none print:hidden ${
+            scrollPillPos ? '' : 'right-3 sm:right-5 bottom-20 sm:bottom-[4.75rem]'
           }`}
           title="खींचकर कहीं भी ले जाएं (डबल क्लिक से दाईं ओर रीसेट करें)"
         >
-          {/* Scroll To Top Button */}
+          {/* Jump To Top Button */}
           <button
             type="button"
             onClick={(e) => {
@@ -3485,10 +3551,46 @@ export const Layout: React.FC<LayoutProps> = ({
             <ChevronsUp size={14} className="shrink-0 group-hover:-translate-y-0.5 transition-transform" />
           </button>
 
-          {/* Subtle Divider Dot */}
-          <div className="w-1 h-1 rounded-full bg-amber-500/40" />
+          {/* Smooth Step Up Button */}
+          <button
+            type="button"
+            onClick={(e) => {
+              if (pillDidDragRef.current) {
+                e.preventDefault();
+                e.stopPropagation();
+                return;
+              }
+              scrollSegmentUp();
+            }}
+            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center bg-amber-500/10 hover:bg-amber-500/25 text-amber-900 dark:text-amber-200 border border-amber-500/20 active:scale-95 transition-all cursor-pointer"
+            title={language === 'pb' ? 'ਉੱਪਰ ਸਕ੍ਰੌਲ ਕਰੋ (Scroll Up)' : language === 'en' ? 'Scroll Up' : 'ऊपर स्क्रॉल करें (Scroll Up)'}
+            aria-label="Scroll Up"
+          >
+            <ChevronUp size={14} className="shrink-0" />
+          </button>
 
-          {/* Scroll To Bottom Button */}
+          {/* Subtle Divider Dot */}
+          <div className="w-1 h-1 rounded-full bg-amber-500/45" />
+
+          {/* Smooth Step Down Button */}
+          <button
+            type="button"
+            onClick={(e) => {
+              if (pillDidDragRef.current) {
+                e.preventDefault();
+                e.stopPropagation();
+                return;
+              }
+              scrollSegmentDown();
+            }}
+            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center bg-amber-500/10 hover:bg-amber-500/25 text-amber-900 dark:text-amber-200 border border-amber-500/20 active:scale-95 transition-all cursor-pointer"
+            title={language === 'pb' ? 'ਹੇਠਾਂ ਸਕ੍ਰੌਲ ਕਰੋ (Scroll Down)' : language === 'en' ? 'Scroll Down' : 'नीचे स्क्रॉल करें (Scroll Down)'}
+            aria-label="Scroll Down"
+          >
+            <ChevronDown size={14} className="shrink-0" />
+          </button>
+
+          {/* Jump To Bottom Button */}
           <button
             type="button"
             onClick={(e) => {

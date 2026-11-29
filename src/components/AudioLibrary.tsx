@@ -42,6 +42,12 @@ import {
   subscribeToPinnedAudio,
   formatAudioSize,
 } from '../services/offlineAudioCache';
+import {
+  getSlotParsedData,
+  ADMIN_SLOTS_UPDATED_EVENT,
+} from '../services/adminSlotInjectorStore';
+import { sanitizeSacredText, sanitizeEnglishSacredText } from '../utils/textSanitizer';
+import { devanagariToGurmukhi } from '../services/transliteration';
 
 interface AudioLibraryProps {
   language: Language;
@@ -57,6 +63,7 @@ interface AudioTrack {
   description: Record<Language, string>;
   mediaUrl?: string;
   isCloud?: boolean;
+  isAdminInjected?: boolean;
 }
 
 const parseDurationToSeconds = (durationStr: string): number => {
@@ -87,7 +94,7 @@ const TRACKS_DATABASE: AudioTrack[] = [
     artist: 'सतगुरु कबीर साहेब ध्यान आश्रम',
     description: {
       hi: 'घट के भीतर अनहद नाद और सूरत-शब्द योग को जाग्रत करने वाली दिव्य ध्वनि',
-      pb: 'ਹਿਰਦੇ ਅੰਦਰ ਅਨਹਦ ਨਾਦ ਤੇ ਸੁਰਤ-ਸ਼ਬਦ ਨੂੰ ਜਗਾਉਣ ਵਾਲੀ ਧੁਨ',
+      pb: 'ਹਿਰਦੇ ਅੰਦਰ ਅਨਹਦ ਨਾਦ ਤੇ ਸੁਰਤ-ਸ਼ਬਦ ਯੋਗ ਨੂੰ ਜਗਾਉਣ ਵਾਲੀ ਦਿਵਯ ਧੁਨ',
       en: 'Inner resonance to activate Surat-Shabad Yoga and peace',
     },
   },
@@ -100,10 +107,10 @@ const TRACKS_DATABASE: AudioTrack[] = [
     },
     category: 'satsang',
     duration: '45:15',
-    artist: 'पूज्य आचार्य श्री जी',
+    artist: 'पूज्य पंथ श्री हुजूर आचार्य श्री',
     description: {
       hi: 'मनुष्य जन्म का परम लक्ष्य और सत्यनाम सुमिरन की गुप्त कुंजी',
-      pb: 'ਮਨੁੱਖਾ ਜਨਮ ਦਾ ਪਰਮ ਲਕਸ਼ ਤੇ ਸਤਯਨਾਮ ਸਿਮਰਨ ਦੀ ਗੁਪਤ ਕੁੰਜੀ',
+      pb: 'ਮਨੁੱਖਾ ਜਨਮ ਦਾ ਪਰਮ ਲਕਸ਼ ਤੇ ਸਤਯਨਾਮ ਸਿਮਰਨ ਦੀ ਗੁਪਤ ਕੁੰਜੀ',
       en: 'The ultimate purpose of human life and the key of Satyanaam meditation',
     },
   },
@@ -111,7 +118,7 @@ const TRACKS_DATABASE: AudioTrack[] = [
     id: 'track-kabir-sagar-creation',
     title: {
       hi: 'कबीर सागर: सृष्टि रचना एवं आदि अनादि सत्य कथा',
-      pb: 'ਕਬੀਰ ਸਾਗਰ: ਸ੍ਰਿਸ਼ਟੀ ਰਚਨਾ ਤੇ ਆਦਿ ਸਤਿ ਕਥਾ',
+      pb: 'ਕਬੀਰ ਸਾਗਰ: ਸ੍ਰਿਸ਼ਟੀ ਰਚਨਾ ਤੇ ਆਦਿ ਸਤਿ ਕਥਾ',
       en: 'Kabir Sagar: Genesis of the Cosmos & Eternity',
     },
     category: 'satsang',
@@ -119,20 +126,20 @@ const TRACKS_DATABASE: AudioTrack[] = [
     artist: 'कबीर पंथी सत्संग मण्डल',
     description: {
       hi: 'सृष्टि उत्पत्ति से लेकर सत्यलोक गमन तक की प्रामाणिक ऐतिहासिक गाथा',
-      pb: 'ਸ੍ਰਇਸ਼ਟੀ ਦੀ ਸਾਜਨਾ ਤੋਂ ਸੱਚਖੰਡ ਗਮਨ ਤੱਕ ਦੀ ਪਾਵਨ ਕਥਾ',
+      pb: 'ਸ੍ਰਿਸ਼ਟੀ ਦੀ ਸਾਜਨਾ ਤੋਂ ਸੱਚਖੰਡ ਗਮਨ ਤੱਕ ਦੀ ਪਾਵਨ ਕਥਾ',
       en: 'The authentic historical narrative from genesis to the eternal realm',
     },
   },
   {
     id: 'track-bijak-essence',
     title: {
-      hi: 'बीजक सार: पाखंड खण्डन व परब्रह्म साक्षात्कार',
-      pb: 'ਬੀਜਕ ਸਾਰ: ਪਾਖੰਡ ਖੰਡਨ ਤੇ ਸੱਚਾ ਰੂਹਾਨੀ ਉਪਦੇਸ਼',
-      en: 'Essence of Bijak: Dispelling Illusion & Experiencing Truth',
+      hi: 'बीजक सार: पाखंड खण्डन व पारब्रह्म साक्षात्कार',
+      pb: 'ਬੀਜਕ ਸਾਰ: ਪਾਖੰਡ ਖੰਡਨ ਤੇ ਪਾਰਬ੍ਰਹਮ ਸਾਖਸ਼ਾਤਕਾਰ',
+      en: 'Essence of Bijak: Dispelling Illusion & Experiencing Paarbrahma',
     },
     category: 'satsang',
     duration: '15:10',
-    artist: 'सतगुरु कबीर विचार सभा',
+    artist: 'सतगुरु कबीर साहेब विचार सभा',
     description: {
       hi: 'बीजक साखियों और रमैनी का तत्व ज्ञान और रहस्यमय विश्लेषण',
       pb: 'ਬੀਜਕ ਸਾਖੀਆਂ ਤੇ ਰਮੈਣੀ ਦਾ ਅਧਿਆਤਮਿਕ ਤੱਤ ਗਿਆਨ',
@@ -140,6 +147,83 @@ const TRACKS_DATABASE: AudioTrack[] = [
     },
   },
 ];
+
+function extractSlot31AudioTracks(): AudioTrack[] {
+  const parsed = getSlotParsedData('slot-31-audio-library');
+  if (!parsed) return [];
+  let rawEntries: unknown[] = [];
+  if (Array.isArray(parsed)) {
+    rawEntries = parsed;
+  } else if (typeof parsed === 'object') {
+    const obj = parsed as Record<string, unknown>;
+    if (Array.isArray(obj.items)) rawEntries = obj.items;
+    else if (Array.isArray(obj.chapters)) rawEntries = obj.chapters;
+    else if (Array.isArray(obj.sections)) rawEntries = obj.sections;
+    else rawEntries = [obj];
+  }
+
+  return rawEntries
+    .filter((el): el is Record<string, unknown> => Boolean(el && typeof el === 'object'))
+    .map((item, idx) => {
+      const rawTitle =
+        typeof item.title === 'string'
+          ? item.title
+          : item.title && typeof item.title === 'object'
+          ? String((item.title as Record<string, unknown>).hi || (item.title as Record<string, unknown>).en || '')
+          : String(item.name || `पावन ऑडियो ${idx + 1}`);
+      const cleanHiTitle = sanitizeSacredText(rawTitle).trim() || `पावन ऑडियो ${idx + 1}`;
+
+      const linesArr = Array.isArray(item.lines)
+        ? item.lines.map((l) => String(l ?? '').trim()).filter(Boolean)
+        : typeof item.description === 'string'
+        ? [item.description.trim()]
+        : [];
+      const detectedUrlInLines = linesArr.find(
+        (l) => l.startsWith('https://') || l.startsWith('http://') || l.startsWith('offline-blob://')
+      );
+
+      const mediaUrlRaw = String(
+        item.mediaUrl || item.audioUrl || item.url || item.src || detectedUrlInLines || ''
+      ).trim();
+
+      const rawDescHi =
+        (typeof item.bhavarth === 'string' && item.bhavarth.trim()) ||
+        (typeof item.description === 'string' && item.description.trim()) ||
+        linesArr.filter((l) => l !== mediaUrlRaw).join(' · ') ||
+        'एडमिन द्वारा जोड़ी गई पावन वाणी एवं सत्संग';
+      const cleanHiDesc = sanitizeSacredText(rawDescHi);
+      const rawEnDesc =
+        (typeof item.englishTranslation === 'string' && item.englishTranslation.trim()) ||
+        cleanHiDesc;
+      const cleanEnDesc = sanitizeEnglishSacredText(rawEnDesc);
+
+      const rawArtist = String(item.artist || item.speakerOrArtist || 'पूज्य पंथ श्री हुजूर आचार्य श्री');
+      const cleanArtist = sanitizeSacredText(rawArtist);
+      const rawCat = String(item.category || 'satsang');
+      const cat: 'granth' | 'bhajan' | 'satsang' =
+        rawCat === 'granth' || rawCat === 'bhajan' ? rawCat : 'satsang';
+
+      return {
+        id: typeof item.id === 'string' && item.id.trim() ? item.id.trim() : `slot31-track-${idx + 1}`,
+        title: {
+          hi: cleanHiTitle,
+          pb: devanagariToGurmukhi(cleanHiTitle),
+          en: sanitizeEnglishSacredText(cleanHiTitle),
+        },
+        category: cat,
+        duration: String(item.duration || '05:00'),
+        artist: cleanArtist,
+        description: {
+          hi: cleanHiDesc,
+          pb: devanagariToGurmukhi(cleanHiDesc),
+          en: cleanEnDesc,
+        },
+        ...(mediaUrlRaw ? { mediaUrl: mediaUrlRaw } : {}),
+        isCloud: Boolean(mediaUrlRaw),
+        isAdminInjected: true,
+      };
+    });
+}
 
 export const AudioLibrary: React.FC<AudioLibraryProps> = ({ language, onClose }) => {
   const t = translations[language];
@@ -149,12 +233,13 @@ export const AudioLibrary: React.FC<AudioLibraryProps> = ({ language, onClose })
 
   const [isAdmin, setIsAdmin] = useState<boolean>(() => isAdminAuthenticated());
   const [cloudItems, setCloudItems] = useState<SacredMediaItem[]>([]);
+  const [slot31Tracks, setSlot31Tracks] = useState<AudioTrack[]>(() => extractSlot31AudioTracks());
 
   // Admin upload drawer state
   const [showUploadForm, setShowUploadForm] = useState(false);
   const [uploadTitle, setUploadTitle] = useState('');
   const [uploadCategory, setUploadCategory] = useState<'satsang' | 'granth' | 'bhajan'>('satsang');
-  const [uploadArtist, setUploadArtist] = useState('सतगुरु कबीर साहेब सत्संग');
+  const [uploadArtist, setUploadArtist] = useState('पूज्य पंथ श्री हुजूर आचार्य श्री');
   const [uploadDuration, setUploadDuration] = useState('05:00');
   const [uploadDescription, setUploadDescription] = useState('');
   const [uploadUrl, setUploadUrl] = useState('');
@@ -170,7 +255,9 @@ export const AudioLibrary: React.FC<AudioLibraryProps> = ({ language, onClose })
 
   useEffect(() => {
     const handleAuth = () => setIsAdmin(isAdminAuthenticated());
+    const handleSlotsUpdated = () => setSlot31Tracks(extractSlot31AudioTracks());
     window.addEventListener('sahebworld:admin-auth-change', handleAuth);
+    window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleSlotsUpdated);
     const unsubMedia = subscribeToSacredMedia((items) => {
       setCloudItems(items.filter((it) => it.mediaType === 'audio'));
     });
@@ -179,6 +266,7 @@ export const AudioLibrary: React.FC<AudioLibraryProps> = ({ language, onClose })
     });
     return () => {
       window.removeEventListener('sahebworld:admin-auth-change', handleAuth);
+      window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleSlotsUpdated);
       unsubMedia();
       unsubPinned();
       if (htmlAudioRef.current) {
@@ -196,23 +284,37 @@ export const AudioLibrary: React.FC<AudioLibraryProps> = ({ language, onClose })
     const mappedCloud: AudioTrack[] = cloudItems.map((it) => {
       const cat: 'granth' | 'bhajan' | 'satsang' =
         it.category === 'granth' || it.category === 'bhajan' ? it.category : 'satsang';
+      const cleanTitleHi = sanitizeSacredText(it.title);
+      const cleanArtist = sanitizeSacredText(it.speakerOrArtist || 'पूज्य पंथ श्री हुजूर आचार्य श्री');
+      const cleanDescHi = sanitizeSacredText(it.description || 'एडमिन द्वारा प्रकाशित पावन ऑडियो वाणी');
       return {
         id: it.id,
-        title: { hi: it.title, pb: it.title, en: it.title },
+        title: {
+          hi: cleanTitleHi,
+          pb: devanagariToGurmukhi(cleanTitleHi),
+          en: sanitizeEnglishSacredText(cleanTitleHi),
+        },
         category: cat,
         duration: it.duration || '05:00',
-        artist: it.speakerOrArtist || 'सतगुरु कबीर साहेब आश्रम',
+        artist: cleanArtist,
         description: {
-          hi: it.description || 'एडमिन द्वारा प्रकाशित पावन ऑडियो वाणी',
-          pb: it.description || 'ਐਡਮਿਨ ਵੱਲੋਂ ਪ੍ਰਕਾਸ਼ਿਤ ਪਾਵਨ ਆਡੀਓ ਬਾਣੀ',
-          en: it.description || 'Sacred audio published by Admin',
+          hi: cleanDescHi,
+          pb: it.description ? devanagariToGurmukhi(cleanDescHi) : 'ਐਡਮਿਨ ਵੱਲੋਂ ਪ੍ਰਕਾਸ਼ਿਤ ਪਾਵਨ ਆਡੀਓ ਬਾਣੀ',
+          en: it.description ? sanitizeEnglishSacredText(it.description) : 'Sacred audio published by Admin',
         },
         mediaUrl: it.mediaUrl,
         isCloud: true,
       };
     });
-    return [...mappedCloud, ...TRACKS_DATABASE];
-  }, [cloudItems]);
+
+    const merged = [...mappedCloud, ...slot31Tracks, ...TRACKS_DATABASE];
+    const seen = new Set<string>();
+    return merged.filter((tr) => {
+      if (seen.has(tr.id)) return false;
+      seen.add(tr.id);
+      return true;
+    });
+  }, [cloudItems, slot31Tracks]);
 
   const [activeTrack, setActiveTrack] = useState<AudioTrack | null>(TRACKS_DATABASE[0]);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -537,7 +639,11 @@ export const AudioLibrary: React.FC<AudioLibraryProps> = ({ language, onClose })
     });
     setIsPublishing(false);
     if (res.success) {
-      setAdminStatusMsg('✓ पावन ऑडियो सफलतापूर्वक क्लाउड में प्रकाशित हो गया!');
+      setAdminStatusMsg(
+        res.item?.mediaUrl.startsWith('offline-blob://')
+          ? '✓ पावन ऑडियो सुरक्षित रूप से ऑफ़लाइन स्टोरेज व लाइब्रेरी में सेव हो गया!'
+          : '✓ पावन ऑडियो सफलतापूर्वक क्लाउड व ऑफ़लाइन कैश में प्रकाशित हो गया!'
+      );
       setUploadTitle('');
       setUploadDescription('');
       setUploadUrl('');
@@ -1149,7 +1255,7 @@ export const AudioLibrary: React.FC<AudioLibraryProps> = ({ language, onClose })
                     )}
                   </button>
 
-                  {isAdmin && track.isCloud && (
+                  {isAdmin && track.isCloud && !track.isAdminInjected && (
                     <button
                       type="button"
                       onClick={(e) => handleAdminDeleteAudio(e, track.id)}

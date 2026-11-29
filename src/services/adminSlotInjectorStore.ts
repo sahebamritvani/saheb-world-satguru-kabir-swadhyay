@@ -2,7 +2,7 @@ import { GranthChapter, GranthVerse, LocalizedText } from '../data/granths/grant
 import { AppView, NitnemSection, NitnemVersePair, Sakhi } from '../types';
 import { SggsKabirVerse } from '../data/sggsKabirMetadata';
 import { devanagariToGurmukhi } from './transliteration';
-import { sanitizeSacredText } from '../utils/textSanitizer';
+import { sanitizeSacredText, sanitizeEnglishSacredText } from '../utils/textSanitizer';
 import { db } from '../lib/firebase';
 import { doc, setDoc, onSnapshot, deleteField } from 'firebase/firestore';
 
@@ -48,6 +48,7 @@ export function getNitnemCompositeKey(scope: NitnemSectionScopeId, chapterTitle:
 export function normalizeNitnemTitleLoose(title: string): string {
   return (title || '')
     .trim()
+    .replace(/^[0-9०-९]+\s*[.)]\s*/, '')
     .toLowerCase()
     .replace(/\s*[-–—:]\s*/g, ' ')
     .replace(/\s+/g, ' ')
@@ -2215,22 +2216,15 @@ function normalizeRawVerseToGranthVerse(item: unknown, idx: number): GranthVerse
   const obj = item as Record<string, unknown>;
   const lines = extractLocalizedLines(obj);
   const bhavarthSource = obj.bhavarth ?? obj.context ?? obj.meaning ?? obj.saralBhavarth ?? obj.explanation ?? obj.description;
-  const explicitEnglish = extractExplicitEnglishMeaning(obj);
+  const rawExplicitEnglish = extractExplicitEnglishMeaning(obj);
+  const explicitEnglish = rawExplicitEnglish ? sanitizeEnglishSacredText(rawExplicitEnglish) : '';
 
   let bhavarth = bhavarthSource ? toLocalizedText(bhavarthSource) : undefined;
-  if (explicitEnglish) {
-    if (bhavarth) {
-      bhavarth = {
-        ...bhavarth,
-        en: explicitEnglish,
-      };
-    } else {
-      bhavarth = {
-        hi: explicitEnglish,
-        pb: explicitEnglish,
-        en: explicitEnglish,
-      };
-    }
+  if (explicitEnglish && bhavarth) {
+    bhavarth = {
+      ...bhavarth,
+      en: explicitEnglish,
+    };
   }
 
   if (lines.hi.length === 0 && !bhavarth?.hi && !explicitEnglish) return null;
@@ -2253,6 +2247,7 @@ function normalizeRawVerseToGranthVerse(item: unknown, idx: number): GranthVerse
     bhavarth = {
       ...bhavarth,
       hi: sanitizeSacredText(bhavarth.hi),
+      pb: bhavarth.pb && bhavarth.pb !== bhavarth.hi ? bhavarth.pb : devanagariToGurmukhi(sanitizeSacredText(bhavarth.hi)),
     };
   }
 
@@ -2262,9 +2257,10 @@ function normalizeRawVerseToGranthVerse(item: unknown, idx: number): GranthVerse
   ];
   const rawType = typeof obj.type === 'string' && validTypes.includes(obj.type) ? (obj.type as GranthVerse['type']) : 'pada';
 
-  const resolvedEnglish =
+  const resolvedEnglishRaw =
     explicitEnglish ||
     (bhavarth?.en && bhavarth.en.trim() && bhavarth.en.trim() !== bhavarth.hi.trim() ? bhavarth.en.trim() : '');
+  const resolvedEnglish = resolvedEnglishRaw ? sanitizeEnglishSacredText(resolvedEnglishRaw) : '';
 
   return {
     id: (obj.id as string | number) ?? `injected-v-${idx + 1}`,
@@ -2407,9 +2403,26 @@ export function getInjectedGranthChapters(slotId: AdminGranthSlotId): GranthChap
 
     let verses: GranthVerse[] = [];
     if (Array.isArray(chObj.verses)) {
+      const chBhavarthSrc =
+        chObj.bhavarth ?? chObj.meaning ?? chObj.context ?? chObj.saralBhavarth ?? chObj.explanation;
+      const chBhavarthLoc = chBhavarthSrc ? toLocalizedText(chBhavarthSrc) : undefined;
+      if (chBhavarthLoc?.hi) {
+        chBhavarthLoc.hi = sanitizeSacredText(chBhavarthLoc.hi);
+        if (!chBhavarthLoc.pb || chBhavarthLoc.pb === chBhavarthLoc.hi) {
+          chBhavarthLoc.pb = devanagariToGurmukhi(chBhavarthLoc.hi);
+        }
+      }
+      const chExplicitEnglish = extractExplicitEnglishMeaning(chObj);
+      const chEnglish = chExplicitEnglish ? sanitizeEnglishSacredText(chExplicitEnglish) : '';
+
       verses = chObj.verses
         .map((v, vIdx) => normalizeRawVerseToGranthVerse(v, vIdx))
-        .filter((v): v is GranthVerse => v !== null);
+        .filter((v): v is GranthVerse => v !== null)
+        .map((v) => ({
+          ...v,
+          bhavarth: v.bhavarth || chBhavarthLoc,
+          englishTranslation: v.englishTranslation || (chEnglish || undefined),
+        }));
     } else {
       const single = normalizeRawVerseToGranthVerse(chObj, 0);
       if (single) verses = [single];

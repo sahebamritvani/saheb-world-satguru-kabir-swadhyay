@@ -16,6 +16,8 @@ import {
   Save,
   RotateCcw,
   Sparkles,
+  Music,
+  Link2,
 } from 'lucide-react';
 import { Language } from '../types';
 import { useAppTheme } from '../theme/ThemeContext';
@@ -40,7 +42,8 @@ import {
   purgeSingleInjectedSlot,
   validateAdminSlotJson,
 } from '../services/adminSlotInjectorStore';
-import { sanitizeSacredText } from '../utils/textSanitizer';
+import { sanitizeSacredText, sanitizeEnglishSacredText } from '../utils/textSanitizer';
+import { pinAudioBlobForOffline, pinAudioForOffline } from '../services/offlineAudioCache';
 import { isAdminAuthenticated } from '../services/adminAuth';
 import { loadAllNitnemSections } from '../data/nitnemData';
 import { loadMasterGranth } from '../data/granths/masterGranthIndex';
@@ -222,6 +225,7 @@ function parseJsonToEasyItems(raw: string): EasyHindiItem[] {
               'englishBhavarth',
               'englishMeaning',
               'arth',
+              'verses',
             ].includes(k)
           ) {
             extra[k] = v;
@@ -253,6 +257,9 @@ function compileEasyItemsToJson(items: EasyHindiItem[], slotId?: AdminGranthSlot
       .map((l) => sanitizeSacredText(l).trim())
       .filter(Boolean);
     const cleanBhavarth = it.bhavarth ? sanitizeSacredText(it.bhavarth).trim() : '';
+    const cleanEnglish = it.englishTranslation?.trim()
+      ? sanitizeEnglishSacredText(it.englishTranslation.trim())
+      : '';
 
     const isNitnem = slotId === 'slot-1-nitnem';
     const scope = isNitnem ? getNitnemItemScope({ ...it, title: cleanTitle }) : undefined;
@@ -265,7 +272,7 @@ function compileEasyItemsToJson(items: EasyHindiItem[], slotId?: AdminGranthSlot
       title: cleanTitle,
       lines: cleanLines,
       ...(cleanBhavarth ? { bhavarth: cleanBhavarth } : {}),
-      ...(it.englishTranslation?.trim() ? { englishTranslation: it.englishTranslation.trim() } : {}),
+      ...(cleanEnglish ? { englishTranslation: cleanEnglish } : {}),
       ...(it.extra || {}),
     };
   });
@@ -302,11 +309,17 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
   const [sectionLinesInput, setSectionLinesInput] = useState<string>('');
   const [sectionBhavarthInput, setSectionBhavarthInput] = useState<string>('');
   const [sectionEnglishInput, setSectionEnglishInput] = useState<string>('');
+  const [sectionAudioUrlInput, setSectionAudioUrlInput] = useState<string>('');
+  const [sectionAudioArtistInput, setSectionAudioArtistInput] = useState<string>('पूज्य पंथ श्री हुजूर आचार्य श्री');
+  const [sectionAudioDurationInput, setSectionAudioDurationInput] = useState<string>('05:00');
+  const [sectionAudioCategoryInput, setSectionAudioCategoryInput] = useState<'satsang' | 'granth' | 'bhajan'>('satsang');
+  const [isPinningSlotAudio, setIsPinningSlotAudio] = useState<boolean>(false);
 
   const [slotStatuses, setSlotStatuses] = useState<Record<AdminGranthSlotId, SlotStatusInfo>>(() =>
     getAllSlotStatuses()
   );
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [sanitizeFeedback, setSanitizeFeedback] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [showPurgeConfirm, setShowPurgeConfirm] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
@@ -364,6 +377,11 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     setSectionLinesInput('');
     setSectionBhavarthInput('');
     setSectionEnglishInput('');
+    setSectionAudioUrlInput('');
+    setSectionAudioArtistInput('पूज्य पंथ श्री हुजूर आचार्य श्री');
+    setSectionAudioDurationInput('05:00');
+    setSectionAudioCategoryInput('satsang');
+    setSanitizeFeedback(null);
     setActionError(null);
     setShowPurgeConfirm(false);
     setShowBuiltinList(false);
@@ -511,11 +529,118 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     }, 4000);
   };
 
-  const handleSanitizeFormText = () => {
-    setSectionTitleInput((prev) => sanitizeSacredText(prev));
-    setSectionLinesInput((prev) => sanitizeSacredText(prev));
-    setSectionBhavarthInput((prev) => sanitizeSacredText(prev));
-    showSuccessToast('✓ पावन वाणी शुद्ध की गई (Auto-Sanitized)!');
+  const showInlineSanitizeStatus = (msg: string) => {
+    setSanitizeFeedback(msg);
+    showSuccessToast(msg);
+    window.setTimeout(() => {
+      setSanitizeFeedback((prev) => (prev === msg ? null : prev));
+    }, 4500);
+  };
+
+  const handleSanitizeFormText = async () => {
+    setActionError(null);
+    if (cmsMode === 'raw') {
+      if (!jsonInput.trim()) {
+        setActionError('शुद्ध करने के लिए कृपया JSON कोड बॉक्स में पाठ लिखें।');
+        return;
+      }
+      const parsedEasy = parseJsonToEasyItems(jsonInput);
+      if (parsedEasy.length > 0) {
+        const cleaned = compileEasyItemsToJson(parsedEasy, selectedSlotId);
+        const changed = cleaned !== jsonInput;
+        setJsonInput(cleaned);
+        setItemsList(parseJsonToEasyItems(cleaned));
+        showInlineSanitizeStatus(
+          changed
+            ? '✓ JSON की सभी वाणी व वर्तनी शुद्ध की गई!'
+            : '✓ JSON पाठ पहले से पूर्णतः शुद्ध है!'
+        );
+      } else {
+        const cleanedRaw = sanitizeSacredText(jsonInput);
+        setJsonInput(cleanedRaw);
+        showInlineSanitizeStatus('✓ पावन वाणी शुद्ध की गई!');
+      }
+      return;
+    }
+
+    const hasFormContent =
+      Boolean(sectionTitleInput.trim()) ||
+      Boolean(sectionLinesInput.trim()) ||
+      Boolean(sectionBhavarthInput.trim()) ||
+      Boolean(sectionEnglishInput.trim());
+
+    if (hasFormContent) {
+      const nextTitle = sanitizeSacredText(sectionTitleInput);
+      const nextLines = sanitizeSacredText(sectionLinesInput);
+      const nextBhavarth = sanitizeSacredText(sectionBhavarthInput);
+      const nextEnglish = sanitizeEnglishSacredText(sectionEnglishInput);
+      const changed =
+        nextTitle !== sectionTitleInput ||
+        nextLines !== sectionLinesInput ||
+        nextBhavarth !== sectionBhavarthInput ||
+        nextEnglish !== sectionEnglishInput;
+
+      setSectionTitleInput(nextTitle);
+      setSectionLinesInput(nextLines);
+      setSectionBhavarthInput(nextBhavarth);
+      setSectionEnglishInput(nextEnglish);
+      showInlineSanitizeStatus(
+        changed
+          ? '✓ शीर्षक, वाणी, भावार्थ व English वर्तनी शुद्ध की गई!'
+          : '✓ आपकी लिखी वाणी पहले से मानक व शुद्ध है!'
+      );
+      return;
+    }
+
+    if (itemsList.length > 0) {
+      const cleanedJson = compileEasyItemsToJson(itemsList, selectedSlotId);
+      const cleanedItems = parseJsonToEasyItems(cleanedJson);
+      setItemsList(cleanedItems);
+      setJsonInput(cleanedJson);
+      await persistEasyItems(
+        cleanedItems,
+        `✓ स्लॉट के सभी ${cleanedItems.length} पाठ स्वतः शुद्ध व सहेजे गए!`
+      );
+      showInlineSanitizeStatus(`✓ सभी ${cleanedItems.length} पाठ शुद्ध किए गए!`);
+      return;
+    }
+
+    setActionError('शुद्ध करने हेतु पहले शीर्षक या वाणी बॉक्स में पाठ लिखें।');
+  };
+
+  const handleSlotAudioFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setIsPinningSlotAudio(true);
+    setActionError(null);
+    try {
+      const audioId = editingId || `slot31_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      setEditingId(audioId);
+      if (!sectionTitleInput.trim()) {
+        const baseName = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
+        if (baseName) setSectionTitleInput(sanitizeSacredText(baseName));
+      }
+      const res = await pinAudioBlobForOffline(
+        {
+          id: audioId,
+          title: sanitizeSacredText(sectionTitleInput.trim() || file.name),
+          artist: sanitizeSacredText(sectionAudioArtistInput.trim() || 'पूज्य पंथ श्री हुजूर आचार्य श्री'),
+          category: sectionAudioCategoryInput,
+          duration: sectionAudioDurationInput.trim() || '05:00',
+          mediaUrl: `offline-blob://${audioId}`,
+        },
+        file
+      );
+      if (res.success) {
+        setSectionAudioUrlInput(`offline-blob://${audioId}`);
+        showSuccessToast(`✓ ऑडियो "${file.name}" ऑफ़लाइन स्टोरेज में लोड हो गया!`);
+      } else {
+        setActionError('ऑडियो फ़ाइल सहेजने में समस्या हुई। कृपया HTTPS लिंक का उपयोग करें।');
+      }
+    } finally {
+      setIsPinningSlotAudio(false);
+    }
   };
 
   const persistEasyItems = async (nextItems: EasyHindiItem[], successMsg: string) => {
@@ -560,22 +685,50 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     setActionError(null);
 
     const trimmedTitle = sanitizeSacredText(sectionTitleInput).trim();
-    const lines = sanitizeSacredText(sectionLinesInput)
+    let lines = sanitizeSacredText(sectionLinesInput)
       .split('\n')
       .map((l) => l.trim())
       .filter((l) => l.length > 0);
     const bhavarth = sanitizeSacredText(sectionBhavarthInput).trim();
-    const englishTranslation = sectionEnglishInput.trim();
+    const englishTranslation = sectionEnglishInput.trim()
+      ? sanitizeEnglishSacredText(sectionEnglishInput).trim()
+      : '';
+    const isAudioSlot = selectedSlotId === 'slot-31-audio-library';
+    const trimmedAudioUrl = sectionAudioUrlInput.trim();
 
     if (!trimmedTitle) {
       setActionError('कृपया पहले "खंड/अध्याय का शीर्षक" लिखें।');
       titleInputRef.current?.focus();
       return;
     }
+    if (isAudioSlot && lines.length === 0 && (trimmedAudioUrl || bhavarth)) {
+      lines = [bhavarth || trimmedTitle];
+    }
     if (lines.length === 0) {
       setActionError('कृपया "मुख्य वाणी/पाठ" बॉक्स में कम से कम एक पंक्ति लिखें।');
       return;
     }
+
+    if (isAudioSlot && trimmedAudioUrl.startsWith('https://')) {
+      const pinId = editingId || `slot31_${Date.now()}`;
+      pinAudioForOffline({
+        id: pinId,
+        title: trimmedTitle,
+        artist: sanitizeSacredText(sectionAudioArtistInput.trim() || 'पूज्य पंथ श्री हुजूर आचार्य श्री'),
+        category: sectionAudioCategoryInput,
+        duration: sectionAudioDurationInput.trim() || '05:00',
+        mediaUrl: trimmedAudioUrl,
+      }).catch(() => {});
+    }
+
+    const audioExtra = isAudioSlot
+      ? {
+          ...(trimmedAudioUrl ? { mediaUrl: trimmedAudioUrl } : {}),
+          artist: sanitizeSacredText(sectionAudioArtistInput.trim() || 'पूज्य पंथ श्री हुजूर आचार्य श्री'),
+          duration: sectionAudioDurationInput.trim() || '05:00',
+          category: sectionAudioCategoryInput,
+        }
+      : undefined;
 
     const isNitnemSlot = selectedSlotId === 'slot-1-nitnem';
     const targetScope: NitnemSectionScopeId | undefined = isNitnemSlot ? nitnemFormSectionScope : undefined;
@@ -595,6 +748,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
               lines,
               bhavarth: bhavarth || undefined,
               englishTranslation: englishTranslation || undefined,
+              ...(audioExtra ? { extra: { ...(item.extra || {}), ...audioExtra } } : {}),
             }
           : item
       );
@@ -620,6 +774,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                 lines,
                 bhavarth: bhavarth || undefined,
                 englishTranslation: englishTranslation || undefined,
+                ...(audioExtra ? { extra: { ...(item.extra || {}), ...audioExtra } } : {}),
               }
             : item
         );
@@ -634,6 +789,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
             lines,
             ...(bhavarth ? { bhavarth } : {}),
             ...(englishTranslation ? { englishTranslation } : {}),
+            ...(audioExtra ? { extra: audioExtra } : {}),
           },
         ];
       }
@@ -653,6 +809,10 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
       setSectionLinesInput('');
       setSectionBhavarthInput('');
       setSectionEnglishInput('');
+      setSectionAudioUrlInput('');
+      setSectionAudioArtistInput('पूज्य पंथ श्री हुजूर आचार्य श्री');
+      setSectionAudioDurationInput('05:00');
+      setSectionAudioCategoryInput('satsang');
     }
   };
 
@@ -668,6 +828,18 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     setSectionLinesInput(target.lines.join('\n'));
     setSectionBhavarthInput(target.bhavarth || '');
     setSectionEnglishInput(target.englishTranslation || '');
+    const ex = target.extra || {};
+    setSectionAudioUrlInput(
+      String(ex.mediaUrl || ex.audioUrl || ex.url || ex.src || '')
+    );
+    setSectionAudioArtistInput(
+      String(ex.artist || ex.speakerOrArtist || 'पूज्य पंथ श्री हुजूर आचार्य श्री')
+    );
+    setSectionAudioDurationInput(String(ex.duration || '05:00'));
+    const exCat = String(ex.category || 'satsang');
+    setSectionAudioCategoryInput(
+      exCat === 'granth' || exCat === 'bhajan' ? exCat : 'satsang'
+    );
     setActionError(null);
     formCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     window.setTimeout(() => titleInputRef.current?.focus(), 120);
@@ -705,6 +877,10 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     setSectionLinesInput(item.lines.join('\n'));
     setSectionBhavarthInput(item.bhavarth || '');
     setSectionEnglishInput(item.englishTranslation || '');
+    setSectionAudioUrlInput('');
+    setSectionAudioArtistInput('पूज्य पंथ श्री हुजूर आचार्य श्री');
+    setSectionAudioDurationInput('05:00');
+    setSectionAudioCategoryInput('satsang');
     setActionError(null);
     formCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     window.setTimeout(() => titleInputRef.current?.focus(), 120);
@@ -720,6 +896,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
       setSectionLinesInput('');
       setSectionBhavarthInput('');
       setSectionEnglishInput('');
+      setSectionAudioUrlInput('');
     } else if (editingIndex !== null && editingIndex > idx) {
       setEditingIndex(editingIndex - 1);
     }
@@ -741,6 +918,10 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     setSectionLinesInput('');
     setSectionBhavarthInput('');
     setSectionEnglishInput('');
+    setSectionAudioUrlInput('');
+    setSectionAudioArtistInput('पूज्य पंथ श्री हुजूर आचार्य श्री');
+    setSectionAudioDurationInput('05:00');
+    setSectionAudioCategoryInput('satsang');
     setActionError(null);
   };
 
@@ -748,7 +929,11 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     setActionError(null);
     if (cmsMode === 'easy') {
       // If user typed something in the form boxes and pressed Publish directly, include it cleanly
-      if (sectionTitleInput.trim() && sectionLinesInput.trim()) {
+      if (
+        sectionTitleInput.trim() &&
+        (sectionLinesInput.trim() ||
+          (selectedSlotId === 'slot-31-audio-library' && sectionAudioUrlInput.trim()))
+      ) {
         await handleAddOrUpdateSection();
         return;
       }
@@ -1197,16 +1382,23 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                     >
                       मुख्य वाणी/पाठ * <span className="font-normal opacity-75">(हर नई लाइन अपने आप अलग पंक्ति बनेगी)</span>
                     </label>
-                    <button
-                      type="button"
-                      id="admin-sanitize-text-btn"
-                      onClick={handleSanitizeFormText}
-                      className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-600/45 text-amber-950 dark:text-amber-200 text-[11px] font-bold font-serif flex items-center gap-1 transition cursor-pointer shadow-2xs"
-                      title="सद्गुरु->सतगुरु, सतनाम->सत्यनाम, साहब->साहेब, विराम चिह्न व दोहराए शब्द स्वतः शुद्ध करें"
-                    >
-                      <Sparkles className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300 shrink-0" />
-                      <span>✨ वाणी शुद्ध करें</span>
-                    </button>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {sanitizeFeedback && (
+                        <span className="text-[11px] font-bold font-serif text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 px-2.5 py-1 rounded-lg border border-emerald-500/30">
+                          {sanitizeFeedback}
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        id="admin-sanitize-text-btn"
+                        onClick={handleSanitizeFormText}
+                        className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-600/45 text-amber-950 dark:text-amber-200 text-[11px] font-bold font-serif flex items-center gap-1 transition cursor-pointer shadow-2xs"
+                        title="सद्गुरु->सतगुरु, सतनाम->सत्यनाम, साहब->साहेब, विराम चिह्न व दोहराए शब्द स्वतः शुद्ध करें"
+                      >
+                        <Sparkles className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300 shrink-0" />
+                        <span>✨ वाणी शुद्ध करें</span>
+                      </button>
+                    </div>
                   </div>
                   <textarea
                     id="easy-section-lines"
@@ -1266,6 +1458,84 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                     className="w-full p-3 rounded-xl border text-xs sm:text-sm font-serif leading-relaxed outline-none focus:ring-2 focus:ring-amber-500/40 resize-y min-h-[70px]"
                   />
                 </div>
+
+                {selectedSlotId === 'slot-31-audio-library' && (
+                  <div className="p-3 rounded-xl border border-emerald-500/35 bg-emerald-500/5 space-y-2.5">
+                    <div className="flex items-center gap-1.5 text-xs font-bold font-serif text-emerald-800 dark:text-emerald-300">
+                      <Music className="w-3.5 h-3.5 shrink-0" />
+                      <span>स्लॉट #31 ऑडियो ट्रैक जोड़ें (.mp3 / .wav फ़ाइल या HTTPS लिंक)</span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <input
+                        type="text"
+                        value={sectionAudioArtistInput}
+                        onChange={(e) => setSectionAudioArtistInput(e.target.value)}
+                        placeholder="वक्ता / गायक (उदा. पूज्य पंथ श्री हुजूर आचार्य श्री)"
+                        style={{
+                          backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                          borderColor: theme.cardBorder,
+                          color: theme.textPrimary,
+                        }}
+                        className="px-2.5 py-2 rounded-lg border text-xs font-serif outline-none"
+                      />
+                      <select
+                        value={sectionAudioCategoryInput}
+                        onChange={(e) => setSectionAudioCategoryInput(e.target.value as 'satsang' | 'granth' | 'bhajan')}
+                        style={{
+                          backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                          borderColor: theme.cardBorder,
+                          color: theme.textPrimary,
+                        }}
+                        className="px-2.5 py-2 rounded-lg border text-xs font-serif font-bold outline-none cursor-pointer"
+                      >
+                        <option value="satsang">सत्संग / प्रवचन</option>
+                        <option value="granth">ग्रंथ पाठ</option>
+                        <option value="bhajan">भजन / आरती</option>
+                      </select>
+                      <input
+                        type="text"
+                        value={sectionAudioDurationInput}
+                        onChange={(e) => setSectionAudioDurationInput(e.target.value)}
+                        placeholder="अवधि (05:00)"
+                        style={{
+                          backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                          borderColor: theme.cardBorder,
+                          color: theme.textPrimary,
+                        }}
+                        className="px-2.5 py-2 rounded-lg border text-xs font-mono outline-none"
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
+                      <label className="flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-emerald-600/50 hover:bg-emerald-500/10 cursor-pointer text-xs font-bold font-serif">
+                        <Upload className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300 shrink-0" />
+                        <span className="truncate">
+                          {isPinningSlotAudio ? 'लोड हो रहा है...' : 'ऑडियो फ़ाइल चुनें (.mp3 / .wav)'}
+                        </span>
+                        <input
+                          type="file"
+                          accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg"
+                          className="hidden"
+                          onChange={handleSlotAudioFileSelected}
+                        />
+                      </label>
+                      <div className="flex items-center gap-1.5">
+                        <Link2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300 shrink-0" />
+                        <input
+                          type="text"
+                          value={sectionAudioUrlInput}
+                          onChange={(e) => setSectionAudioUrlInput(e.target.value)}
+                          placeholder="HTTPS ऑडियो लिंक या offline-blob://..."
+                          style={{
+                            backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                            borderColor: theme.cardBorder,
+                            color: theme.textPrimary,
+                          }}
+                          className="w-full px-2.5 py-2 rounded-lg border text-xs font-mono outline-none"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
                   <button
@@ -1485,13 +1755,30 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
           ) : (
             /* Secondary Advanced JSON Mode preserving [ { "title": "...", "lines": ["..."] } ] */
             <div className="space-y-2">
-              <label
-                style={{ color: theme.sacredMaroon }}
-                className="text-xs sm:text-sm font-bold font-serif flex items-center gap-1.5"
-              >
-                <FileJson className="w-4 h-4 text-amber-700 dark:text-amber-300 shrink-0" />
-                <span>JSON कोड मोड — संरचना: [ &#123; "title": "...", "lines": ["..."] &#125; ]</span>
-              </label>
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <label
+                  style={{ color: theme.sacredMaroon }}
+                  className="text-xs sm:text-sm font-bold font-serif flex items-center gap-1.5"
+                >
+                  <FileJson className="w-4 h-4 text-amber-700 dark:text-amber-300 shrink-0" />
+                  <span>JSON कोड मोड — संरचना: [ &#123; "title": "...", "lines": ["..."] &#125; ]</span>
+                </label>
+                <div className="flex items-center gap-2 flex-wrap">
+                  {sanitizeFeedback && (
+                    <span className="text-[11px] font-bold font-serif text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 px-2.5 py-1 rounded-lg border border-emerald-500/30">
+                      {sanitizeFeedback}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleSanitizeFormText}
+                    className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-600/45 text-amber-950 dark:text-amber-200 text-[11px] font-bold font-serif flex items-center gap-1 transition cursor-pointer shadow-2xs"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300 shrink-0" />
+                    <span>✨ वाणी शुद्ध करें</span>
+                  </button>
+                </div>
+              </div>
 
               <textarea
                 value={jsonInput}
