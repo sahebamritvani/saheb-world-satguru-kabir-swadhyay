@@ -37,6 +37,7 @@ import {
   getSampleJsonForSlot,
   getScopeFromCategoryId,
   getSlotRawJson,
+  hydrateAdminSlotsFromIndexedDB,
   inferNitnemScopeForEntry,
   injectSlotJson,
   purgeAllInjectedSlots,
@@ -463,10 +464,34 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
   }, [isOpen, selectedSlotId, selectedSlotMeta.targetSlug, refreshStatuses]);
 
   useEffect(() => {
-    const handleUpdated = () => refreshStatuses();
+    if (!isOpen) return;
+    hydrateAdminSlotsFromIndexedDB()
+      .then(() => {
+        refreshStatuses();
+        const latestRaw = getSlotRawJson(selectedSlotId);
+        if (latestRaw && latestRaw !== jsonInput && editingIndex === null && !sectionTitleInput.trim()) {
+          setJsonInput(latestRaw);
+          setItemsList(parseJsonToEasyItems(latestRaw));
+        }
+      })
+      .catch(() => {});
+  }, [isOpen, selectedSlotId, refreshStatuses]);
+
+  useEffect(() => {
+    const handleUpdated = (ev: Event) => {
+      refreshStatuses();
+      const action = (ev as CustomEvent<{ action?: string }>)?.detail?.action;
+      if (action === 'firestore-sync' || action === 'hydrate') {
+        const latestRaw = getSlotRawJson(selectedSlotId);
+        if (latestRaw && editingIndex === null && !sectionTitleInput.trim()) {
+          setJsonInput(latestRaw);
+          setItemsList(parseJsonToEasyItems(latestRaw));
+        }
+      }
+    };
     window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleUpdated);
     return () => window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleUpdated);
-  }, [refreshStatuses]);
+  }, [refreshStatuses, selectedSlotId, editingIndex, sectionTitleInput]);
 
   const validation = useMemo(() => validateAdminSlotJson(jsonInput), [jsonInput]);
 

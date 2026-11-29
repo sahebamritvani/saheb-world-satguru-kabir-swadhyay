@@ -2062,10 +2062,15 @@ export async function injectSlotJson(
       itemCount: envelope.itemCount,
       slotId,
     });
+  } catch (err) {
+    console.warn('Firestore per-slot write notice:', err);
+  }
+
+  try {
     const slotsDocRef = doc(db, 'saheb_world_public_data', 'slots');
     await setDoc(slotsDocRef, { [slotId]: envelope, updatedAt: Date.now() }, { merge: true });
   } catch (err) {
-    console.warn('Firestore slot write notice:', err);
+    console.warn('Firestore consolidated slots write notice:', err);
   }
 
   if (typeof window !== 'undefined') {

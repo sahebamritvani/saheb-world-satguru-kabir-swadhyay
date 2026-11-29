@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { X, ShieldCheck, KeyRound, LogOut, Database, Sliders, Cloud, CheckCircle2 } from 'lucide-react';
+import { X, ShieldCheck, KeyRound, LogOut, Database, Sliders, Cloud, CheckCircle2, RotateCcw } from 'lucide-react';
 import { useAppTheme } from '../theme/ThemeContext';
 import { Language } from '../types';
 import {
@@ -9,6 +9,9 @@ import {
   verifyAdminPin,
   isFirebaseAdminVerified,
   AUTHORIZED_ADMIN_EMAIL,
+  setCustomAdminPin,
+  resetCustomAdminPin,
+  hasCustomAdminPin,
 } from '../services/adminAuth';
 import { OPEN_ADMIN_INJECTOR_EVENT } from '../services/adminSlotInjectorStore';
 import { auth } from '../lib/firebase';
@@ -33,9 +36,17 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const [isSigningIn, setIsSigningIn] = useState<boolean>(false);
 
+  // Set / Reset PIN UI state
+  const [showPinSetup, setShowPinSetup] = useState<boolean>(false);
+  const [recoveryInput, setRecoveryInput] = useState<string>('');
+  const [newPinInput, setNewPinInput] = useState<string>('');
+  const [confirmPinInput, setConfirmPinInput] = useState<string>('');
+  const [customPinSaved, setCustomPinSaved] = useState<boolean>(() => hasCustomAdminPin());
+
   useEffect(() => {
     const syncAuth = () => {
       setIsAdmin(isAdminAuthenticated());
+      setCustomPinSaved(hasCustomAdminPin());
     };
     syncAuth();
     window.addEventListener('sahebworld:admin-auth-change', syncAuth);
@@ -51,6 +62,10 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
       setPasskeyInput('');
       setStatusNotice(null);
       setIsSigningIn(false);
+      setShowPinSetup(false);
+      setRecoveryInput('');
+      setNewPinInput('');
+      setConfirmPinInput('');
       return;
     }
     const handleEsc = (e: KeyboardEvent) => {
@@ -102,12 +117,55 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
     } else {
       setStatusNotice(
         language === 'pb'
-          ? '✗ ਅਯੋਗ ਪਾਸਕੀ।'
+          ? '✗ ਅਯੋਗ ਪਿੰਨ / ਪਾਸਕੀ। (ਡਿਫੌਲਟ: 1518)'
           : language === 'en'
-          ? '✗ Invalid passkey.'
-          : '✗ अमान्य गुप्त पासकी।'
+          ? '✗ Invalid PIN / Passkey. (Default: 1518)'
+          : '✗ अमान्य पिन / पासकी। (डिफ़ॉल्ट: 1518)'
       );
+      setTimeout(() => setStatusNotice(null), 4000);
+    }
+  };
+
+  const handleSaveNewPin = (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatusNotice(null);
+    if (newPinInput.trim().length < 4) {
+      setStatusNotice('✗ नया एडमिन पिन कम से कम ४ अंकों का होना चाहिए।');
+      return;
+    }
+    if (confirmPinInput && newPinInput.trim() !== confirmPinInput.trim()) {
+      setStatusNotice('✗ दोनों पिन मेल नहीं खा रहे हैं।');
+      return;
+    }
+    const res = setCustomAdminPin(newPinInput, recoveryInput);
+    if (res.ok) {
+      setIsAdmin(true);
+      setCustomPinSaved(true);
+      setNewPinInput('');
+      setConfirmPinInput('');
+      setRecoveryInput('');
+      setShowPinSetup(false);
+      setStatusNotice('✓ नया कस्टम एडमिन पिन सहेजा गया और सत्र अनलॉक हो गया!');
       setTimeout(() => setStatusNotice(null), 3500);
+    } else {
+      setStatusNotice(`✗ ${res.error || 'पिन सेट नहीं हो सका।'}`);
+    }
+  };
+
+  const handleResetToDefaultPin = () => {
+    setStatusNotice(null);
+    const res = resetCustomAdminPin(recoveryInput);
+    if (res.ok) {
+      setIsAdmin(true);
+      setCustomPinSaved(false);
+      setNewPinInput('');
+      setConfirmPinInput('');
+      setRecoveryInput('');
+      setShowPinSetup(false);
+      setStatusNotice('✓ एडमिन पिन डिफ़ॉल्ट मास्टर पिन (1518) पर रीसेट हो गया!');
+      setTimeout(() => setStatusNotice(null), 3500);
+    } else {
+      setStatusNotice(`✗ ${res.error || 'पिन रीसेट नहीं हो सका।'}`);
     }
   };
 
@@ -119,6 +177,108 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
     setIsAdmin(false);
     setStatusNotice(null);
     onClose();
+  };
+
+  const renderPinSetupSection = () => {
+    const firebaseReady = isFirebaseAdminVerified();
+    const needsVerification = !isAdmin && !firebaseReady;
+
+    return (
+      <form
+        onSubmit={handleSaveNewPin}
+        className={`p-3 rounded-xl border space-y-2.5 ${
+          isDarkMode
+            ? 'bg-zinc-900/70 border-amber-500/30'
+            : 'bg-amber-50/70 border-amber-300'
+        }`}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-black font-serif" style={{ color: theme.sacredMaroon }}>
+            🔑 नया एडमिन पिन सेट / रीसेट करें
+          </span>
+          <button
+            type="button"
+            onClick={() => setShowPinSetup(false)}
+            className="text-[11px] font-bold underline opacity-75 hover:opacity-100 cursor-pointer"
+          >
+            बंद करें
+          </button>
+        </div>
+
+        {needsVerification && (
+          <div className="space-y-2">
+            <p className="text-[11px] font-serif leading-relaxed opacity-85" style={{ color: theme.textSecondary }}>
+              पिन सेट या रीसेट करने के लिए ऊपर Google एडमिन साइन-इन करें या रिकवरी वाक्यांश दर्ज करें:
+            </p>
+            <input
+              type="password"
+              autoComplete="off"
+              value={recoveryInput}
+              onChange={(e) => setRecoveryInput(e.target.value)}
+              placeholder="रिकवरी वाक्यांश (Recovery Phrase)"
+              style={{
+                backgroundColor: theme.bgSecondary,
+                borderColor: theme.cardBorder,
+                color: theme.textPrimary,
+              }}
+              className="w-full min-h-[38px] px-3 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500"
+            />
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input
+            type="password"
+            autoComplete="new-password"
+            value={newPinInput}
+            onChange={(e) => setNewPinInput(e.target.value)}
+            placeholder="नया पिन (न्यूनतम 4 अंक)"
+            style={{
+              backgroundColor: theme.bgSecondary,
+              borderColor: theme.cardBorder,
+              color: theme.textPrimary,
+            }}
+            className="w-full min-h-[38px] px-3 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500"
+          />
+          <input
+            type="password"
+            autoComplete="new-password"
+            value={confirmPinInput}
+            onChange={(e) => setConfirmPinInput(e.target.value)}
+            placeholder="नया पिन पुनः दर्ज करें"
+            style={{
+              backgroundColor: theme.bgSecondary,
+              borderColor: theme.cardBorder,
+              color: theme.textPrimary,
+            }}
+            className="w-full min-h-[38px] px-3 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="submit"
+            style={{
+              backgroundColor: theme.buttonPrimaryBg,
+              color: theme.buttonPrimaryText,
+            }}
+            className="flex-1 min-h-[38px] py-1.5 px-3 rounded-lg text-xs font-bold font-serif transition cursor-pointer shadow-xs"
+          >
+            नया पिन सहेजें
+          </button>
+          {customPinSaved && (
+            <button
+              type="button"
+              onClick={handleResetToDefaultPin}
+              className="min-h-[38px] py-1.5 px-3 rounded-lg border border-amber-600/40 text-xs font-bold font-serif hover:bg-amber-600/10 transition cursor-pointer flex items-center gap-1"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>डिफ़ॉल्ट (1518) रीसेट</span>
+            </button>
+          )}
+        </div>
+      </form>
+    );
   };
 
   const modalContent = (
@@ -258,6 +418,18 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
                 </span>
               </button>
 
+              {showPinSetup ? (
+                renderPinSetupSection()
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowPinSetup(true)}
+                  className="w-full min-h-[38px] py-2 px-3 rounded-xl border border-amber-600/30 text-xs font-bold font-serif hover:bg-amber-600/10 transition cursor-pointer flex items-center justify-center gap-1.5"
+                >
+                  <span>🔑 नया एडमिन पिन सेट / रीसेट करें</span>
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={handleLogout}
@@ -288,7 +460,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
               <div className="flex items-center gap-2 py-1">
                 <div className="flex-1 h-px bg-amber-600/20" />
                 <span className="text-[11px] font-serif text-amber-800 dark:text-amber-300 font-bold">
-                  {language === 'pb' ? 'ਜਾਂ ਗੁਪਤ ਪਿੰਨ ਦਰਜ ਕਰੋ' : language === 'en' ? 'Or enter secret passkey' : 'या गुप्त पासकी / पिन दर्ज करें'}
+                  {language === 'pb' ? 'ਜਾਂ ਗੁਪਤ ਪਿੰਨ ਦਰਜ ਕਰੋ' : language === 'en' ? 'Or enter secret PIN' : 'या एडमिन पिन / पासकी दर्ज करें'}
                 </span>
                 <div className="flex-1 h-px bg-amber-600/20" />
               </div>
@@ -303,10 +475,10 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
                     onChange={(e) => setPasskeyInput(e.target.value)}
                     placeholder={
                       language === 'pb'
-                        ? 'ਗੁਪਤ ਪਾਸਕੀ / ਪਿੰਨ'
+                        ? 'ਐਡਮਿਨ ਪਿੰਨ (ਡਿਫੌਲਟ: 1518)'
                         : language === 'en'
-                        ? 'Admin Passkey / PIN'
-                        : 'गुप्त पासकी / प्रशासक पिन'
+                        ? 'Admin PIN (Default: 1518)'
+                        : 'एडमिन पिन (डिफ़ॉल्ट: 1518)'
                     }
                     style={{
                       backgroundColor: theme.bgSecondary,
@@ -331,12 +503,23 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
                     : 'सत्यापित करें'}
                 </button>
               </form>
+
+              {showPinSetup ? (
+                renderPinSetupSection()
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowPinSetup(true)}
+                  className="w-full py-1.5 text-center text-xs font-bold font-serif text-amber-800 dark:text-amber-300 hover:underline cursor-pointer"
+                >
+                  🔑 नया एडमिन पिन सेट / रीसेट करें
+                </button>
+              )}
             </div>
           )}
         </div>
       </div>
     </div>
-  );
   );
 
   if (typeof document !== 'undefined' && document.body) {
