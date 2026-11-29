@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   X, 
@@ -128,7 +129,7 @@ export const SacredMaryadaModal: React.FC<SacredMaryadaModalProps> = ({
     }
   ];
 
-  return (
+  const modalContent = (
     <AnimatePresence>
       <div
         id="sacred-maryada-overlay"
@@ -137,7 +138,7 @@ export const SacredMaryadaModal: React.FC<SacredMaryadaModalProps> = ({
             handleAcknowledge();
           }
         }}
-        className="saheb-modal-backdrop z-[220] bg-black/75 backdrop-blur-sm"
+        className="saheb-modal-backdrop"
       >
         <motion.div
           ref={modalRef}
@@ -279,4 +280,9 @@ export const SacredMaryadaModal: React.FC<SacredMaryadaModalProps> = ({
       </div>
     </AnimatePresence>
   );
+
+  if (typeof document !== 'undefined' && document.body) {
+    return createPortal(modalContent, document.body);
+  }
+  return modalContent;
 };

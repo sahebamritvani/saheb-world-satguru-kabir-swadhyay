@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Sparkles, 
@@ -107,10 +108,10 @@ export const SmartGlossaryTooltip: React.FC<SmartGlossaryTooltipProps> = ({
   const definition = term.esotericMeaning[language] || term.esotericMeaning.hi;
   const literal = term.literalMeaning[language] || term.literalMeaning.hi;
 
-  return (
+  const modalContent = (
     <AnimatePresence>
       <div 
-        className="saheb-modal-backdrop z-[150] pointer-events-auto bg-black/35 backdrop-blur-[2px]"
+        className="saheb-modal-backdrop saheb-modal-top pointer-events-auto"
         onClick={onClose}
       >
         <motion.div
@@ -369,4 +370,9 @@ export const SmartGlossaryTooltip: React.FC<SmartGlossaryTooltipProps> = ({
       </div>
     </AnimatePresence>
   );
+
+  if (typeof document !== 'undefined' && document.body) {
+    return createPortal(modalContent, document.body);
+  }
+  return modalContent;
 };

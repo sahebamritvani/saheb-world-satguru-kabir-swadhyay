@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Copy, Check, Share2, Sparkles } from 'lucide-react';
 import { Language, SACRED_BRANDING } from '../types';
@@ -75,15 +76,15 @@ export const ShabadShareModal: React.FC<ShabadShareModalProps> = ({
     midnight: 'bg-gradient-to-br from-slate-900 via-zinc-900 to-zinc-950 text-slate-100 border-slate-700',
   }[cardTheme];
 
-  return (
+  const modalTree = (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[100] flex items-center justify-center p-[48px_14px] bg-black/70 backdrop-blur-sm">
+      <div className="saheb-modal-backdrop" onClick={onClose}>
         <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 15 }}
+          initial={{ opacity: 0, scale: 0.95, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 15 }}
-          className="w-full max-w-[480px] max-h-[calc(100dvh-104px)] flex flex-col overflow-hidden rounded-2xl bg-white dark:bg-zinc-900 shadow-2xl border border-amber-500/30"
-          style={{ maxWidth: '480px' }}
+          exit={{ opacity: 0, scale: 0.95, y: 12 }}
+          onClick={(e) => e.stopPropagation()}
+          className="saheb-modal-dialog bg-white dark:bg-zinc-900 shadow-2xl border border-amber-500/30"
         >
           {/* Modal Header */}
           <div className="p-4 border-b border-gray-100 dark:border-zinc-800 bg-amber-50/50 dark:bg-zinc-900 flex items-center justify-between shrink-0">
@@ -123,8 +124,8 @@ export const ShabadShareModal: React.FC<ShabadShareModalProps> = ({
           </div>
 
           {/* Scrollable Card Preview Body */}
-          <div className="flex-1 overflow-y-auto p-4 sm:p-5">
-            <div className={`p-5 rounded-2xl border-2 shadow-lg transition-all ${themeClasses} max-h-[42vh] overflow-y-auto`}>
+          <div className="saheb-modal-body">
+            <div className={`p-4 rounded-2xl border-2 shadow-lg transition-all ${themeClasses}`}>
               <div className="text-center font-serif font-bold text-xs uppercase tracking-widest opacity-80 mb-2">
                 🌹 ।। सत्यनाम ।। 🌹
               </div>
@@ -174,4 +175,9 @@ export const ShabadShareModal: React.FC<ShabadShareModalProps> = ({
       </div>
     </AnimatePresence>
   );
+
+  if (typeof document !== 'undefined' && document.body) {
+    return createPortal(modalTree, document.body);
+  }
+  return modalTree;
 };

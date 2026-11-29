@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Database,
   CheckCircle2,
@@ -999,20 +1000,53 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     const reader = new FileReader();
     reader.onload = async (event) => {
       try {
-        const parsed = JSON.parse(event.target?.result as string);
-        if (typeof parsed === 'object' && parsed !== null) {
+        const rawContent = event.target?.result as string;
+        const parsed = JSON.parse(rawContent);
+        if (typeof parsed !== 'object' || parsed === null) {
+          setActionError('बैकअप फाइल अमान्य JSON है।');
+          return;
+        }
+
+        const isMultiSlotBackup =
+          !Array.isArray(parsed) &&
+          Object.keys(parsed).some((k) => k.startsWith('slot-') || k === 'slot-mool-siddhant');
+
+        if (isMultiSlotBackup) {
+          let count = 0;
           for (const [sId, rawJson] of Object.entries(parsed)) {
-            if (typeof rawJson === 'string') {
-              await injectSlotJson(sId as AdminGranthSlotId, rawJson);
-            } else if (Array.isArray(rawJson) || (rawJson && typeof rawJson === 'object')) {
-              await injectSlotJson(sId as AdminGranthSlotId, JSON.stringify(rawJson, null, 2));
+            if (typeof sId === 'string' && (sId.startsWith('slot-') || sId === 'slot-mool-siddhant')) {
+              if (typeof rawJson === 'string') {
+                await injectSlotJson(sId as AdminGranthSlotId, rawJson);
+                count++;
+              } else if (Array.isArray(rawJson) || (rawJson && typeof rawJson === 'object')) {
+                await injectSlotJson(sId as AdminGranthSlotId, JSON.stringify(rawJson, null, 2));
+                count++;
+              }
             }
           }
           refreshStatuses();
           const existingRaw = getSlotRawJson(selectedSlotId);
           setJsonInput(existingRaw);
           setItemsList(parseJsonToEasyItems(existingRaw));
-          showSuccessToast('✓ डेटा बैकअप सफलतापूर्वक लोड और सिंक हो गया!');
+          showSuccessToast(`✓ डेटा बैकअप (${count} स्लॉट्स) सफलतापूर्वक लोड और सिंक हो गया!`);
+        } else {
+          // Single slot upload for currently active slot (e.g. array of chapters/verses or slot object)
+          const parsedEasy = parseJsonToEasyItems(rawContent);
+          const payloadToInject =
+            parsedEasy.length > 0 ? compileEasyItemsToJson(parsedEasy, selectedSlotId) : rawContent;
+
+          const res = await injectSlotJson(selectedSlotId, payloadToInject);
+          if (res.ok) {
+            refreshStatuses();
+            const existingRaw = getSlotRawJson(selectedSlotId);
+            setJsonInput(existingRaw);
+            setItemsList(parseJsonToEasyItems(existingRaw));
+            showSuccessToast(
+              `✓ फ़ाइल सफलतापुर्वक #${selectedSlotMeta.slotNumber} (${selectedSlotMeta.label}) में लोड व सहेजी गई!`
+            );
+          } else {
+            setActionError(res.errorHi || res.errorEn || 'फ़ाइल स्लॉट में लोड करने में त्रुटि हुई');
+          }
         }
       } catch {
         setActionError('बैकअप फाइल अमान्य JSON है।');
@@ -1021,9 +1055,9 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     reader.readAsText(file);
   };
 
-  return (
+  const modalContent = (
     <div
-      className="saheb-modal-backdrop z-[105] bg-black/70 backdrop-blur-sm animate-fade-in"
+      className="saheb-modal-backdrop animate-fade-in"
       role="dialog"
       aria-modal="true"
       onClick={onClose}
@@ -1879,4 +1913,9 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
       </div>
     </div>
   );
+
+  if (typeof document !== 'undefined' && document.body) {
+    return createPortal(modalContent, document.body);
+  }
+  return modalContent;
 };

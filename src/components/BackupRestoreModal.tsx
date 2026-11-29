@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Download, Upload, Check, ShieldCheck, Database } from 'lucide-react';
 import { Language } from '../types';
@@ -74,9 +75,9 @@ export const BackupRestoreModal: React.FC<BackupRestoreModalProps> = ({ isOpen, 
     reader.readAsText(file);
   };
 
-  return (
+  const modalContent = (
     <AnimatePresence>
-      <div className="saheb-modal-backdrop z-[250] bg-black/80 backdrop-blur-md" onClick={onClose}>
+      <div className="saheb-modal-backdrop saheb-modal-top" onClick={onClose}>
         <motion.div
           initial={{ opacity: 0, scale: 0.9, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -164,4 +165,9 @@ export const BackupRestoreModal: React.FC<BackupRestoreModalProps> = ({ isOpen, 
       </div>
     </AnimatePresence>
   );
+
+  if (typeof document !== 'undefined' && document.body) {
+    return createPortal(modalContent, document.body);
+  }
+  return modalContent;
 };

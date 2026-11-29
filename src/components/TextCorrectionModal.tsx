@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Send, CheckCircle2, MessageSquareWarning } from 'lucide-react';
 import { Language } from '../types';
@@ -34,9 +35,9 @@ export const TextCorrectionModal: React.FC<TextCorrectionModalProps> = ({
     }, 2500);
   };
 
-  return (
+  const modalContent = (
     <AnimatePresence>
-      <div className="saheb-modal-backdrop z-[250] bg-black/80 backdrop-blur-md" onClick={onClose}>
+      <div className="saheb-modal-backdrop saheb-modal-top" onClick={onClose}>
         <motion.div
           initial={{ opacity: 0, scale: 0.9, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -181,4 +182,9 @@ export const TextCorrectionModal: React.FC<TextCorrectionModalProps> = ({
       </div>
     </AnimatePresence>
   );
+
+  if (typeof document !== 'undefined' && document.body) {
+    return createPortal(modalContent, document.body);
+  }
+  return modalContent;
 };

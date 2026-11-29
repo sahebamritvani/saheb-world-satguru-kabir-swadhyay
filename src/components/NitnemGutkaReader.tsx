@@ -399,13 +399,23 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
     if (!loaded || loaded.length === 0) return;
     setNitnemSections((prev) => {
       const byId = new Map(loaded.map((s) => [s.id, s]));
-      return prev.map((existing) => {
+      const seen = new Set<string>();
+      const updated = prev.map((existing) => {
+        seen.add(existing.id);
         const resolved = byId.get(existing.id);
         if (resolved && resolved.verses && resolved.verses.length > 0 && !String(resolved.verses[0]?.id ?? '').includes('-placeholder-')) {
           return resolved;
         }
         return existing;
       });
+      // Append any newly injected custom sections not present in prev
+      for (const s of loaded) {
+        if (!seen.has(s.id)) {
+          seen.add(s.id);
+          updated.push(s);
+        }
+      }
+      return updated;
     });
   }, []);
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { 
   X, 
   Moon, 
@@ -387,17 +388,41 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     const reader = new FileReader();
     reader.onload = async (event) => {
       try {
-        const parsed = JSON.parse(event.target?.result as string);
-        if (typeof parsed === 'object' && parsed !== null) {
+        const rawContent = event.target?.result as string;
+        const parsed = JSON.parse(rawContent);
+        if (typeof parsed !== 'object' || parsed === null) {
+          setSuiteToast('✕ बैकअप फाइल अमान्य JSON है।');
+          setTimeout(() => setSuiteToast(null), 3500);
+          return;
+        }
+
+        const isMultiSlot =
+          !Array.isArray(parsed) &&
+          Object.keys(parsed).some((k) => k.startsWith('slot-') || k === 'slot-mool-siddhant');
+
+        if (isMultiSlot) {
+          let count = 0;
           for (const [sId, rawJson] of Object.entries(parsed)) {
-            if (typeof rawJson === 'string') {
-              await injectSlotJson(sId as AdminGranthSlotId, rawJson);
-            } else if (Array.isArray(rawJson) || (rawJson && typeof rawJson === 'object')) {
-              await injectSlotJson(sId as AdminGranthSlotId, JSON.stringify(rawJson, null, 2));
+            if (typeof sId === 'string' && (sId.startsWith('slot-') || sId === 'slot-mool-siddhant')) {
+              if (typeof rawJson === 'string') {
+                await injectSlotJson(sId as AdminGranthSlotId, rawJson);
+                count++;
+              } else if (Array.isArray(rawJson) || (rawJson && typeof rawJson === 'object')) {
+                await injectSlotJson(sId as AdminGranthSlotId, JSON.stringify(rawJson, null, 2));
+                count++;
+              }
             }
           }
           window.dispatchEvent(new CustomEvent(ADMIN_SLOTS_UPDATED_EVENT));
-          setSuiteToast('✓ बैकअप सफलतापूर्वक रीस्टोर और सिंक हो गया!');
+          setSuiteToast(`✓ डेटा बैकअप (${count} स्लॉट्स) सफलतापूर्वक रीस्टोर और सिंक हो गया!`);
+          setTimeout(() => setSuiteToast(null), 3500);
+        } else {
+          // Default to slot-1-nitnem if not specified
+          const targetSlot: AdminGranthSlotId = 'slot-1-nitnem';
+          const payload = typeof parsed === 'string' ? parsed : JSON.stringify(parsed, null, 2);
+          await injectSlotJson(targetSlot, payload);
+          window.dispatchEvent(new CustomEvent(ADMIN_SLOTS_UPDATED_EVENT));
+          setSuiteToast('✓ फ़ाइल सफलतापूर्वक स्लॉट #1 (नितनेम) में रीस्टोर व सिंक हो गई!');
           setTimeout(() => setSuiteToast(null), 3500);
         }
       } catch {
@@ -908,7 +933,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   ];
   const currentFontIndex = Math.max(0, FONT_SIZE_PRESETS.findIndex((f) => f.id === fontSize));
 
-  return (
+  const modalContent = (
     <div
       id="settings-modal-overlay"
       onClick={(e) => {
@@ -916,7 +941,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           handleCloseModal();
         }
       }}
-      className="saheb-modal-backdrop bg-black/60 backdrop-blur-sm transition-opacity overflow-x-hidden"
+      className="saheb-modal-backdrop transition-opacity"
     >
       <div
         id="settings-drawer-card"
@@ -2990,5 +3015,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       </div>
     </div>
   );
+
+  if (typeof document !== 'undefined' && document.body) {
+    return createPortal(modalContent, document.body);
+  }
+  return modalContent;
 };
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { 
   X, 
   Download, 
@@ -235,10 +236,10 @@ export const QuoteCardModal: React.FC<QuoteCardModalProps> = ({
     await handleShareNativeText();
   };
 
-  return (
+  const modalContent = (
     <div
       id="quote-card-modal-backdrop"
-      className="saheb-modal-backdrop bg-black/85 backdrop-blur-md overflow-hidden print:hidden"
+      className="saheb-modal-backdrop print:hidden"
       onClick={onClose}
     >
       <div
@@ -736,4 +737,9 @@ export const QuoteCardModal: React.FC<QuoteCardModalProps> = ({
       </div>
     </div>
   );
+
+  if (typeof document !== 'undefined' && document.body) {
+    return createPortal(modalContent, document.body);
+  }
+  return modalContent;
 };

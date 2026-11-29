@@ -3528,7 +3528,7 @@ export const Layout: React.FC<LayoutProps> = ({
               localStorage.removeItem('sahebworld_scroll_pill_pos');
             } catch {}
           }}
-          className={`fixed z-[60] flex flex-col items-center gap-1 p-1 rounded-full bg-white/92 dark:bg-stone-900/92 backdrop-blur-md border border-amber-500/40 shadow-xl transition-shadow duration-200 cursor-grab active:cursor-grabbing select-none print:hidden ${
+          className={`fixed z-[40] flex flex-col items-center gap-1 p-1 rounded-full bg-white/92 dark:bg-stone-900/92 backdrop-blur-md border border-amber-500/40 shadow-xl transition-shadow duration-200 cursor-grab active:cursor-grabbing select-none print:hidden ${
             scrollPillPos ? '' : 'right-3 sm:right-5 bottom-20 sm:bottom-[4.75rem]'
           }`}
           title="खींचकर कहीं भी ले जाएं (डबल क्लिक से दाईं ओर रीसेट करें)"
@@ -3623,7 +3623,7 @@ export const Layout: React.FC<LayoutProps> = ({
           borderColor: '#F59E0B',
           color: '#FFFBEB',
         }}
-        className="fixed bottom-11 sm:bottom-12 left-3 sm:left-5 z-[44] px-3.5 py-2 rounded-full border-2 shadow-xl font-serif font-black text-xs sm:text-sm flex items-center gap-1.5 transition-transform hover:scale-105 active:scale-95 cursor-pointer print:hidden"
+        className="fixed bottom-11 sm:bottom-12 left-3 sm:left-5 z-[40] px-3.5 py-2 rounded-full border-2 shadow-xl font-serif font-black text-xs sm:text-sm flex items-center gap-1.5 transition-transform hover:scale-105 active:scale-95 cursor-pointer print:hidden"
         title={
           language === 'pb'
             ? 'ਸਾਹੇਬ ਸਵਾਧਿਆਏ ਸਹਾਇਕ ਖੋਲ੍ਹੋ (100% ਆਫ਼ਲਾਈਨ)'

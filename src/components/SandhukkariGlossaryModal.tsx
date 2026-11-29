@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   X, 
@@ -58,9 +59,9 @@ export const SandhukkariGlossaryModal: React.FC<SandhukkariGlossaryModalProps> =
 
   const badge = getCategoryBadge();
 
-  return (
+  const modalContent = (
     <AnimatePresence>
-      <div className="saheb-modal-backdrop z-[200] bg-black/60 backdrop-blur-sm" onClick={onClose}>
+      <div className="saheb-modal-backdrop saheb-modal-top" onClick={onClose}>
         <motion.div
           initial={{ opacity: 0, scale: 0.9, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -227,4 +228,9 @@ export const SandhukkariGlossaryModal: React.FC<SandhukkariGlossaryModalProps> =
       </div>
     </AnimatePresence>
   );
+
+  if (typeof document !== 'undefined' && document.body) {
+    return createPortal(modalContent, document.body);
+  }
+  return modalContent;
 };

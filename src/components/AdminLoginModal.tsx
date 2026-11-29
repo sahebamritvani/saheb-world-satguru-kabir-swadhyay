@@ -1,13 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { X, ShieldCheck, KeyRound, LogOut, Database, Sliders } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { X, ShieldCheck, KeyRound, LogOut, Database, Sliders, Cloud, CheckCircle2 } from 'lucide-react';
 import { useAppTheme } from '../theme/ThemeContext';
 import { Language } from '../types';
 import {
   isAdminAuthenticated,
   setAdminAuthenticated,
   verifyAdminPin,
+  isFirebaseAdminVerified,
+  AUTHORIZED_ADMIN_EMAIL,
 } from '../services/adminAuth';
 import { OPEN_ADMIN_INJECTOR_EVENT } from '../services/adminSlotInjectorStore';
+import { auth } from '../lib/firebase';
+import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
 
 interface AdminLoginModalProps {
   isOpen: boolean;
@@ -26,6 +31,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
   const [isAdmin, setIsAdmin] = useState<boolean>(() => isAdminAuthenticated());
   const [passkeyInput, setPasskeyInput] = useState<string>('');
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
+  const [isSigningIn, setIsSigningIn] = useState<boolean>(false);
 
   useEffect(() => {
     const syncAuth = () => {
@@ -44,6 +50,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
     if (!isOpen) {
       setPasskeyInput('');
       setStatusNotice(null);
+      setIsSigningIn(false);
       return;
     }
     const handleEsc = (e: KeyboardEvent) => {
@@ -54,6 +61,28 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
+
+  const handleGoogleSignIn = async () => {
+    setIsSigningIn(true);
+    setStatusNotice(null);
+    try {
+      const provider = new GoogleAuthProvider();
+      const res = await signInWithPopup(auth, provider);
+      const email = res.user?.email?.toLowerCase().trim();
+      if (email === AUTHORIZED_ADMIN_EMAIL.toLowerCase()) {
+        setAdminAuthenticated(true);
+        setIsAdmin(true);
+        setStatusNotice('✓ Google व्यवस्थापक साइन-इन सफल! (smongia76@gmail.com)');
+      } else {
+        setStatusNotice(`⚠️ ईमेल (${email}) अधिकृत व्यवस्थापक (${AUTHORIZED_ADMIN_EMAIL}) से भिन्न है।`);
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setStatusNotice(`साइन-इन सूचना: ${msg}`);
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
 
   const handlePasskeySubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,16 +111,19 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+    } catch {}
     setAdminAuthenticated(false);
     setIsAdmin(false);
     setStatusNotice(null);
     onClose();
   };
 
-  return (
+  const modalContent = (
     <div
-      className="saheb-modal-backdrop z-[10000] bg-black/65 backdrop-blur-sm animate-fade-in"
+      className="saheb-modal-backdrop saheb-modal-top animate-fade-in"
       onClick={onClose}
     >
       <div
@@ -155,12 +187,28 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
                     : 'bg-emerald-50 border-emerald-300 text-emerald-950'
                 }`}
               >
-                {language === 'pb'
-                  ? 'ਪ੍ਰਸ਼ਾਸਕ ਸੈਸ਼ਨ ਸਰਗਰਮ ਹੈ। ਤੁਸੀਂ ਸੈਟਿੰਗਜ਼ ਸਟੂਡੀਓ, ਦਰਸ਼ਨ, ਆਡੀਓ ਤੇ ਡੇਟਾ ਲੇਅਰ ਇੰਜੈਕਟਰ ਪ੍ਰਬੰਧਨ ਕਰ ਸਕਦੇ ਹੋ।'
-                  : language === 'en'
-                  ? 'Administrator session is active. You can manage portraits, media uploads, and content slots.'
-                  : 'प्रशासक सत्र सक्रिय है। अब आप सेटिंग्स स्टूडियो, पावन दर्शन, ऑडियो एवं डेटा लेयर इंजेक्टर प्रबंधन कर सकते हैं।'}
+                <div className="flex items-center gap-1.5 font-bold mb-1">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>प्रशासक सत्र सक्रिय ({auth?.currentUser?.email || AUTHORIZED_ADMIN_EMAIL})</span>
+                </div>
+                <p className="opacity-90">
+                  {isFirebaseAdminVerified()
+                    ? '☁️ Firebase Cloud Live Sync व एडमिन अनुमतियां पूरी तरह सक्रिय हैं।'
+                    : 'स्थानीय पिन सत्र सक्रिय है। क्लाउड लाइव सिंक के लिए नीचे Google से भी लिंक कर सकते हैं।'}
+                </p>
               </div>
+
+              {!isFirebaseAdminVerified() && (
+                <button
+                  type="button"
+                  disabled={isSigningIn}
+                  onClick={handleGoogleSignIn}
+                  className="w-full min-h-[40px] py-2 px-3 rounded-xl border border-amber-600/40 bg-amber-600/10 hover:bg-amber-600/20 text-amber-900 dark:text-amber-200 text-xs font-bold font-serif transition cursor-pointer flex items-center justify-center gap-2"
+                >
+                  <Cloud className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                  <span>{isSigningIn ? 'साइन-इन हो रहा है...' : 'Google क्लाउड एडमिन लिंक करें (smongia76@gmail.com)'}</span>
+                </button>
+              )}
 
               {onOpenSettings && (
                 <button
@@ -227,13 +275,23 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
             </div>
           ) : (
             <div className="space-y-3.5">
-              <p className="text-xs font-serif opacity-80 leading-relaxed" style={{ color: theme.textSecondary }}>
-                {language === 'pb'
-                  ? 'ਐਡਮਿਨ ਪੈਨਲ ਖੋਲ੍ਹਣ ਲਈ ਆਪਣੀ ਗੁਪਤ ਪਾਸਕੀ / ਪ੍ਰਸ਼ਾਸਕ ਪਿੰਨ ਦਰਜ ਕਰੋ।'
-                  : language === 'en'
-                  ? 'Enter your secret administrator passkey / PIN to unlock admin controls.'
-                  : 'प्रशासक पैनल व डेटा लेयर इंजेक्टर खोलने के लिए अपनी गुप्त पासकी / प्रशासक पिन दर्ज करें।'}
-              </p>
+              <button
+                type="button"
+                disabled={isSigningIn}
+                onClick={handleGoogleSignIn}
+                className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold font-serif transition cursor-pointer flex items-center justify-center gap-2 shadow-xs disabled:opacity-50"
+              >
+                <Cloud className="w-4 h-4 shrink-0" />
+                <span>{isSigningIn ? 'साइन-इन हो रहा है...' : 'Google से व्यवस्थापक साइन-इन करें (smongia76@gmail.com)'}</span>
+              </button>
+
+              <div className="flex items-center gap-2 py-1">
+                <div className="flex-1 h-px bg-amber-600/20" />
+                <span className="text-[11px] font-serif text-amber-800 dark:text-amber-300 font-bold">
+                  {language === 'pb' ? 'ਜਾਂ ਗੁਪਤ ਪਿੰਨ ਦਰਜ ਕਰੋ' : language === 'en' ? 'Or enter secret passkey' : 'या गुप्त पासकी / पिन दर्ज करें'}
+                </span>
+                <div className="flex-1 h-px bg-amber-600/20" />
+              </div>
 
               <form onSubmit={handlePasskeySubmit} className="flex items-center gap-2">
                 <div className="relative flex-1">
@@ -279,4 +337,10 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
       </div>
     </div>
   );
+  );
+
+  if (typeof document !== 'undefined' && document.body) {
+    return createPortal(modalContent, document.body);
+  }
+  return modalContent;
 };

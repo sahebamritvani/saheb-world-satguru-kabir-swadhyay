@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   X, 
@@ -92,10 +93,10 @@ export const SmartGlossingToolModal: React.FC<SmartGlossingToolModalProps> = ({
     }
   };
 
-  return (
+  const modalContent = (
     <AnimatePresence>
       <div 
-        className="saheb-modal-backdrop z-[220] bg-black/70 backdrop-blur-sm"
+        className="saheb-modal-backdrop saheb-modal-top"
         onClick={onClose}
       >
         <motion.div
@@ -388,4 +389,9 @@ export const SmartGlossingToolModal: React.FC<SmartGlossingToolModalProps> = ({
       </div>
     </AnimatePresence>
   );
+
+  if (typeof document !== 'undefined' && document.body) {
+    return createPortal(modalContent, document.body);
+  }
+  return modalContent;
 };

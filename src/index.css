@@ -247,33 +247,47 @@
   .pb-safe {
     padding-bottom: max(1rem, env(safe-area-inset-bottom));
   }
+}
 
-  /* Unified Global Modal & Popup Viewport System (Clear of 36px sticky top/bottom bars) */
-  .saheb-modal-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 48px 14px;
-  }
+/* Unified Global Modal & Popup Viewport System (Centered cleanly between 42px top & bottom bars) */
+.saheb-modal-backdrop {
+  position: fixed;
+  top: 42px;
+  bottom: 42px;
+  left: 0;
+  right: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 12px;
+  background: rgba(18, 12, 8, 0.78);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+}
 
-  .saheb-modal-dialog {
-    width: 100%;
-    max-width: 480px;
-    max-height: calc(100dvh - 104px);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    border-radius: 16px;
-  }
+.saheb-modal-backdrop.saheb-modal-top {
+  z-index: 10000;
+}
 
-  .saheb-modal-body {
-    overflow-y: auto;
-    flex: 1;
-    padding: 16px;
-  }
+.saheb-modal-dialog {
+  width: 100%;
+  max-width: 460px;
+  max-height: 100%;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 20px;
+}
+
+.saheb-modal-body {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
 }
 
 /* Dark mode optical refinement: prevent harsh halation on glowing cream/white glyphs */

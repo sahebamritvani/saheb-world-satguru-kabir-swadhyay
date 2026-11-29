@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { Award, X, Printer, CheckCircle2, Loader2, AlertCircle, User, Download, Share2 } from 'lucide-react';
 import { Language, Sakhi, SACRED_BRANDING } from '../types';
@@ -284,29 +285,29 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
     { day: 'numeric', month: 'long', year: 'numeric' }
   ).format(new Date());
 
-  return (
+  const modalContent = (
     <AnimatePresence>
-      <div className="saheb-modal-backdrop bg-black/75 backdrop-blur-sm" onClick={onClose}>
+      <div className="saheb-modal-backdrop" onClick={onClose}>
         <motion.div
-          initial={{ opacity: 0, scale: 0.94, y: 16 }}
+          initial={{ opacity: 0, scale: 0.94, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.94, y: 16 }}
+          exit={{ opacity: 0, scale: 0.94, y: 12 }}
           transition={{ type: 'spring', damping: 25, stiffness: 300 }}
           onClick={(e) => e.stopPropagation()}
           className="saheb-modal-dialog relative bg-[#FFFDF9] dark:bg-[#1A1510] text-[#2C1E11] dark:text-[#F7F1E3] shadow-2xl border-2 border-[#D97706]"
         >
-          {/* Pinned Header with Title & Close Button */}
-          <div className="px-4 py-3 border-b border-amber-500/25 bg-amber-50/80 dark:bg-amber-950/40 flex items-center justify-between gap-2 shrink-0">
+          {/* Compact Pinned Header */}
+          <div className="px-3.5 py-2 border-b border-amber-500/25 bg-amber-50/80 dark:bg-amber-950/40 flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
-              <Award className="w-5 h-5 text-[#D97706] shrink-0" />
-              <h3 className="text-sm sm:text-base font-serif font-black text-[#6B1D1D] dark:text-amber-200 truncate">
+              <Award className="w-4 h-4 text-[#D97706] shrink-0" />
+              <h3 className="text-xs sm:text-sm font-serif font-black text-[#6B1D1D] dark:text-amber-200 truncate">
                 {certificateTitle}
               </h3>
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-200 transition cursor-pointer shrink-0"
+              className="p-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-200 transition cursor-pointer shrink-0"
               title="Close"
               aria-label="Close Certificate Modal"
             >
@@ -314,22 +315,22 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
             </button>
           </div>
 
-          {/* Scrollable Middle Content */}
-          <div className="saheb-modal-body space-y-3.5 custom-scrollbar">
-            {/* Seeker Name Personalization Input */}
-            <div>
+          {/* Scrollable Middle Content (Compact sizing so full preview fits alongside download CTA) */}
+          <div className="saheb-modal-body !p-2.5 sm:!p-3 space-y-2 custom-scrollbar">
+            {/* Compact Seeker Name Personalization Row */}
+            <div className="flex items-center gap-2">
               <label
                 htmlFor="certificate-seeker-name"
-                className="block text-xs font-serif font-bold text-amber-900 dark:text-amber-300 mb-1.5"
+                className="text-[11px] font-serif font-bold text-amber-900 dark:text-amber-300 shrink-0 whitespace-nowrap"
               >
                 {language === 'pb'
-                  ? 'ਪ੍ਰਮਾਣ-ਪੱਤਰ ਉੱਤੇ ਸਾਧਕ ਦਾ ਨਾਮ (ਸੋਧਣਯੋਗ):'
+                  ? 'ਸਾਧਕ ਨਾਮ:'
                   : language === 'en'
-                  ? 'Seeker Name on Certificate:'
-                  : 'प्रमाण-पत्र पर साधक का नाम:'}
+                  ? 'Name:'
+                  : 'साधक नाम:'}
               </label>
-              <div className="relative">
-                <User className="w-4 h-4 text-amber-700 dark:text-amber-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <div className="relative flex-1 min-w-0">
+                <User className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="certificate-seeker-name"
                   type="text"
@@ -337,46 +338,46 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
                   onChange={(e) => handleUserNameChange(e.target.value)}
                   placeholder={
                     language === 'pb'
-                      ? 'ਆਪਣਾ ਨਾਮ ਲਿਖੋ (ਜਿਵੇਂ: ਹਰਪ੍ਰੀਤ ਸਿੰਘ)'
+                      ? 'ਆਪਣਾ ਨਾਮ ਲਿਖੋ'
                       : language === 'en'
-                      ? 'Enter your full name for certificate'
+                      ? 'Enter your full name'
                       : 'अपना शुभ नाम लिखें (जैसे: सुरेन्द्र सिंह)'
                   }
                   maxLength={60}
-                  className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-xl border border-amber-500/40 bg-white/90 dark:bg-stone-900/70 text-sm font-serif font-bold text-stone-900 dark:text-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  className="w-full min-h-[34px] pl-8 pr-2.5 py-1 rounded-xl border border-amber-500/40 bg-white/90 dark:bg-stone-900/70 text-xs font-serif font-bold text-stone-900 dark:text-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
                 />
               </div>
             </div>
 
-            {/* Certificate Content Frame — Royal Spiritual Scroll (#FFFDF7, double #D97706 / #6B1D1D border) */}
+            {/* Compact Certificate Content Frame — Royal Spiritual Scroll */}
             <div
               ref={certificateRef}
               style={{ backgroundColor: '#FFFDF7', color: '#2C1E11' }}
-              className="certificate-print-area p-2 rounded-2xl border-2 border-[#D97706] bg-gradient-to-b from-[#FFFDF7] via-[#FAF3E6] to-[#FFF7E8] text-[#2C1E11] shadow-inner relative"
+              className="certificate-print-area p-1.5 rounded-xl border-2 border-[#D97706] bg-gradient-to-b from-[#FFFDF7] via-[#FAF3E6] to-[#FFF7E8] text-[#2C1E11] shadow-inner relative"
             >
-              <div className="px-3.5 py-4 sm:px-5 sm:py-5 rounded-xl border-2 border-[#6B1D1D]/75 text-center space-y-3.5 relative overflow-hidden">
+              <div className="px-3 py-2.5 rounded-lg border border-[#6B1D1D]/75 text-center space-y-2 relative overflow-hidden">
                 {/* Corner Decorative Ornaments */}
-                <div className="absolute top-1.5 left-2 text-[#D97706] text-base select-none" aria-hidden="true">❖</div>
-                <div className="absolute top-1.5 right-2 text-[#D97706] text-base select-none" aria-hidden="true">❖</div>
-                <div className="absolute bottom-1.5 left-2 text-[#D97706] text-base select-none" aria-hidden="true">❖</div>
-                <div className="absolute bottom-1.5 right-2 text-[#D97706] text-base select-none" aria-hidden="true">❖</div>
+                <div className="absolute top-1 left-1.5 text-[#D97706] text-xs select-none" aria-hidden="true">❖</div>
+                <div className="absolute top-1 right-1.5 text-[#D97706] text-xs select-none" aria-hidden="true">❖</div>
+                <div className="absolute bottom-1 left-1.5 text-[#D97706] text-xs select-none" aria-hidden="true">❖</div>
+                <div className="absolute bottom-1 right-1.5 text-[#D97706] text-xs select-none" aria-hidden="true">❖</div>
 
                 {/* Single Centered Sacred Invocation + Official Title */}
-                <div className="text-center w-full space-y-1 pb-2.5 border-b border-[#D97706]/35">
-                  <p className="text-amber-800 font-serif font-black tracking-wide text-sm sm:text-base whitespace-nowrap">
+                <div className="text-center w-full space-y-0.5 pb-1.5 border-b border-[#D97706]/35">
+                  <p className="text-amber-800 font-serif font-black tracking-wide text-xs whitespace-nowrap">
                     {SACRED_BRANDING.header[language] || SACRED_BRANDING.header.hi}
                   </p>
-                  <h2 className="text-base sm:text-lg font-black font-serif text-[#6B1D1D] tracking-wide leading-snug [word-break:keep-all] [overflow-wrap:break-word]">
+                  <h2 className="text-xs sm:text-sm font-black font-serif text-[#6B1D1D] tracking-wide leading-tight [word-break:keep-all] [overflow-wrap:break-word]">
                     {certificateTitle}
                   </h2>
                 </div>
 
-                {/* Official Saheb World Emblem (Satguru Kabir Saheb Portrait) */}
-                <div className="flex justify-center py-0.5">
+                {/* Official Saheb World Emblem (Compact Satguru Kabir Saheb Portrait) */}
+                <div className="flex justify-center">
                   {!swaroopImgError ? (
                     <div
                       style={{ borderRadius: '50%', overflow: 'hidden' }}
-                      className="relative w-20 h-20 rounded-full p-1 bg-gradient-to-tr from-[#6B1D1D] via-[#D97706] to-amber-400 shadow-lg ring-4 ring-amber-500/20"
+                      className="relative w-12 h-12 rounded-full p-0.5 bg-gradient-to-tr from-[#6B1D1D] via-[#D97706] to-amber-400 shadow-md ring-2 ring-amber-500/20"
                     >
                       <div
                         style={{ borderRadius: '50%', overflow: 'hidden' }}
@@ -401,21 +402,21 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
                   ) : (
                     <div
                       style={{ borderRadius: '50%', overflow: 'hidden' }}
-                      className="w-20 h-20 rounded-full bg-gradient-to-tr from-[#6B1D1D] to-[#D97706] text-white flex items-center justify-center shadow-lg border-2 border-amber-300"
+                      className="w-12 h-12 rounded-full bg-gradient-to-tr from-[#6B1D1D] to-[#D97706] text-white flex items-center justify-center shadow-md border border-amber-300"
                     >
-                      <Award className="w-9 h-9" />
+                      <Award className="w-6 h-6" />
                     </div>
                   )}
                 </div>
 
                 {/* Recipient Line & Localized Granth Source */}
-                <div className="space-y-3 text-center font-serif leading-relaxed px-1">
-                  <div className="space-y-1">
-                    <p className="text-sm sm:text-base font-bold text-[#2C1E11] [word-break:keep-all] [overflow-wrap:break-word]">
+                <div className="space-y-1.5 text-center font-serif leading-snug px-0.5">
+                  <div className="space-y-0.5">
+                    <p className="text-xs font-bold text-[#2C1E11] [word-break:keep-all] [overflow-wrap:break-word]">
                       {language === 'pb' ? (
                         <>
                           ਇਹ ਪ੍ਰਮਾਣਿਤ ਕੀਤਾ ਜਾਂਦਾ ਹੈ ਕਿ{' '}
-                          <span className="text-[#6B1D1D] underline decoration-[#D97706]/80 underline-offset-4 font-black">
+                          <span className="text-[#6B1D1D] underline decoration-[#D97706]/80 underline-offset-2 font-black">
                             {formattedSeekerName}
                           </span>{' '}
                           ਨੇ ਸਾਖੀ #{sakhi.number} ਦਾ ੧੧-ਚਰਣੀ ਸ੍ਵਾਧਿਆਇ ਸਫਲਤਾਪੂਰਵਕ ਸੰਪੰਨ ਕੀਤਾ।
@@ -423,56 +424,56 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
                       ) : language === 'en' ? (
                         <>
                           This certifies that{' '}
-                          <span className="text-[#6B1D1D] underline decoration-[#D97706]/80 underline-offset-4 font-black">
+                          <span className="text-[#6B1D1D] underline decoration-[#D97706]/80 underline-offset-2 font-black">
                             {formattedSeekerName}
                           </span>{' '}
-                          has successfully completed the 11-Step Swadhyay of Sakhi #{sakhi.number}.
+                          has completed the 11-Step Swadhyay of Sakhi #{sakhi.number}.
                         </>
                       ) : (
                         <>
                           यह प्रमाणित किया जाता है कि{' '}
-                          <span className="text-[#6B1D1D] underline decoration-[#D97706]/80 underline-offset-4 font-black">
+                          <span className="text-[#6B1D1D] underline decoration-[#D97706]/80 underline-offset-2 font-black">
                             {formattedSeekerName}
                           </span>{' '}
                           ने साखी #{sakhi.number} का ११-चरणीय स्वाध्याय सफलतापूर्वक पूर्ण किया।
                         </>
                       )}
                     </p>
-                    <p className="text-xs font-sans font-bold text-[#6B1D1D]/85">
+                    <p className="text-[10px] font-sans font-bold text-[#6B1D1D]/85">
                       {localizedSourceLabel}
                     </p>
                   </div>
 
                   {/* Highlighted Sacred Original Sakhi Inner Box — Clean 2-Line Doha */}
-                  <div className="px-3 py-3 rounded-xl bg-amber-500/10 border-2 border-[#D97706]/60 ring-1 ring-[#6B1D1D]/20 space-y-1.5 shadow-xs">
-                    <p className="text-[11px] font-sans font-bold tracking-wider text-amber-900">
+                  <div className="px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-[#D97706]/60 ring-1 ring-[#6B1D1D]/15 space-y-0.5 shadow-2xs">
+                    <p className="text-[10px] font-sans font-bold tracking-wider text-amber-900">
                       {language === 'pb'
                         ? '✦ ਪਾਵਨ ਮੂਲ ਸਾਖੀ ✦'
                         : language === 'en'
                         ? '✦ Sacred Original Sakhi ✦'
                         : '✦ पावन मूल साखी ✦'}
                     </p>
-                    <p className="font-serif font-bold text-sm sm:text-base text-[#6B1D1D] whitespace-pre-line leading-relaxed [word-break:keep-all] [overflow-wrap:break-word]">
+                    <p className="font-serif font-bold text-xs sm:text-sm text-[#6B1D1D] whitespace-pre-line leading-snug [word-break:keep-all] [overflow-wrap:break-word]">
                       {activeMoolSakhi || `साखी #${sakhi.number}`}
                     </p>
                   </div>
 
-                  {/* 1-Line Theme-Based Blessing Below the Sakhi */}
-                  <p className="text-xs sm:text-sm font-serif italic font-semibold text-[#5C2410] leading-snug px-1">
+                  {/* 1-Line Theme-Based Blessing & Date */}
+                  <p className="text-[11px] font-serif italic font-semibold text-[#5C2410] leading-tight px-0.5 line-clamp-2">
                     &ldquo;{cleanBlessing}&rdquo;
                   </p>
 
-                  <p className="text-xs font-sans font-semibold text-amber-950/80 pt-0.5">
+                  <p className="text-[10px] font-sans font-semibold text-amber-950/80">
                     {language === 'pb' ? `ਮਿਤੀ: ${formattedDate}` : language === 'en' ? `Date: ${formattedDate}` : `दिनांक: ${formattedDate}`}
                   </p>
                 </div>
 
                 {/* Bottom Footer - Strictly separated Brand + Closing Salutation */}
-                <div className="text-center w-full pt-2.5 border-t border-[#6B1D1D]/25 space-y-1">
-                  <p className="text-[11px] font-sans font-bold text-amber-900/90 tracking-wide">
+                <div className="text-center w-full pt-1.5 border-t border-[#6B1D1D]/25 space-y-0.5">
+                  <p className="text-[10px] font-sans font-bold text-amber-900/90 tracking-wide">
                     {certificateFooterBrand}
                   </p>
-                  <span className="block font-bold font-serif text-[#6B1D1D] text-base sm:text-lg tracking-wide">
+                  <span className="block font-bold font-serif text-[#6B1D1D] text-xs sm:text-sm tracking-wide">
                     {SACRED_BRANDING.footer[language] || SACRED_BRANDING.footer.hi}
                   </span>
                 </div>
@@ -483,62 +484,62 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
             {statusNotice && (
               <div
                 role="status"
-                className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-serif font-semibold border ${
+                className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-[11px] font-serif font-semibold border ${
                   statusNotice.type === 'success'
                     ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500/40 text-emerald-900 dark:text-emerald-200'
                     : 'bg-amber-50 dark:bg-amber-950/40 border-amber-500/40 text-amber-950 dark:text-amber-200'
                 }`}
               >
                 {statusNotice.type === 'success' ? (
-                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                 ) : (
-                  <AlertCircle className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
                 )}
                 <span>{statusNotice.text}</span>
               </div>
             )}
           </div>
 
-          {/* Pinned Footer CTA Actions */}
-          <div className="px-4 py-3 border-t border-amber-500/25 bg-amber-50/80 dark:bg-amber-950/40 space-y-2 shrink-0">
+          {/* Pinned Compact Footer CTA Actions */}
+          <div className="px-3 py-2 border-t border-amber-500/25 bg-amber-50/85 dark:bg-amber-950/45 space-y-1.5 shrink-0">
             <button
               type="button"
-              onClick={handleShare}
-              disabled={isSharing || isDownloading}
-              className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-gradient-to-r from-[#6B1D1D] via-[#8C2818] to-[#B45309] hover:opacity-95 disabled:opacity-60 text-white font-serif font-bold text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 cursor-pointer transition active:scale-[0.99]"
+              onClick={handleDownload}
+              disabled={isDownloading || isSharing}
+              className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#6B1D1D] via-[#8C2818] to-[#B45309] hover:opacity-95 disabled:opacity-60 text-white font-serif font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-1.5 cursor-pointer transition active:scale-[0.99]"
             >
-              {isSharing ? (
+              {isDownloading ? (
                 <Loader2 className="w-4 h-4 animate-spin shrink-0" />
               ) : (
-                <Share2 className="w-4 h-4 shrink-0" />
+                <Download className="w-4 h-4 shrink-0" />
               )}
               <span className="leading-snug text-center">
                 {language === 'pb'
-                  ? 'ਪ੍ਰਮਾਣ-ਪੱਤਰ ਡਾਊਨਲੋਡ / ਸ਼ੇਅਰ ਕਰੋ'
+                  ? '📥 ਪ੍ਰਮਾਣ-ਪੱਤਰ ਡਾਊਨਲੋਡ ਕਰੋ'
                   : language === 'en'
-                  ? 'Download & Share Certificate Image'
-                  : 'प्रमाण-पत्र डाउनलोड / शेयर करें (Download & Share)'}
+                  ? '📥 Download Certificate'
+                  : '📥 प्रमाण-पत्र डाउनलोड करें'}
               </span>
             </button>
 
-            <div className="flex flex-wrap items-center justify-center gap-2">
+            <div className="flex items-center justify-center gap-1.5">
               <button
                 type="button"
-                onClick={handleDownload}
-                disabled={isDownloading}
-                className="flex-1 min-h-[38px] px-3 py-1.5 rounded-xl bg-amber-700 hover:bg-amber-800 disabled:opacity-60 text-white font-serif font-bold text-xs shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition active:scale-95 whitespace-nowrap"
+                onClick={handleShare}
+                disabled={isSharing || isDownloading}
+                className="flex-1 min-h-[32px] px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 disabled:opacity-60 text-white font-serif font-bold text-[11px] shadow-2xs flex items-center justify-center gap-1 cursor-pointer transition active:scale-95 whitespace-nowrap"
               >
-                {isDownloading ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                {isSharing ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
                 ) : (
-                  <Download className="w-3.5 h-3.5" />
+                  <Share2 className="w-3.5 h-3.5 shrink-0" />
                 )}
                 <span>
                   {language === 'pb'
-                    ? 'PNG ਸੇਵ'
+                    ? 'ਸ਼ੇਅਰ ਕਰੋ'
                     : language === 'en'
-                    ? 'Save PNG'
-                    : 'PNG डाउनलोड'}
+                    ? 'Share'
+                    : 'शेयर करें'}
                 </span>
               </button>
 
@@ -546,7 +547,7 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
                 type="button"
                 onClick={handlePrint}
                 disabled={isPrinting}
-                className="min-h-[38px] px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-900 dark:text-amber-200 font-serif font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition active:scale-95 whitespace-nowrap shrink-0"
+                className="min-h-[32px] px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-900 dark:text-amber-200 font-serif font-bold text-[11px] flex items-center justify-center gap-1 cursor-pointer transition active:scale-95 whitespace-nowrap shrink-0"
               >
                 {isPrinting ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -565,7 +566,7 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[38px] px-3 py-1.5 rounded-xl border border-stone-300 dark:border-stone-700 font-serif font-bold text-xs text-stone-700 dark:text-stone-300 hover:bg-black/5 dark:hover:bg-white/5 transition cursor-pointer whitespace-nowrap shrink-0"
+                className="min-h-[32px] px-2.5 py-1 rounded-lg border border-stone-300 dark:border-stone-700 font-serif font-bold text-[11px] text-stone-700 dark:text-stone-300 hover:bg-black/5 dark:hover:bg-white/5 transition cursor-pointer whitespace-nowrap shrink-0"
               >
                 {language === 'pb'
                   ? 'ਬੰਦ ਕਰੋ'
@@ -579,4 +580,9 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
       </div>
     </AnimatePresence>
   );
+
+  if (typeof document !== 'undefined' && document.body) {
+    return createPortal(modalContent, document.body);
+  }
+  return modalContent;
 };

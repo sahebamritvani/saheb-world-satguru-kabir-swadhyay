@@ -4,7 +4,7 @@ import { SggsKabirVerse } from '../data/sggsKabirMetadata';
 import { devanagariToGurmukhi } from './transliteration';
 import { sanitizeSacredText, sanitizeEnglishSacredText } from '../utils/textSanitizer';
 import { db } from '../lib/firebase';
-import { doc, setDoc, onSnapshot, deleteField } from 'firebase/firestore';
+import { doc, setDoc, onSnapshot, deleteField, collection, deleteDoc } from 'firebase/firestore';
 
 export const ADMIN_SLOTS_UPDATED_EVENT = 'sahebworld:admin-slots-updated';
 export const OPEN_ADMIN_INJECTOR_EVENT = 'sahebworld:open-admin-injector';
@@ -1666,17 +1666,45 @@ export async function hydrateAdminSlotsFromIndexedDB(): Promise<void> {
 export function initFirestoreSlotsSync() {
   if (typeof window === 'undefined') return;
   try {
-    const slotsDocRef = doc(db, 'saheb_world_public_data', 'slots');
+    const colRef = collection(db, 'saheb_world_public_data');
     onSnapshot(
-      slotsDocRef,
+      colRef,
       (snap) => {
-        if (snap.exists()) {
-          const data = snap.data();
-          let changed = false;
-          for (const [key, val] of Object.entries(data)) {
-            if (val && typeof val === 'object' && 'rawJson' in (val as any)) {
-              let envelope = val as StoredSlotEnvelope;
-              const slotId = key as AdminGranthSlotId;
+        let changed = false;
+        snap.docs.forEach((docSnap) => {
+          const docId = docSnap.id;
+          const data = docSnap.data();
+          if (docId === 'slots') {
+            for (const [key, val] of Object.entries(data)) {
+              if (val && typeof val === 'object' && 'rawJson' in (val as any)) {
+                let envelope = val as StoredSlotEnvelope;
+                const slotId = key as AdminGranthSlotId;
+                if (slotId === 'slot-1-nitnem') {
+                  const mig = migrateNitnemSlotRawJson(envelope.rawJson);
+                  if (mig.migrated) {
+                    envelope = { ...envelope, rawJson: mig.rawJson };
+                  }
+                }
+                const existing = memoryRawStore.get(slotId);
+                if (!existing || existing.updatedAt < envelope.updatedAt) {
+                  memoryRawStore.set(slotId, envelope);
+                  try {
+                    localStorage.setItem(getStorageKey(slotId), JSON.stringify(envelope));
+                    idbPutSlot(slotId, envelope).catch(() => {});
+                  } catch {}
+                  changed = true;
+                }
+              }
+            }
+          } else {
+            // Per-slot document (e.g. 'slot-1-nitnem', 'slot-2-sakhi', etc.)
+            const slotId = (data.slotId || docId) as AdminGranthSlotId;
+            if (typeof data.rawJson === 'string') {
+              let envelope: StoredSlotEnvelope = {
+                rawJson: data.rawJson,
+                updatedAt: typeof data.updatedAt === 'number' ? data.updatedAt : Date.now(),
+                itemCount: typeof data.itemCount === 'number' ? data.itemCount : 1,
+              };
               if (slotId === 'slot-1-nitnem') {
                 const mig = migrateNitnemSlotRawJson(envelope.rawJson);
                 if (mig.migrated) {
@@ -1694,12 +1722,13 @@ export function initFirestoreSlotsSync() {
               }
             }
           }
-          if (changed) {
-            window.dispatchEvent(
-              new CustomEvent(ADMIN_SLOTS_UPDATED_EVENT, { detail: { slotId: 'all', action: 'firestore-sync' } })
-            );
-            window.dispatchEvent(new CustomEvent('sahebworld:sakhis-updated'));
-          }
+        });
+
+        if (changed) {
+          window.dispatchEvent(
+            new CustomEvent(ADMIN_SLOTS_UPDATED_EVENT, { detail: { slotId: 'all', action: 'firestore-sync' } })
+          );
+          window.dispatchEvent(new CustomEvent('sahebworld:sakhis-updated'));
         }
       },
       (err) => {
@@ -2026,6 +2055,13 @@ export async function injectSlotJson(
   await idbPutSlot(slotId, envelope);
 
   try {
+    const slotDocRef = doc(db, 'saheb_world_public_data', slotId);
+    await setDoc(slotDocRef, {
+      rawJson: envelope.rawJson,
+      updatedAt: envelope.updatedAt,
+      itemCount: envelope.itemCount,
+      slotId,
+    });
     const slotsDocRef = doc(db, 'saheb_world_public_data', 'slots');
     await setDoc(slotsDocRef, { [slotId]: envelope, updatedAt: Date.now() }, { merge: true });
   } catch (err) {
@@ -2056,6 +2092,8 @@ export async function purgeSingleInjectedSlot(slotId: AdminGranthSlotId): Promis
   await idbDeleteSlot(slotId);
 
   try {
+    const slotDocRef = doc(db, 'saheb_world_public_data', slotId);
+    await deleteDoc(slotDocRef).catch(() => {});
     const slotsDocRef = doc(db, 'saheb_world_public_data', 'slots');
     await setDoc(slotsDocRef, { [slotId]: deleteField(), updatedAt: Date.now() }, { merge: true });
   } catch (err) {
@@ -2086,6 +2124,9 @@ export async function purgeAllInjectedSlots(): Promise<void> {
   await idbClearAllSlots();
 
   try {
+    for (const slot of ADMIN_GRANTH_SLOTS) {
+      deleteDoc(doc(db, 'saheb_world_public_data', slot.id)).catch(() => {});
+    }
     const slotsDocRef = doc(db, 'saheb_world_public_data', 'slots');
     const updatePayload: Record<string, any> = { updatedAt: Date.now() };
     for (const slot of ADMIN_GRANTH_SLOTS) {

@@ -337,7 +337,7 @@ export const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({
     <nav 
       aria-label={labels.title} 
       ref={menuRef} 
-      className={`fixed bottom-20 sm:bottom-6 right-4 sm:right-7 z-[120] print:hidden touch-manipulation select-none transition-opacity duration-300 ${isScrolling && !isOpen ? 'opacity-30 pointer-events-none' : 'opacity-100 pointer-events-auto'}`}
+      className={`fixed bottom-20 sm:bottom-6 right-4 sm:right-7 z-[40] print:hidden touch-manipulation select-none transition-opacity duration-300 ${isScrolling && !isOpen ? 'opacity-30 pointer-events-none' : 'opacity-100 pointer-events-auto'}`}
     >
       {/* Dim Backdrop Overlay when open */}
       <AnimatePresence>

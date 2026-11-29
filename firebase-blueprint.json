@@ -100,9 +100,25 @@
         "updatedBy": { "type": "string", "maxLength": 128 }
       },
       "required": ["mediaType", "title", "mediaUrl", "createdAt", "updatedAt", "updatedBy"]
+    },
+    "publicSlot": {
+      "title": "Public Slot Data",
+      "description": "Scripture slot data or consolidated slots envelope published by Admin for Saheb World seekers.",
+      "type": "object",
+      "properties": {
+        "rawJson": { "type": "string", "maxLength": 950000 },
+        "updatedAt": { "type": "integer" },
+        "itemCount": { "type": "integer" },
+        "slotId": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["updatedAt"]
     }
   },
   "firestore": {
+    "/saheb_world_public_data/{slotId}": {
+      "schema": { "$ref": "#/entities/publicSlot" },
+      "description": "Public scripture slot documents and master slots catalog published by Admin. Public read-only; admin/slot writes."
+    },
     "/sakhis/{sakhiId}": {
       "schema": { "$ref": "#/entities/sakhi" },
       "description": "Collection of spiritual stories and sakhis."
