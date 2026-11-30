@@ -28,17 +28,14 @@ export const PRABHAT_AARTI_1_SECTION: NitnemSection = {
       type: "aarti",
       lines: {
         hi: [
-          "।।सत्यनाम।।",
           "जय जय सत्य कबीर, गुरु जय जय सत्य कबीर।",
           "अजर अमर हो साहेब, अजर अमर हो साहेब।"
         ],
         pb: [
-          "॥ ਸਤਯਨਾਮ ॥",
           "ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ, ਗੁਰੂ ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ।",
           "ਅਜਰ ਅਮਰ ਹੋ ਸਾਹੇਬ, ਅਜਰ ਅਮਰ ਹੋ ਸਾਹੇਬ।"
         ],
         en: [
-          "|| Satyanam ||",
           "Jai jai Satya Kabeer, Guru jai jai Satya Kabeer.",
           "Ajar amar ho Saheb, Ajar amar ho Saheb."
         ]
@@ -46,7 +43,7 @@ export const PRABHAT_AARTI_1_SECTION: NitnemSection = {
       bhavarth: {
         hi: "सतगुरु कबीर साहेब की जय हो! वे अजर-अमर, अविनाशी परमात्मा हैं, जो सदा अपने सेवकों और जीवों के परम कल्याण हेतु तत्पर रहते हैं।",
         pb: "ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਜੈ ਹੋਵੇ! ਉਹ ਅਜਰ-ਅਮਰ ਪਰਮਾਤਮਾ ਹਨ, ਜੋ ਸਦਾ ਜੀਵਾਂ ਦੇ ਉਧਾਰ ਲਈ ਕਿਰਪਾਲੂ ਹਨ।",
-        en: "Victory to Satguru Kabir! He is the undecaying, immortal Supreme Lord who eternally showers grace upon all souls."
+        en: "Victory to Satguru Kabir Saheb! He is the undecaying, immortal Supreme Lord who eternally showers grace upon all souls."
       }
     },
     {
@@ -67,9 +64,9 @@ export const PRABHAT_AARTI_1_SECTION: NitnemSection = {
         ]
       },
       bhavarth: {
-        hi: "सतगुरु कबीर चारों युगों (सत्य, त्रेता, द्वापर और कलि) में जीवों के उद्धारक और आध्यात्मिक मार्गदर्शक हैं। उनकी पावन जय-जयकार हो।",
+        hi: "सतगुरु कबीर साहेब चारों युगों (सत्य, त्रेता, द्वापर और कलि) में जीवों के उद्धारक और आध्यात्मिक मार्गदर्शक हैं। उनकी पावन जय-जयकार हो।",
         pb: "ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਚਾਰੇ ਯੁੱਗਾਂ ਦੇ ਮਹਾਨ ਮਾਰਗਦਰਸ਼ਕ ਅਤੇ ਮੁਕਤੀਦਾਤਾ ਹਨ। ਉਨ੍ਹਾਂ ਦੀ ਸਦਾ ਜੈ-ਜੈਕਾਰ ਹੋਵੇ।",
-        en: "Guru Kabir is the divine spiritual master across all four cosmological eras. Endless salutations to His lotus feet."
+        en: "Satguru Kabir Saheb is the divine spiritual master across all four cosmological eras. Endless salutations to His lotus feet."
       }
     },
     {
@@ -78,19 +75,19 @@ export const PRABHAT_AARTI_1_SECTION: NitnemSection = {
       lines: {
         hi: [
           "सत्यनाम सत सुकृत, सतरत हतकामी, विगत कलेश सतधामी त्रिभुवन पति स्वामी। टेक।",
-          "जयति जयति कब्बीरं, नाशक भवपीरं, धारयो मनुज शरीरं, शिशु वर सरतीरं। गुरु जय जय सत्य कबीर...."
+          "जयति जयति कब्बीरं, नाशक भवपीरं, धारयो मनुज शरीरं, शिशु वर सरतीरं। गुरु जय जय सत्य कबीर..."
         ],
         pb: [
           "ਸਤਯਨਾਮ ਸਤ ਸੁਕ੍ਰਿਤ, ਸਤਰਤ ਹਤਕਾਮੀ, ਵਿਗਤ ਕਲੇਸ਼ ਸਤਧਾਮੀ ਤ੍ਰਿਭੁਵਨ ਪਤਿ ਸਵਾਮੀ। ਟੇਕ।",
-          "ਜਯਤਿ ਜਯਤਿ ਕੱਬੀਰੰ, ਨਾਸ਼ਕ ਭਵਪੀਰੰ, ਧਾਰਯੋ ਮਨੁਜ ਸ਼ਰੀਰੰ, ਸ਼ਿਸ਼ੂ ਵਰ ਸਰਤੀਰੰ। ਗੁਰੂ ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ...."
+          "ਜਯਤਿ ਜਯਤਿ ਕੱਬੀਰੰ, ਨਾਸ਼ਕ ਭਵਪੀਰੰ, ਧਾਰਯੋ ਮਨੁਜ ਸ਼ਰੀਰੰ, ਸ਼ਿਸ਼ੂ ਵਰ ਸਰਤੀਰੰ। ਗੁਰੂ ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ..."
         ],
         en: [
           "Satyanaam sat sukrit, satrat hatkaamee, vigat kalesh satdhaamee tribhuvan pati swamee. Tek.",
-          "Jayati jayati Kabbeeram, naashak bhavapeeram, dhaarayo manuj shareeram, shishu var sarateeram. Guru jai jai Satya Kabeer...."
+          "Jayati jayati Kabbeeram, naashak bhavapeeram, dhaarayo manuj shareeram, shishu var sarateeram. Guru jai jai Satya Kabeer..."
         ]
       },
       bhavarth: {
-        hi: "सत्यनाम और सत सुकृत के धारक, वासनाओं को मिटाने वाले और क्लेशों से रहित त्रिभुवन पति साहेब कबीर संसार की पीड़ा हरने हेतु लहरतारा के तट पर शिशु रूप में प्रकट हुए।",
+        hi: "सत्यनाम और सत सुकृत के धारक, वासनाओं को मिटाने वाले और क्लेशों से रहित त्रिभुवन पति सतगुरु कबीर साहेब संसार की पीड़ा हरने हेतु लहरतारा के तट पर शिशु रूप में प्रकट हुए।",
         pb: "ਸਤਯਨਾਮ ਸਰੂਪ, ਕਲੇਸ਼ਾਂ ਨੂੰ ਨਾਸ ਕਰਨ ਵਾਲੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਸੰਸਾਰ ਦੇ ਦੁੱਖ ਦੂਰ ਕਰਨ ਲਈ ਬਾਲ ਰੂਪ ਧਾਰ ਕੇ ਪ੍ਰਗਟ ਹੋਏ।",
         en: "The Lord of three worlds, free from afflictions and embodiment of Truth, descended as a divine infant on the shores of Lahartara pond to dispel worldly suffering."
       }
@@ -100,16 +97,16 @@ export const PRABHAT_AARTI_1_SECTION: NitnemSection = {
       type: "aarti",
       lines: {
         hi: [
-          "कमल पत्र पर शोभित शोभाजित कैसे, नीलाचल पर राजित मुक्तिमणि जैसे। गुरु जय जय सत्य कबीर....",
-          "परम मनोहर रूपम् प्रमुदित सुख राशि, अति अभिनव अविनाशी काशी पुरवासी। गुरु जय जय सत्य कबीर...."
+          "कमल पत्र पर शोभित शोभाजित कैसे, नीलाचल पर राजित मुक्तिमणि जैसे। गुरु जय जय सत्य कबीर...",
+          "परम मनोहर रूपम् प्रमुदित सुख राशि, अति अभिनव अविनाशी काशी पुरवासी। गुरु जय जय सत्य कबीर..."
         ],
         pb: [
-          "ਕਮਲ ਪਤ੍ਰ ਪਰ ਸ਼ੋਭਿਤ ਸ਼ੋਭਾਜਿਤ ਕੈਸੇ, ਨੀਲਾਚਲ ਪਰ ਰਾਜਿਤ ਮੁਕ੍ਤਿਮਣਿ ਜੈਸੇ। ਗੁਰੂ ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ....",
-          "ਪਰਮ ਮਨੋਹਰ ਰੂਪਮ ਪ੍ਰਮੁਦਿਤ ਸੁਖ ਰਾਸ਼ੀ, ਅਤਿ ਅਭਿਨਵ ਅਵਿਨਾਸ਼ੀ ਕਾਸ਼ੀ ਪੁਰਵਾਸੀ। ਗੁਰੂ ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ...."
+          "ਕਮਲ ਪਤ੍ਰ ਪਰ ਸ਼ੋਭਿਤ ਸ਼ੋਭਾਜਿਤ ਕੈਸੇ, ਨੀਲਾਚਲ ਪਰ ਰਾਜਿਤ ਮੁਕ੍ਤਿਮਣਿ ਜੈਸੇ। ਗੁਰੂ ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ...",
+          "ਪਰਮ ਮਨੋਹਰ ਰੂਪਮ ਪ੍ਰਮੁਦਿਤ ਸੁਖ ਰਾਸ਼ੀ, ਅਤਿ ਅਭਿਨਵ ਅਵਿਨਾਸ਼ੀ ਕਾਸ਼ੀ ਪੁਰਵਾਸੀ। ਗੁਰੂ ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ..."
         ],
         en: [
-          "Kamal patra par shobhit shobhaajit kaise, neelaachal par raajit muktimani jaise. Guru jai jai Satya Kabeer....",
-          "Param manohar roopam pramudit sukh raashi, ati abhinav avinaashee Kaashee puravaasee. Guru jai jai Satya Kabeer...."
+          "Kamal patra par shobhit shobhaajit kaise, neelaachal par raajit muktimani jaise. Guru jai jai Satya Kabeer...",
+          "Param manohar roopam pramudit sukh raashi, ati abhinav avinaashee Kaashee puravaasee. Guru jai jai Satya Kabeer..."
         ]
       },
       bhavarth: {
@@ -136,9 +133,9 @@ export const PRABHAT_AARTI_1_SECTION: NitnemSection = {
         ]
       },
       bhavarth: {
-        hi: "पवित्र हंस-जीवों को भवसागर से पार उतारने हेतु पारख रूप अविकारी प्रभु देह धारण कर प्रकट हुए। धनी धर्मदास जी इस पाप-विनाशिनी मंगल आरती पर बलिहारी जाते हैं।",
-        pb: "ਪਵਿੱਤਰ ਜੀਵਾਂ ਨੂੰ ਤਾਰਨ ਲਈ ਉਹ ਪ੍ਰਗਟ ਹੋਏ। ਧਰਮਦਾਸ ਜੀ ਇਸ ਪਾਵਨ ਆਰਤੀ ਉੱਤੇ ਬਲਿਹਾਰ ਜਾਂਦੇ ਹਨ।",
-        en: "To liberate pure souls, the unblemished Discerning Lord assumed human form. Dhani Dharamdas surrenders whole-heartedly before this sin-dispelling auspicious light."
+        hi: "पवित्र हंस-जीवों को भवसागर से पार उतारने हेतु पारख रूप अविकारी प्रभु देह धारण कर प्रकट हुए। धनी धर्मदास साहेब इस पाप-विनाशिनी मंगल आरती पर बलिहारी जाते हैं।",
+        pb: "ਪਵਿੱਤਰ ਜੀਵਾਂ ਨੂੰ ਤਾਰਨ ਲਈ ਉਹ ਪ੍ਰਗਟ ਹੋਏ। ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਇਸ ਪਾਵਨ ਆਰਤੀ ਉੱਤੇ ਬਲਿਹਾਰ ਜਾਂਦੇ ਹਨ।",
+        en: "To liberate pure souls, the unblemished Discerning Lord assumed human form. Dhani Dharmadas Saheb surrenders whole-heartedly before this sin-dispelling auspicious light."
       }
     },
     {
@@ -146,15 +143,15 @@ export const PRABHAT_AARTI_1_SECTION: NitnemSection = {
       type: "aarti",
       lines: {
         hi: [
-          "साहेब कबीर की आरती जो कोई गावै, भक्ति पदारथ पावै मुक्ति पदारथ पावै, भव में नही आवे । गुरु जय जय सत्य कबीर....",
+          "साहेब कबीर की आरती जो कोई गावै, भक्ति पदारथ पावै मुक्ति पदारथ पावै, भव में नहीं आवे। गुरु जय जय सत्य कबीर...",
           "जय जय सत्य कबीर, गुरु जय जय सत्य कबीर। अजर अमर हो साहेब, अजर अमर हो साहेब।"
         ],
         pb: [
-          "ਸਾਹੇਬ ਕਬੀਰ ਕੀ ਆਰਤੀ ਜੋ ਕੋਈ ਗਾਵੈ, ਭਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ ਮੁਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ, ਭਵ ਮੇਂ ਨਹੀ ਆਵੇ। ਗੁਰੂ ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ...",
+          "ਸਾਹੇਬ ਕਬੀਰ ਕੀ ਆਰਤੀ ਜੋ ਕੋਈ ਗਾਵੈ, ਭਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ ਮੁਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ, ਭਵ ਮੇਂ ਨਹੀਂ ਆਵੇ। ਗੁਰੂ ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ...",
           "ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ, ਗੁਰੂ ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ। ਅਜਰ ਅਮਰ ਹੋ ਸਾਹੇਬ, ਅਜਰ ਅਮਰ ਹੋ ਸਾਹੇਬ।"
         ],
         en: [
-          "Saheb Kabeer kee aartee jo koee gaavai, bhakti padaarath paavai mukti padaarath paavai, bhav mein nahee aave. Guru jai jai Satya Kabeer....",
+          "Saheb Kabeer kee aartee jo koee gaavai, bhakti padaarath paavai mukti padaarath paavai, bhav mein nahee aave. Guru jai jai Satya Kabeer...",
           "Jai jai Satya Kabeer, Guru jai jai Satya Kabeer. Ajar amar ho Saheb, Ajar amar ho Saheb."
         ]
       },
@@ -170,24 +167,21 @@ export const PRABHAT_AARTI_1_SECTION: NitnemSection = {
       lines: {
         hi: [
           "चारों युग के पीर, गुरु जय जय सत्य कबीर।",
-          "जय जय सत्य कबीर, गुरु जय जय सत्य कबीर।",
-          "।। साहेब बंदगी साहेब ।।"
+          "जय जय सत्य कबीर, गुरु जय जय सत्य कबीर।"
         ],
         pb: [
           "ਚਾਰੋਂ ਯੁਗ ਕੇ ਪੀਰ, ਗੁਰੂ ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ।",
-          "ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ, ਗੁਰੂ ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ।",
-          "।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।।"
+          "ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ, ਗੁਰੂ ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ।"
         ],
         en: [
           "Chaaron yug ke peer, Guru jai jai Satya Kabeer.",
-          "Jai jai Satya Kabeer, Guru jai jai Satya Kabeer.",
-          "|| Saheb Bandagi Saheb ||"
+          "Jai jai Satya Kabeer, Guru jai jai Satya Kabeer."
         ]
       },
       bhavarth: {
-        hi: "चारों युगों के पीर, सतगुरु कबीर साहेब के चरणों में अनंत वंदना। ।।साहेब बंदगी साहेब।।",
-        pb: "ਚਾਰੇ ਯੁੱਗਾਂ ਦੇ ਪੀਰ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਚਰਨਾਂ ਵਿੱਚ ਪ੍ਰਣਾਮ। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ!",
-        en: "Eternal reverence at the lotus feet of Satguru Kabir, Master of all cosmic ages. Saheb Bandagi Saheb!"
+        hi: "चारों युगों के पीर, सतगुरु कबीर साहेब के चरणों में अनंत वंदना।",
+        pb: "ਚਾਰੇ ਯੁੱਗਾਂ ਦੇ ਪੀਰ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਚਰਨਾਂ ਵਿੱਚ ਪ੍ਰਣਾਮ।",
+        en: "Eternal reverence at the lotus feet of Satguru Kabir Saheb, Master of all cosmic ages."
       }
     }
   ]
@@ -221,17 +215,14 @@ export const PRABHAT_AARTI_2_SECTION: NitnemSection = {
       type: "aarti",
       lines: {
         hi: [
-          "।।सत्यनाम।।",
           "आरती हो साहेब आरती हो। आरती गरीब निवाज, साहेब आरती हो।",
           "आरती दीन दयाल, साहेब आरती हो।"
         ],
         pb: [
-          "॥ ਸਤਯਨਾਮ ॥",
           "ਆਰਤੀ ਹੋ ਸਾਹੇਬ ਆਰਤੀ ਹੋ। ਆਰਤੀ ਗਰੀਬ ਨਿਵਾਜ, ਸਾਹੇਬ ਆਰਤੀ ਹੋ।",
           "ਆਰਤੀ ਦੀਨ ਦਯਾਲ, ਸਾਹੇਬ ਆਰਤੀ ਹੋ।"
         ],
         en: [
-          "|| Satyanam ||",
           "Aarti ho Saheb aarti ho. Aarti gareeb niwaaj, Saheb aarti ho.",
           "Aarti deen dayaal, Saheb aarti ho."
         ]
@@ -340,24 +331,21 @@ export const PRABHAT_AARTI_2_SECTION: NitnemSection = {
       lines: {
         hi: [
           "सत्य कबीर की आरती जो कोई नर गावै।",
-          "भक्ति पदारथ पावै मुक्ति पदारथ पावै, भव में नही आवे।।",
-          "।। साहेब बंदगी साहेब ।।"
+          "भक्ति पदारथ पावै मुक्ति पदारथ पावै, भव में नहीं आवे॥"
         ],
         pb: [
-          "ਸਤਿ ਕਬੀਰ ਕੀ ਆਰਤੀ ਜੋ ਕੋਈ ਨਰ ਗਾਵੈ।",
-          "ਭਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ ਮੁਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ, ਭਵ ਮੇਂ ਨਹੀ ਆਵੇ॥",
-          "।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।।"
+          "ਸਤਯ ਕਬੀਰ ਕੀ ਆਰਤੀ ਜੋ ਕੋਈ ਨਰ ਗਾਵੈ।",
+          "ਭਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ ਮੁਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ, ਭਵ ਮੇਂ ਨਹੀਂ ਆਵੇ॥"
         ],
         en: [
           "Satya Kabeer kee aartee jo koee nar gaavai.",
-          "Bhakti padaarath paavai mukti padaarath paavai, bhav mein nahee aave.",
-          "|| Saheb Bandagi Saheb ||"
+          "Bhakti padaarath paavai mukti padaarath paavai, bhav mein nahee aave."
         ]
       },
       bhavarth: {
-        hi: "जो भी मानव सतगुरु कबीर साहेब की इस पावन आरती का गान करता है, वह भक्ति और मुक्ति प्राप्त कर भवसागर से मुक्त हो जाता है। ।।साहेब बंदगी साहेब।।",
-        pb: "ਜੋ ਮਨੁੱਖ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਇਸ ਆਰਤੀ ਨੂੰ ਗਾਉਂਦਾ ਹੈ, ਉਹ ਭਗਤੀ ਤੇ ਮੁਕਤੀ ਪਾ ਕੇ ਭਵਸਾਗਰ ਤੋਂ ਪਾਰ ਉਤਰ ਜਾਂਦਾ ਹੈ। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ!",
-        en: "Whoever sings this sacred aarti of Satguru Kabir Saheb attains supreme devotion and liberation, never returning to worldly suffering. Saheb Bandagi Saheb!"
+        hi: "जो भी मानव सतगुरु कबीर साहेब की इस पावन आरती का गान करता है, वह भक्ति और मुक्ति प्राप्त कर भवसागर से मुक्त हो जाता है।",
+        pb: "ਜੋ ਮਨੁੱਖ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਇਸ ਆਰਤੀ ਨੂੰ ਗਾਉਂਦਾ ਹੈ, ਉਹ ਭਗਤੀ ਤੇ ਮੁਕਤੀ ਪਾ ਕੇ ਭਵਸਾਗਰ ਤੋਂ ਪਾਰ ਉਤਰ ਜਾਂਦਾ ਹੈ।",
+        en: "Whoever sings this sacred aarti of Satguru Kabir Saheb attains supreme devotion and liberation, never returning to worldly suffering."
       }
     }
   ]
@@ -391,17 +379,14 @@ export const PRABHAT_AARTI_3_SECTION: NitnemSection = {
       type: "aarti",
       lines: {
         hi: [
-          "।।सत्यनाम।।",
-          "जय जय श्री गुरुदेव, जय जय श्री गुरुदेव।।",
+          "जय जय श्री गुरुदेव, जय जय श्री गुरुदेव॥",
           "पारख रूप कृपालम्, मुदमय त्रियकालम्। मानस साधु मरालं नाशक भव जालम्॥ जय जय श्री गुरुदेव..."
         ],
         pb: [
-          "॥ ਸਤਯਨਾਮ ॥",
           "ਜੈ ਜੈ ਸ਼੍ਰੀ ਗੁਰੂਦੇਵ, ਜੈ ਜੈ ਸ਼੍ਰੀ ਗੁਰੂਦੇਵ॥",
-          "ਪਾਰਖ ਰੂਪ ਕ੍ਰਿਪਾਲਮ, ਮੁਦਮਯ ਤ੍ਰਿਯਕਾਲਮ। ਮਾਨਸ ਸਾਧੂ ਮਰਾਲੰ ਨਾਸ਼ਕ ਭਵ ਜਾਲੰ॥ ਜੈ ਜੈ ਸ਼੍ਰੀ ਗੁਰੂਦੇਵ..."
+          "ਪਾਰਖ ਰੂਪ ਕ੍ਰਿਪਾਲਮ, ਮੁਦਮਯ ਤ੍ਰਿਯਕਾਲਮ। ਮਾਨਸ ਸਾਧੂ ਮਰਾਲੰ ਨਾਸ਼ਕ ਭਵ ਜਾਲਮ॥ ਜੈ ਜੈ ਸ਼੍ਰੀ ਗੁਰੂਦੇਵ..."
         ],
         en: [
-          "|| Satyanam ||",
           "Jai jai Shri Gurudev, jai jai Shri Gurudev.",
           "Paarakh roop kripaalam, mudamay triyakaalam. Maanas saadhoo maraalam naashak bhav jaalam. Jai jai Shri Gurudev..."
         ]
@@ -510,11 +495,11 @@ export const PRABHAT_AARTI_3_SECTION: NitnemSection = {
       lines: {
         hi: [
           "सत्य कबीर की आरती, जो कोई नर गावै।",
-          "भक्ति पदारथ पावै, मुक्ति पदारथ पावै, भव में नही आवे॥ जय जय श्री गुरुदेव..."
+          "भक्ति पदारथ पावै, मुक्ति पदारथ पावै, भव में नहीं आवे॥ जय जय श्री गुरुदेव..."
         ],
         pb: [
-          "ਸਤਿ ਕਬੀਰ ਕੀ ਆਰਤੀ, ਜੋ ਕੋਈ ਨਰ ਗਾਵੈ।",
-          "ਭਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ, ਮੁਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ, ਭਵ ਮੇਂ ਨਹੀ ਆਵੇ॥ ਜੈ ਜੈ ਸ਼੍ਰੀ ਗੁਰੂਦੇਵ..."
+          "ਸਤਯ ਕਬੀਰ ਕੀ ਆਰਤੀ, ਜੋ ਕੋਈ ਨਰ ਗਾਵੈ।",
+          "ਭਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ, ਮੁਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ, ਭਵ ਮੇਂ ਨਹੀਂ ਆਵੇ॥ ਜੈ ਜੈ ਸ਼੍ਰੀ ਗੁਰੂਦੇਵ..."
         ],
         en: [
           "Satya Kabeer kee aartee, jo koee nar gaavai.",
@@ -523,8 +508,8 @@ export const PRABHAT_AARTI_3_SECTION: NitnemSection = {
       },
       bhavarth: {
         hi: "जो भी मानव सतगुरु कबीर साहेब की इस आरती का श्रद्धा से गान करता है, वह भक्ति और मुक्ति प्राप्त कर पुनः संसार के आवागमन में नहीं पड़ता।",
-        pb: "ਜੋ ਮਨੁੱਖ ਇਸ ਆਰਤੀ ਨੂੰ ਗਾਉਂਦਾ ਹੈ, ਉਹ ਭਗਤੀ ਅਤੇ ਮੁਕਤੀ ਪਾ ਕੇ ਜਨਮ-ਮਰਨ ਦੇ ਚੱਕਰ ਤੋਂ ਪਾਰ ਹੋ ਜਾਂਦਾ ਹੈ।",
-        en: "Whosoever sings this aarti of Satya Kabir attains true devotion and ultimate freedom, never returning to the whirlpool of birth and death."
+        pb: "ਜੋ ਮਨੁੱਖ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਇਸ ਆਰਤੀ ਨੂੰ ਗਾਉਂਦਾ ਹੈ, ਉਹ ਭਗਤੀ ਅਤੇ ਮੁਕਤੀ ਪਾ ਕੇ ਜਨਮ-ਮਰਨ ਦੇ ਚੱਕਰ ਤੋਂ ਪਾਰ ਹੋ ਜਾਂਦਾ ਹੈ।",
+        en: "Whosoever sings this aarti of Satguru Kabir Saheb attains true devotion and ultimate freedom, never returning to the whirlpool of birth and death."
       }
     },
     {
@@ -532,25 +517,22 @@ export const PRABHAT_AARTI_3_SECTION: NitnemSection = {
       type: "mangal",
       lines: {
         hi: [
-          "जय जय श्री गुरुदेव, जय जय श्री गुरुदेव।।",
-          "पारख रूप कृपालम्, नाशक भव जालम्॥",
-          "।। साहेब बंदगी साहेब ।।"
+          "जय जय श्री गुरुदेव, जय जय श्री गुरुदेव॥",
+          "पारख रूप कृपालम्, नाशक भव जालम्॥"
         ],
         pb: [
           "ਜੈ ਜੈ ਸ਼੍ਰੀ ਗੁਰੂਦੇਵ, ਜੈ ਜੈ ਸ਼੍ਰੀ ਗੁਰੂਦੇਵ॥",
-          "ਪਾਰਖ ਰੂਪ ਕ੍ਰਿਪਾਲਮ, ਨਾਸ਼ਕ ਭਵ ਜਾਲਮ॥",
-          "।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।।"
+          "ਪਾਰਖ ਰੂਪ ਕ੍ਰਿਪਾਲਮ, ਨਾਸ਼ਕ ਭਵ ਜਾਲਮ॥"
         ],
         en: [
           "Jai jai Shri Gurudev, jai jai Shri Gurudev.",
-          "Paarakh roop kripaalam, naashak bhav jaalam.",
-          "|| Saheb Bandagi Saheb ||"
+          "Paarakh roop kripaalam, naashak bhav jaalam."
         ]
       },
       bhavarth: {
-        hi: "पारख रूप दयालु सतगुरु के चरणों में बारम्बार नमन। ।।साहेब बंदगी साहेब।।",
-        pb: "ਸਤਿਗੁਰੂ ਦੇ ਚਰਨਾਂ ਵਿੱਚ ਪ੍ਰਣਾਮ। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ!",
-        en: "Prostrations at the feet of the discerning Master. Saheb Bandagi Saheb!"
+        hi: "पारख रूप दयालु सतगुरु कबीर साहेब के चरणों में बारम्बार नमन।",
+        pb: "ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਚਰਨਾਂ ਵਿੱਚ ਪ੍ਰਣਾਮ।",
+        en: "Prostrations at the feet of the discerning Master Satguru Kabir Saheb."
       }
     }
   ]
@@ -584,17 +566,14 @@ export const PRABHAT_AARTI_4_SECTION: NitnemSection = {
       type: "aarti",
       lines: {
         hi: [
-          "।।सत्यनाम।।",
           "आरति सत्यनाम की कीजै।",
           "जीवन जनम सुफल कर लीजै॥"
         ],
         pb: [
-          "॥ ਸਤਯਨਾਮ ॥",
           "ਆਰਤਿ ਸਤਯਨਾਮ ਕੀ ਕੀਜੈ।",
           "ਜੀਵਨ ਜਨਮ ਸੁਫਲ ਕਰ ਲੀਜੈ॥"
         ],
         en: [
-          "|| Satyanam ||",
           "Aarati Satyanaam kee keejai.",
           "Jeevan janam suphal kar leejai."
         ]
@@ -611,7 +590,7 @@ export const PRABHAT_AARTI_4_SECTION: NitnemSection = {
       lines: {
         hi: [
           "अग्र की थार अनुपम बाती।",
-          "ज्योति प्रकाश करे दिन राती॥ आरति सत्यनाम की कीजै…"
+          "ज्योति प्रकाश करे दिन राती॥ आरति सत्यनाम की कीजै..."
         ],
         pb: [
           "ਅਗ੍ਰ ਕੀ ਥਾਰ ਅਨੂਪਮ ਬਾਤੀ।",
@@ -634,11 +613,11 @@ export const PRABHAT_AARTI_4_SECTION: NitnemSection = {
       lines: {
         hi: [
           "मुरली ध्वनि अनूपम बाजे।",
-          "शब्द अनहद धनु तहँ गाजे॥ आरति सत्यनाम की कीजै…"
+          "शब्द अनहद धनु तहँ गाजे॥ आरति सत्यनाम की कीजै..."
         ],
         pb: [
           "ਮੁਰਲੀ ਧ੍ਵਨਿ ਅਨੂਪਮ ਬਾਜੇ।",
-          "ਸ਼ਬਦ ਅਨਾਹਦ ਧਨੁ ਤਹਂ ਗਾਜੇ॥ ਆਰਤਿ ਸਤਯਨਾਮ ਕੀ ਕੀਜੈ...",
+          "ਸ਼ਬਦ ਅਨਾਹਦ ਧਨੁ ਤਹਂ ਗਾਜੇ॥ ਆਰਤਿ ਸਤਯਨਾਮ ਕੀ ਕੀਜੈ..."
         ],
         en: [
           "Muralee dhwani anupam baaje.",
@@ -657,7 +636,7 @@ export const PRABHAT_AARTI_4_SECTION: NitnemSection = {
       lines: {
         hi: [
           "त्रिकुटी संगम झलके हीरा।",
-          "चरण कमल चित राखु शरीरा।। आरति सत्यनाम की कीजै…"
+          "चरण कमल चित राखु शरीरा॥ आरति सत्यनाम की कीजै..."
         ],
         pb: [
           "ਤ੍ਰਿਕੁਟੀ ਸੰਗਮ ਝਲਕੇ ਹੀਰਾ।",
@@ -680,7 +659,7 @@ export const PRABHAT_AARTI_4_SECTION: NitnemSection = {
       lines: {
         hi: [
           "सतसुकृति आरति चित दीजे।",
-          "तन मन धनहि निछावरि कीजै॥ आरति सत्यनाम की कीजै…"
+          "तन मन धनहि निछावरि कीजै॥ आरति सत्यनाम की कीजै..."
         ],
         pb: [
           "ਸਤਸੁਕ੍ਰਿਤਿ ਆਰਤੀ ਚਿਤ ਦੀਜੇ।",
@@ -703,10 +682,10 @@ export const PRABHAT_AARTI_4_SECTION: NitnemSection = {
       lines: {
         hi: [
           "सत्य कबीर की आरती, जो कोई नर गावे।",
-          "भक्ति पदार्थ पावे, मुक्ति पदार्थ पावे, भव में नहीं आवे।।"
+          "भक्ति पदार्थ पावे, मुक्ति पदार्थ पावे, भव में नहीं आवे॥"
         ],
         pb: [
-          "ਸਤਿ ਕਬੀਰ ਕੀ ਆਰਤੀ ਜੋ ਕੋਈ ਨਰ ਗਾਵੇ।",
+          "ਸਤਯ ਕਬੀਰ ਕੀ ਆਰਤੀ ਜੋ ਕੋਈ ਨਰ ਗਾਵੇ।",
           "ਭਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੇ, ਮੁਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੇ, ਭਵ ਮੇਂ ਨਹੀਂ ਆਵੇ॥"
         ],
         en: [
@@ -717,7 +696,7 @@ export const PRABHAT_AARTI_4_SECTION: NitnemSection = {
       bhavarth: {
         hi: "सतगुरु कबीर साहेब की इस पावन आरती का जो प्राणी गान करता है, वह भक्ति और मुक्ति प्राप्त कर भवसागर के चक्कर से मुक्त हो जाता है।",
         pb: "ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਆਰਤੀ ਗਾਉਣ ਵਾਲਾ ਭਗਤੀ ਤੇ ਮੁਕਤੀ ਪਾ ਕੇ ਜਨਮ-ਮਰਨ ਤੋਂ ਮੁਕਤ ਹੋ ਜਾਂਦਾ ਹੈ।",
-        en: "Whosoever recites the aarti of Satya Kabir attains true devotion and salvation, transcending worldly birth and death."
+        en: "Whosoever recites the aarti of Satguru Kabir Saheb attains true devotion and salvation, transcending worldly birth and death."
       }
     },
     {
@@ -725,22 +704,19 @@ export const PRABHAT_AARTI_4_SECTION: NitnemSection = {
       type: "mangal",
       lines: {
         hi: [
-          "आरति सत्यनाम की कीजै। जीवन जनम सुफल कर लीजै॥",
-          "।। साहेब बंदगी साहेब ।।"
+          "आरति सत्यनाम की कीजै। जीवन जनम सुफल कर लीजै॥"
         ],
         pb: [
-          "ਆਰਤਿ ਸਤਯਨਾਮ ਕੀ ਕੀਜੈ। ਜੀਵਨ ਜਨਮ ਸੁਫਲ ਕਰ ਲੀਜੈ॥",
-          "।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।।"
+          "ਆਰਤਿ ਸਤਯਨਾਮ ਕੀ ਕੀਜੈ। ਜੀਵਨ ਜਨਮ ਸੁਫਲ ਕਰ ਲੀਜੈ॥"
         ],
         en: [
-          "Aarati Satyanaam kee keejai. Jeevan janam suphal kar leejai.",
-          "|| Saheb Bandagi Saheb ||"
+          "Aarati Satyanaam kee keejai. Jeevan janam suphal kar leejai."
         ]
       },
       bhavarth: {
-        hi: "सत्यनाम की आरती जीवन को कृतार्थ करती है। ।।साहेब बंदगी साहेब।।",
-        pb: "ਸਤਯਨਾਮ ਦੀ ਆਰਤੀ ਜੀਵਨ ਸਫਲ ਕਰਦੀ ਹੈ। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ!",
-        en: "The aarti of Satyanaam fulfills human existence. Saheb Bandagi Saheb!"
+        hi: "सत्यनाम की आरती जीवन को कृतार्थ करती है।",
+        pb: "ਸਤਯਨਾਮ ਦੀ ਆਰਤੀ ਜੀਵਨ ਸਫਲ ਕਰਦੀ ਹੈ।",
+        en: "The aarti of Satyanaam fulfills human existence."
       }
     }
   ]

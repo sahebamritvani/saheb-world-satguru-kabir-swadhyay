@@ -7,6 +7,9 @@ import lahartaraPondWallpaper from '../assets/images/lahartara_lotus_pond_dham_1
 import bandhavgarhHillWallpaper from '../assets/images/bandhavgarh_kabir_hill_dham_1795824434607.jpg';
 import jagannathPuriMathWallpaper from '../assets/images/jagannath_puri_math_dham_1795824434844.jpg';
 import damakhedaDarshanWallpaper from '../assets/images/damakheda_darshan_sthal_dham_1795824435749.jpg';
+import lightLotusWallpaper from '../assets/images/light_lotus_blossom_wallpaper_1794956964295.jpg';
+import lightFloralWallpaper from '../assets/images/light_floral_geometric_wallpaper_1794955840163.jpg';
+import sahebEmblemWallpaper from '../assets/images/saheb_world_emblem_wallpaper_1794954938340.jpg';
 
 export interface GeneratedCardResult {
   blob: Blob;
@@ -28,7 +31,102 @@ export interface CardThemeItem {
 }
 
 export const CARD_THEMES: Record<string, CardThemeItem> = {
-  // 1. शाही भोजपत्र क्रीम (Royal Bhojpatra Cream & Gold — default)
+  // 🏛️ श्रेणी १: पावन धाम एवं तीर्थ स्थल (Sacred Kabir Dhams & Sthals)
+  lahartara_pond: {
+    id: 'lahartara_pond',
+    label: 'काशी लहरतारा सरोवर',
+    bg: '#061824',
+    text: '#E0F2FE',
+    secondary: '#7DD3FC',
+    accent: '#38BDF8',
+    imageSrc: lahartaraPondWallpaper,
+  },
+  maghar_dham: {
+    id: 'maghar_dham',
+    label: 'मगहर निर्वाण स्थली',
+    bg: '#180E08',
+    text: '#FEF3C7',
+    secondary: '#FCD34D',
+    accent: '#F59E0B',
+    imageSrc: magharDhamWallpaper,
+  },
+  kabir_chaura_kashi: {
+    id: 'kabir_chaura_kashi',
+    label: 'कबीर चौरा मठ मूलगादी',
+    bg: '#1C1008',
+    text: '#FEF08A',
+    secondary: '#FDE047',
+    accent: '#FBBF24',
+    imageSrc: kabirChauraKashiWallpaper,
+  },
+  damakheda_bandhavgarh: {
+    id: 'damakheda_bandhavgarh',
+    label: 'दामाखेड़ा व बान्धवगढ़ पावन धाम',
+    bg: '#220804',
+    text: '#FFEDD5',
+    secondary: '#FDBA74',
+    accent: '#FB923C',
+    imageSrc: damakhedaDarshanWallpaper,
+  },
+
+  // 🌸 श्रेणी २: पुष्प उद्यान एवं कमल (Flowers & Sacred Gardens)
+  white_lotus_sanctuary: {
+    id: 'white_lotus_sanctuary',
+    label: 'श्वेत कमल सरोवर',
+    bg: '#041A14',
+    text: '#ECFDF5',
+    secondary: '#6EE7B7',
+    accent: '#34D399',
+    imageSrc: lightLotusWallpaper,
+  },
+  parijat_rose_garden: {
+    id: 'parijat_rose_garden',
+    label: 'पारिजात व गुलाब उद्यान',
+    bg: '#220808',
+    text: '#FFF1F2',
+    secondary: '#FDA4AF',
+    accent: '#E11D48',
+    imageSrc: lightFloralWallpaper,
+  },
+
+  // 🌿 श्रेणी ३: शांत प्रकृति (Serene Nature)
+  brahma_muhurta_dawn: {
+    id: 'brahma_muhurta_dawn',
+    label: 'ब्रह्म मुहूर्त सूर्योदय',
+    bg: '#1A0F03',
+    text: '#FEF3C7',
+    secondary: '#FDE68A',
+    accent: '#FAD074',
+  },
+  moonlit_serenity: {
+    id: 'moonlit_serenity',
+    label: 'चंद्रमा व शांत निर्झर',
+    bg: '#020817',
+    text: '#F0F9FF',
+    secondary: '#BAE6FD',
+    accent: '#7DD3FC',
+  },
+
+  // 💠 श्रेणी ४: दिव्य ज्यामितीय पैटर्न (Sacred Geometric Patterns)
+  ashtakamal_mandala: {
+    id: 'ashtakamal_mandala',
+    label: 'सत्यलोक अष्टकमल मंडल',
+    bg: '#1C0A0A',
+    text: '#FEF9C3',
+    secondary: '#FDE047',
+    accent: '#FACC15',
+    imageSrc: sahebEmblemWallpaper,
+  },
+  royal_arch_lattice: {
+    id: 'royal_arch_lattice',
+    label: 'स्वर्ण जाल व पारंपरिक मेहराब',
+    bg: '#200B06',
+    text: '#FEF3C7',
+    secondary: '#FCD34D',
+    accent: '#F59E0B',
+  },
+
+  // 1. शाही भोजपत्र क्रीम (Royal Bhojpatra Cream & Gold)
   royal_bhojpatra: {
     id: 'royal_bhojpatra',
     label: 'शाही भोजपत्र क्रीम',
@@ -37,37 +135,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     secondary: '#78350F',
     accent: '#B45309',
   },
-  // 2. मगहर पावन समाधि स्थल (Maghar Nirvana Dham)
-  maghar_dham: {
-    id: 'maghar_dham',
-    label: 'मगहर पावन समाधि स्थल',
-    bg: '#180E08',
-    text: '#FEF3C7',
-    secondary: '#FCD34D',
-    accent: '#F59E0B',
-    imageSrc: magharDhamWallpaper,
-  },
-  // 3. कबीर चौरा धाम, काशी (Kabir Chaura Math, Kashi)
-  kabir_chaura_kashi: {
-    id: 'kabir_chaura_kashi',
-    label: 'कबीर चौरा धाम, काशी',
-    bg: '#1C1008',
-    text: '#FEF08A',
-    secondary: '#FDE047',
-    accent: '#FBBF24',
-    imageSrc: kabirChauraKashiWallpaper,
-  },
-  // 4. लहरतारा पावन सरोवर (Lahartara Sacred Lotus Pond)
-  lahartara_pond: {
-    id: 'lahartara_pond',
-    label: 'लहरतारा पावन सरोवर',
-    bg: '#061824',
-    text: '#E0F2FE',
-    secondary: '#7DD3FC',
-    accent: '#38BDF8',
-    imageSrc: lahartaraPondWallpaper,
-  },
-  // 5. बांधवगढ़ पावन स्थल (Bandhavgarh Sacred Hill & Forest)
   bandhavgarh_forest: {
     id: 'bandhavgarh_forest',
     label: 'बांधवगढ़ पावन स्थल',
@@ -77,7 +144,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     accent: '#10B981',
     imageSrc: bandhavgarhHillWallpaper,
   },
-  // 6. जगन्नाथ पुरी कबीर मठ (Jagannath Puri Kabir Chaura Math)
   jagannath_puri_math: {
     id: 'jagannath_puri_math',
     label: 'जगन्नाथ पुरी कबीर मठ',
@@ -87,7 +153,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     accent: '#EAB308',
     imageSrc: jagannathPuriMathWallpaper,
   },
-  // 7. दामाखेड़ा दर्शन स्थल (Damakheda Paavan Darshan Sthal)
   damakheda_darshan: {
     id: 'damakheda_darshan',
     label: 'दामाखेड़ा दर्शन स्थल',

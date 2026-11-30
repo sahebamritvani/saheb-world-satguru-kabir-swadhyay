@@ -38,7 +38,7 @@ export const ULATVASI_BATCH_81_TO_90: UlatvasiQuestion[] = [
     },
     correctIndex: 0,
     mysticalUnveiling: {
-      headline: { hi: 'हृदय चक्र में सुरति का परम लय', pb: 'ਹਿਰਦੇ ਵਿੱਚ ਸੁਰਤਿ ਦਾ ਲੀਨ होना', en: 'Absorption of Consciousness in Divine Love' },
+      headline: { hi: 'हृदय चक्र में सुरति का परम लय', pb: 'ਹਿਰਦੇ ਵਿੱਚ ਸੁਰਤਿ ਦਾ ਲੀਨ ਹੋਣਾ', en: 'Absorption of Consciousness in Divine Love' },
       deepMeaning: {
         hi: 'बिना पैर का पक्षी साधक की सुरति है। कुआँ प्रभु-भक्ति का अगाध केंद्र है। जब ध्यान संसार छोड़ भीतर के शून्य कूप (हृदय) में गिरता है, तो साधक बिना भौतिक पानी के ही प्रभु-प्रेम के रस में लीन हो जाता है।',
         pb: 'ਸੁਰਤਿ ਜਦੋਂ ਅੰਦਰੂਨੀ ਧਿਆਨ ਵਿੱਚ ਜਾਂਦੀ ਹੈ, ਤਾਂ ਮਨੁੱਖ ਪ੍ਰਭੂ ਪ੍ਰੇਮ ਵਿੱਚ ਲੀਨ ਹੋ ਜਾਂਦਾ ਹੈ।',

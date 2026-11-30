@@ -70,6 +70,7 @@ import {
   ElevenStepQuizQuestion,
 } from '../services/swadhyayElevenSteps';
 import { getStep1ConciseMeaning } from '../services/swadhyayContentEngine';
+import { buildFiveDimensionQuiz } from '../services/quizGenerator';
 import { SwadhyayCertificateModal } from './SwadhyayCertificateModal';
 import { DiscourseEngine } from './DiscourseEngine';
 import { sacredHaptics } from '../services/haptics';
@@ -249,6 +250,32 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
   const [reflectionSavedToast, setReflectionSavedToast] = useState(false);
   const [showCertificateModal, setShowCertificateModal] = useState(false);
   const [zenViewTab, setZenViewTab] = useState<'moolvani' | 'elevensteps'>('moolvani');
+
+  const [bellSoundActive, setBellSoundActive] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('sahebworld_bell_sound') !== 'false';
+    }
+    return true;
+  });
+
+  const handleToggleBellSound = () => {
+    const next = !bellSoundActive;
+    setBellSoundActive(next);
+    sacredHaptics.mediumTap();
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('sahebworld_bell_sound', String(next));
+    }
+  };
+
+  const handleResetToTodaySakhi = () => {
+    sacredHaptics.mediumTap();
+    if (onSelectSakhi && sakhisDatabase.length > 0) {
+      const today = new Date();
+      const epochDay = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / (1000 * 60 * 60 * 24));
+      const todaySakhi = sakhisDatabase[epochDay % sakhisDatabase.length] || sakhisDatabase[0];
+      onSelectSakhi(todaySakhi);
+    }
+  };
 
   // --- TEXT SELECTION, SIDDHANT NOTES & LINE HIGHLIGHTING STATES ---
   const [selectedPhrase, setSelectedPhrase] = useState<string>('');
@@ -497,7 +524,11 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
 
   // --- SADHANA READING FEATURES STATES ---
   const [isPageFlipMode, setIsPageFlipMode] = useState<boolean>(false);
-  const [pageFlipIndex, setPageFlipIndex] = useState<number>(0);
+  const [pageFlipIndex, setPageFlipIndex] = useState<number>(() => {
+    if (!sakhisDatabase || !sakhi) return 0;
+    const idx = sakhisDatabase.findIndex((s) => s.number === sakhi.number);
+    return idx >= 0 ? idx : 0;
+  });
   const [showReadingStyleSelector, setShowReadingStyleSelector] = useState<boolean>(false);
   const [showSwipeHelp, setShowSwipeHelp] = useState<boolean>(false);
   const [quizCurrentIdx, setQuizCurrentIdx] = useState<number>(0);
@@ -509,35 +540,40 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
   const [isAiEnriching, setIsAiEnriching] = useState<boolean>(false);
   const [aiQuizOverride, setAiQuizOverride] = useState<ElevenStepQuizQuestion[] | null>(null);
 
-  // Memoized pages for 3D Pothi Flip Book Mode
-  const pothiPages: PothiPageData[] = React.useMemo(() => {
-    if (!sakhi) return [];
-    
-    const lineHi = sakhi.text?.hi || '';
-    const linePb = sakhi.text?.pb || '';
-    const lineEn = sakhi.text?.en || '';
-    
-    const hiLines = lineHi.split('\n').filter(Boolean);
-    const pbLines = linePb.split('\n').filter(Boolean);
-    const enLines = lineEn.split('\n').filter(Boolean);
+  useEffect(() => {
+    if (!sakhisDatabase || !sakhi) return;
+    const idx = sakhisDatabase.findIndex((s) => s.number === sakhi.number);
+    if (idx >= 0) {
+      setPageFlipIndex(idx);
+    }
+  }, [sakhi?.number]);
 
-    return [{
-      id: sakhi.id || String(sakhi.number),
-      angNumber: 1,
-      granthTitle: getLocalizedGranthaName(sakhi.grantha, language),
-      chapterTitle: `${language === 'pb' ? 'ਸਾਖੀ' : language === 'en' ? 'Sakhi' : 'साखी'} #${sakhi.number}`,
-      originalLines: {
-        hi: hiLines,
-        pb: pbLines.length ? pbLines : undefined,
-        en: enLines.length ? enLines : undefined
-      },
-      shabdarth: sakhi.wordMeanings?.[language]?.map(m => ({ word: m.word, meaning: m.meaning })) || [],
-      bhavarth: sakhi.bhavarth ? {
-        hi: sakhi.bhavarth.hi,
-        pb: sakhi.bhavarth.pb,
-        en: sakhi.bhavarth.en
-      } : undefined
-    }];
+  // Memoized pages for 3D Pothi Flip Book Mode (full Sakhi collection so Prev/Next & Swipe turn through all Sakhis)
+  const pothiPages: PothiPageData[] = React.useMemo(() => {
+    const sourceList = sakhisDatabase && sakhisDatabase.length > 0 ? sakhisDatabase : sakhi ? [sakhi] : [];
+    return sourceList.map((item, idx) => {
+      const hiLines = (item.text?.hi || '').split('\n').filter(Boolean);
+      const pbLines = (item.text?.pb || '').split('\n').filter(Boolean);
+      const enLines = (item.text?.en || '').split('\n').filter(Boolean);
+
+      return {
+        id: item.id || String(item.number),
+        angNumber: idx + 1,
+        granthTitle: getLocalizedGranthaName(item.grantha, language),
+        chapterTitle: `${language === 'pb' ? 'ਸਾਖੀ' : language === 'en' ? 'Sakhi' : 'साखी'} #${item.number}`,
+        originalLines: {
+          hi: hiLines,
+          pb: pbLines.length ? pbLines : undefined,
+          en: enLines.length ? enLines : undefined
+        },
+        shabdarth: item.wordMeanings?.[language]?.map(m => ({ word: m.word, meaning: m.meaning })) || [],
+        bhavarth: item.bhavarth ? {
+          hi: item.bhavarth.hi,
+          pb: item.bhavarth.pb,
+          en: item.bhavarth.en
+        } : undefined
+      };
+    });
   }, [sakhi, language]);
 
   const handleModeSelect = (modeId: string) => {
@@ -959,9 +995,15 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
     setQuizAnswers({});
     setQuizSubmitted({});
     setQuizCurrentIdx(0);
-    const currentQuestions = elevenStepData.step5_quiz.questions.slice(0, 3);
-    const reshuffled = await shuffleQuizViaBackend(currentQuestions, language);
-    setAiQuizOverride(reshuffled);
+    const freshPool = buildFiveDimensionQuiz(sakhi, language).map((q, idx) =>
+      normalizeElevenStepQuizQuestion(q, language, idx)
+    );
+    const sourceQuestions =
+      aiSwadhyayPayload && elevenStepData.step5_quiz.questions.length >= 5
+        ? elevenStepData.step5_quiz.questions.slice(0, 5)
+        : freshPool.slice(0, 5);
+    const reshuffled = await shuffleQuizViaBackend(sourceQuestions, language);
+    setAiQuizOverride(reshuffled.slice(0, 5));
     setQuizAttempt((prev) => prev + 1);
   };
 
@@ -2255,12 +2297,13 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
   const fl = fLabels[language] || fLabels.hi;
 
   if (isPageFlipMode) {
+    const activePothiSakhi = sakhisDatabase?.[pageFlipIndex] || sakhi;
     return (
       <div className="w-full h-screen z-50 bg-white dark:bg-zinc-950">
         <PothiFlipBook
           pages={pothiPages}
           initialPage={pageFlipIndex}
-          granthName={getLocalizedGranthaName(sakhi.grantha, language)}
+          granthName={getLocalizedGranthaName(activePothiSakhi.grantha, language)}
           language={language}
           onLanguageChange={onChangeLanguage}
           themeMode={readingTheme === 'sepia' ? 'pothi' : readingTheme === 'oled' ? 'dark' : 'classic'}
@@ -2275,9 +2318,20 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
             handleSetLocalFontSize(mapped[size] || 'medium');
           }}
           onPageChange={(idx) => setPageFlipIndex(idx)}
+          onOpenSettings={() => {
+            if (onOpenSettings) {
+              onOpenSettings();
+            } else {
+              window.dispatchEvent(new CustomEvent('sahebworld_open_settings', { detail: { tab: 'reading' } }));
+            }
+          }}
           onClose={() => {
             setIsPageFlipMode(false);
             setCurrentReadingMode('swadhyay');
+            const selectedAfterFlip = sakhisDatabase?.[pageFlipIndex];
+            if (selectedAfterFlip && selectedAfterFlip.number !== sakhi.number && onSelectSakhi) {
+              onSelectSakhi(selectedAfterFlip);
+            }
           }}
         />
       </div>
@@ -2500,6 +2554,36 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
           >
             <Sparkles className="w-3 h-3 text-amber-600" />
             <span>{language === 'pb' ? 'ਸ਼ਬਦਾਰਥ' : language === 'en' ? 'Glossary' : 'शब्दावली'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleToggleBellSound}
+            style={{
+              backgroundColor: bellSoundActive ? 'rgba(217, 119, 6, 0.15)' : 'transparent',
+              borderColor: rc.border,
+              color: bellSoundActive ? rc.maroon : rc.textSecondary,
+            }}
+            className="px-2 py-1 rounded-lg border font-bold text-[0.6875rem] flex items-center gap-1 cursor-pointer transition hover:bg-black/5 whitespace-nowrap"
+            title={bellSoundActive ? 'घंटी ध्वनि सक्रिय (चालू)' : 'घंटी ध्वनि बंद'}
+          >
+            {bellSoundActive ? <Bell className="w-3 h-3 text-amber-600" /> : <BellOff className="w-3 h-3 text-stone-400" />}
+            <span>{bellSoundActive ? (language === 'pb' ? 'ਘੰਟੀ: ਚਾਲੂ' : language === 'en' ? 'Bell: ON' : 'घंटी: चालू') : (language === 'pb' ? 'ਘੰਟੀ: ਬੰਦ' : language === 'en' ? 'Bell: OFF' : 'घंटी: बंद')}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleResetToTodaySakhi}
+            style={{
+              backgroundColor: rc.accentLight,
+              borderColor: rc.accent,
+              color: rc.maroon,
+            }}
+            className="px-2.5 py-1 rounded-lg border font-bold text-[0.6875rem] flex items-center gap-1 cursor-pointer transition hover:opacity-90 active:scale-95 whitespace-nowrap"
+            title="आज की दैनिक साखी पर वापस लौटें (Reset to Today's Sakhi)"
+          >
+            <RotateCcw className="w-3 h-3 text-amber-600" />
+            <span>{language === 'pb' ? 'ਅੱਜ ਦੀ ਸਾਖੀ' : language === 'en' ? "Today's Sakhi" : 'आज की साखी'}</span>
           </button>
 
           <button
@@ -3363,13 +3447,13 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
                             <BookOpen className="w-4 h-4 text-amber-700" />
                             <span className="text-xs font-serif font-black uppercase tracking-wider text-amber-900 dark:text-amber-300">
                               {language === 'pb'
-                                ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਨੇ ਇਹ ਉਪਦੇਸ਼ ਕਿਉਂ ਦਿੱਤਾ:'
+                                ? '💎 ਅਸਲ ਤੇ ਗੂੜ੍ਹ ਭਾਵਾਰਥ'
                                 : language === 'en'
-                                ? 'Why Satguru Kabir Saheb Gave This Teaching:'
-                                : 'सतगुरु कबीर साहेब ने यह उपदेश क्यों दिया:'}
+                                ? '💎 True & Deep Spiritual Essence'
+                                : '💎 वास्तविक एवं गूढ़ भावार्थ'}
                             </span>
                           </div>
-                          <div style={{ ...activeFontStyle, color: rc.text }} className={`text-sm sm:text-base leading-relaxed ${activeFontClass} font-semibold pt-1`}>
+                          <div style={{ ...activeFontStyle, color: rc.text }} className={`text-sm sm:text-base leading-relaxed ${activeFontClass} font-semibold pt-1 whitespace-pre-line`}>
                             <SmartGlossaryText text={eightStepData.step4_bhavarthSatsang.bhavarth} language={language} />
                           </div>
                         </motion.div>
@@ -3387,21 +3471,33 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
                       )}
                     </AnimatePresence>
 
-                    <div style={{ backgroundColor: rc.bg, borderColor: rc.borderOrnament }} className="p-4 rounded-xl border space-y-2.5">
-                      <h4 style={{ color: rc.accent }} className="text-xs font-black uppercase tracking-wider">
+                    <div style={{ backgroundColor: rc.bg, borderColor: rc.borderOrnament }} className="p-4 sm:p-5 rounded-2xl border space-y-2.5">
+                      <h4 style={{ color: rc.accent }} className="text-xs font-serif font-black uppercase tracking-wider">
                         {language === 'pb'
-                          ? '।। ਜੀਵਨ ਉਦਾਹਰਨ ਤੇ ਵਿਵਹਾਰਕ ਸਤਿਸੰਗ ।।'
+                          ? '🔥 ਜੀਵਨ ਵਿੱਚ ਉਤਾਰਨ ਯੋਗ ਪ੍ਰੇਰਣਾ'
                           : language === 'en'
-                          ? '|| Everyday Illustration & Satsang Reflection ||'
-                          : '।। दैनिक जीवन दृष्टांत एवं व्यवहारिक सत्संग ।।'}
+                          ? '🔥 Actionable Life Motivation'
+                          : '🔥 जीवन में उतारने योग्य प्रेरणा'}
                       </h4>
-                      <div style={{ ...activeFontStyle, color: rc.textSecondary }} className={`text-sm leading-relaxed ${activeFontClass} whitespace-pre-line`}>
+                      <div style={{ ...activeFontStyle, color: rc.textSecondary }} className={`text-sm sm:text-base leading-relaxed ${activeFontClass} whitespace-pre-line`}>
                         <SmartGlossaryText text={eightStepData.step4_bhavarthSatsang.deepSatsangGyan} language={language} />
                       </div>
-                      <p style={{ ...activeFontStyle, color: rc.textMuted }} className={`text-xs italic pt-2 border-t border-dashed border-stone-300 ${activeFontClass}`}>
-                        {eightStepData.step4_bhavarthSatsang.mindMayaAnalysis}
-                      </p>
                     </div>
+
+                    {eightStepData.step4_bhavarthSatsang.mindMayaAnalysis && (
+                      <div style={{ backgroundColor: rc.bg, borderColor: rc.border }} className="p-4 sm:p-5 rounded-2xl border space-y-2">
+                        <h4 style={{ color: rc.maroon }} className="text-xs font-serif font-black uppercase tracking-wider">
+                          {language === 'pb'
+                            ? '🧭 ਆਤਮ-ਮੰਥਨ'
+                            : language === 'en'
+                            ? '🧭 Deep Self-Reflection'
+                            : '🧭 आत्म-मंथन'}
+                        </h4>
+                        <p style={{ ...activeFontStyle, color: rc.textMuted }} className={`text-xs sm:text-sm leading-relaxed whitespace-pre-line ${activeFontClass}`}>
+                          {eightStepData.step4_bhavarthSatsang.mindMayaAnalysis}
+                        </p>
+                      </div>
+                    )}
                   </div>
                 )}
                 {renderUnlockNextButton(4)}
@@ -3441,7 +3537,7 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
                 </div>
 
                 {(() => {
-                  const qList = elevenStepData.step5_quiz.questions.slice(0, 3);
+                  const qList = elevenStepData.step5_quiz.questions.slice(0, 5);
                   const totalQ = Math.max(1, qList.length);
                   const safeIdx = Math.min(quizCurrentIdx, totalQ - 1);
                   const rawQ = qList[safeIdx] || qList[0];

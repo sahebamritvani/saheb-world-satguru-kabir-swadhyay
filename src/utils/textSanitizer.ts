@@ -200,6 +200,9 @@ export function autoCorrectSacredText(rawText: string): string {
     .replace(/उਿ/g, 'उ')
     .replace(/एਿ/g, 'ए')
     .replace(/िा/g, 'ा')
+    .replace(/कबीरु\s+कसूरी/g, 'कबीरु कस्तूरी')
+    .replace(/कबीर\s+देखि\s+देखि\s+जगु\s+ढूँढ्या/g, 'कबीर देखि देखि जगु ढूंढिया')
+    .replace(/ढूढਿਆ/g, 'ढूंढिया')
     .replace(/बन्दगी/g, 'बंदगी')
     .replace(/सतनाम|सत्नाम/g, 'सत्यनाम')
     .replace(/ਸਤਨਾਮ/g, 'ਸਤਯਨਾਮ')
@@ -309,6 +312,58 @@ export function sanitizeSacredText(text: string): string {
     return out.join(' ');
   };
 
+  const convertGurmukhiToDevanagariInLine = (input: string): string => {
+    if (!/[\u0A00-\u0A7F]/.test(input)) return input;
+    const multiMap: [RegExp, string][] = [
+      [/ੴ/g, 'ॐ'],
+      [/ਉੁ/g, 'उ'],
+      [/ੳੁ/g, 'उ'],
+      [/ੳੂ/g, 'ऊ'],
+      [/ੳੋ/g, 'ओ'],
+      [/ੲਿ/g, 'इ'],
+      [/ੲੀ/g, 'ई'],
+      [/ੲੇ/g, 'ए'],
+      [/ਅਾ/g, 'आ'],
+      [/ਅੈ/g, 'ऐ'],
+      [/ਅੌ/g, 'औ'],
+      [/ੜ੍ਹ/g, 'ढ़'],
+      [/ਸ਼/g, 'श'],
+      [/ਖ਼/g, 'ख़'],
+      [/ਗ਼/g, 'ग़'],
+      [/ਜ਼/g, 'ज़'],
+      [/ਫ਼/g, 'फ़'],
+      [/ਲ਼/g, 'ल़'],
+    ];
+    let out = input;
+    for (const [re, rep] of multiMap) {
+      out = out.replace(re, rep);
+    }
+    const charMap: Record<string, string> = {
+      'ਅ': 'अ', 'ਆ': 'आ', 'ਇ': 'इ', 'ਈ': 'ई', 'ਉ': 'उ', 'ਊ': 'ऊ',
+      'ਏ': 'ए', 'ਐ': 'ऐ', 'ਓ': 'ओ', 'ਔ': 'औ',
+      'ੲ': 'इ', 'ੳ': 'उ',
+      'ਾ': 'ा', 'ਿ': 'ि', 'ੀ': 'ी', 'ੁ': 'ु', 'ੂ': 'ू',
+      'ੇ': 'े', 'ै': 'ै', 'ੋ': 'ो', 'ौ': 'ौ',
+      'ਁ': 'ँ', 'ਂ': 'ं', 'ੰ': 'ं', 'ਃ': 'ः', '਼': '़', '੍': '्', 'ੱ': '', 'ੑ': '', 'ੵ': '्य',
+      'ਕ': 'क', 'ਖ': 'ख', 'ਗ': 'ग', 'ਘ': 'घ', 'ਙ': 'ङ',
+      'ਚ': 'च', 'ਛ': 'छ', 'ਜ': 'ज', 'ਝ': 'झ', 'ਞ': 'ञ',
+      'ਟ': 'ट', 'ਠ': 'ठ', 'ਡ': 'ड', 'ਢ': 'ढ', 'ਣ': 'ण',
+      'ਤ': 'त', 'ਥ': 'थ', 'ਦ': 'द', 'ਧ': 'ध', 'ਨ': 'न',
+      'ਪ': 'प', 'ਫ': 'फ', 'ਬ': 'ब', 'ਭ': 'भ', 'ਮ': 'म',
+      'ਯ': 'य', 'ਰ': 'र', 'ਲ': 'ल', 'ਵ': 'व', 'ਸ': 'स', 'ਹ': 'ह',
+      'ਲ਼': 'ल़', 'ਸ਼': 'श', 'ਖ਼': 'ख़', 'ਗ਼': 'ग़', 'ਜ਼': 'ज़', 'ੜ': 'ड़', 'ਫ਼': 'फ़',
+      '੦': '०', '੧': '१', '੨': '२', '੩': '३', '੪': '४',
+      '੫': '५', '੬': '६', '੭': '७', '੮': '८', '੯': '९',
+      '੶': '',
+    };
+    let mapped = '';
+    for (let i = 0; i < out.length; i++) {
+      const ch = out.charAt(i);
+      mapped += charMap[ch] !== undefined ? charMap[ch] : ch;
+    }
+    return mapped.replace(/[\u0A00-\u0A7F]/g, '');
+  };
+
   return text
     .split(/\r?\n/)
     .map((rawLine) => {
@@ -326,6 +381,9 @@ export function sanitizeSacredText(text: string): string {
         .trim();
       if (!line) return '';
 
+      // Hard-map any stray Gurmukhi Unicode (\u0A00-\u0A7F) to Devanagari
+      line = convertGurmukhiToDevanagariInLine(line);
+
       const isSacredInvocation =
         /^[🌹🌺✨🙏\s]*।।.*(?:सत्यनाम|सतनाम|सत्नाम|साहेब बंदगी|साहेब बन्दगी).*।।[🌹🌺✨🙏\s]*$/i.test(line) ||
         /^।।\s*(?:साहेब बंदगी साहेब|सत्यनाम)\s*।।/.test(line);
@@ -341,10 +399,6 @@ export function sanitizeSacredText(text: string): string {
         .replace(/चिन्हित/g, 'चिह्नित')
         .replace(/(?<![\u0900-\u097F])परब्रह्म(?![\u0900-\u097F])/g, 'पारब्रह्म')
         .replace(/पूज्य\s+आचार्य\s+श्री\s+जी/g, 'पूज्य पंथ श्री हुजूर आचार्य श्री')
-        // Gurmukhi & English sacred spelling consistency
-        .replace(/ਸਦਗੁਰੂ/g, 'ਸਤਿਗੁਰੂ')
-        .replace(/ਸਤਨਾਮ/g, 'ਸਤਯਨਾਮ')
-        .replace(/(?<!ਗੁਰੂ\s+ਗ੍ਰੰਥ\s+|ਜਪੁਜੀ\s+|ਸੁਖਮਨੀ\s+|ਅਨੰਦ\s+|ਰਹਰਾਸਿ\s+)ਸਾਹਿਬ/g, 'ਸਾਹੇਬ')
         .replace(/\bSadguru\b(?!\s+Tannamaami|\s+Sannidham)/gi, 'Satguru')
         .replace(/\b(?:Satyaanaam|Satnaam|Satnam)\b/gi, 'Satyanaam')
         .replace(/(?<!Guru\s+Granth\s+|Japuji\s+|Sukhmani\s+|Anand\s+|Rehras\s+)\bSahib\b/gi, 'Saheb');

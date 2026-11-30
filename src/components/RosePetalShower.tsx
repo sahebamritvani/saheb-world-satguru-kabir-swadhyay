@@ -20,6 +20,7 @@ import {
   subscribeToCustomPortraitState,
 } from '../services/customPortraitStore';
 import { sacredHaptics } from '../services/haptics';
+import { SATYANAAM_SACRED_DOHAS } from '../data/satyanaamDohas';
 
 interface RosePetalShowerProps {
   isOpen: boolean;
@@ -56,6 +57,7 @@ export const RosePetalShower: React.FC<RosePetalShowerProps> = ({
   const animationFrameRef = useRef<number | null>(null);
   const petalsRef = useRef<Petal[]>([]);
   const [flowerCount, setFlowerCount] = useState<number>(1);
+  const [petalsOffered, setPetalsOffered] = useState<boolean>(false);
   const [portraitState, setPortraitState] = useState<DarshanPortraitState>(() => getCustomDarshanState());
 
   useEffect(() => {
@@ -68,9 +70,27 @@ export const RosePetalShower: React.FC<RosePetalShowerProps> = ({
   useEffect(() => {
     if (!isOpen) {
       speechReciter.stop();
+      setPetalsOffered(false);
     }
     return () => {
       speechReciter.stop();
+    };
+  }, [isOpen]);
+
+  // Keep Pushp Arpan modal strictly centered without outer page scrolling
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const rootEl = document.getElementById('root');
+    const prevRootOverflow = rootEl ? rootEl.style.overflowY : '';
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    if (rootEl) rootEl.style.overflowY = 'hidden';
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      if (rootEl) rootEl.style.overflowY = prevRootOverflow;
     };
   }, [isOpen]);
 
@@ -84,6 +104,7 @@ export const RosePetalShower: React.FC<RosePetalShowerProps> = ({
   ];
 
   const triggerCelebration = () => {
+    setPetalsOffered(true);
     setFlowerCount((prev) => prev + 1);
 
     // Sacred physical tactile feedback (petal cascade rhythm)
@@ -228,13 +249,15 @@ export const RosePetalShower: React.FC<RosePetalShowerProps> = ({
 
   if (!isOpen) return null;
 
-  const exactTop = SACRED_BRANDING.header[language];
-  const exactBottom = SACRED_BRANDING.footer[language];
+  const exactTop = SACRED_BRANDING.header[language] || SACRED_BRANDING.header.hi;
+  const exactBottom = SACRED_BRANDING.footer[language] || SACRED_BRANDING.footer.hi;
+  const isDarkTheme =
+    theme.mode === 'mystic_dark' || theme.mode === 'amrit_neel' || theme.mode === 'flow_state';
 
   return (
     <div
       id="divine-blessing-overlay"
-      className="saheb-modal-backdrop z-[140] bg-black/75 backdrop-blur-md transition-opacity animate-fadeIn"
+      className="saheb-modal-backdrop saheb-modal-top bg-black/75 backdrop-blur-md transition-opacity animate-fadeIn"
       onClick={onClose}
     >
       {/* Fullscreen Canvas for Rose Petal Varsha */}
@@ -243,7 +266,7 @@ export const RosePetalShower: React.FC<RosePetalShowerProps> = ({
         className="pointer-events-none fixed inset-0 z-10 w-full h-full"
       />
 
-      {/* Modal Dialog with unified centering and internal scroll */}
+      {/* Strictly Centered Modal Dialog (no outer page scroll) */}
       <div
         id="divine-blessing-card"
         style={{
@@ -251,81 +274,88 @@ export const RosePetalShower: React.FC<RosePetalShowerProps> = ({
           borderColor: theme.accentGold,
           color: theme.textPrimary,
         }}
-        className="saheb-modal-dialog relative z-20 border-2 shadow-2xl transition-all"
+        className="saheb-modal-dialog relative z-20 border-2 shadow-2xl transition-all !max-w-[460px]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Center Strict Sacred Branding */}
+        {/* Gentle Top Center Sacred Header */}
         <div
           style={{ backgroundColor: theme.stepActiveBg, borderColor: theme.cardBorder }}
           className="border-b py-2.5 px-4 select-none shrink-0 flex items-center justify-between gap-2"
         >
-          <div className="w-8 shrink-0" />
-          <div className="flex flex-row items-center justify-center gap-2 sm:gap-3 flex-nowrap">
-            <span className="text-base sm:text-xl select-none shrink-0" aria-hidden="true">🌹</span>
+          <div className="w-10 shrink-0" />
+          <div className="flex flex-row items-center justify-center flex-nowrap">
             <span
               style={{ color: theme.sacredMaroon }}
-              className="text-base sm:text-lg font-black tracking-widest font-serif drop-shadow-xs whitespace-nowrap"
+              className="text-base sm:text-lg font-black tracking-wide font-serif drop-shadow-xs whitespace-nowrap"
             >
               {exactTop}
             </span>
-            <span className="text-base sm:text-xl select-none shrink-0" aria-hidden="true">🌹</span>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 hover:bg-black/10 dark:hover:bg-white/10 transition cursor-pointer shrink-0 font-bold"
+            className="w-10 h-10 rounded-lg flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-black/10 dark:hover:bg-white/10 transition cursor-pointer shrink-0 font-bold"
           >
             ✕
           </button>
         </div>
 
-        {/* Modal Scrollable Body */}
-        <div className="saheb-modal-body space-y-4 text-center">
-          
-          {/* Header Tag */}
+        {/* Centered Modal Body */}
+        <div className="saheb-modal-body !p-3.5 sm:!p-4 space-y-3 text-center">
+          {/* Header Kicker & Title */}
           <div className="space-y-1">
             <div
-              style={{ 
-                backgroundColor: theme.accentGoldLight,
-                borderColor: theme.accentGold,
-                color: theme.sacredMaroon 
-              }}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border shadow-xs"
+              style={{ color: theme.accentGold }}
+              className="inline-flex items-center justify-center gap-1.5 text-xs font-bold tracking-wide"
             >
-              <RosePetalIcon size={14} color="#8B4513" className="w-3.5 h-3.5 text-[#8B4513] animate-pulse" />
-              <span>{language === 'pb' ? 'ਫੁੱਲ ਭੇਟ ਤੇ ਨਮਨ' : language === 'en' ? 'Offer Flowers & Pranam' : 'पुष्प अर्पण व नमन'} • {language === 'pb' ? 'ਪੁਸ਼ਪ ਵਰਖਾ' : language === 'en' ? 'Flower Shower' : 'पुष्प वर्षा'} #{flowerCount}</span>
-              <RosePetalIcon size={14} color="#8B4513" className="w-3.5 h-3.5 text-[#8B4513] animate-pulse" />
+              <RosePetalIcon size={14} color="#C02638" className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                {language === 'pb'
+                  ? 'ਫੁੱਲ ਅਰਪਣ ਤੇ ਨਮਨ'
+                  : language === 'en'
+                  ? 'Pushp Arpan & Pranam'
+                  : 'पुष्प अर्पण व नमन'}{' '}
+                •{' '}
+                {language === 'pb'
+                  ? 'ਪੁਸ਼ਪ ਵਰਖਾ'
+                  : language === 'en'
+                  ? 'Petal Shower'
+                  : 'पुष्प वर्षा'}{' '}
+                #{flowerCount}
+              </span>
+              <RosePetalIcon size={14} color="#C02638" className="w-3.5 h-3.5 shrink-0" />
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold font-serif leading-tight">
-              {title || (language === 'pb' ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਾਵਨ ਦਰਸ਼ਨ' : language === 'en' ? 'Divine Darshan & Salutations' : 'सतगुरु कबीर साहेब पावन दर्शन व नमन')}
+            <h2
+              style={{ color: theme.sacredMaroon }}
+              className="text-lg sm:text-xl font-bold font-serif leading-tight"
+            >
+              {title ||
+                (language === 'pb'
+                  ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਾਵਨ ਦਰਸ਼ਨ'
+                  : language === 'en'
+                  ? 'Satguru Kabir Saheb Sacred Darshan'
+                  : 'सतगुरु कबीर साहेब पावन दर्शन व नमन')}
             </h2>
           </div>
 
-          {/* DIVINE SYMBOLIC EMBLEM: Sacred Radiant Representation of Satguru Kabir Saheb */}
+          {/* Compact Divine Symbolic Emblem */}
           <div className="relative mx-auto flex flex-col items-center">
-            <div
-              className="relative w-36 h-36 sm:w-44 sm:h-44 md:w-48 md:h-48 flex items-center justify-center pointer-events-none"
-            >
-              {/* Outer Golden Aura Glow */}
+            <div className="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center pointer-events-none">
               <div
                 style={{ backgroundColor: theme.accentGoldLight }}
-                className="absolute -inset-3 rounded-full blur-xl opacity-75 animate-pulse transition-opacity pointer-events-none"
+                className="absolute -inset-2 rounded-full blur-lg opacity-70 pointer-events-none"
               />
-
-              {/* Rotating Sacred Halo Ring */}
               <div
                 style={{ borderColor: theme.accentGold }}
-                className="absolute -inset-1 rounded-full border-2 border-dashed animate-spin-slow opacity-60 transition-opacity"
+                className="absolute -inset-1 rounded-full border-2 border-dashed animate-spin-slow opacity-60"
               />
-
-              {/* Ornate Circular Emblem - Admin Satguru Swaroop or Sacred Lotus Medallion */}
               <div
                 style={{
                   backgroundColor: theme.stepActiveBg,
                   borderColor: theme.accentGold,
                 }}
-                className="relative w-full h-full rounded-full border-4 overflow-hidden shadow-2xl ring-4 ring-amber-400/30 flex items-center justify-center bg-gradient-to-b from-amber-50 to-amber-100 dark:from-zinc-900 dark:to-zinc-950"
+                className="relative w-full h-full rounded-full border-3 overflow-hidden shadow-xl ring-2 ring-amber-400/30 flex items-center justify-center bg-gradient-to-b from-amber-50 to-amber-100 dark:from-zinc-900 dark:to-zinc-950"
               >
                 {portraitState.imageData ? (
                   <img
@@ -334,9 +364,12 @@ export const RosePetalShower: React.FC<RosePetalShowerProps> = ({
                     className={`w-full h-full ${portraitState.objectFit === 'cover' ? 'object-cover' : 'object-contain'} select-none`}
                   />
                 ) : (
-                  <div className="flex flex-col items-center justify-center text-amber-700 dark:text-amber-300 p-3">
-                    <Sparkles className="w-10 h-10 mb-1 animate-pulse" />
-                    <span className="font-serif font-black text-sm tracking-wide" style={{ color: theme.sacredMaroon }}>
+                  <div className="flex flex-col items-center justify-center text-amber-700 dark:text-amber-300 p-2">
+                    <Sparkles className="w-7 h-7 mb-0.5" />
+                    <span
+                      className="font-serif font-black text-xs tracking-wide"
+                      style={{ color: theme.sacredMaroon }}
+                    >
                       {language === 'pb' ? 'ਸਤਯਨਾਮ' : language === 'en' ? 'Satyanaam' : 'सत्यनाम'}
                     </span>
                   </div>
@@ -344,19 +377,20 @@ export const RosePetalShower: React.FC<RosePetalShowerProps> = ({
               </div>
             </div>
 
-            {/* Quick Actions Under Emblem */}
-            <div className="mt-4 flex items-center justify-center gap-2 flex-wrap">
-              <div
-                style={{
-                  backgroundColor: theme.accentGoldLight,
-                  borderColor: theme.accentGold,
-                  color: theme.sacredMaroon,
-                }}
-                className="px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold border shadow-xs inline-flex items-center gap-1"
+            <div className="mt-2.5 flex items-center justify-center gap-2.5 flex-wrap">
+              <span
+                style={{ color: theme.sacredMaroon }}
+                className="text-xs font-serif font-bold inline-flex items-center gap-1"
               >
-                <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
-                <span>{language === 'pb' ? 'ਬੰਦੀਛੋੜ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ' : (language === 'en' ? 'Bandichhor Satguru Kabir Saheb' : 'बंदीछोड़ सतगुरु कबीर साहेब')}</span>
-              </div>
+                <ShieldCheck className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                <span>
+                  {language === 'pb'
+                    ? 'ਬੰਦੀਛੋੜ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ'
+                    : language === 'en'
+                    ? 'Bandichhor Satguru Kabir Saheb'
+                    : 'बंदीछोड़ सतगुरु कबीर साहेब'}
+                </span>
+              </span>
 
               <button
                 type="button"
@@ -366,50 +400,67 @@ export const RosePetalShower: React.FC<RosePetalShowerProps> = ({
                   borderColor: theme.borderOrnament,
                   color: theme.sacredMaroon,
                 }}
-                className="px-2.5 py-1 rounded-lg border text-[11px] font-bold flex items-center gap-1 hover:opacity-90 shadow-2xs cursor-pointer transition"
+                className="min-h-[36px] px-3 py-1 rounded-lg border text-xs font-bold flex items-center gap-1.5 hover:opacity-90 shadow-2xs cursor-pointer transition"
               >
-                <Volume2 className="w-3 h-3 text-amber-600" />
-                <span>{language === 'pb' ? 'ਨਮਨ ਬਾਣੀ' : (language === 'en' ? 'Salutation' : 'नमन वाणी')}</span>
+                <Volume2 className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                <span>
+                  {language === 'pb' ? 'ਨਮਨ ਬਾਣੀ' : language === 'en' ? 'Salutation' : 'नमन वाणी'}
+                </span>
               </button>
             </div>
           </div>
 
-          {/* Sacred Blessing Verse in Parchment Frame */}
-          <div
-            style={{
-              backgroundColor: theme.bgSecondary,
-              borderColor: theme.borderOrnament,
-            }}
-            className="rounded-xl border p-3.5 sm:p-4 relative"
-          >
+          {/* Prominent Sacred Satyanaam Dohas Card Displayed When Petals Are Offered */}
+          {petalsOffered && (
             <div
-              style={{ color: theme.accentGold }}
-              className="text-[11px] uppercase tracking-widest font-bold mb-1 opacity-90"
+              key={flowerCount}
+              style={{
+                backgroundColor: isDarkTheme ? theme.bgSecondary : '#FDF6E3',
+                borderColor: theme.accentGold,
+              }}
+              className="rounded-2xl border p-3.5 sm:p-4 space-y-3 shadow-sm animate-fadeIn"
             >
-              {language === 'pb' 
-                ? '।। ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਮੰਗਲ ਅਸੀਸ ।।' 
-                : language === 'en' 
-                ? '|| Satguru Kabir Saheb Auspicious Blessing ||' 
-                : '।। सतगुरु कबीर साहेब मंगल आशीष ।।'}
-            </div>
-            <p
-              style={{ color: theme.sacredMaroon }}
-              className="text-base sm:text-lg font-serif font-bold leading-relaxed italic"
-            >
-              {t.blessingQuote}
-            </p>
-            <div
-              style={{ backgroundColor: theme.borderOrnament }}
-              className="h-px w-24 mx-auto my-2.5 opacity-60"
-            />
-            <p style={{ color: theme.textSecondary }} className="text-xs sm:text-sm leading-relaxed">
-              {message || t.blessingText}
-            </p>
-          </div>
+              {SATYANAAM_SACRED_DOHAS.map((doha, idx) => (
+                <div
+                  key={doha.id}
+                  className={idx > 0 ? 'pt-3 border-t' : ''}
+                  style={idx > 0 ? { borderColor: theme.borderOrnament } : undefined}
+                >
+                  <div
+                    lang={language === 'pb' ? 'pa' : language}
+                    style={{ color: theme.sacredMaroon, textAlign: 'center' }}
+                    className="font-serif sacred-verse-typography font-bold text-sm sm:text-[15px] leading-relaxed space-y-0.5 !text-center select-text"
+                  >
+                    <p className="!text-center">{doha.lines[language][0]}</p>
+                    <p className="!text-center">{doha.lines[language][1]}</p>
+                  </div>
+                  {language === 'en' && (
+                    <p
+                      style={{ color: theme.textSecondary }}
+                      className="mt-1.5 text-[11px] sm:text-xs font-serif leading-relaxed opacity-90"
+                    >
+                      {doha.meaningEn}
+                    </p>
+                  )}
+                </div>
+              ))}
 
+              <div
+                style={{ borderColor: theme.borderOrnament }}
+                className="pt-2.5 border-t"
+              >
+                <p
+                  style={{ color: theme.textSecondary }}
+                  className="text-xs leading-relaxed font-serif"
+                >
+                  {message || t.blessingText}
+                </p>
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Pinned Action Buttons & Sacred Footer */}
+        {/* Pinned Action Buttons & Gentle Sacred Footer */}
         <div
           style={{ backgroundColor: theme.stepActiveBg, borderColor: theme.cardBorder }}
           className="border-t px-4 py-3 space-y-2 shrink-0 select-none"
@@ -422,10 +473,16 @@ export const RosePetalShower: React.FC<RosePetalShowerProps> = ({
                 backgroundColor: theme.buttonPrimaryBg,
                 color: theme.buttonPrimaryText,
               }}
-              className="flex-1 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow-md hover:opacity-95 transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+              className="flex-1 min-h-[44px] px-4 py-2 rounded-xl font-bold text-xs sm:text-sm shadow-md hover:opacity-95 transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
             >
               <Flower2 className="w-4 h-4 text-pink-200 shrink-0" />
-              <span>{language === 'pb' ? 'ਫੁੱਲ ਮੁੜ ਭੇਟ ਕਰੋ' : language === 'en' ? 'Offer Flowers Again' : 'पुष्प पुनः अर्पित करें'}</span>
+              <span>
+                {language === 'pb'
+                  ? 'ਫੁੱਲ ਮੁੜ ਭੇਟ ਕਰੋ'
+                  : language === 'en'
+                  ? 'Offer Flowers Again'
+                  : 'पुष्प पुनः अर्पित करें'}
+              </span>
             </button>
 
             <button
@@ -436,7 +493,7 @@ export const RosePetalShower: React.FC<RosePetalShowerProps> = ({
                 borderColor: theme.cardBorder,
                 color: theme.textPrimary,
               }}
-              className="px-4 py-2.5 rounded-xl border font-bold text-xs sm:text-sm hover:opacity-90 transition flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+              className="min-h-[44px] px-4 py-2 rounded-xl border font-bold text-xs sm:text-sm hover:opacity-90 transition flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
             >
               <ArrowLeft className="w-4 h-4 text-amber-700 dark:text-amber-300 shrink-0" />
               <span>{language === 'pb' ? 'ਵਾਪਸ ਜਾਓ' : language === 'en' ? 'Back' : 'वापस जाएं'}</span>

@@ -3643,7 +3643,7 @@ export const SGGS_KABIR_VERSES_COLLECTION: SggsKabirVerse[] = [
     },
     acharana: {
       pb: 'ਅਭਿਮਾਨ ਨੂੰ ਤਿਆਗ ਕੇ ਹਰ ਸਾਹ ਲਈ ਪ੍ਰਭੂ ਦਾ ਸ਼ੁਕਰਾਨਾ ਕਰੋ।',
-      hi: 'अभिमान को त्यागकर प्रत्येक श्वास के लिए प्रभु का شکرਾਨा करें।',
+      hi: 'अभिमान को त्यागकर प्रत्येक श्वास के लिए प्रभु का शुकराना करें।',
       en: 'Shedding pride, offer gratitude to the Lord for every breath.',
     },
     samarpan: {
@@ -4499,7 +4499,7 @@ export const SGGS_KABIR_VERSES_COLLECTION: SggsKabirVerse[] = [
     ang: 1366,
     title: {
       pb: 'ਸਲੋਕ ੯੨: ਦੇਖਿ ਦੇਖਿ ਜਗੁ ਢੂੰਢਿਆ (ਨਾਮ ਬਿਨੁ ਭਟਕਣਾ)',
-      hi: 'सलोक ९२: देखि देखि जगु ढूढਿਆ (नाम बिनु भटकणा)',
+      hi: 'सलोक ९२: देखि देखि जगु ढूंढिया (नाम बिनु भटकणा)',
       en: 'Salok 92: I Searched the Whole World; Without the Name, All Wander in Vain',
     },
     moolGurmukhi: [
@@ -4507,7 +4507,7 @@ export const SGGS_KABIR_VERSES_COLLECTION: SggsKabirVerse[] = [
       'ਜਿਨਿ ਹਰਿ ਕਾ ਨਾਮੁ ਨ ਚੇਤਿਓ ਕਹਾ ਭੁਲਾਨੇ ਅਉਰ ॥੯੨॥',
     ],
     moolDevanagari: [
-      'कबीर देखि देखि जगु ढूढਿਆ कहूं न पाइआ ठउरु ॥',
+      'कबीर देखि देखि जगु ढूंढिया कहूं न पाइआ ठउरु ॥',
       'जिनि हरि का नामु न चेतिओ कहा भुलाने अउरु ॥९२॥',
     ],
     moolRoman: [
@@ -4730,7 +4730,7 @@ export const SGGS_KABIR_VERSES_COLLECTION: SggsKabirVerse[] = [
         word: 'ਆਸਾ ਕਰੀਐ / आसा करीऐ',
         meaning: {
           pb: 'ਭਰੋਸਾ ਅਤੇ ਉਮੀਦ ਰੱਖਣੀ',
-          hi: 'ਭਰोसा व उम्मीद रखना',
+          hi: 'भरोसा व उम्मीद रखना',
           en: 'Place expectation and trust',
         },
       },
@@ -7068,7 +7068,7 @@ export const SGGS_KABIR_VERSES_COLLECTION: SggsKabirVerse[] = [
     ang: 1369,
     title: {
       pb: 'ਸਲੋਕ ੧੨੫: ਚਕਈ ਜਉ ਨਿਸਿ ਬੀਛੁਰੈ (ਪ੍ਰਭੂ ਵਿਛੋੜਾ)',
-      hi: 'सलोक १२५: चकई जਉ निसि बीचुरै (प्रभु वियोग)',
+      hi: 'सलोक १२५: चकई जउ निसि बीचुरै (प्रभु वियोग)',
       en: 'Salok 125: The Chakvi Bird Reunites at Dawn, But the Godless Remain Estranged Forever',
     },
     moolGurmukhi: [
@@ -8236,7 +8236,7 @@ export const SGGS_KABIR_VERSES_COLLECTION: SggsKabirVerse[] = [
     ang: 1371,
     title: {
       pb: 'ਸਲੋਕ ੧੪੧: ਕਸਤੂਰੀ ਭਇਆ ਭਵਰ ਭਏ ਸਭ ਦਾਸ (ਰਾਮ ਨਿਵਾਸ)',
-      hi: 'सलोक १४१: कसूरी भइआ भवर भए सभ दास (राम निवास)',
+      hi: 'सलोक १४१: कस्तूरी भइआ भवर भए सभ दास (राम निवास)',
       en: 'Salok 141: Devotion Fills the Soul with the Fragrance of Divine Musk',
     },
     moolGurmukhi: [
@@ -8244,7 +8244,7 @@ export const SGGS_KABIR_VERSES_COLLECTION: SggsKabirVerse[] = [
       'ਜਿਉ ਜਿਉ ਭਗਤਿ ਕਬੀਰ ਕੀ ਤਿਉ ਤਿਉ ਰਾਮ ਨਿਵਾਸ ॥੧੪੧॥',
     ],
     moolDevanagari: [
-      'कबीरु कसूरी भइआ भवर भए सभ दास ॥',
+      'कबीरु कस्तूरी भइआ भवर भए सभ दास ॥',
       'जिउ जिउ भगति कबीर की तिउ तिउ राम निवास ॥१४१॥',
     ],
     moolRoman: [
@@ -8253,7 +8253,7 @@ export const SGGS_KABIR_VERSES_COLLECTION: SggsKabirVerse[] = [
     ],
     shabdarth: [
       {
-        word: 'ਕਸਤੂਰੀ / कसूरी',
+        word: 'ਕਸਤੂਰੀ / कस्तूरी',
         meaning: {
           pb: 'ਸੁਗੰਧਿਤ ਕਸਤੂਰੀ ਰੂਪ ਪ੍ਰਭੂ ਜਾਂ ਨਾਮ ਦੀ ਸੁਗੰਧ',
           hi: 'सुगंधित कस्तूरी रूप प्रभु या नाम की सुगंध',
@@ -8722,7 +8722,7 @@ export const SGGS_KABIR_VERSES_COLLECTION: SggsKabirVerse[] = [
     },
     chintan: {
       pb: 'ਕਿਸੇ ਨੂੰ ਦੁੱਖ ਦੇਣ ਵਾਲੀ ਨਿਮਰਤਾ ਅਸਲ ਨਿਮਰਤਾ ਨਹੀਂ; ਮਿੱਟੀ ਵਾਂਗ ਸਾਰਿਆਂ ਨੂੰ ਸਹਾਰਾ ਦਿਓ।',
-      hi: 'किसी को दुख देने वाली नम्रता सच्ची नम्रਤਾ नहीं; मिट्टी की भांति सभी को सहें।',
+      hi: 'किसी को दुख देने वाली नम्रता सच्ची नम्रता नहीं; मिट्टी की भांति सभी को सहें।',
       en: 'Pebble-like humility that causes pain is incomplete; true surrender is gentle like dust.',
     },
     acharana: {
@@ -14063,7 +14063,7 @@ export const SGGS_KABIR_VERSES_COLLECTION: SggsKabirVerse[] = [
       hi: 'प्रत्येक परिस्थिति में प्रभु की महिमा गाते हुए स्वयं को पूर्ण रूप से समर्पित करें।',
       en: 'In every state, sing the praises of the Lord and surrender your life completely to His care.',
     },
-    sggsReference: 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ, ਅੰਗ ੧੩host੬ (Salok Bhagat Kabir Jio Ke)',
+    sggsReference: 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ, ਅੰਗ ੧੩੭੬ (Salok Bhagat Kabir Jio Ke)',
   },
 
   // ---------------------------------------------------------
@@ -14074,7 +14074,7 @@ export const SGGS_KABIR_VERSES_COLLECTION: SggsKabirVerse[] = [
     category: 'salok',
     ang: 1376,
     title: {
-      pb: 'ਸਲੋਕ ੨2੧: ਮਹਲਾ ੫ - ਕਬੀਰ ਰਾਮੁ ਨ ਚੇਤਿਓ ਫਿਰਿਆ ਲਾਲਚ ਮਾਹਿ',
+      pb: 'ਸਲੋਕ ੨੨੧: ਮਹਲਾ ੫ - ਕਬੀਰ ਰਾਮੁ ਨ ਚੇਤਿਓ ਫਿਰਿਆ ਲਾਲਚ ਮਾਹਿ',
       hi: 'सलोक २२१: महला ५ - कबीर रामु न चेतिओ फिरिआ लालच माहि',
       en: 'Salok 221: Guru Arjan Dev Ji - The mortal did not remember the Lord, and wandered in greed.',
     },
@@ -14113,7 +14113,7 @@ export const SGGS_KABIR_VERSES_COLLECTION: SggsKabirVerse[] = [
     ],
     bhavarth: {
       pb: 'ਪੰਜਵੇਂ ਪਾਤਸ਼ਾਹ ਸ੍ਰੀ ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਫਰਮਾਉਂਦੇ ਹਨ-ਮਨੁੱਖ ਨੇ ਜੀਵਨ ਵਿੱਚ ਪਰਮਾਤਮਾ ਦਾ ਸਿਮਰਨ ਨਹੀਂ ਕੀਤਾ ਅਤੇ ਸਦਾ ਲਾਲਚ ਦੇ ਅਧੀਨ ਭਟਕਦਾ ਰਿਹਾ। ਪਾਪ ਕਰਦਿਆਂ-ਕਰਦਿਆਂ ਹੀ ਉਹ ਮੌਤ ਦੇ ਮੂੰਹ ਵਿੱਚ ਜਾ ਪਿਆ ਅਤੇ ਇੱਕ ਛਿਨ ਵਿੱਚ ਹੀ ਉਸ ਦੀ ਕੀਮਤੀ ਉਮਰ ਸਮਾਪਤ ਹੋ ਗਈ।',
-      hi: 'पंचम गुरु श्री गुरु अर्जुन देव जी सतगुरु कबीर साहेब फरमाते हैं-मनुष्य ने जीवन भर राम का नाम स्मरण नहीं किया और केवल तृष्णा व लोभ में भटकता रहा। पाप-कर्म करते हुए ही उसकी मृत्यु हो गई और क्षण भर में ही उसकी अनमोल सांसारिक आयु समाप्त हो गई।',
+      hi: 'पंचम पातशाह श्री गुरु अर्जन देव जी फरमाते हैं-मनुष्य ने जीवन भर राम का नाम स्मरण नहीं किया और केवल तृष्णा व लोभ में भटकता रहा। पाप-कर्म करते हुए ही उसकी मृत्यु हो गई और क्षण भर में ही उसकी अनमोल सांसारिक आयु समाप्त हो गई।',
       en: 'Fifth Guru, Guru Arjan Dev Ji, reflects: The mortal did not contemplate the Lord and wandered around in greed. Committing sins, he died, and in an instant, his life span was exhausted.',
     },
     chintan: {
@@ -14407,7 +14407,7 @@ export const SGGS_KABIR_VERSES_COLLECTION: SggsKabirVerse[] = [
       hi: 'अपने ज्ञान और भक्ति-धन को परमात्मा के चरणों में सुरक्षित व समर्पित रखें।',
       en: 'Safeguard your spiritual wealth and surrender your understanding to the Divine Wisdom.',
     },
-    sggsReference: 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ, ਅੰਗ ੧੩造੬ (Salok Bhagat Kabir Jio Ke)',
+    sggsReference: 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ, ਅੰਗ ੧੩੭੬ (Salok Bhagat Kabir Jio Ke)',
   },
 
   // ---------------------------------------------------------
@@ -14428,7 +14428,7 @@ export const SGGS_KABIR_VERSES_COLLECTION: SggsKabirVerse[] = [
     ],
     moolDevanagari: [
       'कबीर राम नामु जानिओ नहीं पालिओ कटकु कुट्मबु ॥',
-      'धंधे ही महि मरि गइओ बाहरਿ भई न बंब ॥२२६॥',
+      'धंधे ही महि मरि गइओ बाहरि भई न बंब ॥२२६॥',
     ],
     moolRoman: [
       'Kabeer raam naamu jaanio nahee paalio kataku kutambu ||',
@@ -14779,7 +14779,7 @@ export const SGGS_KABIR_VERSES_COLLECTION: SggsKabirVerse[] = [
     ],
     bhavarth: {
       pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਫ਼ਰਮਾਉਂਦੇ ਹਨ-ਸਾਧ ਸੰਗਤ ਦੀ ਉਸ ਮਨੁੱਖ ਨੂੰ ਪ੍ਰਾਪਤੀ ਹੁੰਦੀ ਹੈ, ਜਿਸ ਦੇ (ਲਿਲਾਟ) ਮੱਥੇ ਤੇ ਲੇਖ ਲਿਖਿਆ ਹੋਵੇ ਚੰਗੇ ਭਾਗ ਹੋਣ। ਸਾਧ ਦੀ ਸੰਗਤ ਤੋਂ ਮੁਕਤੀ ਪਦ ਪਾਈਦਾ ਹੈ, ਫਿਰ (ਅਵਘਟ ਘਾਟ) ਔਖੀਆਂ ਘਾਟੀਆਂ ਸੰਸਾਰ ਦੇ ਝੰਜਟ ਉਸ ਨੂੰ (ਚੰਗੇ ਰਸਤੇ ਚਲਣ ਵਿਚ) ਰੋਕ ਨਹੀਂ ਪਾਉਂਦੇ॥ ੨੩੧॥',
-      hi: 'सतगुरु कबीर साहेब फरमाते हैं-साधु संगत उसी मनुष्य ਨੂੰ प्राप्त होती है, जिसके मस्तक पर उत्तम भाग्य का लेख लिखा हो। संतों की संगति से मुक्ति रूपी पदार्थ प्राप्त होता है और संसार की कठिन मार्ग रूपी बाधाएँ उसे रोक नहीं पाती हैं॥ २३१॥',
+      hi: 'सतगुरु कबीर साहेब फरमाते हैं-साधु संगत उसी मनुष्य को प्राप्त होती है, जिसके मस्तक पर उत्तम भाग्य का लेख लिखा हो। संतों की संगति से मुक्ति रूपी पदार्थ प्राप्त होता है और संसार की कठिन मार्ग रूपी बाधाएँ उसे रोक नहीं पाती हैं॥ २३१॥',
       en: 'Satguru Kabir Saheb proclaims: The association of holy saints is obtained only through fortunate destiny written on one\'s forehead. From the saints, the gift of liberation is attained, and no difficult obstacles of life can hinder one\'s spiritual journey.',
     },
     chintan: {
@@ -15057,7 +15057,7 @@ export const SGGS_KABIR_VERSES_COLLECTION: SggsKabirVerse[] = [
       hi: 'अपनी दृष्टि और समझ को संपूर्ण घटों में प्रभु का दर्शन करने में समर्पित करें।',
       en: 'Surrender your perspective to perceive the Lord in all forms and elements of creation.',
     },
-    sggsReference: 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ, ਅੰਗ ੧੩target੭ (Salok Bhagat Kabir Jio Ke)',
+    sggsReference: 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ, ਅੰਗ ੧੩੭੭ (Salok Bhagat Kabir Jio Ke)',
   },
 
   // ---------------------------------------------------------
@@ -15104,7 +15104,7 @@ export const SGGS_KABIR_VERSES_COLLECTION: SggsKabirVerse[] = [
     ],
     bhavarth: {
       pb: 'ਹੇ ਸਖੀ ਸੁਣ ! ਪਿਆਰੇ ਪ੍ਰਭੂ ਪਤੀ ਵਿਚ ਮੇਰੀ ਜਿੰਦ ਵਸਦੀ ਹੈ, ਜਾਂ ਮੇਰੀ ਜਿੰਦ ਵਿਚ ਪਿਆਰਾ ਪ੍ਰਭੂ ਵਸ ਰਿਹਾ ਹੈ, ਮੈਂ ਆਪਣੀ ਜਿੰਦ ਤੇ ਪ੍ਰਭੂ ਨੂੰ ਸਮਝ ਨਹੀਂ ਸਕਦੀ ਕਿ ਮੇਰੇ ਹਿਰਦੇ ਵਿਚ ਮੇਰੀ ਜਿੰਦ ਹੈ ਕਿ ਪਿਆਰਾ ਹੈ। (ਮੈਂ ਇਸ ਭੇਤ ਨੂੰ ਨਿਖੇੜ ਨਹੀਂ ਸਕਦੀ) ॥ ੨੩੬॥',
-      hi: 'हे सखी सुनो! प्रियतम परमात्मा में मेरी जीवात्मा बसती है, अथवा मेरी जीवात्मा के भीतर वह प्रियतम परमात्मा बसता है, मैं इस अंतर को समझ नहीं पा रही हूँ कि मेरे हृदय के भीतर केवल जीवात्मा है अथवा साक्षात् मेरा प्रियतम ही विराजमान है॥ २३੬॥',
+      hi: 'हे सखी सुनो! प्रियतम परमात्मा में मेरी जीवात्मा बसती है, अथवा मेरी जीवात्मा के भीतर वह प्रियतम परमात्मा बसता है, मैं इस अंतर को समझ नहीं पा रही हूँ कि मेरे हृदय के भीतर केवल जीवात्मा है अथवा साक्षात् मेरा प्रियतम ही विराजमान है॥ २३६॥',
       en: 'Listen, O my companion: does my soul dwell inside my Beloved, or does my Beloved dwell within my soul? I cannot differentiate between the two anymore — whether it is my own soul or the Beloved Himself residing within my heart.',
     },
     chintan: {
@@ -15269,7 +15269,7 @@ export const SGGS_KABIR_VERSES_COLLECTION: SggsKabirVerse[] = [
       'ਖੇਲਤ ਖੇਲਤ ਹਾਲ ਕਰਿ ਜੋ ਕਿਛੁ ਹੋਇ ਤ ਹੋਇ ॥੨੩੯॥',
     ],
     moolDevanagari: [
-      'कबीर जਉ तुहि साध पिरंम की सीसु काटि करि गोइ ॥',
+      'कबीर जउ तुहि साध पिरंम की सीसु काटि करि गोइ ॥',
       'खेलत खेलत हाल करि जो किछु होइ त होइ ॥२३९॥',
     ],
     moolRoman: [

@@ -24,7 +24,7 @@ export const ULATVASI_BATCH_201_TO_210: UlatvasiQuestion[] = [
     },
     symbols: [
       { symbol: 'सर्प डाँटे गरुड़ (Snake Scolding Garuda)', meaning: { hi: 'जाग्रत कुंडलिनी शक्ति (साँप) द्वारा बुद्धि के विशाल अहंकार (गरुड़) को वश में करना', pb: 'ਕੁੰਡਲਿਨੀ ਸ਼ਕਤੀ ਦਾ ਹੰਕਾਰ ਤੇ ਕਾਬੂ', en: 'Awakened Kundalini energy subduing intellectual pride and vast ego' } },
-      { symbol: 'गरुड़ भयो भयभीत (Garuda Scared)', meaning: { hi: 'आध्यात्मिक ऊर्जा के आगे बौद्धिक अभिमान का चकनाचूर होकर भाग जाना', pb: 'ਹੰਕਾਰ ਦਾ ਨਾਸ਼ होना', en: 'Intellectual pride fleeing before the awakening of primal spiritual force' } }
+      { symbol: 'गरुड़ भयो भयभीत (Garuda Scared)', meaning: { hi: 'आध्यात्मिक ऊर्जा के आगे बौद्धिक अभिमान का चकनाचूर होकर भाग जाना', pb: 'ਹੰਕਾਰ ਦਾ ਨਾਸ਼ ਹੋਣਾ', en: 'Intellectual pride fleeing before the awakening of primal spiritual force' } }
     ],
     question: {
       hi: '"साँप द्वारा गरुड़ को डाँटने और भगाने" का क्या योगिक अर्थ है?',

@@ -95,6 +95,134 @@ const CURATED_SAKHI_DEPTH: Record<number, CuratedStepDepth> = {
       en: 'Tattva Gyan Essence: "There are myriad outer words, but fix your consciousness upon the Essential Word (Saar Shabd)." Spoken words merely point the way; the inward living Word cuts the cords of Kaal and guarantees eternal spiritual fulfillment.',
     },
   },
+  1: {
+    step1Concise: {
+      hi: 'मेरे सामने सतगुरु और गोविंद (परमात्मा) दोनों खड़े हैं—मैं पहले किसके चरण स्पर्श करूँ? मैं अपने सतगुरु पर बलिहारी जाता हूँ जिन्होंने कृपा करके मुझे परमात्मा से मिलने का सच्चा मार्ग दिखा दिया।',
+      pb: 'ਮੇਰੇ ਸਾਹਮਣੇ ਸਤਿਗੁਰੂ ਅਤੇ ਗੋਵਿੰਦ (ਪਰਮਾਤਮਾ) ਦੋਵੇਂ ਖੜ੍ਹੇ ਹਨ—ਮੈਂ ਪਹਿਲਾਂ ਕਿਸਦੇ ਚਰਨੀਂ ਲੱਗਾਂ? ਮੈਂ ਆਪਣੇ ਸਤਿਗੁਰੂ ਤੋਂ ਬਲਿਹਾਰ ਜਾਂਦਾ ਹਾਂ ਜਿਨ੍ਹਾਂ ਨੇ ਮੈਨੂੰ ਪਰਮਾਤਮਾ ਦਾ ਸੱਚਾ ਦਰਸ਼ਨ ਕਰਵਾਇਆ।',
+      en: 'Both Satguru and God stand before me—whose feet should I touch first? Glory be to the Satguru, who revealed the Divine right before my eyes.',
+    },
+    step4WhyTaught: {
+      hi: 'यह साखी अंधविश्वास नहीं, बल्कि कृतज्ञता और विवेक का चरम शिखर है। बिना प्रकाश के अंधेरे कमरे में रखा अनमोल हीरा भी दिखाई नहीं देता; सतगुरु वह सजीव प्रकाश हैं जो हमारी सुप्त बुद्धि में परमात्मा का प्रत्यक्ष अनुभव जगाते हैं।',
+      pb: 'ਇਹ ਸਾਖੀ ਅੰਧਵਿਸ਼ਵਾਸ ਨਹੀਂ, ਸਗੋਂ ਸ਼ੁਕਰਾਨੇ ਤੇ ਵਿਵੇਕ ਦੀ ਸਿਖਰ ਹੈ। ਰੌਸ਼ਨੀ ਤੋਂ ਬਿਨਾਂ ਹਨੇਰੇ ਵਿੱਚ ਪਿਆ ਹੀਰਾ ਵੀ ਨਹੀਂ ਦਿਸਦਾ; ਸਤਿਗੁਰੂ ਉਹ ਜੀਵੰਤ ਜੋਤ ਹਨ ਜੋ ਸਾਡੇ ਅੰਦਰ ਪ੍ਰਭੂ ਦਾ ਅਨੁਭਵ ਜਗਾਉਂਦੇ ਹਨ।',
+      en: 'This couplet is not blind hero-worship—it is the summit of gratitude and spiritual clarity. Without light, even a priceless diamond in a dark room stays unseen; the Satguru is that living light awakening direct recognition of the Divine.',
+    },
+    step4Drishtant: {
+      hi: 'आज के जीवन में हम हज़ारों वीडियो, किताबें और सलाह सुनकर भी उलझे रहते हैं क्योंकि जानकारी तो बहुत है पर सही दिशा देने वाला मार्गदर्शन नहीं। जब कोई सच्चा मार्गदर्शक एक सटीक शब्द से हमारा भ्रम काट देता है, तब जीवन में तुरंत स्पष्टता और साहस लौट आता है—आज उन सभी सच्चे पथप्रदर्शकों के प्रति मौन कृतज्ञता व्यक्त करें और उनके दिए किसी एक सत्य नियम को आचरण में उतारें।',
+      pb: 'ਅੱਜ ਅਸੀਂ ਹਜ਼ਾਰਾਂ ਕਿਤਾਬਾਂ ਤੇ ਸਲਾਹਾਂ ਸੁਣ ਕੇ ਵੀ ਉਲਝੇ ਰਹਿੰਦੇ ਹਾਂ ਕਿਉਂਕਿ ਜਾਣਕਾਰੀ ਤਾਂ ਬਹੁਤ ਹੈ ਪਰ ਸਹੀ ਦਿਸ਼ਾ ਦੀ ਘਾਟ ਹੈ। ਜਦੋਂ ਸੱਚਾ ਰਾਹ-ਦਸੇਰਾ ਇੱਕ ਸਹੀ ਬਚਨ ਨਾਲ ਭਰਮ ਕੱਟ ਦੇਵੇ, ਤਾਂ ਜੀਵਨ ਵਿੱਚ ਸਪੱਸ਼ਟਤਾ ਆ ਜਾਂਦੀ ਹੈ—ਅੱਜ ਸੱਚੇ ਮਾਰਗਦਰਸ਼ਨ ਦਾ ਸ਼ੁਕਰਾਨਾ ਕਰਦਿਆਂ ਇੱਕ ਸੱਚਾ ਨੇਮ ਅਪਣਾਓ।',
+      en: 'Today we drown in thousands of videos and opinions yet remain confused—plenty of data, little wisdom. When one authentic mentor cuts through our illusion with clarity, courage returns instantly. Express quiet gratitude today and put one timeless principle into action.',
+    },
+    step4MindAnalysis: {
+      hi: 'मन का सूक्ष्म जाल यह है कि वह बिना झुके सब कुछ अपने आप जान लेने का दंभ भरता है। क्या मैं सीखने की विनम्रता रखता हूँ, या "मैं सब जानता हूँ" के अहंकार में सच्चे प्रकाश को अनदेखा कर रहा हूँ?',
+      pb: 'ਮਨ ਦਾ ਸੂਖਮ ਜਾਲ ਇਹ ਹੈ ਕਿ ਉਹ ਬਿਨਾਂ ਝੁਕੇ ਸਭ ਕੁਝ ਆਪ ਜਾਣਨ ਦਾ ਹੰਕਾਰ ਕਰਦਾ ਹੈ। ਕੀ ਮੇਰੇ ਵਿੱਚ ਸਿੱਖਣ ਦੀ ਨਿਮਰਤਾ ਹੈ, ਜਾਂ "ਮੈਂ ਸਭ ਜਾਣਦਾ ਹਾਂ" ਦੇ ਮਾਣ ਵਿੱਚ ਸੱਚੀ ਰੌਸ਼ਨੀ ਅਣਦੇਖੀ ਕਰ ਰਿਹਾ ਹਾਂ?',
+      en: 'The ego subtly insists it can figure everything out without humility. Am I genuinely teachable today, or does pride in knowing enough keep inner illumination at bay?',
+    },
+    step6EsotericSymbols: {
+      hi: '• "गोविंद": सर्वव्यापक परम चेतना।\n• "गुरु आपने": वह जागृत शब्द-प्रकाश जो जीव और ब्रह्म के बीच का अज्ञान-पर्दा हटाता है।',
+      pb: '• "ਗੋਵਿੰਦ": ਸਰਬ-ਵਿਆਪਕ ਪਰਮ ਚੇਤਨਾ।\n• "ਗੁਰੂ ਆਪਨੇ": ਉਹ ਜਾਗ੍ਰਿਤ ਸ਼ਬਦ-ਜੋਤ ਜੋ ਜੀਵ ਤੇ ਪ੍ਰਭੂ ਵਿਚਕਾਰ ਅਗਿਆਨ ਦਾ ਪਰਦਾ ਹਟਾਉਂਦੀ ਹੈ।',
+      en: '• "Govind": All-pervading Supreme Reality.\n• "Guru": The awakened Word-light removing the veil of ignorance between soul and Truth.',
+    },
+    step6TattvaGyan: {
+      hi: 'तत्व सूत्र: कृतज्ञता और विनम्रता के बिना आध्यात्मिक नेत्र कभी नहीं खुलते।',
+      pb: 'ਤੱਤ ਸੂਤਰ: ਸ਼ੁਕਰਾਨੇ ਤੇ ਨਿਮਰਤਾ ਤੋਂ ਬਿਨਾਂ ਰੂਹਾਨੀ ਅੱਖ ਕਦੇ ਨਹੀਂ ਖੁੱਲ੍ਹਦੀ।',
+      en: 'Essence: Without humility and gratitude, spiritual sight never opens.',
+    },
+  },
+  2: {
+    step1Concise: {
+      hi: 'बड़े-बड़े ग्रंथ और पोथियाँ पढ़ते-पढ़ते संसार बीत गया पर कोई सच्चा ज्ञानी (पंडित) न बन सका। जिसने निश्छल प्रेम के केवल ढाई अक्षर हृदय में पढ़ और जी लिए, वही वास्तव में सच्चा ज्ञानी है।',
+      pb: 'ਵੱਡੀਆਂ-ਵੱਡੀਆਂ ਪੋਥੀਆਂ ਪੜ੍ਹਦਿਆਂ ਜੱਗ ਬੀਤ ਗਿਆ ਪਰ ਕੋਈ ਸੱਚਾ ਵਿਦਵਾਨ ਨਾ ਬਣ ਸਕਿਆ। ਜਿਸਨੇ ਨਿਰਛਲ ਪ੍ਰੇਮ ਦੇ ਕੇਵਲ ਢਾਈ ਅੱਖਰ ਹਿਰਦੇ ਵਿੱਚ ਵਸਾ ਲਏ, ਉਹੀ ਅਸਲ ਗਿਆਨੀ ਹੈ।',
+      en: 'The world exhausted itself reading heavy scriptures, yet few became truly wise. Whoever reads and lives just the two-and-a-half syllables of selfless Love ("Prem") attains true wisdom.',
+    },
+    step4WhyTaught: {
+      hi: 'मस्तिष्क का ज्ञान यदि हृदय में करुणा, धैर्य और प्रेम न जगाए, तो वह केवल अहंकार का भार बढ़ाता है। कबीर साहेब बौद्धिक पांडित्य के विरुद्ध नहीं, बल्कि उस शुष्क जानकारी के विरुद्ध हैं जो व्यवहार में रूखेपन और श्रेष्ठता-बोध को जन्म देती है।',
+      pb: 'ਜੇ ਦਿਮਾਗ਼ ਦਾ ਗਿਆਨ ਦਿਲ ਵਿੱਚ ਕਰੁਣਾ ਤੇ ਪਿਆਰ ਨਾ ਜਗਾਵੇ, ਤਾਂ ਉਹ ਕੇਵਲ ਹੰਕਾਰ ਦਾ ਭਾਰ ਵਧਾਉਂਦਾ ਹੈ। ਕਬੀਰ ਸਾਹੇਬ ਉਸ ਸੁੱਕੀ ਵਿਦਵਤਾ ਦੇ ਵਿਰੁੱਧ ਹਨ ਜੋ ਵਿਹਾਰ ਵਿੱਚ ਰੁੱਖਾਪਣ ਲਿਆਵੇ।',
+      en: 'Knowledge stored only in the intellect without kindness and patience merely inflates pride. Satguru Kabir Saheb challenges dry scholarship that sharpens arguments while leaving relationships cold.',
+    },
+    step4Drishtant: {
+      hi: 'सोचिए—घर या कार्यस्थल में हम अक्सर तर्क जीत जाते हैं, पर अपनों का दिल हार बैठते हैं। वास्तविक शक्ति किसी को बहस में हराने में नहीं, बल्कि तनाव के क्षण में भी सम्मान और अपनापन बचाए रखने में है। आज अपने एक निकट व्यक्ति को बिना किसी शर्त के धैर्यपूर्वक सुनिए—यही "ढाई आखर प्रेम" की जीवंत परीक्षा है।',
+      pb: 'ਸੋਚੋ—ਅਸੀਂ ਅਕਸਰ ਬਹਿਸ ਜਿੱਤ ਜਾਂਦੇ ਹਾਂ ਪਰ ਆਪਣਿਆਂ ਦਾ ਦਿਲ ਹਾਰ ਬੈਠਦੇ ਹਾਂ। ਅਸਲੀ ਤਾਕਤ ਕਿਸੇ ਨੂੰ ਦਲੀਲ ਵਿੱਚ ਹਰਾਉਣ ਵਿੱਚ ਨਹੀਂ, ਸਗੋਂ ਤਣਾਅ ਵੇਲੇ ਵੀ ਸਤਿਕਾਰ ਬਚਾਉਣ ਵਿੱਚ ਹੈ। ਅੱਜ ਕਿਸੇ ਆਪਣੇ ਦੀ ਗੱਲ ਪੂਰੇ ਸਬਰ ਤੇ ਪਿਆਰ ਨਾਲ ਸੁਣੋ—ਇਹੀ "ਢਾਈ ਅੱਖਰ ਪ੍ਰੇਮ" ਦੀ ਅਸਲ ਪ੍ਰੀਖਿਆ ਹੈ।',
+      en: 'Notice how often we win an argument yet wound a relationship. Real strength is not proving others wrong—it is preserving warmth under pressure. Today, listen deeply to one person close to you without interrupting or judging: that is living the "two-and-a-half letters of Love."',
+    },
+    step4MindAnalysis: {
+      hi: 'मन बड़ी चालाकी से आध्यात्मिक पुस्तकों और उद्धरणों को अपने अहंकार का आभूषण बना लेता है। पूछिए: मेरी जानकारी मुझे अधिक कोमल और क्षमाशील बना रही है, या अधिक आलोचक?',
+      pb: 'ਮਨ ਬੜੀ ਚਲਾਕੀ ਨਾਲ ਧਾਰਮਿਕ ਗਿਆਨ ਨੂੰ ਵੀ ਆਪਣੇ ਹੰਕਾਰ ਦਾ ਗਹਿਣਾ ਬਣਾ ਲੈਂਦਾ ਹੈ। ਪੁੱਛੋ: ਕੀ ਮੇਰਾ ਗਿਆਨ ਮੈਨੂੰ ਵੱਧ ਨਿਮਰ ਤੇ ਦਿਆਲੂ ਬਣਾ ਰਿਹਾ ਹੈ, ਜਾਂ ਵੱਧ ਆਲੋਚਕ?',
+      en: 'The ego skillfully turns even spiritual quotes into status symbols. Ask honestly: does what I read make me gentler and more forgiving, or quicker to look down on others?',
+    },
+    step6EsotericSymbols: {
+      hi: '• "पोथी": शब्दों और तर्कों तक सीमित बाह्य बुद्धि।\n• "ढाई आखर प्रेम": द्वैत को मिटाकर एकत्व का अनुभव कराने वाली निश्छल समर्पण-चेतना।',
+      pb: '• "ਪੋਥੀ": ਕੇਵਲ ਅੱਖਰਾਂ ਤੇ ਦਲੀਲਾਂ ਤੱਕ ਸੀਮਿਤ ਬੁੱਧੀ।\n• "ਢਾਈ ਅੱਖਰ ਪ੍ਰੇਮ": ਦਵੈਤ ਮਿਟਾ ਕੇ ਏਕਤਾ ਦਿਵਾਉਣ ਵਾਲੀ ਨਿਰਛਲ ਪ੍ਰੇਮ-ਚੇਤਨਾ।',
+      en: '• "Pothi": Book-bound intellect trapped in theory.\n• "Dhai Aakhar Prem": Ego-dissolving love that bridges separation.',
+    },
+    step6TattvaGyan: {
+      hi: 'तत्व सूत्र: जो ज्ञान प्रेम में न बदले, वह केवल शब्दों का बोझ है।',
+      pb: 'ਤੱਤ ਸੂਤਰ: ਜੋ ਗਿਆਨ ਪ੍ਰੇਮ ਵਿੱਚ ਨਾ ਬਦਲੇ, ਉਹ ਕੇਵਲ ਸ਼ਬਦਾਂ ਦਾ ਭਾਰ ਹੈ।',
+      en: 'Essence: Knowledge that does not flower into love remains a mental burden.',
+    },
+  },
+  1115: {
+    step1Concise: {
+      hi: 'सतगुरु कबीर साहेब स्पष्ट करते हैं कि बाहरी तंत्र-मंत्र और चमत्कार के दावे झूठे भ्रम हैं; हे संसार! इनमें मत भटको। सार-शब्द (सत्यनाम) को जाने बिना कौवा कभी विवेकी हंस नहीं बन सकता।',
+      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਸਪੱਸ਼ਟ ਕਰਦੇ ਹਨ ਕਿ ਬਾਹਰੀ ਜੰਤਰ-ਮੰਤਰ ਤੇ ਭਰਮ ਸਭ ਝੂਠ ਹਨ। ਅੰਦਰੂਨੀ ਸਾਰ-ਸ਼ਬਦ (ਸਤਯਨਾਮ) ਦੀ ਪਛਾਣ ਤੋਂ ਬਿਨਾਂ ਕਾਂ ਵਰਗਾ ਮਨ ਕਦੇ ਹੰਸ ਨਹੀਂ ਬਣ ਸਕਦਾ।',
+      en: 'All outer charms and ritual spells are illusions—do not let yourself be deceived. Without realizing the Essential Word (Saar-Shabd), the crow-like mind cannot transform into a discerning swan.',
+    },
+    step4WhyTaught: {
+      hi: 'जब जीवन में संकट या भय आता है, तो मन तुरंत किसी शॉर्टकट, तावीज़ या चमत्कारी उपाय की ओर भागता है ताकि खुद को बदलने का परिश्रम न करना पड़े। कबीर साहेब निर्भीकता से कहते हैं कि आंतरिक रूपांतरण बिना किसी बाहरी टोटके से नहीं होता—चरित्र, विवेक और सत्यनाम ही वास्तविक रसायन हैं।',
+      pb: 'ਜਦੋਂ ਮੁਸ਼ਕਲ ਆਉਂਦੀ ਹੈ ਤਾਂ ਮਨ ਤੁਰੰਤ ਕਿਸੇ ਸ਼ਾਰਟਕੱਟ ਜਾਂ ਚਮਤਕਾਰੀ ਟੋਟਕੇ ਵੱਲ ਭੱਜਦਾ ਹੈ ਤਾਂ ਜੋ ਆਪਣਾ ਸੁਭਾਅ ਨਾ ਬਦਲਣਾ ਪਵੇ। ਕਬੀਰ ਸਾਹੇਬ ਨਿਡਰ ਹੋ ਕੇ ਦੱਸਦੇ ਹਨ ਕਿ ਅੰਦਰੂਨੀ ਬਦਲਾਅ ਬਿਨਾਂ ਕੋਈ ਬਾਹਰੀ ਉਪਾਅ ਸੱਚਾ ਨਹੀਂ।',
+      en: 'Under stress or fear, the mind craves shortcuts, lucky charms, and magic fixes so it never has to transform itself. Satguru Kabir Saheb fearlessly dismantles superstition: genuine transformation comes only from inner clarity, character, and living Truth.',
+    },
+    step4Drishtant: {
+      hi: 'जैसे टूटी हुई आदतों, क्रोध या आलस्य को कोई बाहरी धागा या रस्म ठीक नहीं कर सकती—उन्हें केवल जागरूक संकल्प और निरंतर अभ्यास ही बदलता है। किसी परिस्थिति से घबराकर शॉर्टकट खोजने के बजाय आज शांत मन से मूल कारण को पहचानिए, और बाहरी निर्भरता छोड़कर आत्म-विवेक व सत्यनाम पर भरोसा रखिए।',
+      pb: 'ਜਿਵੇਂ ਮਾੜੀਆਂ ਆਦਤਾਂ ਜਾਂ ਗੁੱਸੇ ਨੂੰ ਕੋਈ ਬਾਹਰੀ ਧਾਗਾ ਠੀਕ ਨਹੀਂ ਕਰ ਸਕਦਾ—ਉਨ੍ਹਾਂ ਨੂੰ ਕੇਵਲ ਸੱਚਾ ਸੰਕਲਪ ਤੇ ਅਭਿਆਸ ਹੀ ਬਦਲਦਾ ਹੈ। ਘਬਰਾਹਟ ਵਿੱਚ ਸ਼ਾਰਟਕੱਟ ਲੱਭਣ ਦੀ ਥਾਂ ਅੱਜ ਸ਼ਾਂਤ ਮਨ ਨਾਲ ਅਸਲ ਜੜ੍ਹ ਨੂੰ ਪਛਾਣੋ ਤੇ ਸਤਯਨਾਮ ਉੱਤੇ ਭਰੋਸਾ ਰੱਖੋ।',
+      en: 'No external talisman can heal anger, procrastination, or fear—only steady awareness and disciplined daily practice can. When challenges hit today, refuse fear-driven shortcuts; rely on clear discernment and calm inner grounding.',
+    },
+    step4MindAnalysis: {
+      hi: 'कौवा और हंस हमारी ही दो मानसिक अवस्थाएँ हैं: कौवा मन सदा दोष, भय और चमत्कार की शोर में जीता है; हंस मन शांत विवेक से सार चुनता है। आज मेरा मन किस प्रवृत्ति को चुन रहा है?',
+      pb: 'ਕਾਂ ਤੇ ਹੰਸ ਸਾਡੀਆਂ ਹੀ ਦੋ ਮਾਨਸਿਕ ਅਵਸਥਾਵਾਂ ਹਨ: ਕਾਂ-ਮਨ ਸ਼ੱਕ, ਡਰ ਤੇ ਦਿਖਾਵੇ ਵਿੱਚ ਭਟਕਦਾ ਹੈ; ਹੰਸ-ਮਨ ਸ਼ਾਂਤ ਵਿਵੇਕ ਨਾਲ ਸਾਰ ਚੁਣਦਾ ਹੈ। ਅੱਜ ਮੇਰਾ ਮਨ ਕਿਸ ਪਾਸੇ ਹੈ?',
+      en: 'Crow and swan represent two states within us: the crow-mind chases rumor, fear, and easy fixes; the swan-mind chooses quiet truth. Which one am I feeding today?',
+    },
+    step6EsotericSymbols: {
+      hi: '• "जंत्र-मंत्र": भय और अज्ञान पर आधारित बाह्य कर्मकांड व अंधविश्वास।\n• "कागा हंस न होय": मन के स्वभाव-परिवर्तन (विवेक जागृति) बिना सच्ची आध्यात्मिक श्रेष्ठता नहीं आती।',
+      pb: '• "ਜੰਤਰ-ਮੰਤਰ": ਡਰ ਤੇ ਅਗਿਆਨ ਉੱਤੇ ਆਧਾਰਿਤ ਬਾਹਰੀ ਕਰਮਕਾਂਡ।\n• "ਕਾਗਾ ਹੰਸ ਨ ਹੋਇ": ਅੰਦਰੂਨੀ ਸੁਭਾਅ ਬਦਲੇ ਬਿਨਾਂ ਸੱਚਾ ਆਤਮ-ਗਿਆਨ ਨਹੀਂ ਮਿਲਦਾ।',
+      en: '• "Jantra-Mantra": Fear-based superstition and shortcuts.\n• "Crow vs Swan": Without inner discernment (Saar-Shabd), outer habits remain unchanged.',
+    },
+    step6TattvaGyan: {
+      hi: 'तत्व सूत्र: सत्य का कोई बाहरी शॉर्टकट नहीं; जागरूक विवेक ही परम मंत्र है।',
+      pb: 'ਤੱਤ ਸੂਤਰ: ਸੱਚ ਦਾ ਕੋਈ ਬਾਹਰੀ ਸ਼ਾਰਟਕੱਟ ਨਹੀਂ; ਜਾਗ੍ਰਿਤ ਵਿਵੇਕ ਹੀ ਪਰਮ ਮੰਤਰ ਹੈ।',
+      en: 'Essence: Truth knows no superstitions; awakened discernment is the supreme protection.',
+    },
+  },
+  1117: {
+    step1Concise: {
+      hi: 'हमें अपने भीतर के देह-अहंकार ("आपा") को छोड़कर ऐसी शांत, विनम्र और मधुर वाणी बोलनी चाहिए जो सुनने वालों को भी शीतलता प्रदान करे और स्वयं के मन को भी सच्चा सुख व शांति दे।',
+      pb: 'ਸਾਨੂੰ ਆਪਣੇ ਅੰਦਰਲੇ ਹੰਕਾਰ ("ਆਪਾ") ਨੂੰ ਛੱਡ ਕੇ ਐਸੀ ਮਿੱਠੀ ਤੇ ਸ਼ਾਂਤ ਬੋਲੀ ਬੋਲਣੀ ਚਾਹੀਦੀ ਹੈ ਜੋ ਦੂਜਿਆਂ ਦੇ ਹਿਰਦੇ ਨੂੰ ਵੀ ਠੰਢਕ ਦੇਵੇ ਅਤੇ ਆਪਣੇ ਮਨ ਨੂੰ ਵੀ ਸੁੱਖ ਮਿਲੇ।',
+      en: 'Speak such speech—after releasing bodily ego and pride—that cools and soothes the hearts of others while bringing deep joy and serenity to your own mind.',
+    },
+    step4WhyTaught: {
+      hi: 'प्रायः हम समझते हैं कि क्रोध या तीखा जवाब देने से सामने वाला झुक जाएगा और हमें जीत का सुख मिलेगा—पर होता ठीक उल्टा है: पहला आघात हमारी ही मानसिक शांति को लगता है। कबीर साहेब वाणी का मनोविज्ञान खोलते हैं कि दूसरों को शीतलता देने वाली वाणी दरअसल अपने ही चित्त की रक्षा करने का सर्वोत्तम कवच है।',
+      pb: 'ਅਕਸਰ ਅਸੀਂ ਸੋਚਦੇ ਹਾਂ ਕਿ ਗੁੱਸੇ ਨਾਲ ਬੋਲਣ ਨਾਲ ਦੂਜਾ ਦਬ ਜਾਵੇਗਾ, ਪਰ ਪਹਿਲੀ ਸੱਟ ਸਾਡੀ ਆਪਣੀ ਸ਼ਾਂਤੀ ਨੂੰ ਲੱਗਦੀ ਹੈ। ਕਬੀਰ ਸਾਹੇਬ ਦੱਸਦੇ ਹਨ ਕਿ ਦੂਜਿਆਂ ਨੂੰ ਠੰਢਕ ਦੇਣ ਵਾਲੀ ਬੋਲੀ ਅਸਲ ਵਿੱਚ ਆਪਣੇ ਹੀ ਮਨ ਨੂੰ ਸੁਖੀ ਰੱਖਣ ਦਾ ਸਭ ਤੋਂ ਉੱਤਮ ਤਰੀਕਾ ਹੈ।',
+      en: 'We often assume a sharp comeback proves strength, yet the first mind burned by harsh speech is always our own. Satguru Kabir Saheb reveals a profound psychology: speaking with dignity and cooling warmth protects our own inner peace just as much as it heals the listener.',
+    },
+    step4Drishtant: {
+      hi: 'जब कोई फोन पर, परिवार में या कार्यस्थल पर उत्तेजित होकर बोले, तब तुरंत उसी स्वर में उत्तर देना आग में घी डालना है। बस ३ सेकंड का मौन लें, चेहरे पर सहज शांति लाएँ और सम्मानपूर्वक शांत वाक्य बोलें—आप तुरंत अनुभव करेंगे कि सामने वाले का आवेग पिघल रहा है और आपका दिन हल्का व प्रसन्न बना हुआ है।',
+      pb: 'ਜਦੋਂ ਕੋਈ ਪਰਿਵਾਰ ਜਾਂ ਕੰਮ ਤੇ ਗੁੱਸੇ ਵਿੱਚ ਬੋਲੇ, ਤਾਂ ਤੁਰੰਤ ਉਸੇ ਸੁਰ ਵਿੱਚ ਜਵਾਬ ਦੇਣਾ ਅੱਗ ਵਿੱਚ ਤੇਲ ਪਾਉਣ ਵਾਂਗ ਹੈ। ਬਸ ੩ ਸਕਿੰਟ ਰੁਕੋ, ਸਾਹ ਲਓ ਅਤੇ ਸ਼ਾਂਤ ਤੇ ਸਤਿਕਾਰ ਭਰਿਆ ਜਵਾਬ ਦਿਓ—ਤੁਸੀਂ ਆਪ ਵੇਖੋਗੇ ਕਿ ਦੂਜੇ ਦਾ ਗੁੱਸਾ ਠੰਢਾ ਪਵੇਗਾ ਅਤੇ ਤੁਹਾਡਾ ਮਨ ਹਲਕਾ ਰਹੇਗਾ।',
+      en: 'When someone snaps at home, online, or at work, matching their tone pours fuel on fire. Pause three seconds, relax your jaw, and reply calmly without ego—watch how quickly tension softens while your own peace stays completely intact.',
+    },
+    step4MindAnalysis: {
+      hi: '"आपा खोय" केवल चुप रहना या कमजोरी नहीं, बल्कि भीतर की झूठी श्रेष्ठता ("मैं बड़ा हूँ") को विसर्जित करना है। आज किस वार्तालाप में मेरी जीभ सत्य से पहले मेरे घायल अहंकार की रक्षा करने दौड़ी?',
+      pb: '"ਆਪਾ ਖੋਇ" ਦਾ ਅਰਥ ਕਮਜ਼ੋਰੀ ਨਹੀਂ, ਸਗੋਂ ਅੰਦਰਲੇ ਝੂਠੇ ਮਾਣ ਨੂੰ ਛੱਡਣਾ ਹੈ। ਅੱਜ ਕਿਸ ਗੱਲਬਾਤ ਵਿੱਚ ਮੇਰੀ ਜ਼ੁਬਾਨ ਸੱਚ ਦੀ ਬਜਾਏ ਮੇਰੇ ਹੰਕਾਰ ਨੂੰ ਬਚਾਉਣ ਦੌੜੀ?',
+      en: 'Letting go of "Aapa" (ego) is never weakness—it is dropping fragile self-importance. In which conversation today was I defending pride instead of preserving harmony?',
+    },
+    step6EsotericSymbols: {
+      hi: '• "तन का आपा": देहाभिमान और तुरंत प्रतिक्रिया देने वाली अहं-वृत्ति।\n• "शीतल करे": मन की क्रोधाग्नि बुझाकर अमृत-संतुलन स्थापित करना।',
+      pb: '• "ਤਨ ਕਾ ਆਪਾ": ਸਰੀਰਕ ਹੰਕਾਰ ਅਤੇ ਤੁਰੰਤ ਗੁੱਸੇ ਵਿੱਚ ਆਉਣ ਵਾਲੀ ਬਿਰਤੀ।\n• "ਸ਼ੀਤਲ ਕਰੇ": ਕ੍ਰੋਧ ਦੀ ਅੱਗ ਬੁਝਾ ਕੇ ਅੰਦਰੂਨੀ ਸ਼ਾਂਤੀ ਕਾਇਮ ਕਰਨੀ।',
+      en: '• "Tan ka Aapa": Body-identified pride and defensive reactivity.\n• "Shital Kare": Quenching inner anger to restore serene clarity.',
+    },
+    step6TattvaGyan: {
+      hi: 'तत्व सूत्र: मधुर, निरहंकार वाणी ही भीतर के संतत्व का जीवंत प्रमाण है।',
+      pb: 'ਤੱਤ ਸੂਤਰ: ਨਿਮਰ ਤੇ ਸ਼ੀਤਲ ਬੋਲੀ ਹੀ ਅੰਦਰੂਨੀ ਸੰਤ-ਸੁਭਾਅ ਦਾ ਸਬੂਤ ਹੈ।',
+      en: 'Essence: Gentle, ego-free speech is the clearest sign of spiritual maturity.',
+    },
+  },
 };
 
 function detectThemeAndSymbols(sakhi: Sakhi): {
@@ -436,14 +564,202 @@ export interface Step4DistinctContent {
   mindMayaAnalysis: string;
 }
 
+const CURATED_SIGNATURE_GUARD: Record<number, RegExp> = {
+  1: /गुरु गोविंद|ਗੁਰੂ ਗੋਵਿੰਦ/,
+  2: /पोथी पढ़ि|ਪੋਥੀ ਪੜ੍ਹ/,
+  1106: /शीतल शब्द|ਪ੍ਰੀਤਮ ਤੁਝਹਿ/,
+  1108: /खोजी होय|ਖੋਜੀ ਹੋਇ/,
+  1115: /जंत्र मंत्र|ਜੰਤ੍ਰ ਮੰਤ੍ਰ/,
+  1117: /ऐसा बोलिये|ਆਪਾ ਖੋਇ/,
+};
+
+const REAL_LIFE_SCENARIOS: Record<ThemeKey, Array<{ hi: string; pb: string; en: string }>> = {
+  shabd: [
+    {
+      hi: 'सूचनाओं और बाहरी आवाज़ों के इस शोर-भरे दौर में मन हर दस मिनट में बिखर जाता है—कोई नई राय, कोई नया भय। इस साखी में सतगुरु कबीर साहेब हमें एक अडिग लंगर देते हैं: बाहरी विवादों से ऊर्जा समेटकर भीतर के सार-शब्द (सत्यनाम) को थाम लेना।',
+      pb: 'ਅੱਜ ਦੇ ਸ਼ੋਰ-ਭਰੇ ਸਮੇਂ ਵਿੱਚ ਮਨ ਹਰ ਪਲ ਭਟਕਦਾ ਰਹਿੰਦਾ ਹੈ। ਇਸ ਸਾਖੀ ਵਿੱਚ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਬਾਹਰੀ ਬਹਿਸਾਂ ਤੋਂ ਧਿਆਨ ਸਮੇਟ ਕੇ ਅੰਦਰੂਨੀ ਸਾਰ-ਸ਼ਬਦ ਨੂੰ ਦ੍ਰਿੜ੍ਹਤਾ ਨਾਲ ਫੜਨ ਦਾ ਬਲ ਬਖ਼ਸ਼ਦੇ ਹਨ।',
+      en: 'In an age overflowing with noisy opinions and digital clutter, attention fractures every few minutes. Satguru Kabir Saheb hands you an unbreakable anchor: pull energy back from outer chatter and root yourself in the steady inward Word.',
+    },
+    {
+      hi: 'जैसे तूफ़ानी समंदर में कागज़ की नाव नहीं, मज़बूत लंगर ही जहाज़ को बचाता है—वैसे ही जीवन की अनिश्चित परिस्थितियों में सतगुरु का सजीव शब्द ही वह आश्रय है जो कठिन निर्णय के समय भी मन को डगमगाने नहीं देता।',
+      pb: 'ਜਿਵੇਂ ਤੂਫ਼ਾਨੀ ਸਮੁੰਦਰ ਵਿੱਚ ਮਜ਼ਬੂਤ ਲੰਗਰ ਹੀ ਬੇੜੀ ਨੂੰ ਬਚਾਉਂਦਾ ਹੈ, ਤਿਵੇਂ ਹੀ ਜੀਵਨ ਦੀਆਂ ਔਖੀਆਂ ਘੜੀਆਂ ਵਿੱਚ ਸਤਿਗੁਰੂ ਦਾ ਸੱਚਾ ਸ਼ਬਦ ਮਨ ਨੂੰ ਅਡੋਲ ਰੱਖਦਾ ਹੈ।',
+      en: 'In stormy waters, paper boats sink while a heavy anchor holds fast. Amid uncertain finances, health, or relationships, holding the living Word steady keeps your judgment calm and fearless.',
+    },
+  ],
+  'sweet-speech': [
+    {
+      hi: 'घर या दफ़्तर में तनाव के एक पल में निकला कटु वाक्य कई दिनों का स्नेह बिगाड़ देता है, जबकि कठिन क्षण में चुना गया एक धैर्यपूर्ण, सम्मानजनक उत्तर सामने वाले का क्रोध भी पिघला देता है। असली बहादुरी चिल्लाने में नहीं, स्वयं को थामने में है।',
+      pb: 'ਘਰ ਜਾਂ ਕੰਮ ਤੇ ਗੁੱਸੇ ਵਿੱਚ ਨਿਕਲਿਆ ਇੱਕ ਕੌੜਾ ਬੋਲ ਕਈ ਦਿਨਾਂ ਦਾ ਪਿਆਰ ਖ਼ਰਾਬ ਕਰ ਦਿੰਦਾ ਹੈ, ਪਰ ਔਖੇ ਵੇਲੇ ਬੋਲਿਆ ਧੀਰਜ ਭਰਿਆ ਬੋਲ ਦੂਜੇ ਦਾ ਗੁੱਸਾ ਵੀ ਠੰਢਾ ਕਰ ਦਿੰਦਾ ਹੈ।',
+      en: 'One sharp sentence fired in frustration can sour a relationship for weeks, whereas one composed, respectful answer under pressure disarms hostility on the spot. Real power lies in restraint, not volume.',
+    },
+    {
+      hi: 'जब कोई आलोचना करे या गलत समझे, तो अहंकार तुरंत तीखे पलटवार की माँग करता है। उस तीन सेकंड के अंतराल में शीतल वाणी चुन लेना आपकी आंतरिक परिपक्वता और आत्म-सम्मान का सबसे बड़ा प्रमाण है।',
+      pb: 'ਜਦੋਂ ਕੋਈ ਨੁਕਸ ਕੱਢੇ ਤਾਂ ਹੰਕਾਰ ਤੁਰੰਤ ਤਿੱਖਾ ਜਵਾਬ ਮੰਗਦਾ ਹੈ। ਉਨ੍ਹਾਂ ਤਿੰਨ ਸਕਿੰਟਾਂ ਵਿੱਚ ਰੁਕ ਕੇ ਸ਼ੀਤਲ ਬੋਲ ਚੁਣਨਾ ਹੀ ਅੰਦਰੂਨੀ ਪਰਿਪੱਕਤਾ ਹੈ।',
+      en: 'When unfairly criticized, pride demands an instant sting back. Choosing measured, dignified warmth in that three-second gap is the unmistakable mark of inner mastery.',
+    },
+  ],
+  'ego-inner': [
+    {
+      hi: 'जब कोई काम बिगड़ता है तो सबसे आसान रास्ता दूसरों को दोषी ठहराना होता है, पर उससे हमारा दुख कभी कम नहीं होता। जिस क्षण आप पूछते हैं—"इस स्थिति में मेरी अपनी कौन-सी अपेक्षा या जिद मुझे चुभ रही है?"—उसी क्षण बदलाव की कुंजी आपके हाथ आ जाती है।',
+      pb: 'ਜਦੋਂ ਕੋਈ ਗੱਲ ਵਿਗੜਦੀ ਹੈ ਤਾਂ ਦੂਜਿਆਂ ਨੂੰ ਦੋਸ਼ ਦੇਣਾ ਸਭ ਤੋਂ ਸੌਖਾ ਹੁੰਦਾ ਹੈ, ਪਰ ਅਸਲ ਸੁਧਾਰ ਉਦੋਂ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ ਜਦੋਂ ਅਸੀਂ ਆਪਣੀ ਜ਼ਿੱਦ ਤੇ ਹੰਕਾਰ ਨੂੰ ਪਛਾਣ ਲੈਂਦੇ ਹਾਂ।',
+      en: 'Blaming everyone else feels comforting for a minute, yet keeps us powerless. The moment you ask, "Which rigid expectation or hurt pride inside me is fueling this?"—ownership and genuine freedom return immediately.',
+    },
+    {
+      hi: 'तुलना और श्रेष्ठता की दौड़ भीतर से इंसान को खोखला करती है। किसी से आगे दिखने की होड़ छोड़कर आज अपने कल के स्वभाव से थोड़ा अधिक विनम्र और शांत बनने पर ध्यान दीजिए—यही असली विजय है।',
+      pb: 'ਦੂਜਿਆਂ ਨਾਲ ਤੁਲਨਾ ਕਰਨ ਦੀ ਦੌੜ ਮਨੁੱਖ ਨੂੰ ਅੰਦਰੋਂ ਖੋਖਲਾ ਕਰਦੀ ਹੈ। ਕਿਸੇ ਤੋਂ ਵੱਡਾ ਦਿਸਣ ਦੀ ਥਾਂ ਆਪਣੇ ਬੀਤੇ ਕੱਲ੍ਹ ਨਾਲੋਂ ਅੱਜ ਵੱਧ ਨਿਮਰ ਬਣਨਾ ਹੀ ਅਸਲੀ ਜਿੱਤ ਹੈ।',
+      en: 'Constant comparison drains joy out of ordinary days. Drop the exhausting race to prove superiority; aim only to be calmer, kinder, and more honest than you were yesterday.',
+    },
+  ],
+  guru: [
+    {
+      hi: 'बिना सही दिशा के परिश्रम भी थका देता है। जब हम केवल अपने मूड और मनमानी के हिसाब से चलते हैं तो बार-बार ठोकर खाते हैं; सच्चे गुरु-ज्ञान और अनुभव का आदर हमें वर्षों की भटकन से बचाकर सीधा सार्थक कर्म पर लगाता है।',
+      pb: 'ਸਹੀ ਦਿਸ਼ਾ ਤੋਂ ਬਿਨਾਂ ਮਿਹਨਤ ਵੀ ਥਕਾ ਦਿੰਦੀ ਹੈ। ਜਦੋਂ ਅਸੀਂ ਕੇਵਲ ਮਨਮਰਜ਼ੀ ਪਿੱਛੇ ਭੱਜਦੇ ਹਾਂ ਤਾਂ ਵਾਰ-ਵਾਰ ਠੋਕਰ ਖਾਂਦੇ ਹਾਂ; ਸਤਿਗੁਰੂ ਦੀ ਮੱਤ ਸਾਨੂੰ ਭਟਕਣਾ ਤੋਂ ਬਚਾ ਕੇ ਸਹੀ ਰਾਹ ਪਾਉਂਦੀ ਹੈ।',
+      en: 'Effort without direction only leads to exhaustion. Following impulsive moods traps us in repeated mistakes; honoring tested spiritual wisdom saves years of needless detours and focuses daily energy cleanly.',
+    },
+    {
+      hi: 'जैसे अनुभवी कोच खिलाड़ी की छोटी-सी तकनीक सुधारकर उसका पूरा प्रदर्शन बदल देता है, वैसे ही सतगुरु की यह वाणी हमारे जीवन की एक छोटी पर निर्णायक भूल को सुधारने के लिए आई है।',
+      pb: 'ਜਿਵੇਂ ਤਜਰਬੇਕਾਰ ਉਸਤਾਦ ਨਿੱਕੀ ਜਿਹੀ ਗਲਤੀ ਸੁਧਾਰ ਕੇ ਸਾਰਾ ਖੇਡ ਬਦਲ ਦਿੰਦਾ ਹੈ, ਤਿਵੇਂ ਹੀ ਸਤਿਗੁਰੂ ਦੀ ਇਹ ਸਾਖੀ ਸਾਡੇ ਵਿਹਾਰ ਦੀ ਇੱਕ ਅਹਿਮ ਕਮੀ ਨੂੰ ਸੁਧਾਰਨ ਆਈ ਹੈ।',
+      en: 'Like a wise mentor adjusting one subtle flaw that transforms an entire performance, this teaching meets you today to correct one decisive blind spot with clarity and warmth.',
+    },
+  ],
+  naam: [
+    {
+      hi: 'कामकाज के दबाव, डेडलाइन और जिम्मेदारियों के बीच मन मशीन की तरह भागता रहता है। काम करते-करते हर एक-दो घंटे पर बस तीस सेकंड रुककर गहरी श्वास के साथ भीतर सत्यनाम का स्मरण करना मन से घबराहट उतारकर अद्भुत ताज़गी भर देता है।',
+      pb: 'ਕੰਮਕਾਜ ਤੇ ਜ਼ਿੰਮੇਵਾਰੀਆਂ ਦੇ ਦਬਾਅ ਵਿੱਚ ਮਨ ਮਸ਼ੀਨ ਵਾਂਗ ਦੌੜਦਾ ਰਹਿੰਦਾ ਹੈ। ਹਰ ਘੰਟੇ ਬਾਅਦ ਕੁਝ ਪਲ ਰੁਕ ਕੇ ਸੁਆਸਾਂ ਨਾਲ ਸਤਯਨਾਮ ਦਾ ਸਿਮਰਨ ਕਰਨਾ ਮਨ ਦੀ ਬੇਚੈਨੀ ਦੂਰ ਕਰਕੇ ਨਵੀਂ ਤਾਜ਼ਗੀ ਭਰ ਦਿੰਦਾ ਹੈ।',
+      en: 'Between deadlines, commutes, and obligations, the mind races nonstop. Pausing for thirty quiet seconds every couple of hours to breathe and remember Satyanaam washes off accumulated anxiety and restores grounded focus.',
+    },
+    {
+      hi: 'चिंता भविष्य की काल्पनिक तस्वीरों में उलझकर वर्तमान की शक्ति चूस लेती है। नाम-सुमिरन कोई अलग-थलग कर्मकांड नहीं, बल्कि बिखरी हुई ऊर्जा को इसी क्षण में वापस बुलाने का सबसे सहज विज्ञान है।',
+      pb: 'ਚਿੰਤਾ ਭਵਿੱਖ ਦੇ ਡਰਾਂ ਵਿੱਚ ਉਲਝਾ ਕੇ ਅੱਜ ਦੀ ਤਾਕਤ ਖੋਹ ਲੈਂਦੀ ਹੈ। ਨਾਮ ਸਿਮਰਨ ਕੋਈ ਵੱਖਰੀ ਰਸਮ ਨਹੀਂ, ਸਗੋਂ ਖਿੰਡੇ ਹੋਏ ਮਨ ਨੂੰ ਇਸੇ ਪਲ ਸ਼ਾਂਤੀ ਵਿੱਚ ਵਾਪਸ ਬੁਲਾਉਣ ਦੀ ਸਹਿਜ ਕਲਾ ਹੈ।',
+      en: 'Worry drains present strength on imaginary futures. Inner remembrance is not a remote ritual—it is the most practical way to call scattered attention home into calm confidence right now.',
+    },
+  ],
+  maya: [
+    {
+      hi: 'सोशल मीडिया और दिखावे की दुनिया हमें लगातार यह महसूस कराती है कि हमारे पास कुछ कम है। सतगुरु साहेब याद दिलाते हैं कि संतोष के बिना महल भी छोटा लगता है, और विवेक होने पर साधारण जीवन भी शाही शांति से भर जाता है।',
+      pb: 'ਦਿਖਾਵੇ ਦੀ ਦੁਨੀਆ ਸਾਨੂੰ ਹਮੇਸ਼ਾ ਇਹ ਅਹਿਸਾਸ ਕਰਵਾਉਂਦੀ ਹੈ ਕਿ ਸਾਡੇ ਕੋਲ ਕੁਝ ਘੱਟ ਹੈ। ਸਤਿਗੁਰੂ ਯਾਦ ਦਿਵਾਉਂਦੇ ਹਨ ਕਿ ਸੰਤੋਖ ਬਿਨਾਂ ਮਹੱਲ ਵੀ ਥੋੜ੍ਹੇ ਲੱਗਦੇ ਹਨ, ਅਤੇ ਵਿਵੇਕ ਨਾਲ ਸਾਦਾ ਜੀਵਨ ਵੀ ਸ਼ਾਹੀ ਸ਼ਾਂਤੀ ਨਾਲ ਭਰ ਜਾਂਦਾ ਹੈ।',
+      en: 'Endless advertising and status competition constantly whisper that what you have is never enough. Satguru Saheb reminds you: without contentment even wealth feels poor, whereas gratitude turns an ordinary day into quiet abundance.',
+    },
+    {
+      hi: 'तृष्णा एक ऐसा मरुस्थल है जहाँ जितना दौड़ो प्यास उतनी बढ़ती जाती है। अपनी वास्तविक आवश्यकताओं और मन की व्यर्थ लालसाओं के बीच एक स्पष्ट रेखा खींचते ही जीवन से आधा तनाव स्वतः समाप्त हो जाता है।',
+      pb: 'ਤ੍ਰਿਸ਼ਨਾ ਐਸਾ ਰੇਗਿਸਤਾਨ ਹੈ ਜਿੱਥੇ ਜਿੰਨਾ ਦੌੜੋ ਪਿਆਸ ਹੋਰ ਵਧਦੀ ਹੈ। ਲੋੜ ਅਤੇ ਲਾਲਚ ਵਿਚਕਾਰ ਲਕੀਰ ਖਿੱਚਦਿਆਂ ਹੀ ਜੀਵਨ ਦਾ ਅੱਧਾ ਤਣਾਅ ਮੁੱਕ ਜਾਂਦਾ ਹੈ।',
+      en: 'Craving is a desert where running faster only deepens thirst. Drawing a clean line between genuine needs and restless wants eliminates half of daily stress on the spot.',
+    },
+  ],
+  chetavani: [
+    {
+      hi: 'हम बड़े बदलावों—जैसे क्रोध छोड़ना, अपनों को समय देना, या साधना शुरू करना—को हमेशा "अगले सोमवार" या "फुर्सत मिलने पर" के लिए टालते रहते हैं। यह साखी आलस्य तोड़ने वाला जीवंत अलार्म है: जो सच्चा कदम उठाना है, वह आज और इसी घड़ी से शुरू होता है।',
+      pb: 'ਅਸੀਂ ਚੰਗੇ ਬਦਲਾਅ—ਜਿਵੇਂ ਗੁੱਸਾ ਛੱਡਣਾ, ਪਰਿਵਾਰ ਨੂੰ ਸਮਾਂ ਦੇਣਾ ਜਾਂ ਸਿਮਰਨ—ਹਮੇਸ਼ਾ "ਕੱਲ੍ਹ ਤੋਂ" ਉੱਤੇ ਟਾਲਦੇ ਰਹਿੰਦੇ ਹਾਂ। ਇਹ ਸਾਖੀ ਆਲਸ ਤੋੜਨ ਵਾਲਾ ਜਗਾਵਾ ਹੈ: ਸੱਚਾ ਕਦਮ ਅੱਜ ਤੇ ਇਸੇ ਪਲ ਤੋਂ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ।',
+      en: 'We routinely postpone what matters most—forgiving someone, dropping bad habits, sitting in stillness—until "next week." This verse sounds an urgent wake-up bell: meaningful life begins with one decisive act today, not tomorrow.',
+    },
+    {
+      hi: 'जीवन का हर बीतता श्वास एक अनमोल सिक्का है जो दोबारा नहीं ढलता। व्यर्थ की गपशप, कड़वाहट और टालमटोल से समय बचाकर आज कोई एक ऐसा नेक और सार्थक कार्य चुनें जिस पर शाम को आपका हृदय गर्व व शांति महसूस करे।',
+      pb: 'ਜ਼ਿੰਦਗੀ ਦਾ ਹਰ ਸੁਆਸ ਅਮੋਲਕ ਹੈ ਜੋ ਮੁੜ ਕੇ ਨਹੀਂ ਆਉਂਦਾ। ਵਿਅਰਥ ਝਗੜਿਆਂ ਤੇ ਆਲਸ ਤੋਂ ਸਮਾਂ ਬਚਾ ਕੇ ਅੱਜ ਕੋਈ ਅਜਿਹਾ ਨੇਕ ਕੰਮ ਕਰੋ ਜਿਸ ਨਾਲ ਸ਼ਾਮ ਨੂੰ ਦਿਲ ਵਿੱਚ ਸੱਚਾ ਸਕੂਨ ਮਿਲੇ।',
+      en: 'Each breath is an irreplaceable coin you only spend once. Reclaim an hour from pointless scrolling or resentment today and invest it in something you will feel peaceful about tonight.',
+    },
+  ],
+  'satya-hypocrisy': [
+    {
+      hi: 'बाहर से बहुत धार्मिक, सभ्य या आदर्शवादी दिखना आसान है, पर अकेले में बिना किसी कैमरे या प्रशंसा के अपने सिद्धांत पर टिके रहना असली चरित्र है। एक सच्चा और पारदर्शी आचरण हज़ारों दिखावटी उपदेशों से कहीं अधिक प्रभावशाली होता है।',
+      pb: 'ਬਾਹਰੋਂ ਧਾਰਮਿਕ ਜਾਂ ਚੰਗਾ ਦਿਸਣਾ ਸੌਖਾ ਹੈ, ਪਰ ਇਕਾਂਤ ਵਿੱਚ ਬਿਨਾਂ ਕਿਸੇ ਵਾਹ-ਵਾਹ ਦੇ ਆਪਣੇ ਅਸੂਲਾਂ ਉੱਤੇ ਟਿਕੇ ਰਹਿਣਾ ਅਸਲੀ ਕਿਰਦਾਰ ਹੈ। ਸੱਚਾ ਆਚਰਨ ਹਜ਼ਾਰਾਂ ਦਿਖਾਵਿਆਂ ਤੋਂ ਵੱਡਾ ਹੁੰਦਾ ਹੈ।',
+      en: 'Performing virtue in public is effortless; keeping your integrity when nobody is watching builds unshakeable self-respect. One transparent, honest deed carries more power than a thousand polished speeches.',
+    },
+    {
+      hi: 'जहाँ कथनी और करनी में भेद होता है, वहाँ इंसान को हमेशा अपने झूठ की रक्षा में भयभीत रहना पड़ता है। आज जिस सच से आप जी चुरा रहे थे, उसे साहस और विनम्रता से स्वीकार करते ही भीतर अद्भुत हल्कापन महसूस होगा।',
+      pb: 'ਜਿੱਥੇ ਕਹਿਣੀ ਤੇ ਕਰਨੀ ਵਿੱਚ ਫ਼ਰਕ ਹੋਵੇ, ਉੱਥੇ ਮਨ ਹਮੇਸ਼ਾ ਡਰਿਆ ਰਹਿੰਦਾ ਹੈ। ਅੱਜ ਸੱਚ ਨੂੰ ਨਿਮਰਤਾ ਨਾਲ ਅਪਣਾਉਂਦੇ ਹੀ ਅੰਦਰੋਂ ਅਜੀਬ ਹਲਕਾਪਣ ਤੇ ਦਲੇਰੀ ਆ ਜਾਵੇਗੀ।',
+      en: 'Whenever speech and behavior clash, anxiety follows to hide the gap. Align one small promise you made to yourself today—honesty instantly lifts a heavy mental weight.',
+    },
+  ],
+  satsang: [
+    {
+      hi: 'हम जिन पाँच लोगों, विचारों या सामग्री के साथ अपना समय बिताते हैं, अनजाने में हमारा मन उन्हीं का रंग पकड़ लेता है। निंदा, व्यंग्य और नकारात्मक माहौल से सम्मानपूर्वक दूरी बनाकर सकारात्मक व विवेकशील संगति चुनना आपकी मानसिक ऊर्जा की सबसे बड़ी रक्षा है।',
+      pb: 'ਅਸੀਂ ਜਿਨ੍ਹਾਂ ਲੋਕਾਂ ਜਾਂ ਵਿਚਾਰਾਂ ਨਾਲ ਸਮਾਂ ਬਿਤਾਉਂਦੇ ਹਾਂ, ਸਾਡਾ ਮਨ ਅਣਜਾਣੇ ਵਿੱਚ ਉਹੀ ਰੰਗ ਫੜ ਲੈਂਦਾ ਹੈ। ਨਿੰਦਾ ਤੇ ਨਕਾਰਾਤਮਕ ਗੱਲਾਂ ਤੋਂ ਪਾਸੇ ਹੋ ਕੇ ਚੰਗੀ ਸੰਗਤ ਚੁਣਨਾ ਹੀ ਮਨ ਦੀ ਰੱਖਿਆ ਹੈ।',
+      en: 'Your mind quietly absorbs the emotional climate of whoever and whatever you spend hours with. Stepping away from gossip and cynicism toward thoughtful, uplifting company fiercely protects your peace.',
+    },
+    {
+      hi: 'सूप जैसे अनाज रखकर भूसा उड़ा देता है, वैसे ही किसी भी परिस्थिति या व्यक्ति से केवल अच्छाई व सीख ग्रहण करके व्यर्थ की कड़वाहट को जाने देने की कला ही सच्चा सत्संग-विवेक है।',
+      pb: 'ਜਿਵੇਂ ਛੱਜ ਦਾਣੇ ਰੱਖ ਕੇ ਫੋਕ ਉਡਾ ਦਿੰਦਾ ਹੈ, ਤਿਵੇਂ ਹੀ ਹਰ ਹਾਲਾਤ ਵਿੱਚੋਂ ਚੰਗੀ ਸਿੱਖਿਆ ਲੈ ਕੇ ਕੜਵਾਹਟ ਨੂੰ ਛੱਡ ਦੇਣਾ ਹੀ ਸੱਚਾ ਸਤਿਸੰਗ-ਵਿਵੇਕ ਹੈ।',
+      en: 'Like a winnowing basket keeping nourishing grain while letting chaff blow away, true discernment extracts useful lessons from every situation and refuses to hoard bitterness.',
+    },
+  ],
+  'prem-bhakti': [
+    {
+      hi: 'रिश्तों में अक्सर हम प्यार के नाम पर भी शर्तें और उम्मीदें लाद देते हैं—और उम्मीद टूटते ही शिकायत शुरू हो जाती है। आज किसी एक प्रियजन या सहकर्मी के प्रति बिना किसी वापसी की चाह के थोड़ा अधिक धैर्य और स्नेह दिखाकर देखें; मन तुरंत खिल उठेगा।',
+      pb: 'ਰਿਸ਼ਤਿਆਂ ਵਿੱਚ ਅਸੀਂ ਅਕਸਰ ਪਿਆਰ ਦੇ ਨਾਮ ਤੇ ਸ਼ਰਤਾਂ ਰੱਖ ਦਿੰਦੇ ਹਾਂ ਤੇ ਫਿਰ ਸ਼ਿਕਾਇਤ ਕਰਦੇ ਹਾਂ। ਅੱਜ ਬਿਨਾਂ ਕਿਸੇ ਬਦਲੇ ਦੀ ਆਸ ਦੇ ਥੋੜ੍ਹਾ ਵੱਧ ਧੀਰਜ ਤੇ ਆਪਣਾਪਣ ਦਿਖਾਓ—ਮਨ ਆਪੇ ਖਿੜ ਉੱਠੇਗਾ।',
+      en: 'Even in love we often keep hidden scorecards—and resentment starts the second expectations go unmet. Offer genuine warmth and patience today without keeping score, and watch how your own heart opens.',
+    },
+    {
+      hi: 'जहाँ केवल स्वार्थ और हिसाब चलता है, वहाँ भय व थकान जन्म लेते हैं; जहाँ समर्पण और निश्छल भाव आता है, वहाँ साधारण कार्य भी पूजा और आनंद बन जाता है।',
+      pb: 'ਜਿੱਥੇ ਕੇਵਲ ਸਵਾਰਥ ਤੇ ਹਿਸਾਬ ਚੱਲਦਾ ਹੈ, ਉੱਥੇ ਥਕਾਵਟ ਤੇ ਡਰ ਰਹਿੰਦੇ ਹਨ; ਜਿੱਥੇ ਨਿਸ਼ਕਾਮ ਪਿਆਰ ਆਉਂਦਾ ਹੈ, ਉੱਥੇ ਆਮ ਕੰਮ ਵੀ ਆਨੰਦ ਬਣ ਜਾਂਦਾ ਹੈ।',
+      en: 'Calculation breeds fatigue and suspicion; wholehearted sincerity turns even ordinary responsibilities into quiet joy.',
+    },
+  ],
+  compassion: [
+    {
+      hi: 'दिनभर की भागदौड़ में हम अक्सर अपने आसपास काम करने वाले लोगों, बुजुर्गों या बेज़ुबान जीवों की थकान और पीड़ा को अनदेखा कर देते हैं। किसी एक प्राणी या व्यक्ति की कठिनाई हल्की करने के लिए किया गया छोटा-सा मौन सहयोग आपके पूरे दिन को धन्य कर देता है।',
+      pb: 'ਦਿਨ ਭਰ ਦੀ ਭੱਜ-ਦੌੜ ਵਿੱਚ ਅਸੀਂ ਅਕਸਰ ਬਜ਼ੁਰਗਾਂ, ਮਦਦਗਾਰਾਂ ਜਾਂ ਬੇਜ਼ੁਬਾਨ ਜੀਵਾਂ ਦੀ ਤਕਲੀਫ਼ ਨੂੰ ਅਣਦੇਖਿਆ ਕਰ ਦਿੰਦੇ ਹਾਂ। ਕਿਸੇ ਇੱਕ ਦੀ ਮੁਸ਼ਕਲ ਘਟਾਉਣ ਲਈ ਕੀਤਾ ਨਿੱਕਾ ਜਿਹਾ ਨੇਕ ਕੰਮ ਸਾਰੇ ਦਿਨ ਨੂੰ ਸਫਲ ਕਰ ਦਿੰਦਾ ਹੈ।',
+      en: 'In daily rush, it is easy to walk past someone quietly struggling—an exhausted coworker, elder, or voiceless creature. One discreet act of kindness today without waiting for thanks lifts both their weight and yours.',
+    },
+    {
+      hi: 'कठोरता से क्षणिक काम तो निकल सकते हैं, पर हृदय की शांति नहीं मिलती। क्षमा और करुणा कमज़ोरी नहीं, बल्कि उस बलवान आत्मा का लक्षण हैं जो किसी का दिल दुखाए बिना भी सत्य पर अडिग रहती है।',
+      pb: 'ਕਠੋਰਤਾ ਨਾਲ ਕੰਮ ਤਾਂ ਨਿਕਲ ਸਕਦੇ ਹਨ ਪਰ ਦਿਲ ਦੀ ਸ਼ਾਂਤੀ ਨਹੀਂ ਮਿਲਦੀ। ਖਿਮਾ ਤੇ ਦਇਆ ਕਮਜ਼ੋਰੀ ਨਹੀਂ, ਸਗੋਂ ਉਸ ਮਜ਼ਬੂਤ ਹਿਰਦੇ ਦੀ ਨਿਸ਼ਾਨੀ ਹਨ ਜੋ ਕਿਸੇ ਦਾ ਦਿਲ ਦੁਖਾਏ ਬਿਨਾਂ ਵੀ ਸੱਚ ਤੇ ਟਿਕਦਾ ਹੈ।',
+      en: 'Harshness might force quick compliance, yet leaves emptiness behind. Forgiveness and kindness are never weakness—they are the poise of someone strong enough to stay fair without inflicting pain.',
+    },
+  ],
+  'mind-control': [
+    {
+      hi: 'मन एक चंचल घोड़े की तरह है—यदि लगाम हाथ में न हो तो वह किसी भी छोटी-सी बात का पहाड़ बनाकर सारा दिन बर्बाद कर देता है। क्रोध या चिंता आते ही तुरंत निर्णय न लेकर पाँच गहरे श्वास लेना और विचारों को साक्षी होकर देखना आपको पुनः अपने मन का स्वामी बना देता है।',
+      pb: 'ਮਨ ਇੱਕ ਬੇਕਾਬੂ ਘੋੜੇ ਵਾਂਗ ਹੈ—ਜੇ ਲਗਾਮ ਹੱਥ ਵਿੱਚ ਨਾ ਹੋਵੇ ਤਾਂ ਨਿੱਕੀ ਜਿਹੀ ਗੱਲ ਦਾ ਪਹਾੜ ਬਣਾ ਕੇ ਸਾਰਾ ਦਿਨ ਖ਼ਰਾਬ ਕਰ ਦਿੰਦਾ ਹੈ। ਗੁੱਸੇ ਜਾਂ ਚਿੰਤਾ ਵੇਲੇ ਤੁਰੰਤ ਫ਼ੈਸਲਾ ਨਾ ਲੈ ਕੇ ਕੁਝ ਸਾਹ ਲੈਣਾ ਤੁਹਾਨੂੰ ਫਿਰ ਮਨ ਦਾ ਮਾਲਕ ਬਣਾ ਦਿੰਦਾ ਹੈ।',
+      en: 'An unchecked mind turns tiny inconveniences into full-blown storms that ruin entire days. The discipline of noticing a rising wave of irritation or panic—and letting it pass before acting—hands mastery right back to you.',
+    },
+    {
+      hi: 'हम बाहरी परिस्थितियों को हमेशा नहीं बदल सकते, पर उन पर मन कैसे प्रतिक्रिया देगा यह चुनाव सौ प्रतिशत हमारे हाथ में है। आज पहली उत्तेजना पर न बहकर शांत विवेक से उत्तर देना ही आत्म-विजय है।',
+      pb: 'ਅਸੀਂ ਬਾਹਰਲੇ ਹਾਲਾਤ ਹਮੇਸ਼ਾ ਨਹੀਂ ਬਦਲ ਸਕਦੇ, ਪਰ ਉਨ੍ਹਾਂ ਉੱਤੇ ਕਿਵੇਂ ਪ੍ਰਤੀਕਿਰਿਆ ਦੇਣੀ ਹੈ ਇਹ ਸੌ ਫ਼ੀਸਦੀ ਸਾਡੇ ਹੱਥ ਵਿੱਚ ਹੈ। ਪਹਿਲੇ ਗੁੱਸੇ ਵਿੱਚ ਨਾ ਵਹਿਣਾ ਹੀ ਅਸਲੀ ਜਿੱਤ ਹੈ।',
+      en: 'We cannot script every outer event, yet how we respond belongs entirely to us. Choosing calm deliberation over knee-jerk reaction today is real victory.',
+    },
+  ],
+  'yoga-ghat': [
+    {
+      hi: 'इंसान बाहर नई वस्तुओं, यात्राओं और उपलब्धियों में स्थायी सुख खोजता रहता है—पर हर चीज़ कुछ दिन बाद पुरानी पड़ जाती है। जब आप रोज़ केवल पाँच मिनट आँखें बंद कर भीतर के मौन में उतरते हैं, तो पाते हैं कि जिस सुकून की तलाश थी वह हमेशा से आपके ही घट में मौजूद था।',
+      pb: 'ਮਨੁੱਖ ਬਾਹਰ ਨਵੀਆਂ ਚੀਜ਼ਾਂ ਤੇ ਸਫ਼ਰਾਂ ਵਿੱਚ ਪੱਕਾ ਸੁੱਖ ਲੱਭਦਾ ਰਹਿੰਦਾ ਹੈ, ਪਰ ਹਰ ਚੀਜ਼ ਕੁਝ ਦਿਨਾਂ ਬਾਅਦ ਪੁਰਾਣੀ ਲੱਗਦੀ ਹੈ। ਰੋਜ਼ ਪੰਜ ਮਿੰਟ ਅੰਤਰਮੁਖੀ ਹੋ ਕੇ ਬੈਠਣ ਨਾਲ ਅਹਿਸਾਸ ਹੁੰਦਾ ਹੈ ਕਿ ਅਸਲ ਖ਼ਜ਼ਾਨਾ ਤਾਂ ਆਪਣੇ ਅੰਦਰ ਹੀ ਹੈ।',
+      en: 'We keep chasing the next purchase, trip, or milestone hoping it will finally settle the heart—yet the thrill always fades. Sitting silently for five inward minutes shows that the peace you sought outside was humming within you all along.',
+    },
+    {
+      hi: 'कस्तूरी मृग की तरह हमारे भीतर ही शांति और अनहद आनंद की सुगंध भरी है। बाहर की व्यस्तता से कुछ क्षण ध्यान को समेटकर भीतर केंद्रित करना जीवन की सारी थकान हर लेता है।',
+      pb: 'ਕਸਤੂਰੀ ਹਿਰਨ ਵਾਂਗ ਸਾਡੇ ਆਪਣੇ ਅੰਦਰ ਹੀ ਸ਼ਾਂਤੀ ਦੀ ਖੁਸ਼ਬੂ ਵਸੀ ਹੈ। ਬਾਹਰੀ ਦੌੜ-ਭੱਜ ਤੋਂ ਕੁਝ ਪਲ ਧਿਆਨ ਸਮੇਟ ਕੇ ਅੰਦਰ ਟਿਕਾਉਣਾ ਸਾਰੀ ਥਕਾਵਟ ਮਿਟਾ ਦਿੰਦਾ ਹੈ।',
+      en: 'Like the musk-deer searching the forest for a fragrance born inside its own body, pulling attention gently inward for a few quiet minutes dissolves exhaustion from the inside out.',
+    },
+  ],
+};
+
+function cleanLineSnippet(raw: string): string {
+  return (raw || '')
+    .replace(/[।॥]+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 /**
  * Generates Step 4 (गहरा सत्संग एवं व्यवहारिक व्याख्या) WITHOUT repeating Step 1's bhavarth
- * and completely removing generic boilerplate lines.
+ * and completely removing static boilerplate lines across Sakhis.
  */
 export function buildStep4SatsangContent(sakhi: Sakhi, language: Language): Step4DistinctContent {
-  const curated = CURATED_SAKHI_DEPTH[sakhi.number];
-  const practical = (sakhi.practicalApplication?.[language] || sakhi.practicalApplication?.hi || '').trim();
-  const contextNote = (sakhi.contextNote?.[language] || sakhi.contextNote?.hi || '').trim();
+  const sakhiTextHi = sakhi.text?.hi || '';
+  const signatureRule = CURATED_SIGNATURE_GUARD[sakhi.number];
+  const curated =
+    CURATED_SAKHI_DEPTH[sakhi.number] && (!signatureRule || signatureRule.test(sakhiTextHi))
+      ? CURATED_SAKHI_DEPTH[sakhi.number]
+      : null;
+
+  const practical = ensureSatguruKabirSaheb(
+    (sakhi.practicalApplication?.[language] || sakhi.practicalApplication?.hi || '').trim()
+  );
+  const contextNote = ensureSatguruKabirSaheb(
+    (sakhi.contextNote?.[language] || sakhi.contextNote?.hi || '').trim()
+  );
+  const contemplation = ensureSatguruKabirSaheb(
+    (sakhi.contemplation?.[language] || sakhi.contemplation?.hi || '').trim()
+  );
 
   if (curated) {
     const why = curated.step4WhyTaught[language] || curated.step4WhyTaught.hi;
@@ -452,10 +768,10 @@ export function buildStep4SatsangContent(sakhi: Sakhi, language: Language): Step
 
     const actionFooter = practical
       ? language === 'pb'
-        ? `\n\n• ਰੋਜ਼ਾਨਾ ਅਭਿਆਸ: ${practical}`
+        ? `\n\n• ਅੱਜ ਦਾ ਠੋਸ ਕਦਮ: ${practical}`
         : language === 'en'
-        ? `\n\n• Daily Practice: ${practical}`
-        : `\n\n• व्यावहारिक आचरण: ${practical}`
+        ? `\n\n• Concrete Step Today: ${practical}`
+        : `\n\n• आज का ठोस संकल्प: ${practical}`
       : '';
 
     return {
@@ -467,40 +783,105 @@ export function buildStep4SatsangContent(sakhi: Sakhi, language: Language): Step
 
   const { primaryTheme } = detectThemeAndSymbols(sakhi);
   const tpl = THEME_DEPTH_TEMPLATES[primaryTheme];
-  const words = sakhi.wordMeanings?.[language] || sakhi.wordMeanings?.hi || [];
-  const primaryWord = words.find((w) => w?.word && w?.meaning);
+  const words = (sakhi.wordMeanings?.[language] || sakhi.wordMeanings?.hi || []).filter(
+    (w) => w?.word && w?.meaning && w.meaning.trim().length > 2
+  );
+  const w0 = words[0];
+  const w1 = words[1];
+  const rawText = (sakhi.text?.[language] || sakhi.text?.hi || '').trim();
+  const lines = rawText
+    .split('\n')
+    .map((l) => cleanLineSnippet(l))
+    .filter(Boolean);
+  const line1 = lines[0] || '';
+  const line2 = lines[1] || '';
   const categoryTitle = sakhi.categoryTitle?.[language] || sakhi.categoryTitle?.hi || '';
+  const angProfile = getAngSpiritualProfile(sakhi, language);
+  const seed = Math.abs((Number(sakhi.number) || 1) * 7 + line1.length);
 
-  const whyBase =
-    language === 'pb' ? tpl.whyPb : language === 'en' ? tpl.whyEn : tpl.whyHi;
-  const keywordBridge = primaryWord
-    ? language === 'pb'
-      ? ` ਇਸ ਸਾਖੀ ਵਿੱਚ "${primaryWord.word}" (${primaryWord.meaning}) ਰਾਹੀਂ ਜੀਵਨ ਦੀ ਅੰਦਰੂਨੀ ਸੱਚਾਈ ਨੂੰ ਸਪੱਸ਼ਟ ਕੀਤਾ ਗਿਆ ਹੈ।`
+  // BLOCK 1: 💎 वास्तविक एवं गूढ़ भावार्थ (Verse-specific essence & root truth)
+  const wordLens =
+    w0 && w1
+      ? language === 'pb'
+        ? `"${w0.word}" (${w0.meaning}) ਅਤੇ "${w1.word}" (${w1.meaning}) ਦਾ ਆਪਸੀ ਸੰਬੰਧ ਸਪੱਸ਼ਟ ਕਰਦਾ ਹੈ`
+        : language === 'en'
+        ? `the interplay between "${w0.word}" (${w0.meaning}) and "${w1.word}" (${w1.meaning}) reveals`
+        : `"${w0.word}" (${w0.meaning}) और "${w1.word}" (${w1.meaning}) के गहरे अंतर्संबंध से यह सत्य खुलता है`
+      : w0
+      ? language === 'pb'
+        ? `"${w0.word}" (${w0.meaning}) ਦਾ ਸੰਕੇਤ ਸਪੱਸ਼ਟ ਕਰਦਾ ਹੈ`
+        : language === 'en'
+        ? `the focal image "${w0.word}" (${w0.meaning}) reveals`
+        : `"${w0.word}" (${w0.meaning}) का केंद्र-बिंदु स्पष्ट करता है`
+      : language === 'pb'
+      ? `ਇਸ ਪਦ ਦਾ ਗੂੜ੍ਹ ਸੰਕੇਤ ਦੱਸਦਾ ਹੈ`
       : language === 'en'
-      ? ` Specifically, by highlighting "${primaryWord.word}" (${primaryWord.meaning}) in '${categoryTitle}', this Sakhi turns attention toward inner clarity.`
-      : ` विशेष रूप से '${categoryTitle}' की इस साखी में "${primaryWord.word}" (${primaryWord.meaning}) के माध्यम से साधक को आत्म-जागृति का बोध कराया गया है।`
-    : '';
-  const whyTaught = contextNote
-    ? `${whyBase}\n\n${contextNote}`
-    : `${whyBase}${keywordBridge}`;
+      ? `this couplet’s inner arc reveals`
+      : `इस दोहे की दो-पंक्ति संरचना का गूढ़ संकेत स्पष्ट करता है`;
 
-  const drishtant =
-    language === 'pb' ? tpl.drishtantPb : language === 'en' ? tpl.drishtantEn : tpl.drishtantHi;
-  const actionLine = practical
-    ? language === 'pb'
-      ? `\n\n• ਵਿਵਹਾਰਕ ਸੂਤਰ: ${practical}`
+  const coupletArc =
+    line1 && line2
+      ? language === 'pb'
+        ? `ਪਹਿਲੀ ਤੁਕ ("${line1}") ਮਨੁੱਖੀ ਭਰਮ ਜਾਂ ਅਸਲ ਹਕੀਕਤ ਦਾ ਆਧਾਰ ਰੱਖਦੀ ਹੈ, ਅਤੇ ਦੂਜੀ ਤੁਕ ("${line2}") ਤੁਰੰਤ ਨਤੀਜਾ ਦਿਖਾ ਕੇ ${wordLens} ਕਿ ${angProfile.angFocus}।`
+        : language === 'en'
+        ? `The opening line ("${line1}") exposes the turning point of human attention, while the second line ("${line2}") drives home its real consequence—showing through ${wordLens} how ${angProfile.angFocus.toLowerCase()}.`
+        : `प्रथम पंक्ति ("${line1}") जीवन की वास्तविक स्थिति या भ्रम को सामने रखती है, और दूसरी पंक्ति ("${line2}") उसका निर्णायक परिणाम खोलती है—यहाँ ${wordLens} कि वास्तव में ${angProfile.angFocus} ही इस वाणी का केंद्रीय मर्म है।`
+      : (language === 'pb' ? tpl.esotericPb : language === 'en' ? tpl.esotericEn : tpl.esotericHi);
+
+  const depthIntroVariants =
+    language === 'pb'
+      ? [
+          `'${categoryTitle}' ਦੀ ਸਾਖੀ #${sakhi.number} ਕੇਵਲ ਉਪਦੇਸ਼ ਨਹੀਂ, ਸਗੋਂ ਅੰਦਰੂਨੀ ਚੇਤਨਾ ਦਾ ਐਕਸ-ਰੇ ਹੈ।`,
+          `ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਇਸ ਸਾਖੀ (#${sakhi.number}) ਰਾਹੀਂ ਬਾਹਰੀ ਦਿਖਾਵੇ ਤੋਂ ਪਰ੍ਹਾਂ ਅਸਲੀ ਜ਼ਿੰਦਗੀ ਦੀ ਸੱਚਾਈ ਦਿਖਾਉਂਦੇ ਹਨ।`,
+          `'${categoryTitle}' ਦੇ ਪ੍ਰਸੰਗ ਵਿੱਚ ਸਾਖੀ #${sakhi.number} ਸਿੱਧਾ ਮਨੁੱਖ ਦੇ ਅੰਦਰੂਨੀ ਵਹਿਮ ਤੇ ਚੋਟ ਕਰਦੀ ਹੈ।`,
+        ]
       : language === 'en'
-      ? `\n\n• Daily Action: ${practical}`
-      : `\n\n• दैनिक आचरण सूत्र: ${practical}`
-    : '';
+      ? [
+          `Sakhi #${sakhi.number} in '${categoryTitle}' acts as a mirror for awareness rather than mere moral advice.`,
+          `Through verse #${sakhi.number}, Satguru Kabir Saheb bypasses surface etiquette to address the core driver of human peace.`,
+          `Within '${categoryTitle}', couplet #${sakhi.number} speaks directly to how daily choices shape inner freedom.`,
+        ]
+      : [
+          `'${categoryTitle}' की साखी #${sakhi.number} केवल नैतिक उपदेश नहीं, बल्कि मानवीय चेतना का सीधा एक्स-रे है।`,
+          `सतगुरु कबीर साहेब इस पावन दोहे (#${sakhi.number}) में सतही बातों से ऊपर उठकर सुख-दुख के असली मूल पर प्रहार करते हैं।`,
+          `'${categoryTitle}' के इस सूत्र (#${sakhi.number}) में बाहरी परिस्थितियों से अधिक हमारी आंतरिक दृष्टि का रहस्य छिपा है।`,
+        ];
 
-  const mindAnalysis =
-    language === 'pb' ? tpl.mindPb : language === 'en' ? tpl.mindEn : tpl.mindHi;
+  const contextBridge = contextNote ? `\n\n${contextNote}` : '';
+  const esotericEssence = language === 'pb' ? tpl.esotericPb : language === 'en' ? tpl.esotericEn : tpl.esotericHi;
+  const whyTaught = `${depthIntroVariants[seed % depthIntroVariants.length]} ${coupletArc}${contextBridge || `\n\n${esotericEssence}`}`;
+
+  // BLOCK 2: 🔥 जीवन में उतारने योग्य प्रेरणा (Rotated realistic modern scenario + actionable step)
+  const scenarioPool = REAL_LIFE_SCENARIOS[primaryTheme] || REAL_LIFE_SCENARIOS['mind-control'];
+  const pickedScenario = scenarioPool[seed % scenarioPool.length][language] || scenarioPool[0].hi;
+  const verseActionAnchor = practical || angProfile.practiceDirective;
+  const satsangWithDrishtant =
+    language === 'pb'
+      ? `${pickedScenario}\n\n• ਜੀਵਨ ਵਿੱਚ ਉਤਾਰਨ ਵਾਲਾ ਅਮਲ: ${verseActionAnchor}`
+      : language === 'en'
+      ? `${pickedScenario}\n\n• Actionable Step Today: ${verseActionAnchor}`
+      : `${pickedScenario}\n\n• जीवन में उतारने योग्य संकल्प: ${verseActionAnchor}`;
+
+  // BLOCK 3: 🧭 आत्म-मंथन (Piercing psychological reflection + self-inquiry question)
+  const tplMind = language === 'pb' ? tpl.mindPb : language === 'en' ? tpl.mindEn : tpl.mindHi;
+  const inquiryQuestion = contemplation || angProfile.reflectionLens;
+  const focusWord = w1?.word || w0?.word;
+  const mindBridge = focusWord
+    ? language === 'pb'
+      ? `("${focusWord}" ਦੀ ਰੋਸ਼ਨੀ ਵਿੱਚ) ${tplMind}`
+      : language === 'en'
+      ? `(Reflecting on "${focusWord}") ${tplMind}`
+      : `("${focusWord}" के संदर्भ में) ${tplMind}`
+    : tplMind;
+
+  const reflectionPromptLabel =
+    language === 'pb' ? 'स्वै-ਪੜਚੋਲ ਪ੍ਰਸ਼ਨ' : language === 'en' ? 'Personal Reflection Question' : 'स्व-परीक्षण प्रश्न';
+  const mindMayaAnalysis = `${mindBridge}\n\n• ${reflectionPromptLabel}: ${inquiryQuestion}`;
 
   return {
     whyTaught: ensureSatguruKabirSaheb(whyTaught),
-    satsangWithDrishtant: ensureSatguruKabirSaheb(`${drishtant}${actionLine}`),
-    mindMayaAnalysis: ensureSatguruKabirSaheb(mindAnalysis),
+    satsangWithDrishtant: ensureSatguruKabirSaheb(satsangWithDrishtant),
+    mindMayaAnalysis: ensureSatguruKabirSaheb(mindMayaAnalysis),
   };
 }
 

@@ -241,7 +241,7 @@ export const ULATVASI_BATCH_241_TO_250: UlatvasiQuestion[] = [
     },
     options: {
       hi: ['सांसारिक कोलाहल से दूर अंतर्मुखी साधक (बहरे) द्वारा अनहद संगीत का अनुभव करना और बाहरी आँखें बंद होने पर आत्मज्ञान (अंधे) प्राप्त करना', 'विशेष विद्यालय', 'मूक-बधिर अभिनय', 'चमत्कार देखना'],
-      pb: ['ਦੁਨਿਆਵੀ ਸ਼ੋਰ ਤੋਂ ਮੁਕਤ ਹੋ ਕੇ ਅਨਹਦ ਧੁਨ ਸੁਣਨਾ ਅਤੇ ਅੰਦਰੂਨੀ ਦ੍ਰਿਸ਼ਟੀ ਨਾਲ ਗਿਆਨ ਪ੍ਰਾਪत ਕਰਨਾ', 'ਸਕੂਲ', 'ਨਾਟਕ', 'ਚਮਤਕਾਰ'],
+      pb: ['ਦੁਨਿਆਵੀ ਸ਼ੋਰ ਤੋਂ ਮੁਕਤ ਹੋ ਕੇ ਅਨਹਦ ਧੁਨ ਸੁਣਨਾ ਅਤੇ ਅੰਦਰੂਨੀ ਦ੍ਰਿਸ਼ਟੀ ਨਾਲ ਗਿਆਨ ਪ੍ਰਾਪਤ ਕਰਨਾ', 'ਸਕੂਲ', 'ਨਾਟਕ', 'ਚਮਤਕਾਰ'],
       en: ['The practitioner deaf to worldly noise (deaf) perceiving the unstruck sound, and blind to physical forms (blind) deciphering the Word', 'Special school class', 'Mute theater play', 'Sensational magic trick']
     },
     correctIndex: 0,
@@ -373,7 +373,7 @@ export const ULATVASI_BATCH_241_TO_250: UlatvasiQuestion[] = [
     title: { hi: '248. चूहे ने बिल्ली को टोकरी में बंद किया', pb: '248. ਚੂਹੇ ਨੇ ਬਿੱਲੀ ਨੂੰ ਟੋਕਰੀ ਵਿੱਚ ਬੰਦ ਕੀਤਾ', en: '248. Mouse Shutting the Cat Inside a Box' },
     verse: {
       hi: '"मूस बिलइया सों मिलि गयो, साँप पिटारा कीन्हा। कहै कबीर सुनो हो संतो, यह पद विरले चीन्हा॥"',
-      pb: '"ਮੂਸ ਬਿਲਇਯਾ ਸੋਂ ਮਿਲਿ ਗਯੋ, ਸਾੰਪ ਪਿਟਾਰਾ ਕੀਨ੍ਹਾ। ਕਹੈ ਕਬੀर ਸੁਨੋ ਹੋ ਸੰਤੋ, ਯਹ ਪਦ ਵਿਰਲੇ ਚੀਨ੍ਹਾ॥"',
+      pb: '"ਮੂਸ ਬਿਲਇਯਾ ਸੋਂ ਮਿਲਿ ਗਯੋ, ਸਾੰਪ ਪਿਟਾਰਾ ਕੀਨ੍ਹਾ। ਕਹੈ ਕਬੀਰ ਸੁਨੋ ਹੋ ਸੰਤੋ, ਯਹ ਪਦ ਵਿਰਲੇ ਚੀਨ੍ਹਾ॥"',
       en: '"The mouse united with the cat, and locked the serpent inside a basket. Says Kabir listen saints, rare is the one who understands this teaching."'
     },
     literalParadox: {
@@ -402,7 +402,7 @@ export const ULATVASI_BATCH_241_TO_250: UlatvasiQuestion[] = [
     },
     correctIndex: 0,
     mysticalUnveiling: {
-      headline: { hi: 'मन-सजगता एवं माया नियंत्रण', pb: 'ਮਾਇਆ ਅਤੇ ਵਿਕਾਰਾਂ ਤੇ ਜਿੱत', en: 'Subduing Fear & Desires via Mindfulness' },
+      headline: { hi: 'मन-सजगता एवं माया नियंत्रण', pb: 'ਮਾਇਆ ਅਤੇ ਵਿਕਾਰਾਂ ਤੇ ਜਿੱਤ', en: 'Subduing Fear & Desires via Mindfulness' },
       deepMeaning: {
         hi: 'साँप यहाँ हमारे भीतर का काल, भय और वासना है। चूहा (मूस) मन की सूक्ष्म सजगता है और बिल्ली माया है। जब साधक सजग होता है, तो उसकी बुद्धि माया के आकर्षण को समझकर उसके साथ संतुलन बना लेती है। तब साधक का मन इतना शक्तिशाली हो जाता है कि वह काल और वासना रूपी सर्प को अपने वश में करके शांत (पिटारे में बंद) कर देता है।',
         pb: 'ਸੱਪ ਸਾਡੇ ਅੰਦਰ ਦਾ ਕਾਲ, ਡਰ ਅਤੇ ਵਿਕਾਰ ਹਨ। ਚੂਹਾ ਮਨ ਦੀ ਬਾਰੀਕ ਸੁਰਤ ਹੈ ਅਤੇ ਬਿੱਲੀ ਮਾਇਆ ਹੈ। ਸਾਧਕ ਜਦੋਂ ਨਾਮ ਦੇ ਰੰਗ ਵਿਚ ਰੰਗਿਆ ਜਾਂਦਾ ਹੈ, ਤਾਂ ਉਹ ਮਾਇਆ ਦੇ ਜਾਲ ਤੋਂ ਬਚ ਕੇ ਕਾਮ-ਕ੍ਰੋਧ ਰੂਪੀ ਸੱਪ ਨੂੰ ਆਪਣੇ ਵਸ਼ ਵਿਚ ਕਰ ਲੈਂਦਾ ਹੈ।',

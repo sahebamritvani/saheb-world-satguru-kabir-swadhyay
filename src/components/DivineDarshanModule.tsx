@@ -41,6 +41,10 @@ import {
 } from '../services/sacredMediaService';
 import { speechReciter } from '../services/audioDhun';
 import { sacredHaptics } from '../services/haptics';
+import {
+  SATYANAAM_SACRED_DOHAS,
+  getSatyanaamCombinedDohasText,
+} from '../data/satyanaamDohas';
 
 const SHLOKA_DHYANAM_TEXT: Record<Language, string> = {
   hi: `ध्यायतं सद्‌गुरु श्वेतरूप मंगलम् श्वेताम्बरं शोभितम् ।
@@ -133,8 +137,8 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
   const [showDhyanMeaning, setShowDhyanMeaning] = useState<boolean>(false);
   const [showVinti, setShowVinti] = useState<boolean>(true);
   const [showVintiMeaning, setShowVintiMeaning] = useState<boolean>(false);
-  const [speakingSection, setSpeakingSection] = useState<'dhyan' | 'vinti' | null>(null);
-  const [copiedSection, setCopiedSection] = useState<'dhyan' | 'vinti' | null>(null);
+  const [speakingSection, setSpeakingSection] = useState<'dhyan' | 'vinti' | 'satyanaam_doha' | null>(null);
+  const [copiedSection, setCopiedSection] = useState<'dhyan' | 'vinti' | 'satyanaam_doha' | null>(null);
 
   // Admin-Published Sacred Darshan Gallery Images
   const [galleryImages, setGalleryImages] = useState<SacredMediaItem[]>([]);
@@ -286,7 +290,7 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
     speechReciter.speak(textToSpeak, language);
   };
 
-  const handleToggleRecite = (section: 'dhyan' | 'vinti', text: string) => {
+  const handleToggleRecite = (section: 'dhyan' | 'vinti' | 'satyanaam_doha', text: string) => {
     sacredHaptics.lightTap();
     if (speakingSection === section) {
       speechReciter.stop();
@@ -302,7 +306,7 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
     );
   };
 
-  const handleCopySacredText = async (section: 'dhyan' | 'vinti', title: string, text: string) => {
+  const handleCopySacredText = async (section: 'dhyan' | 'vinti' | 'satyanaam_doha', title: string, text: string) => {
     sacredHaptics.lightTap();
     const opening =
       language === 'pb' ? '।। ਸਤਯਨਾਮ ।।' : language === 'en' ? '|| Satyanaam ||' : '।। सत्यनाम ।।';
@@ -608,6 +612,154 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
             )}
 
             <div className="absolute inset-0 rounded-3xl ring-1 ring-amber-400/30 pointer-events-none" />
+          </div>
+
+          {/* Sacred Satyanaam Dohas Box directly beneath the Pawan Darshan portrait */}
+          <div
+            style={{
+              backgroundColor:
+                theme.mode === 'mystic_dark' || theme.mode === 'amrit_neel' || theme.mode === 'flow_state'
+                  ? theme.bgSecondary
+                  : '#FDF6E3',
+              borderColor: theme.accentGold,
+            }}
+            className="w-full max-w-xl rounded-2xl border p-4 sm:p-6 shadow-sm space-y-4 text-center"
+          >
+            <div
+              className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b"
+              style={{ borderColor: theme.borderOrnament }}
+            >
+              <div className="text-left">
+                <p
+                  style={{ color: theme.accentGold }}
+                  className="text-[11px] font-bold uppercase tracking-widest"
+                >
+                  {language === 'pb'
+                    ? '।। ਸਤਯਨਾਮ ਪਾਵਨ ਬਾਣੀ ।।'
+                    : language === 'en'
+                    ? '|| Sacred Satyanaam Vani ||'
+                    : '।। पावन सत्यनाम वाणी ।।'}
+                </p>
+                <h2
+                  style={{ color: theme.sacredMaroon }}
+                  className="text-sm sm:text-base font-serif font-black"
+                >
+                  {language === 'pb'
+                    ? 'ਸਤਯਨਾਮ ਮਹਿਮਾ ਦੋਹੇ'
+                    : language === 'en'
+                    ? 'Sacred Satyanaam Dohas'
+                    : 'सत्यनाम महिमा पावन दोहे'}
+                </h2>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleToggleRecite('satyanaam_doha', getSatyanaamCombinedDohasText(language))}
+                  style={{
+                    backgroundColor:
+                      speakingSection === 'satyanaam_doha' ? theme.buttonPrimaryBg : theme.cardBg,
+                    borderColor:
+                      speakingSection === 'satyanaam_doha' ? theme.buttonPrimaryBg : theme.cardBorder,
+                    color:
+                      speakingSection === 'satyanaam_doha' ? theme.buttonPrimaryText : theme.textPrimary,
+                  }}
+                  className="min-h-[40px] px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 hover:opacity-90 transition cursor-pointer"
+                >
+                  {speakingSection === 'satyanaam_doha' ? (
+                    <VolumeX className="w-3.5 h-3.5" />
+                  ) : (
+                    <Volume2 className="w-3.5 h-3.5" style={{ color: theme.accentGold }} />
+                  )}
+                  <span>
+                    {speakingSection === 'satyanaam_doha'
+                      ? language === 'pb'
+                        ? 'ਰੋਕੋ'
+                        : language === 'en'
+                        ? 'Stop'
+                        : 'रोकें'
+                      : language === 'pb'
+                      ? 'ਸੁਣੋ'
+                      : language === 'en'
+                      ? 'Listen'
+                      : 'सुनें'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleCopySacredText(
+                      'satyanaam_doha',
+                      language === 'pb'
+                        ? 'ਸਤਯਨਾਮ ਮਹਿਮਾ ਦੋਹੇ'
+                        : language === 'en'
+                        ? 'Sacred Satyanaam Dohas'
+                        : 'सत्यनाम महिमा पावन दोहे',
+                      getSatyanaamCombinedDohasText(language)
+                    )
+                  }
+                  style={{
+                    backgroundColor: theme.cardBg,
+                    borderColor: theme.cardBorder,
+                    color: theme.textPrimary,
+                  }}
+                  className="min-h-[40px] px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 hover:opacity-90 transition cursor-pointer"
+                >
+                  {copiedSection === 'satyanaam_doha' ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5 text-amber-600" />
+                  )}
+                  <span>
+                    {copiedSection === 'satyanaam_doha'
+                      ? language === 'pb'
+                        ? 'ਕਾਪੀ ਹੋਇਆ'
+                        : language === 'en'
+                        ? 'Copied'
+                        : 'कॉपी हुआ'
+                      : language === 'pb'
+                      ? 'ਕਾਪੀ'
+                      : language === 'en'
+                      ? 'Copy'
+                      : 'कॉपी'}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              {SATYANAAM_SACRED_DOHAS.map((doha, idx) => (
+                <div
+                  key={doha.id}
+                  className={idx > 0 ? 'pt-4 border-t' : ''}
+                  style={idx > 0 ? { borderColor: theme.borderOrnament } : undefined}
+                >
+                  <p
+                    style={{ color: theme.textSecondary }}
+                    className="text-[11px] font-serif font-bold tracking-wider mb-1.5 opacity-80"
+                  >
+                    {doha.label[language]}
+                  </p>
+                  <div
+                    lang={language === 'pb' ? 'pa' : language}
+                    style={{ color: theme.sacredMaroon, textAlign: 'center' }}
+                    className="font-serif sacred-verse-typography font-bold text-base sm:text-lg leading-relaxed space-y-1 !text-center select-text"
+                  >
+                    <p className="!text-center">{doha.lines[language][0]}</p>
+                    <p className="!text-center">{doha.lines[language][1]}</p>
+                  </div>
+                  {language === 'en' && (
+                    <p
+                      style={{ color: theme.textSecondary }}
+                      className="mt-2 text-xs sm:text-sm font-serif leading-relaxed max-w-lg mx-auto opacity-90"
+                    >
+                      {doha.meaningEn}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
 
           {/* STRICTLY ADMIN-ONLY Upload, Fit & Reset Controls */}

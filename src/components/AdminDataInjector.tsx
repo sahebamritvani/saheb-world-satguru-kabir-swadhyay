@@ -7,7 +7,7 @@ import {
   Trash2,
   Upload,
   FileJson,
-  X,
+  ArrowLeft,
   Search,
   Plus,
   Edit2,
@@ -1093,60 +1093,45 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
           backgroundColor: theme.cardBg,
           borderColor: theme.accentGold,
           color: theme.textPrimary,
+          maxWidth: '720px',
         }}
         className="saheb-modal-dialog border-2 shadow-2xl"
       >
-        {/* Top Header with Data Backup Download Button */}
+        {/* Slim Single-Line Top Bar */}
         <div
           style={{ backgroundColor: theme.stepActiveBg, borderColor: theme.cardBorder }}
-          className="px-3.5 sm:px-6 py-3 border-b flex flex-wrap items-center justify-between gap-2.5 shrink-0"
+          className="px-3 sm:px-5 py-2.5 border-b flex items-center justify-between gap-2 shrink-0"
         >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div
-              style={{
-                backgroundColor: isDarkMode ? 'rgba(217, 119, 6, 0.2)' : 'rgba(180, 83, 9, 0.12)',
-                borderColor: theme.accentGold,
-              }}
-              className="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0"
+          <div className="flex items-center gap-2 min-w-0">
+            <h2
+              style={{ color: theme.sacredMaroon }}
+              className="text-xs sm:text-sm font-black font-serif leading-tight truncate"
             >
-              <Database className="w-4 h-4 text-amber-700 dark:text-amber-300" />
-            </div>
-            <div className="min-w-0">
-              <h2
-                style={{ color: theme.sacredMaroon }}
-                className="text-sm sm:text-base font-black font-serif leading-snug"
-              >
-                प्रशासक डेटा लेयर इंजेक्टर ({totalSlots} स्लॉट्स)
-              </h2>
-              <p
-                className="text-[11px] font-serif tabular-nums flex flex-wrap items-center gap-1.5"
-                style={{ color: theme.textSecondary }}
-              >
-                <span>लोडेड स्लॉट्स: {loadedSlotsCount} / {totalSlots}</span>
-                <span>·</span>
-                <span className="text-emerald-700 dark:text-emerald-400 font-bold">☁️ Firebase Live Sync + ऑफ़लाइन IndexedDB सुरक्षित</span>
-              </p>
-            </div>
+              प्रशासक डेटा लेयर इंजेक्टर ({totalSlots} स्लॉट्स)
+            </h2>
+            <span className="hidden sm:inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-800 dark:text-emerald-300">
+              Live + IndexedDB
+            </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               id="admin-download-backup-btn"
               onClick={handleExportJsonBackup}
-              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold font-serif transition cursor-pointer flex items-center gap-1.5 shadow-xs shrink-0"
+              className="min-h-[32px] px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold font-serif transition cursor-pointer flex items-center gap-1 shadow-xs"
             >
-              <Download className="w-3.5 h-3.5 shrink-0" />
-              <span>डेटा बैकअप डाउनलोड करें</span>
+              <Download className="w-3 h-3 shrink-0" />
+              <span>📥 बैकअप</span>
             </button>
             <button
               type="button"
               onClick={onClose}
               style={{ borderColor: theme.cardBorder, backgroundColor: theme.cardBg, color: theme.sacredMaroon }}
-              className="min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-bold font-serif flex items-center gap-1 hover:opacity-90 cursor-pointer shrink-0"
+              className="min-h-[34px] px-3 py-1.5 rounded-lg border text-xs font-bold font-serif flex items-center gap-1.5 hover:opacity-90 cursor-pointer whitespace-nowrap"
             >
-              <X className="w-3.5 h-3.5" />
-              <span>बंद करें</span>
+              <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+              <span>वापस जाएं</span>
             </button>
           </div>
         </div>
@@ -1470,7 +1455,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                       borderColor: theme.cardBorder,
                       color: theme.textPrimary,
                     }}
-                    className="w-full p-3 rounded-xl border text-xs sm:text-sm font-serif leading-relaxed outline-none focus:ring-2 focus:ring-amber-500/40 resize-y min-h-[140px]"
+                    className="w-full p-3 rounded-xl border text-xs sm:text-sm font-serif leading-relaxed outline-none focus:ring-2 focus:ring-amber-500/40 resize-y min-h-[160px]"
                   />
                 </div>
 
@@ -1492,7 +1477,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                       borderColor: theme.cardBorder,
                       color: theme.textPrimary,
                     }}
-                    className="w-full p-3 rounded-xl border text-xs sm:text-sm font-serif leading-relaxed outline-none focus:ring-2 focus:ring-amber-500/40 resize-y min-h-[90px]"
+                    className="w-full p-3 rounded-xl border text-xs sm:text-sm font-serif leading-relaxed outline-none focus:ring-2 focus:ring-amber-500/40 resize-y min-h-[150px]"
                   />
                 </div>
 
@@ -1514,7 +1499,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                       borderColor: theme.cardBorder,
                       color: theme.textPrimary,
                     }}
-                    className="w-full p-3 rounded-xl border text-xs sm:text-sm font-serif leading-relaxed outline-none focus:ring-2 focus:ring-amber-500/40 resize-y min-h-[70px]"
+                    className="w-full p-3 rounded-xl border text-xs sm:text-sm font-serif leading-relaxed outline-none focus:ring-2 focus:ring-amber-500/40 resize-y min-h-[150px]"
                   />
                 </div>
 
@@ -1909,31 +1894,31 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
               </div>
             </div>
           )}
-        </div>
 
-        {/* Footer */}
-        <div
-          style={{ backgroundColor: theme.stepActiveBg, borderColor: theme.cardBorder }}
-          className="px-3.5 sm:px-6 py-3 border-t flex flex-wrap items-center justify-between gap-2.5 shrink-0"
-        >
-          <button
-            type="button"
-            onClick={() => setShowPurgeConfirm(true)}
-            className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-red-600/45 bg-red-500/10 text-red-800 dark:text-red-300 text-xs font-bold font-serif hover:bg-red-500/20 transition cursor-pointer flex items-center gap-1"
+          {/* Action Buttons inside scrollable content flow at bottom (no mobile keyboard squishing) */}
+          <div
+            style={{ backgroundColor: theme.stepActiveBg, borderColor: theme.cardBorder }}
+            className="p-3.5 sm:p-4 rounded-2xl border flex flex-wrap items-center justify-between gap-3 mt-6 mb-2"
           >
-            <Trash2 className="w-3.5 h-3.5 shrink-0" />
-            <span>सभी स्लॉट्स रीसेट करें</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setShowPurgeConfirm(true)}
+              className="min-h-[40px] px-3.5 py-2 rounded-xl border border-red-600/45 bg-red-500/10 text-red-800 dark:text-red-300 text-xs font-bold font-serif hover:bg-red-500/20 transition cursor-pointer flex items-center gap-1.5"
+            >
+              <Trash2 className="w-4 h-4 shrink-0" />
+              <span>सभी स्लॉट्स रीसेट करें</span>
+            </button>
 
-          <button
-            type="button"
-            disabled={isSaving || (cmsMode === 'raw' && Boolean(jsonInput.trim()) && !validation.valid)}
-            onClick={handleInject}
-            className="min-h-[40px] px-5 py-2 rounded-xl bg-[#8B2500] hover:bg-amber-700 text-white text-xs sm:text-sm font-bold font-serif flex items-center gap-2 shadow-md transition cursor-pointer disabled:opacity-50"
-          >
-            <Save className="w-4 h-4 shrink-0" />
-            <span>{isSaving ? 'सहेजा जा रहा है...' : 'ऐप में सेव व लागू करें'}</span>
-          </button>
+            <button
+              type="button"
+              disabled={isSaving || (cmsMode === 'raw' && Boolean(jsonInput.trim()) && !validation.valid)}
+              onClick={handleInject}
+              className="min-h-[42px] px-6 py-2.5 rounded-xl bg-[#8B2500] hover:bg-amber-700 text-white text-xs sm:text-sm font-bold font-serif flex items-center gap-2 shadow-md transition cursor-pointer disabled:opacity-50"
+            >
+              <Save className="w-4 h-4 shrink-0" />
+              <span>{isSaving ? 'सहेजा जा रहा है...' : '💾 ऐप में सेव व लागू करें'}</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>

@@ -156,14 +156,14 @@ export const SAKHIS_AARTI: Sakhi[] = [
     category: 'aarti-stuti',
     categoryTitle: { hi: 'आरती एवं स्तुति', pb: 'ਆਰਤੀ ਅਤੇ ਸਤੁਤੀ', en: 'Aarti & Stuti' },
     text: {
-      hi: 'हंस उबारन कारण, प्रगटे तनधारी, पारख रूप बिहारी अविचल अविकारी ।\nसाहेब कबीर की आरती, अगणित अघहारी, धर्मदास बलिहारी, मुद मंगलकारी ।',
-      pb: 'ਹੰਸ ਉਬਾਰਨ ਕਾਰਣ, ਪ੍ਰਗਟੇ ਤਨਧਾਰੀ, ਪਾਰਖ ਰੂਪ ਬਿਹਾਰੀ ਅਵਿਚਲ ਅਵਿਕਾਰੀ ।\nਸਾਹੇਬ ਕਬੀਰ ਕੀ ਆਰਤੀ, ਅਗਣਿਤ ਅਘਹਾਰੀ, ਧਰਮਦਾਸ ਬਲਿਹਾਰੀ, ਮੁਦ ਮੰਗਲਕਾਰੀ ।',
+      hi: 'हंस उबारन कारण, प्रगटे तनधारी, पारख रूप बिहारी अविचल अविकारी।\nसाहेब कबीर की आरती, अगणित अघहारी, धर्मदास बलिहारी, मुद मंगलकारी।',
+      pb: 'ਹੰਸ ਉਬਾਰਨ ਕਾਰਣ, ਪ੍ਰਗਟੇ ਤਨਧਾਰੀ, ਪਾਰਖ ਰੂਪ ਬਿਹਾਰੀ ਅਵਿਚਲ ਅਵਿਕਾਰੀ।\nਸਾਹੇਬ ਕਬੀਰ ਕੀ ਆਰਤੀ, ਅਗਣਿਤ ਅਘਹਾਰੀ, ਧਰਮਦਾਸ ਬਲਿਹਾਰੀ, ਮੁਦ ਮੰਗਲਕਾਰੀ।',
       en: 'To save the souls, You appeared in a physical body; the Embodiment of Discernment, steadfast and changeless. |\nThe Aarti of Saheb Kabir removes countless sins; Dharmadas surrenders to this joy-giving Lord.',
     },
     bhavarth: {
-      hi: 'जीवों (हंसों) का उद्धार करने के लिए आप शरीर धारण कर प्रकट हुए। आप पारख (विवेक) स्वरूप, स्थिर और विकारों से रहित हैं। साहेब कबीर की यह आरती अनगिनत पापों को हरने वाली है। धर्मदास जी ऐसे मंगलकारी प्रभु पर स्वयं को न्योछावर करते हैं।',
-      pb: 'ਜੀਵਾਂ ਦੇ ਉੱਧਾਰ ਲਈ ਆਪ ਜੀ ਨੇ ਸਰੀਰ ਧਾਰਨ ਕੀਤਾ। ਆਪ ਜੀ ਗਿਆਨ ਸਰੂਪ ਅਤੇ ਵਿਕਾਰਾਂ ਤੋਂ ਰਹਿਤ ਹੋ। ਸਾਹੇਬ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਇਹ ਆਰਤੀ ਪਾਪਾਂ ਨੂੰ ਦੂਰ ਕਰਨ ਵਾਲੀ ਹੈ। ਧਰਮਦਾਸ ਜੀ ਅਜਿਹੇ ਪ੍ਰਭੂ ਤੋਂ ਕੁਰਬਾਨ ਜਾਂਦੇ ਹਨ।',
-      en: 'You manifested in a physical form specifically to liberate the souls. You are the embodiment of pure discernment, unchanging and beyond all defects. This Aarti of Saheb Kabir erases countless sins. Dharmadas offers himself in total surrender to this auspicious and joy-giving Lord.',
+      hi: 'जीवों (हंसों) का उद्धार करने के लिए आप शरीर धारण कर प्रकट हुए। आप पारख (विवेक) स्वरूप, स्थिर और विकारों से रहित हैं। सतगुरु कबीर साहेब की यह आरती अनगिनत पापों को हरने वाली है। धनी धर्मदास साहेब ऐसे मंगलकारी प्रभु पर स्वयं को न्योछावर करते हैं।',
+      pb: 'ਜੀਵਾਂ ਦੇ ਉੱਧਾਰ ਲਈ ਆਪ ਜੀ ਨੇ ਸਰੀਰ ਧਾਰਨ ਕੀਤਾ। ਆਪ ਜੀ ਗਿਆਨ ਸਰੂਪ ਅਤੇ ਵਿਕਾਰਾਂ ਤੋਂ ਰਹਿਤ ਹੋ। ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਇਹ ਆਰਤੀ ਪਾਪਾਂ ਨੂੰ ਦੂਰ ਕਰਨ ਵਾਲੀ ਹੈ। ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਅਜਿਹੇ ਪ੍ਰਭੂ ਤੋਂ ਕੁਰਬਾਨ ਜਾਂਦੇ ਹਨ।',
+      en: 'You manifested in a physical form specifically to liberate the souls. You are the embodiment of pure discernment, unchanging and beyond all defects. This Aarti of Satguru Kabir Saheb erases countless sins. Dhani Dharmadas Saheb offers himself in total surrender to this auspicious and joy-giving Lord.',
     },
     wordMeanings: {
       hi: [
@@ -205,8 +205,8 @@ export const SAKHIS_AARTI: Sakhi[] = [
     category: 'aarti-stuti',
     categoryTitle: { hi: 'आरती एवं स्तुति', pb: 'ਆਰਤੀ ਅਤੇ ਸਤੁਤੀ', en: 'Aarti & Stuti' },
     text: {
-      hi: 'साहेब कबीर की आरती जो कोई गावै, भक्ति पदारथ पावै मुक्ति पदारथ पावै, भव में नही आवे।\nजय जय सत्य कबीर, गुरु जय जय सत्य कबीर। चारों युग के पीर, गुरु जय जय सत्य कबीर।\n।।साहेब बंदगी साहेब।।',
-      pb: 'ਸਾਹੇਬ ਕਬੀਰ ਕੀ ਆਰਤੀ ਜੋ ਕੋਈ ਗਾਵੈ, ਭਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ ਮੁਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ, ਭਵ ਮੇਂ ਨਹੀ ਆਵੇ।\nਜਯ ਜਯ ਸਤਯ ਕਬੀਰ, ਗੁਰੁ ਜਯ ਜਯ ਸਤਯ ਕਬੀਰ। ਚਾਰੋਂ ਯੁਗ ਕੇ ਪੀਰ, ਗੁਰੁ ਜਯ ਜਯ ਸਤਯ ਕਬੀਰ।\n।।ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ।।',
+      hi: 'साहेब कबीर की आरती जो कोई गावै, भक्ति पदारथ पावै मुक्ति पदारथ पावै, भव में नहीं आवे।\nजय जय सत्य कबीर, गुरु जय जय सत्य कबीर। चारों युग के पीर, गुरु जय जय सत्य कबीर।\n।। साहेब बंदगी साहेब ।।',
+      pb: 'ਸਾਹੇਬ ਕਬੀਰ ਕੀ ਆਰਤੀ ਜੋ ਕੋਈ ਗਾਵੈ, ਭਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ ਮੁਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ, ਭਵ ਮੇਂ ਨਹੀਂ ਆਵੇ।\nਜਯ ਜਯ ਸਤਯ ਕਬੀਰ, ਗੁਰੁ ਜਯ ਜਯ ਸਤਯ ਕਬੀਰ। ਚਾਰੋਂ ਯੁਗ ਕੇ ਪੀਰ, ਗੁਰੁ ਜਯ ਜੈ ਸਤਯ ਕਬੀਰ।\n।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।।',
       en: 'Whoever sings the Aarti of Saheb Kabir, attains the treasures of devotion and liberation, and returns not to this world. |\nGlory to the True Kabir, the Guide of all four ages.\n|| Saheb Bandagi Saheb ||',
     },
     bhavarth: {
@@ -299,8 +299,8 @@ export const SAKHIS_AARTI: Sakhi[] = [
     category: 'aarti-stuti',
     categoryTitle: { hi: 'आरती एवं स्तुति', pb: 'ਆਰਤੀ ਅਤੇ ਸਤੁਤੀ', en: 'Aarti & Stuti' },
     text: {
-      hi: 'दरस परस मन बहुत आनंद भयो गुरू चरण शरण भयो, छुट्टी गयो यम को जाल।\nसाहेब कबीर संतन की कृपा से, भयो है परम परकाश।\nसत्य कबीर की आरती जो कोई नर गावै। भक्ति पदारथ पावै मुक्ति पदारथ पावै, भव में नही आवे।।\n।।साहेब बंदगी साहेब।।',
-      pb: 'ਦਰਸ ਪਰਸ ਮਨ ਬਹੁਤ ਆਨੰਦ ਭਯੋ ਗੁਰੂ ਚਰਣ ਸ਼ਰਣ ਭਯੋ, ਛੁੱਟੀ ਗਯੋ ਯਮ ਕੋ ਜਾਲ।\nਸਾਹੇਬ ਕਬੀਰ ਸੰਤਨ ਕੀ ਕ੍ਰਿਪਾ ਸੇ, ਭਯੋ ਹੈ ਪਰਮ ਪਰਕਾਸ਼।\nਸਤਯ ਕਬੀਰ ਕੀ ਆਰਤੀ ਜੋ ਕੋਈ ਨਰ ਗਾਵੈ। ਭਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ ਮੁਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ, ਭਵ ਮੇਂ ਨਹੀ ਆਵੇ।।\n।।ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ।।',
+      hi: 'दरस परस मन बहुत आनंद भयो गुरु चरण शरण भयो, छुट्टी गयो यम को जाल।\nसाहेब कबीर संतन की कृपा से, भयो है परम परकाश।\nसत्य कबीर की आरती जो कोई नर गावै। भक्ति पदारथ पावै मुक्ति पदारथ पावै, भव में नहीं आवे॥\n।। साहेब बंदगी साहेब ।।',
+      pb: 'ਦਰਸ ਪਰਸ ਮਨ ਬਹੁਤ ਆਨੰਦ ਭਯੋ ਗੁਰੂ ਚਰਣ ਸ਼ਰਣ ਭਯੋ, ਛੁੱਟੀ ਗਯੋ ਯਮ ਕੋ ਜਾਲ।\nਸਾਹੇਬ ਕਬੀਰ ਸੰਤਨ ਕੀ ਕ੍ਰਿਪਾ ਸੇ, ਭਯੋ ਹੈ ਪਰਮ ਪਰਕਾਸ਼।\nਸਤਯ ਕਬੀਰ ਕੀ ਆਰਤੀ ਜੋ ਕੋਈ ਨਰ ਗਾਵੈ। ਭਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ ਮੁਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ, ਭਵ ਮੇਂ ਨਹੀਂ ਆਵੇ॥\n।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।।',
       en: 'By seeing and touching, the mind is filled with bliss in the shelter of Guru\'s feet; the net of death is cut. |\nBy the grace of Saheb Kabir and the Saints, the supreme light has dawned. |\nWhoever sings the Aarti of Satya Kabir, attains devotion and liberation, escaping the cycle of rebirth.\n|| Saheb Bandagi Saheb ||',
     },
     bhavarth: {
@@ -477,8 +477,8 @@ export const SAKHIS_AARTI: Sakhi[] = [
     category: 'aarti-stuti',
     categoryTitle: { hi: 'आरती एवं स्तुति', pb: 'ਆਰਤੀ ਅਤੇ ਸਤੁਤੀ', en: 'Aarti & Stuti' },
     text: {
-      hi: 'सत्य कबीर की आरती जो कोई नर गावै।\nभक्ति पदारथ पावै मुक्ति पदारथ पावै, भव में नही आवे।।\n।।साहेब बंदगी साहेब।।',
-      pb: 'ਸਤਯ ਕਬੀਰ ਕੀ ਆਰਤੀ ਜੋ ਕੋਈ ਨਰ ਗਾਵੈ।\nਭਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ ਮੁਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ, ਭਵ ਮੇਂ ਨਹੀ ਆਵੇ।।\n।।ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ।।',
+      hi: 'सत्य कबीर की आरती जो कोई नर गावै।\nभक्ति पदारथ पावै मुक्ति पदारथ पावै, भव में नहीं आवे॥\n।। साहेब बंदगी साहेब ।।',
+      pb: 'ਸਤਯ ਕਬੀਰ ਕੀ ਆਰਤੀ ਜੋ ਕੋਈ ਨਰ ਗਾਵੈ।\nਭਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ ਮੁਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ, ਭਵ ਮੇਂ ਨਹੀਂ ਆਵੇ॥\n।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।।',
       en: 'Whoever sings the Aarti of Satya Kabir. |\nAttains the wealth of devotion and liberation, returning no more to this world.\n|| Saheb Bandagi Saheb ||',
     },
     bhavarth: {

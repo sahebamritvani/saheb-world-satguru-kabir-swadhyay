@@ -153,7 +153,7 @@ export const ULATVASI_BATCH_181_TO_190: UlatvasiQuestion[] = [
         pb: 'ਆਤਮਾ ਸਵੈ-ਪ੍ਰਕਾਸ਼ਿਤ ਹੈ।',
         en: 'The Soul is self-luminous, requiring no worldly fuel.'
       },
-      parakhiInsight: { hi: 'सत्यनाम साहेब।', pb: 'ਸਤਯਨਾम ਸਾਹੇਬ।', en: 'Satyanaam Saheb.' }
+      parakhiInsight: { hi: 'सत्यनाम साहेब।', pb: 'ਸਤਯਨਾਮ ਸਾਹੇਬ।', en: 'Satyanaam Saheb.' }
     },
     wisdomPoints: 20
   },

@@ -445,10 +445,15 @@ export const GyanChakra: React.FC<GyanChakraProps> = ({
     const nameText = t(b.name);
     const defText = t(b.definition);
     const sakhiText = b.sakhi.text;
-    const meaningText = b.sakhi.meaning;
+    const meaningText = t(b.sakhi.meaning);
     const relText = t(b.relationship);
 
-    const fullSpeech = `${nameText}. ${defText}. पावन साखी: ${sakhiText}. साखी का भावार्थ: ${meaningText}. आध्यात्मिक संबंध: ${relText}`;
+    const fullSpeech =
+      language === 'pb'
+        ? `${nameText}. ${defText}. ਪਾਵਨ ਸਾਖੀ: ${sakhiText}. ਭਾਵਾਰਥ: ${meaningText}. ਅਧਿਆਤਮਕ ਸੰਬੰਧ: ${relText}`
+        : language === 'en'
+        ? `${nameText}. ${defText}. Sacred Sakhi: ${sakhiText}. Meaning: ${meaningText}. Spiritual connection: ${relText}`
+        : `${nameText}. ${defText}. पावन साखी: ${sakhiText}. भावार्थ: ${meaningText}. आध्यात्मिक संबंध: ${relText}`;
 
     setIsSpeaking(true);
     speechReciter.speak(
@@ -490,7 +495,7 @@ export const GyanChakra: React.FC<GyanChakraProps> = ({
           id: noteId,
           sakhiNumber: sakhiNum,
           date: new Date().toISOString(),
-          notes: `[आत्मा के १६ भूषण - ज्ञान चक्र: ${t(b.name)}]\n\nमूल साखी: ${b.sakhi.text}\n\nभावार्थ: ${b.sakhi.meaning}\n\nआध्यात्मिक रहस्य: ${t(b.relationship)}\n\nदैनिक साधना: ${t(b.dailyPractice)}`,
+          notes: `[आत्मा के १६ भूषण - ज्ञान चक्र: ${t(b.name)}]\n\nमूल साखी: ${b.sakhi.text}\n\nभावार्थ: ${t(b.sakhi.meaning)}\n\nआध्यात्मिक रहस्य: ${t(b.relationship)}\n\nदैनिक साधना: ${t(b.dailyPractice)}`,
           categoryTag: 'ज्ञान चक्र भूषण',
           mood: 'illuminated',
           gratitude: `${t(b.name)} के दिव्य गुण का संकल्प लिया।`,
@@ -507,7 +512,7 @@ export const GyanChakra: React.FC<GyanChakraProps> = ({
 
     if (onSaveToDiary) {
       onSaveToDiary(
-        `[ज्ञान चक्र - ${t(b.name)}]\n${b.sakhi.text}\n${b.sakhi.meaning}`,
+        `[ज्ञान चक्र - ${t(b.name)}]\n${b.sakhi.text}\n${t(b.sakhi.meaning)}`,
         b.order
       );
     }
@@ -520,7 +525,8 @@ export const GyanChakra: React.FC<GyanChakraProps> = ({
   const handleShare = async () => {
     sacredHaptics.lightTap();
     const b = currentBhushan;
-    const shareText = `${SACRED_BRANDING.header[language]}\n\n✨ आत्मा के १६ भूषण (ज्ञान-चक्र) ✨\n\n💎 ${b.order}. ${t(b.name)}\n📍 ${t(b.pillarTitle)}\n\n📜 पावन साखी:\n"${formatCoupletString(b.sakhi.text)}"\n\n🌸 भावार्थ: ${b.sakhi.meaning}\n\n💡 आध्यात्मिक रहस्य:\n${t(b.relationship)}\n\n🌱 दैनिक साधना अभ्यास:\n${t(b.dailyPractice)}\n\n${SACRED_BRANDING.footer[language]}`;
+    const meaningLabel = language === 'pb' ? 'ਭਾਵਾਰਥ' : language === 'en' ? 'Meaning' : 'भावार्थ';
+    const shareText = `${SACRED_BRANDING.header[language]}\n\n✨ ${language === 'pb' ? 'ਆਤਮਾ ਦੇ ੧੬ ਭੂਸ਼ਣ (ਗਿਆਨ-ਚੱਕਰ)' : language === 'en' ? '16 Jewels of the Soul (Gyan-Chakra)' : 'आत्मा के १६ भूषण (ज्ञान-चक्र)'} ✨\n\n💎 ${b.order}. ${t(b.name)}\n📍 ${t(b.pillarTitle)}\n\n📜 ${language === 'pb' ? 'ਪਾਵਨ ਸਾਖੀ' : language === 'en' ? 'Sacred Sakhi' : 'पावन साखी'}:\n"${formatCoupletString(b.sakhi.text)}"\n\n🌸 ${meaningLabel}: ${t(b.sakhi.meaning)}\n\n💡 ${language === 'pb' ? 'ਅਧਿਆਤਮਕ ਰਹੱਸ' : language === 'en' ? 'Spiritual Essence' : 'आध्यात्मिक रहस्य'}:\n${t(b.relationship)}\n\n🌱 ${language === 'pb' ? 'ਦੈਨਿਕ ਸਾਧਨਾ ਅਭਿਆਸ' : language === 'en' ? 'Daily Sadhana Practice' : 'दैनिक साधना अभ्यास'}:\n${t(b.dailyPractice)}\n\n${SACRED_BRANDING.footer[language]}`;
 
     try {
       if (navigator.share) {
@@ -1164,9 +1170,9 @@ export const GyanChakra: React.FC<GyanChakraProps> = ({
               <div className="text-xs font-bold flex items-center gap-1.5" style={{ color: currentBhushan.pillarColor }}>
                 <Compass className="w-4 h-4" />
                 <span>
-                  {language === 'pb' ? 'ਗਿਆਨ-ਚੱਕਰ ਵਿੱਚ ਅੰਤਰ-ਸੰਬੰਧ (Spiritual Interconnection)' : 
+                  {language === 'pb' ? 'ਗਿਆਨ-ਚੱਕਰ ਵਿੱਚ ਅੰਤਰ-ਸੰਬੰਧ' : 
                    language === 'en' ? 'Position & Interconnection in the Chakra' : 
-                   'ज्ञान-चक्र में आध्यात्मिक अंतर्संबंध (Spiritual Interconnection)'}
+                   'ज्ञान-चक्र में आध्यात्मिक अंतर्संबंध'}
                 </span>
               </div>
               <p className="text-xs sm:text-sm leading-relaxed" style={{ color: theme.textPrimary }}>
@@ -1204,9 +1210,9 @@ export const GyanChakra: React.FC<GyanChakraProps> = ({
                 "{formatCoupletString(currentBhushan.sakhi.text)}"
               </div>
 
-              <div className="text-xs sm:text-sm text-neutral-700 pt-1 border-t border-amber-500/15">
+              <div className="text-xs sm:text-sm text-neutral-700 pt-1 border-t border-amber-500/15 leading-relaxed">
                 <span className="font-bold text-amber-900">{language === 'pb' ? 'ਭਾਵਾਰਥ: ' : language === 'en' ? 'Meaning: ' : 'भावार्थ: '}</span>
-                {currentBhushan.sakhi.meaning}
+                {t(currentBhushan.sakhi.meaning)}
               </div>
             </div>
 
@@ -1214,7 +1220,7 @@ export const GyanChakra: React.FC<GyanChakraProps> = ({
             <div className="space-y-1.5 pt-1">
               <div className="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5" style={{ color: theme.sacredMaroon }}>
                 <Flame className="w-3.5 h-3.5 text-orange-500" />
-                <span>{language === 'pb' ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਜੀਵਨ ਲੀਲਾ ਪ੍ਰਸੰਗ' : language === 'en' ? 'Historical Leela Narrative' : 'सतगुरु कबीर जीवन लीला प्रसंग'}</span>
+                <span>{language === 'pb' ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਜੀਵਨ ਲੀਲਾ ਪ੍ਰਸੰਗ' : language === 'en' ? 'Satguru Kabir Saheb Historical Leela Narrative' : 'सतगुरु कबीर साहेब जीवन लीला प्रसंग'}</span>
               </div>
               <p className="text-xs sm:text-sm leading-relaxed text-justify opacity-90" style={{ color: theme.textSecondary }}>
                 {t(currentBhushan.katha)}
@@ -1310,13 +1316,13 @@ export const GyanChakra: React.FC<GyanChakraProps> = ({
         <div className="max-w-4xl mx-auto space-y-6">
           <div className="text-center space-y-2">
             <h2 className="text-2xl font-black font-serif" style={{ color: theme.sacredMaroon }}>
-              {language === 'pb' ? 'ਆਤਮਾ ਦਾ ਸਤਲੋਕ ਆਰੋਹਣ ਪਥ (੧੬ ਸੋपान)' : 
+              {language === 'pb' ? 'ਆਤਮਾ ਦਾ ਸਤਲੋਕ ਆਰੋਹਣ ਪਥ (੧੬ ਸੋਪਾਨ)' : 
                language === 'en' ? 'The 16-Step Ascent Path to Satlok' : 
                'आत्मा का सत्यलोक आरोहण पथ (16 साधना सोपान)'}
             </h2>
             <p className="text-xs sm:text-sm" style={{ color: theme.textSecondary }}>
-              {language === 'pb' ? 'ਸਤਗੁਰੂ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੁਆਰਾ ਦਰਸਾਏ ਗਏ ੧੬ ਅਧਿਆਤਮਕ ਕਦਮਾਂ ਦੀ ਲੜੀਵਾਰ ਯਾਤਰਾ' : 
-               language === 'en' ? 'Sequential spiritual journey through the 16 divine stages taught by Satguru Kabir' : 
+              {language === 'pb' ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੁਆਰਾ ਦਰਸਾਏ ਗਏ ੧੬ ਅਧਿਆਤਮਕ ਕਦਮਾਂ ਦੀ ਲੜੀਵਾਰ ਯਾਤਰਾ' : 
+               language === 'en' ? 'Sequential spiritual journey through the 16 divine stages taught by Satguru Kabir Saheb' : 
                'सतगुरु कबीर साहेब द्वारा दर्शाये गए 16 आध्यात्मिक सोपानों की क्रमबद्ध मार्गदर्शिका'}
             </p>
           </div>

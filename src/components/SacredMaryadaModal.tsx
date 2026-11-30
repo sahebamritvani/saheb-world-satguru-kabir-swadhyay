@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
-  X, 
+  ArrowLeft, 
   Sparkles, 
   Heart, 
   Check, 
@@ -181,9 +181,16 @@ export const SacredMaryadaModal: React.FC<SacredMaryadaModalProps> = ({
             <button
               type="button"
               onClick={handleAcknowledge}
-              className="p-2 rounded-xl bg-black/5 hover:bg-black/10 dark:hover:bg-white/10 text-gray-500 hover:text-gray-800 dark:text-gray-300 transition-colors cursor-pointer shrink-0"
+              style={{
+                backgroundColor: theme.cardBg,
+                borderColor: theme.cardBorder,
+                color: theme.textPrimary,
+              }}
+              className="min-h-[40px] px-3 py-1.5 rounded-xl border hover:opacity-90 transition-colors cursor-pointer shrink-0 flex items-center gap-1.5 text-xs sm:text-sm font-bold font-serif whitespace-nowrap"
+              aria-label={language === 'pb' ? 'ਵਾਪਸ ਜਾਓ' : language === 'en' ? 'Back' : 'वापस जाएं'}
             >
-              <X className="w-5 h-5" />
+              <ArrowLeft className="w-4 h-4 shrink-0" style={{ color: theme.sacredMaroon }} />
+              <span>{language === 'pb' ? 'ਵਾਪਸ ਜਾਓ' : language === 'en' ? 'Back' : 'वापस जाएं'}</span>
             </button>
           </div>
 

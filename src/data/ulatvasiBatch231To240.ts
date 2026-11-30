@@ -288,7 +288,7 @@ export const ULATVASI_BATCH_231_TO_240: UlatvasiQuestion[] = [
     ],
     question: {
       hi: '"बकरे द्वारा कसाई को बांधने और छुरी के रोने" का योगिक अर्थ क्या है?',
-      pb: '"ਬੱਕਰੇ ਦੁਆਰਾ ਕਸਾਈ ਨੂੰ ਬੰਨ੍ਹਣ" ਦਾ ਕੀ ਅਰथ ਹੈ?',
+      pb: '"ਬੱਕਰੇ ਦੁਆਰਾ ਕਸਾਈ ਨੂੰ ਬੰਨ੍ਹਣ" ਦਾ ਕੀ ਅਰਥ ਹੈ?',
       en: 'What is the yogic meaning of "The goat binding the butcher and the knife weeping at the door"?'
     },
     options: {

@@ -382,7 +382,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
   onOpenSettings
 }) => {
   const { theme, themeMode, setThemeMode, isDarkMode, globalWallpaper, fontSize, setFontSize, lineHeight, setLineHeight, widthMode, setWidthMode, fontFamily, fontStyle, setFontStyle } = useAppTheme();
-  const { language: contextLang, t: contextT } = useLanguage();
+  const { language: contextLang, setLanguage: contextSetLanguage, t: contextT } = useLanguage();
   const language = propLanguage || contextLang;
   const lang = language;
   const t = translations[lang] || contextT;
@@ -509,8 +509,6 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
     return 'mool';
   });
   const [fontSizeLevel, setFontSizeLevel] = useState<ReaderFontSize>(fontSize);
-  const [isSettingsExpanded, setIsSettingsExpanded] = useState<boolean>(false);
-  const [settingsTab, setSettingsTab] = useState<'all' | 'framework' | 'autoscroll' | 'themes' | 'audio' | 'targets'>('all');
 
   const changeReaderTheme = (thm: ReaderCustomTheme) => {
     const normalized = (thm as string) === 'comfort' ? ('netra' as ReaderCustomTheme) : thm;
@@ -525,18 +523,21 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
     setThemeMode(isDarkTheme ? 'mystic_dark' : 'bhojpatra');
   };
 
-  useEffect(() => {
-    if (!isSettingsExpanded) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsSettingsExpanded(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isSettingsExpanded]);
-
-  // Reading Modes: Continuous vs Page Flip
-  const [isPageFlipMode, setIsPageFlipMode] = useState<boolean>(false);
-  const [currentReadingMode, setCurrentReadingMode] = useState<string>('scroll');
+  // Reading Modes: Continuous vs Page Flip (synced with Unified Settings)
+  const [isPageFlipMode, setIsPageFlipMode] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('sahebworld_reading_framework') === 'flip';
+    } catch {
+      return false;
+    }
+  });
+  const [currentReadingMode, setCurrentReadingMode] = useState<string>(() => {
+    try {
+      return localStorage.getItem('sahebworld_reading_framework') === 'flip' ? 'pothi' : 'scroll';
+    } catch {
+      return 'scroll';
+    }
+  });
   const [isTriLanguageView, setIsTriLanguageView] = useState<boolean>(false);
   const [pageFlipIndex, setPageFlipIndex] = useState<number>(0);
 
@@ -573,7 +574,6 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
     sacredHaptics.lightTap();
     if (modeId === 'pure_vani') {
       enterPureVaniMode();
-      setIsSettingsExpanded(false);
       return;
     }
     if (isPureVaniMode) {
@@ -963,12 +963,26 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
   // --- GLOBAL SCRIPT / LIPI STATE (FIX BAR CONTROL) ---
   const [globalScriptMode, setGlobalScriptMode] = useState<'hi' | 'pb' | 'en' | 'tri'>((language as 'hi' | 'pb' | 'en') || 'hi');
 
-  // Synchronize lipi script with active language
+  // Synchronize lipi script with active language and clear per-verse script overrides
   React.useEffect(() => {
     if (language && (language === 'hi' || language === 'pb' || language === 'en')) {
       setGlobalScriptMode(language);
+      setVerseScriptMode({});
     }
   }, [language]);
+
+  const handleSwitchNitnemLanguage = useCallback(
+    (nextLang: Language) => {
+      sacredHaptics.lightTap();
+      if (onSelectLanguage) {
+        onSelectLanguage(nextLang);
+      }
+      contextSetLanguage(nextLang);
+      setGlobalScriptMode(nextLang);
+      setVerseScriptMode({});
+    },
+    [onSelectLanguage, contextSetLanguage]
+  );
 
   const getVerseScript = (verseId: string | number): 'hi' | 'pb' | 'en' | 'tri' => {
     if (verseScriptMode[verseId]) return verseScriptMode[verseId];
@@ -2177,6 +2191,11 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
   const totalVersesInCount = Math.max(1, selectedTarget === 0 ? versesList.length : selectedTarget);
   const progressPercent = Math.min(100, Math.round((readingProgressCount / totalVersesInCount) * 100));
 
+  // Reset 3D page flip index when section changes
+  useEffect(() => {
+    setPageFlipIndex(0);
+  }, [selectedSectionId]);
+
   // Memoized pages for 3D Pothi Flip Book Mode with hand touch/drag page-turning in sober colors
   const pothiPages: PothiPageData[] = useMemo(() => {
     return versesList.map((verse, idx) => ({
@@ -2280,6 +2299,29 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
         </div>
 
         <div className="flex items-center gap-1 sm:gap-2 shrink-0 ml-auto">
+          {/* Quick Language Switcher (Hindi / Punjabi / English) */}
+          <div
+            role="group"
+            aria-label="Nitnem Language"
+            className="flex items-center bg-black/25 rounded-xl p-0.5 border border-white/25 shrink-0"
+          >
+            {(['hi', 'pb', 'en'] as Language[]).map((lng) => (
+              <button
+                key={lng}
+                type="button"
+                onClick={() => handleSwitchNitnemLanguage(lng)}
+                className={`min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap cursor-pointer ${
+                  language === lng
+                    ? 'bg-white text-amber-900 shadow-xs'
+                    : 'text-white/85 hover:text-white hover:bg-white/10'
+                }`}
+                title={lng === 'hi' ? 'हिंदी (Hindi)' : lng === 'pb' ? 'ਪੰਜਾਬੀ (Gurmukhi)' : 'English'}
+              >
+                {lng === 'hi' ? 'हिंदी' : lng === 'pb' ? 'ਪੰਜਾਬੀ' : 'EN'}
+              </button>
+            ))}
+          </div>
+
           {/* Sirf Vani (Auto-Scroll + Audio) Mode */}
           <button
             type="button"
@@ -2355,6 +2397,23 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
               <Sparkles size={18} className="text-amber-200" />
             </button>
           )}
+
+          {/* Unified Settings Modal Button */}
+          <button
+            type="button"
+            onClick={() => {
+              if (onOpenSettings) {
+                onOpenSettings();
+              } else {
+                window.dispatchEvent(new CustomEvent('sahebworld_open_settings', { detail: { tab: 'reading' } }));
+              }
+            }}
+            className="min-w-[38px] min-h-[38px] sm:min-w-[40px] sm:min-h-[40px] flex items-center justify-center rounded-xl transition cursor-pointer bg-white/15 hover:bg-white/25 text-white border border-white/20 shrink-0"
+            title={language === 'pb' ? 'ਏਕੀਕ੍ਰਿਤ ਪਾਠ ਤੇ ਐਪ ਸੈਟਿੰਗਜ਼' : language === 'en' ? 'Unified Reading & App Settings' : 'एकीकृत पठन एवं ऐप सेटिंग्स'}
+            aria-label={language === 'pb' ? 'ਸੈਟਿੰਗਜ਼' : language === 'en' ? 'Settings' : 'सेटिंग्स'}
+          >
+            <Settings size={17} />
+          </button>
         </div>
       </div>
       )}
@@ -3290,6 +3349,29 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                           </button>
 
                           <div className="flex items-center gap-1.5 flex-wrap">
+                            {/* Quick Language Switcher in Reading View */}
+                            <div
+                              role="group"
+                              aria-label="Nitnem Reading Language"
+                              className="flex items-center bg-amber-500/10 rounded-lg p-0.5 border border-amber-500/30 shrink-0"
+                            >
+                              {(['hi', 'pb', 'en'] as Language[]).map((lng) => (
+                                <button
+                                  key={lng}
+                                  type="button"
+                                  onClick={() => handleSwitchNitnemLanguage(lng)}
+                                  className={`min-h-[30px] px-2 py-0.5 rounded-md text-[11px] font-bold transition whitespace-nowrap cursor-pointer ${
+                                    language === lng
+                                      ? 'bg-[#8B2500] text-white shadow-xs'
+                                      : 'text-amber-900 dark:text-amber-200 hover:bg-amber-500/15'
+                                  }`}
+                                  title={lng === 'hi' ? 'हिंदी (Hindi)' : lng === 'pb' ? 'ਪੰਜਾਬੀ (Gurmukhi)' : 'English'}
+                                >
+                                  {lng === 'hi' ? 'हिंदी' : lng === 'pb' ? 'ਪੰਜਾਬੀ' : 'EN'}
+                                </button>
+                              ))}
+                            </div>
+
                             <button
                               type="button"
                               onClick={handleTogglePureVaniMode}
@@ -3318,6 +3400,20 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                               title={rt.bgDhun}
                             >
                               {isBackgroundDhunPlaying ? <Music size={13} /> : <VolumeX size={13} />}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (onOpenSettings) {
+                                  onOpenSettings();
+                                } else {
+                                  window.dispatchEvent(new CustomEvent('sahebworld_open_settings', { detail: { tab: 'reading' } }));
+                                }
+                              }}
+                              className="px-2 py-1 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-900 dark:text-amber-200 text-xs font-bold flex items-center gap-1 cursor-pointer hover:bg-amber-500/20 transition whitespace-nowrap"
+                              title={language === 'pb' ? 'ਏਕੀਕ੍ਰਿਤ ਪਾਠ ਤੇ ਐਪ ਸੈਟਿੰਗਜ਼' : language === 'en' ? 'Unified Reading & App Settings' : 'एकीकृत पठन एवं ऐप सेटिंग्स'}
+                            >
+                              <Settings size={13} />
                             </button>
                           </div>
                         </div>
@@ -3364,7 +3460,9 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                         </div>
                         {pinnedVerse.bhavarth && (
                           <div className="p-2.5 rounded-xl bg-amber-500/10 dark:bg-amber-900/40 text-xs font-serif text-amber-900 dark:text-amber-200 leading-relaxed border border-amber-400/40">
-                            <span className="font-bold">।। भावार्थ ।।: </span>
+                            <span className="font-bold">
+                              {language === 'pb' ? '।। ਭਾਵਾਰਥ ।।: ' : language === 'en' ? '|| Meaning ||: ' : '।। भावार्थ ।।: '}
+                            </span>
                             {pinnedVerse.bhavarth[language] || pinnedVerse.bhavarth.hi}
                           </div>
                         )}
@@ -3954,7 +4052,13 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                                           <div className="flex items-center justify-between mb-2">
                                             <span className="font-black font-serif text-amber-900 dark:text-amber-300 text-xs sm:text-sm flex items-center gap-1.5">
                                               <span>✨</span>
-                                              <span>।। {t.bhavarthLabel.replace(':', '')} (दोहे/चौपाई का भावार्थ) ।।</span>
+                                              <span>
+                                                {language === 'pb'
+                                                  ? `।। ${t.bhavarthLabel.replace(':', '')} (ਦੋਹੇ/ਚੌਪਈ ਦਾ ਭਾਵਾਰਥ) ।।`
+                                                  : language === 'en'
+                                                  ? `|| ${t.bhavarthLabel.replace(':', '')} (Verse Meaning) ||`
+                                                  : `।। ${t.bhavarthLabel.replace(':', '')} (दोहे/चौपाई का भावार्थ) ।।`}
+                                              </span>
                                             </span>
                                             <span className="text-[0.625rem] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-900 dark:text-amber-200">
                                               {language === 'pb' ? 'ਸਰਲ ਟੀਕਾ' : language === 'en' ? 'Couplet Meaning' : 'सरल भावार्थ'}
@@ -4253,31 +4357,43 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                     
                   </motion.div>
             ) : (
-              <motion.div 
-                drag="x"
-                dragConstraints={{ left: 0, right: 0 }}
-                dragElastic={0.2}
-                onDragEnd={handleFramerMotionDragEnd}
-                className="space-y-4 touch-pan-y"
-              >
+              <div className="space-y-4 touch-pan-y">
                 <div className="text-center py-2 px-4 bg-amber-500/10 border border-amber-500/20 rounded-2xl text-xs font-serif font-bold text-amber-900 dark:text-amber-300">
-                  📖 वास्तविक 3D पोथी पठन: हाथ से पन्ना खींचकर या स्वाइप (Swipe) करके पलटें
+                  {language === 'pb'
+                    ? '📖 ਅਸਲੀ 3D ਪੋਥੀ ਪਾਠ: ਹੱਥ ਨਾਲ ਪੰਨਾ ਖਿੱਚ ਕੇ ਜਾਂ ਸਵਾਈਪ (Swipe) ਕਰਕੇ ਪਲਟੋ'
+                    : language === 'en'
+                    ? '📖 Realistic 3D Pothi Reading: Drag or swipe the page to turn'
+                    : '📖 वास्तविक 3D पोथी पठन: हाथ से पन्ना खींचकर या स्वाइप (Swipe) करके पलटें'}
                 </div>
                   <PothiFlipBook
                     pages={pothiPages}
                     initialPage={pageFlipIndex}
                     granthName={currentSection.title[language] || currentSection.title.hi}
                     language={language}
-                    onLanguageChange={onSelectLanguage}
+                    onLanguageChange={handleSwitchNitnemLanguage}
                     themeMode={readerTheme}
                     fontSize={fontSizeLevel}
                     onFontSizeChange={(size) => handleSetLocalFontSizeLevel(size)}
-                    onPageChange={(idx) => setPageFlipIndex(idx)}
+                    onPageChange={(idx) => {
+                      setPageFlipIndex(idx);
+                      setActiveVerseIndex(idx);
+                    }}
+                    hasPrevBoundary={currentOverallIndex > 0}
+                    hasNextBoundary={currentOverallIndex < nitnemSections.length - 1}
+                    onBoundaryPrev={handlePrevSection}
+                    onBoundaryNext={handleNextSection}
                     onSaveBookmark={(vId) => handleMarkVerseRead(vId)}
                     onClose={() => setIsPageFlipMode(false)}
                     onThemeChange={(newTheme) => setReaderTheme(newTheme)}
+                    onOpenSettings={() => {
+                      if (onOpenSettings) {
+                        onOpenSettings();
+                      } else {
+                        window.dispatchEvent(new CustomEvent('sahebworld_open_settings', { detail: { tab: 'reading' } }));
+                      }
+                    }}
                   />
-              </motion.div>
+              </div>
             )}
           </div>
         )}
@@ -4804,737 +4920,6 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
         onTriggerFlowerShower={() => triggerSacredFlowerShower()}
       />
 
-      {/* Centered Modal Panel for Settings & Controls (Stays hidden until triggered) */}
-                    <AnimatePresence>
-                      {isSettingsExpanded && (
-                        <motion.div
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          exit={{ opacity: 0 }}
-                          onClick={() => setIsSettingsExpanded(false)}
-                          className="saheb-modal-backdrop bg-black/55 backdrop-blur-xs z-[130]"
-                        >
-                          <motion.div
-                            initial={{ opacity: 0, scale: 0.95, y: 12 }}
-                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.95, y: 12 }}
-                            transition={{ type: 'spring', damping: 25, stiffness: 280 }}
-                            onClick={(e) => e.stopPropagation()}
-                            style={{ backgroundColor: theme.cardBg, borderColor: theme.accentGold, color: theme.textPrimary }}
-                            className="saheb-modal-dialog backdrop-blur-xl shadow-2xl border-2"
-                          >
-                            {/* Pinned Header with Title & Quick Close button */}
-                            <div className="px-4 py-3 flex flex-wrap items-center justify-between border-b border-amber-200/50 dark:border-zinc-800 gap-2 shrink-0">
-                              <div className="flex items-center gap-2 min-w-0">
-                                <span className="text-xl shrink-0">⚙️</span>
-                                <div className="min-w-0">
-                                  <h3 className="font-serif font-black text-sm sm:text-base text-gray-800 dark:text-gray-100 leading-tight truncate">
-                                    {language === 'pb' ? 'ਉੱਨਤ ਪਾਠ ਸੁਵਿਧਾਵਾਂ' : language === 'en' ? 'Advanced Reading Suite' : 'उन्नत पठन साधन'}
-                                  </h3>
-                                  <p className="text-[0.625rem] font-serif text-amber-700 dark:text-amber-400 truncate">
-                                    {language === 'pb'
-                                      ? '੫ ਵਿਸ਼ੇਸ਼ ਸਮੂਹ: ਪ੍ਰਾਰੂਪ, ਸਕ੍ਰੌਲ, ਥੀਮ, ਧਿਆਨ ਤੇ ਜਾਪ'
-                                      : language === 'en'
-                                      ? '5 Groups: Format, Scroll, Themes, Meditation & Jaap'
-                                      : '५ विशेष समूह: प्रारूप, स्क्रॉल, थीम, ध्यान एवं जाप'}
-                                  </p>
-                                </div>
-                              </div>
-                              <div className="flex items-center gap-1.5 shrink-0">
-                                {onOpenSettings && (
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setIsSettingsExpanded(false);
-                                      onOpenSettings();
-                                    }}
-                                    className="min-h-[36px] px-2.5 py-1 rounded-xl border border-amber-500/40 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 text-xs font-bold font-serif hover:bg-amber-100 transition cursor-pointer flex items-center gap-1 shadow-2xs"
-                                    title={language === 'pb' ? 'ਐਪ ਸੈਟਿੰਗਜ਼' : language === 'en' ? 'Global App Settings' : 'समग्र ऐप सेटिंग्स'}
-                                  >
-                                    <Settings size={14} />
-                                    <span className="hidden sm:inline">{language === 'pb' ? 'ਸੈਟਿੰਗਜ਼' : language === 'en' ? 'Settings' : 'सेटिंग्स'}</span>
-                                  </button>
-                                )}
-                                <button
-                                  type='button'
-                                  onClick={() => setIsSettingsExpanded(false)}
-                                  className='min-h-[36px] px-3 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 border border-amber-500/40 shadow-sm text-xs font-bold transition-all cursor-pointer flex items-center gap-1 active:scale-95 shrink-0'
-                                  title={language === 'pb' ? 'ਵਾਪਸ ਜਾਓ' : language === 'en' ? 'Back' : 'वापस जाएं'}
-                                >
-                                  <ArrowLeft size={15} />
-                                  <span>{language === 'pb' ? 'ਵਾਪਸ' : language === 'en' ? 'Back' : 'वापस'}</span>
-                                </button>
-                              </div>
-                            </div>
-
-                            {/* Pinned Navigation Group Filter Pills */}
-                            <div className="px-4 py-2 border-b border-amber-200/40 dark:border-zinc-800 shrink-0">
-                              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
-                                {[
-                                  { id: 'all', label: language === 'pb' ? '🌟 ਸਭ ਸੁਵਿਧਾਵਾਂ' : language === 'en' ? '🌟 All Tools' : '🌟 सम्पूर्ण साधन', short: 'All' },
-                                  { id: 'framework', label: language === 'pb' ? '📖 ੧. ਪਾਠ ਪ੍ਰਾਰੂਪ' : language === 'en' ? '📖 1. Reader Format' : '📖 १. पठन प्रारूप', short: 'प्रारूप' },
-                                  { id: 'autoscroll', label: language === 'pb' ? '⚡ ੨. ਸਵੈ-ਸਕ੍ਰੌਲ' : language === 'en' ? '⚡ 2. Auto-Scroll' : '⚡ २. स्वतः स्क्रॉल', short: 'स्क्रॉल' },
-                                  { id: 'themes', label: language === 'pb' ? '🎨 ੩. ਥੀਮ ਤੇ ਰੰਗ' : language === 'en' ? '🎨 3. Themes & Colors' : '🎨 ३. थीम एवं रंग', short: 'थीम' },
-                                  { id: 'audio', label: language === 'pb' ? '🧘 ੪. ਆਡੀਓ ਤੇ ਧਿਆਨ' : language === 'en' ? '🧘 4. Audio & Meditation' : '🧘 ४. ऑडियो एवं ध्यान', short: 'ध्यान' },
-                                  { id: 'targets', label: language === 'pb' ? '📿 ੫. ਜਾਪ ਟੀਚਾ' : language === 'en' ? '📿 5. Chanting Target' : '📿 ५. जाप लक्ष्य', short: 'जाप' },
-                                ].map((tab) => (
-                                  <button
-                                    key={tab.id}
-                                    type="button"
-                                    onClick={() => setSettingsTab(tab.id as any)}
-                                    className={`min-h-[34px] px-2.5 py-1 rounded-xl text-xs font-serif font-bold transition-all whitespace-nowrap border cursor-pointer ${
-                                      settingsTab === tab.id
-                                        ? 'bg-[#8B2500] text-white border-[#7C1D00] shadow-sm'
-                                        : 'bg-gray-100 dark:bg-zinc-800 text-gray-800 dark:text-gray-200 border-gray-200 dark:border-zinc-700 hover:bg-amber-50'
-                                    }`}
-                                  >
-                                    {tab.label}
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-
-                            {/* Scrollable Control Groups Body */}
-                            <div className="saheb-modal-body flex flex-col gap-4 overscroll-contain custom-scrollbar">
-
-                              {/* ========================================================= */}
-                              {/* GROUP 1: READING FRAMEWORK (निरंतर पाठ vs पेज फ़्लिप)    */}
-                              {/* ========================================================= */}
-                              {(settingsTab === 'all' || settingsTab === 'framework') && (
-                                <div className="p-4 rounded-2xl bg-amber-500/5 dark:bg-zinc-900 border-2 border-amber-500/20 space-y-3">
-                                  <div className="flex items-center justify-between border-b border-amber-500/15 pb-2">
-                                    <div className="flex items-center gap-2">
-                                      <span className="text-base">📖</span>
-                                      <h4 className="font-serif font-black text-xs sm:text-sm text-amber-950 dark:text-amber-300">
-                                        {language === 'pb'
-                                          ? 'ਸਮੂਹ ੧: ਪਾਠ ਪ੍ਰਾਰੂਪ (Reading Framework)'
-                                          : language === 'en'
-                                          ? 'Group 1: Reading Framework & Script'
-                                          : 'समूह १: पठन प्रारूप (Reading Framework)'}
-                                      </h4>
-                                    </div>
-                                    <span className="text-[0.625rem] font-mono font-bold text-amber-700 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md">
-                                      {isPageFlipMode
-                                        ? (language === 'pb' ? 'ਪੋਥੀ ਮੋਡ' : language === 'en' ? 'Page Flip' : 'पेज फ़्लिप')
-                                        : (language === 'pb' ? 'ਸਕ੍ਰੌਲ ਮੋਡ' : language === 'en' ? 'Smooth Scroll' : 'निरंतर स्क्रॉल')}
-                                    </span>
-                                  </div>
-
-                                  {/* 8 SACRED READING MODES SELECTOR */}
-                                  <ReadingModeSelector
-                                    currentMode={currentReadingMode}
-                                    onModeSelect={handleModeSelect}
-                                    language={language}
-                                  />
-
-                                  {/* Script Lipi, Font Size, Line Height & Font Face Controls */}
-                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-amber-500/10">
-                                    {/* Script selector */}
-                                    <div className="space-y-1.5">
-                                      <span className="text-[0.6875rem] font-serif font-bold text-gray-600 dark:text-gray-300 block">
-                                        🪷 {language === 'pb' ? 'ਲਿਪੀ ਵਿਕਲਪ:' : language === 'en' ? 'Script Option:' : 'लिपि विकल्प (Script):'}
-                                      </span>
-                                      <div className="flex items-center gap-1 flex-wrap">
-                                        {([
-                                          { id: 'hi' as const, label: '🪷 देवनागरी' },
-                                          { id: 'pb' as const, label: '☬ ਗੁਰਮੁਖੀ' },
-                                          { id: 'en' as const, label: '🔤 Roman' },
-                                          { id: 'tri' as const, label: '🌐 3-in-1' },
-                                        ] as const).map((scr) => (
-                                          <button
-                                            key={scr.id}
-                                            type="button"
-                                            onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
-                                              e.preventDefault();
-                                              e.stopPropagation();
-                                              setGlobalScriptMode(scr.id);
-                                              if (onSelectLanguage && (scr.id === 'hi' || scr.id === 'pb' || scr.id === 'en')) {
-                                                onSelectLanguage(scr.id as Language);
-                                              }
-                                            }}
-                                            className={`min-h-[40px] sm:min-h-[34px] px-2.5 py-1 rounded-xl text-xs font-serif font-bold transition-all border cursor-pointer ${
-                                              globalScriptMode === scr.id
-                                                ? 'bg-[#8B2500] text-white border-[#7C1D00] shadow-xs'
-                                                : 'bg-white/80 dark:bg-zinc-800/80 border-gray-200 dark:border-zinc-700 text-gray-800 dark:text-gray-200 hover:bg-amber-50'
-                                            }`}
-                                          >
-                                            {scr.label}
-                                          </button>
-                                        ))}
-                                      </div>
-                                    </div>
-
-                                    {/* Font Size controls */}
-                                    <div className="space-y-1.5">
-                                      <span className="text-[0.6875rem] font-serif font-bold text-gray-600 dark:text-gray-300 block">
-                                        🔤 {language === 'pb' ? 'ਅੱਖਰ ਅਕਾਰ:' : language === 'en' ? 'Font Size:' : 'अक्षर आकार (Font Size):'}
-                                      </span>
-                                      <div className="flex items-center gap-1">
-                                        {(['small', 'normal', 'large', 'xlarge', 'elderly'] as const).map(fs => (
-                                          <button
-                                            key={fs}
-                                            type="button"
-                                            onClick={() => handleSetLocalFontSizeLevel(fs)}
-                                            className={`min-h-[40px] sm:min-h-[34px] flex-1 py-1 rounded-xl text-xs font-serif font-bold transition-all border cursor-pointer ${
-                                              fontSizeLevel === fs || (fs === 'normal' && fontSizeLevel === 'medium') || (fs === 'xlarge' && fontSizeLevel === 'xl')
-                                                ? 'bg-[#8B2500] text-white border-[#7C1D00] shadow-xs' 
-                                                : 'bg-white/80 dark:bg-zinc-800/80 text-gray-800 dark:text-gray-200 border-gray-200 dark:border-zinc-700 hover:bg-amber-50'
-                                            }`}
-                                          >
-                                            {fs === 'small' ? 'A-' : fs === 'normal' ? 'Aa' : fs === 'large' ? 'A+' : fs === 'xlarge' ? 'A++' : '👵'}
-                                          </button>
-                                        ))}
-                                      </div>
-                                    </div>
-
-                                    {/* Line Spacing controls */}
-                                    <div className="space-y-1.5">
-                                      <span className="text-[0.6875rem] font-serif font-bold text-gray-600 dark:text-gray-300 block">
-                                        ↕️ {language === 'pb' ? 'ਲਾਈਨ ਅੰਤਰਾਲ:' : language === 'en' ? 'Line Spacing:' : 'पंक्ति अंतराल (Line Height):'}
-                                      </span>
-                                      <div className="flex items-center gap-1">
-                                        {([
-                                          { id: 'small' as const, label: language === 'pb' ? 'ਘੱਟ' : language === 'en' ? 'Compact' : 'कॉम्पैक्ट' },
-                                          { id: 'medium' as const, label: language === 'pb' ? 'ਸੰਤੁਲਿਤ' : language === 'en' ? 'Balanced' : 'संतुलित' },
-                                          { id: 'large' as const, label: language === 'pb' ? 'ਖੁੱਲ੍ਹਾ' : language === 'en' ? 'Spacious' : 'विस्तृत' },
-                                        ]).map(lh => (
-                                          <button
-                                            key={lh.id}
-                                            type="button"
-                                            onClick={() => {
-                                              sacredHaptics.lightTap();
-                                              setLineHeight(lh.id);
-                                            }}
-                                            className={`min-h-[40px] sm:min-h-[34px] flex-1 py-1 px-2 rounded-xl text-xs font-serif font-bold transition-all border cursor-pointer ${
-                                              lineHeight === lh.id
-                                                ? 'bg-[#8B2500] text-white border-[#7C1D00] shadow-xs'
-                                                : 'bg-white/80 dark:bg-zinc-800/80 text-gray-800 dark:text-gray-200 border-gray-200 dark:border-zinc-700 hover:bg-amber-50'
-                                            }`}
-                                          >
-                                            {lh.label}
-                                          </button>
-                                        ))}
-                                      </div>
-                                    </div>
-
-                                    {/* Font Style (7 Script Styles) */}
-                                    <div className="space-y-1.5">
-                                      <span className="text-[0.6875rem] font-serif font-bold text-gray-600 dark:text-gray-300 block">
-                                        ✒️ {language === 'pb' ? 'ਅੱਖਰ ਤੇ ਫੌਂਟ ਸ਼ੈਲੀ (7 ਵਿਕਲਪ):' : language === 'en' ? 'Font Style (7 Options):' : 'लिपि एवं फॉन्ट शैली (7 विकल्प):'}
-                                      </span>
-                                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-                                        {FONT_STYLE_OPTIONS.map(ff => (
-                                          <button
-                                            key={ff.id}
-                                            type="button"
-                                            onClick={() => {
-                                              sacredHaptics.lightTap();
-                                              setFontStyle(ff.id);
-                                            }}
-                                            className={`min-h-[38px] sm:min-h-[34px] py-1.5 px-2 rounded-xl text-[11px] font-bold transition-all border cursor-pointer text-left flex flex-col gap-0.5 ${
-                                              fontStyle === ff.id
-                                                ? 'bg-[#8B2500] text-white border-[#7C1D00] shadow-xs ring-1 ring-amber-400'
-                                                : 'bg-white/80 dark:bg-zinc-800/80 text-gray-800 dark:text-gray-200 border-gray-200 dark:border-zinc-700 hover:bg-amber-50'
-                                            }`}
-                                          >
-                                            <span className="truncate">{ff.icon} {ff.label[language] || ff.label.hi}</span>
-                                            <span className={`text-[10px] opacity-80 truncate ${ff.previewClass}`}>{ff.sample[language] || ff.sample.hi}</span>
-                                          </button>
-                                        ))}
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              )}
-
-                              {/* ========================================================= */}
-                              {/* GROUP 2: AUTO-SCROLL (स्वतः स्क्रॉल 0.5x - 5x)            */}
-                              {/* ========================================================= */}
-                              {(settingsTab === 'all' || settingsTab === 'autoscroll') && (
-                                <div className="p-4 rounded-2xl bg-emerald-500/5 dark:bg-zinc-900 border-2 border-emerald-500/20 space-y-3">
-                                  <div className="flex items-center justify-between border-b border-emerald-500/15 pb-2">
-                                    <div className="flex items-center gap-2">
-                                      <span className="text-base">⚡</span>
-                                      <h4 className="font-serif font-black text-xs sm:text-sm text-emerald-950 dark:text-emerald-300">
-                                        {language === 'pb' ? 'ਸਮੂਹ ੨: ਸਵੈ-ਸਕ੍ਰੌਲ ਤੇ ਗਤੀ' : language === 'en' ? 'Group 2: Auto-Scroll & Speed' : 'समूह २: स्वतः स्क्रॉल एवं गति'}
-                                      </h4>
-                                    </div>
-                                    <button
-                                      type="button"
-                                      onClick={() => setIsAutoPlaying(!isAutoPlaying)}
-                                      className={`px-3 py-1 rounded-full text-xs font-bold font-serif transition-all cursor-pointer flex items-center gap-1.5 ${
-                                        isAutoPlaying
-                                          ? 'bg-emerald-600 text-white shadow-sm ring-2 ring-emerald-400/40 animate-pulse'
-                                          : 'bg-gray-200 dark:bg-zinc-800 text-gray-700 dark:text-gray-300'
-                                      }`}
-                                    >
-                                      <span>{isAutoPlaying ? (language === 'pb' ? '● ਚਾਲੂ' : language === 'en' ? '● Active' : '● चालू') : (language === 'pb' ? '○ ਬੰਦ' : language === 'en' ? '○ Off' : '○ बंद')}</span>
-                                    </button>
-                                  </div>
-
-                                  {/* Speed factors 0.5x, 1x, 1.5x, 2x, 2.5x, 3x, 5x */}
-                                  <div className="space-y-1.5">
-                                    <span className="text-[0.6875rem] font-serif font-bold text-gray-600 dark:text-gray-300 block">
-                                      ⏱️ {language === 'pb' ? 'ਸਕ੍ਰੌਲਿੰਗ ਗਤੀ ਗੁਣਾਂਕ:' : language === 'en' ? 'Scrolling Speed Factors:' : 'स्क्रॉलिंग गति गुणक:'}
-                                    </span>
-                                    <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
-                                      {([0.5, 1, 1.5, 2, 2.5, 3, 5] as const).map(spd => (
-                                        <button
-                                          key={spd}
-                                          type="button"
-                                          onClick={() => {
-                                            setAutoScrollSpeed(spd);
-                                            if (!isAutoPlaying) setIsAutoPlaying(true);
-                                          }}
-                                          className={`py-2 rounded-xl text-xs font-mono font-black transition-all border cursor-pointer text-center ${
-                                            autoScrollSpeed === spd 
-                                              ? 'bg-emerald-600 text-white border-emerald-600 shadow-md ring-2 ring-emerald-400/40 scale-105' 
-                                              : 'bg-white dark:bg-zinc-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-zinc-700 hover:bg-emerald-50'
-                                          }`}
-                                        >
-                                          {spd}x
-                                        </button>
-                                      ))}
-                                    </div>
-                                    <p className="text-[0.625rem] font-serif text-gray-500 dark:text-gray-400 italic pt-1">
-                                      {language === 'pb' ? 'ਸਕ੍ਰੀਨ ਛੂਹਣ ਜਾਂ ਉਂਗਲੀ ਨਾਲ ਹਿਲਾਉਣ ਤੇ ਸਵੈ-ਸਕ੍ਰੌਲ ਆਪਣੇ ਆਪ ਸ਼ਾਂਤ ਹੋ ਜਾਂਦਾ ਹੈ।' : language === 'en' ? 'Auto-scroll gently pauses whenever you touch or manually scroll.' : 'स्क्रीन को छूने या स्क्रॉल करने पर स्वतः स्क्रॉल सहजता से विराम ले लेता है।'}
-                                    </p>
-                                  </div>
-                                </div>
-                              )}
-
-                              {/* ========================================================= */}
-                              {/* GROUP 3: THEMES (मूल, पोथी, ब्लैक, नेत्र)                  */}
-                              {/* ========================================================= */}
-                              {(settingsTab === 'all' || settingsTab === 'themes') && (
-                                <div className="p-4 rounded-2xl bg-amber-500/5 dark:bg-zinc-900 border-2 border-amber-500/20 space-y-3">
-                                  <div className="flex items-center justify-between border-b border-amber-500/15 pb-2">
-                                    <div className="flex items-center gap-2">
-                                      <span className="text-base">🎨</span>
-                                      <h4 className="font-serif font-black text-xs sm:text-sm text-amber-950 dark:text-amber-300">
-                                        {language === 'pb' ? 'ਸਮੂਹ ੩: ਪਾਠ ਥੀਮ ਤੇ ਰੰਗ' : language === 'en' ? 'Group 3: Reading Themes' : 'समूह ३: थीम एवं रंग'}
-                                      </h4>
-                                    </div>
-                                    <span className="text-[0.625rem] font-mono font-bold text-amber-700 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md">
-                                      {readerTheme === 'mool'
-                                        ? (language === 'pb' ? 'ਮੂਲ' : language === 'en' ? 'Mool' : 'मूल')
-                                        : (readerTheme === 'pothi' || readerTheme === 'sepia')
-                                        ? (language === 'pb' ? 'ਪੋਥੀ' : language === 'en' ? 'Pothi' : 'पोथी')
-                                        : (readerTheme === 'black' || readerTheme === 'dark')
-                                        ? (language === 'pb' ? 'ਬਲੈਕ' : language === 'en' ? 'Black' : 'ब्लैक')
-                                        : (language === 'pb' ? 'ਨੇਤ੍ਰ' : language === 'en' ? 'Netra' : 'नेत्र')}
-                                    </span>
-                                  </div>
-
-                                  {/* 4 Themes: मूल, पोथी (Sepia), ब्लैक, नेत्र */}
-                                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                                    {[
-                                      {
-                                        id: 'mool' as const,
-                                        label: language === 'pb' ? 'ਮੂਲ' : language === 'en' ? 'Mool' : 'मूल',
-                                        sub: language === 'pb' ? 'ਲਾਈਟ ਕਰੀਮ' : language === 'en' ? 'Light Cream' : 'हल्का क्रीम',
-                                        bgClass: 'bg-[#fffef9] border-[#e6dcbe] text-[#332211]',
-                                        previewColor: '#fffef9',
-                                        borderAccent: '#8b2500'
-                                      },
-                                      {
-                                        id: 'pothi' as const,
-                                        label: language === 'pb' ? 'ਪੋਥੀ (ਸੇਪੀਆ)' : language === 'en' ? 'Pothi (Sepia)' : 'पोथी (सेपिया)',
-                                        sub: language === 'pb' ? 'ਪੁਰਾਤਨ ਪੱਤਰਾ' : language === 'en' ? 'Sepia Parchment' : 'पुरातन पत्र',
-                                        bgClass: 'bg-[#fbf4e1] border-[#d6be8a] text-[#3a220c]',
-                                        previewColor: '#fbf4e1',
-                                        borderAccent: '#9a4208'
-                                      },
-                                      {
-                                        id: 'black' as const,
-                                        label: language === 'pb' ? 'ਬਲੈਕ' : language === 'en' ? 'Black' : 'ब्लैक',
-                                        sub: language === 'pb' ? 'ਓਲੇਡ ਡਾਰਕ' : language === 'en' ? 'Pure Dark' : 'पूर्ण डार्क',
-                                        bgClass: 'bg-[#09090b] border-[#3f3f46] text-[#fafafa]',
-                                        previewColor: '#09090b',
-                                        borderAccent: '#a1a1aa'
-                                      },
-                                      {
-                                        id: 'netra' as const,
-                                        label: language === 'pb' ? 'ਨੇਤ੍ਰ' : language === 'en' ? 'Netra' : 'नेत्र',
-                                        sub: language === 'pb' ? 'ਕੋਮਲ ਹਰਾ' : language === 'en' ? 'Soft Green' : 'कोमल हरा',
-                                        bgClass: 'bg-[#101f17] border-[#047857] text-[#d7f7e6]',
-                                        previewColor: '#101f17',
-                                        borderAccent: '#10b981'
-                                      },
-                                    ].map((th) => {
-                                      const isSelected =
-                                        readerTheme === th.id ||
-                                        (th.id === 'netra' && (readerTheme as string) === 'comfort') ||
-                                        (th.id === 'pothi' && (readerTheme as string) === 'sepia');
-                                      return (
-                                        <button
-                                          key={th.id}
-                                          type="button"
-                                          onClick={() => {
-                                            sacredHaptics.lightTap();
-                                            changeReaderTheme(th.id);
-                                          }}
-                                          className={`min-h-[64px] p-3 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between relative overflow-hidden ${
-                                            isSelected
-                                              ? 'border-amber-600 ring-2 ring-amber-500 shadow-md scale-[1.02]'
-                                              : 'border-gray-200 dark:border-zinc-700 hover:border-amber-400'
-                                          } ${th.bgClass}`}
-                                        >
-                                          <div className="flex items-center justify-between w-full mb-2">
-                                            <div
-                                              className="w-4 h-4 rounded-full border shadow-2xs"
-                                              style={{ backgroundColor: th.previewColor, borderColor: th.borderAccent }}
-                                            />
-                                            {isSelected && (
-                                              <span className="w-5 h-5 rounded-full bg-[#8B2500] text-white flex items-center justify-center text-[0.625rem]">
-                                                ✓
-                                              </span>
-                                            )}
-                                          </div>
-                                          <div>
-                                            <span className="font-serif font-black text-xs sm:text-sm block">
-                                              {th.label}
-                                            </span>
-                                            <span className="text-[0.625rem] font-serif opacity-75 block">
-                                              {th.sub}
-                                            </span>
-                                          </div>
-                                        </button>
-                                      );
-                                    })}
-                                  </div>
-                                </div>
-                              )}
-
-                              {/* ========================================================= */}
-                              {/* GROUP 4: AUDIO & MEDITATIVE (पंक्ति गाइड, धुन, जेन, श्वास)*/}
-                              {/* ========================================================= */}
-                              {(settingsTab === 'all' || settingsTab === 'audio') && (
-                                <div className="p-4 rounded-2xl bg-purple-500/5 dark:bg-zinc-900 border-2 border-purple-500/20 space-y-3">
-                                  <div className="flex items-center justify-between border-b border-purple-500/15 pb-2">
-                                    <div className="flex items-center gap-2">
-                                      <span className="text-base">🧘</span>
-                                      <h4 className="font-serif font-black text-xs sm:text-sm text-purple-950 dark:text-purple-300">
-                                        {language === 'pb' ? 'ਸਮੂਹ ੪: ਆਡੀਓ ਤੇ ਧਿਆਨ ਸਾਧਨਾ' : language === 'en' ? 'Group 4: Audio & Meditative' : 'समूह ४: ऑडियो एवं ध्यान साधना'}
-                                      </h4>
-                                    </div>
-                                    <button
-                                      type="button"
-                                      onClick={() => handleToggleFullBaniAudio()}
-                                      className={`px-3 py-1 rounded-full text-xs font-bold font-serif transition-all cursor-pointer flex items-center gap-1.5 ${
-                                        isFullBaniAudioPlaying
-                                          ? 'bg-purple-600 text-white shadow-sm ring-2 ring-purple-400/40 animate-pulse'
-                                          : 'bg-gray-200 dark:bg-zinc-800 text-gray-700 dark:text-gray-300'
-                                      }`}
-                                    >
-                                      <Volume2 size={12} />
-                                      <span>{isFullBaniAudioPlaying ? (language === 'pb' ? 'ਪਾਠ ਚੱਲ ਰਿਹਾ' : language === 'en' ? 'Playing Audio' : 'पाठ चालू') : (language === 'pb' ? 'ਪਾਠ ਸੁਣੋ' : language === 'en' ? 'Listen Bani' : 'पाठ सुनें')}</span>
-                                    </button>
-                                  </div>
-
-                                  {/* Line Highlighter & Zen Mode & Breathing Tool */}
-                                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                    {/* 1. पंक्ति गाइड (Line Highlighter) */}
-                                    <button
-                                      type="button"
-                                      onClick={() => setIsLineGuideActive(!isLineGuideActive)}
-                                      className={`p-2.5 rounded-xl border transition-all text-left flex items-center justify-between cursor-pointer ${
-                                        isLineGuideActive
-                                          ? 'bg-purple-600 text-white border-purple-600 shadow-sm'
-                                          : 'bg-white dark:bg-zinc-800 border-gray-200 dark:border-zinc-700 text-gray-800 dark:text-gray-200 hover:border-purple-400'
-                                      }`}
-                                    >
-                                      <div className="flex items-center gap-2">
-                                        <span>🔦</span>
-                                        <div>
-                                          <span className="font-serif font-bold text-xs block">
-                                            {language === 'pb' ? 'ਪੰਕਤੀ ਗਾਈਡ' : language === 'en' ? 'Line Guide' : 'पंक्ति गाइड'}
-                                          </span>
-                                          <span className={`text-[0.625rem] block opacity-80 ${isLineGuideActive ? 'text-white' : 'text-gray-500'}`}>
-                                            {isLineGuideActive ? (language === 'pb' ? 'ਚਾਲੂ' : language === 'en' ? 'Active' : 'चालू') : (language === 'pb' ? 'ਬੰਦ' : language === 'en' ? 'Off' : 'बंद')}
-                                          </span>
-                                        </div>
-                                      </div>
-                                      <span className="text-xs font-mono font-bold">{isLineGuideActive ? '✓' : '○'}</span>
-                                    </button>
-
-                                    {/* 2. जेन एकाग्रता (Zen Focus Mode) */}
-                                    <button
-                                      type="button"
-                                      onClick={() => setIsZenMode(!isZenMode)}
-                                      className={`p-2.5 rounded-xl border transition-all text-left flex items-center justify-between cursor-pointer ${
-                                        isZenMode
-                                          ? 'bg-purple-600 text-white border-purple-600 shadow-sm'
-                                          : 'bg-white dark:bg-zinc-800 border-gray-200 dark:border-zinc-700 text-gray-800 dark:text-gray-200 hover:border-purple-400'
-                                      }`}
-                                    >
-                                      <div className="flex items-center gap-2">
-                                        <span>🧘</span>
-                                        <div>
-                                          <span className="font-serif font-bold text-xs block">
-                                            {language === 'pb' ? 'ਜੇਨ ਇਕਾਗਰਤਾ' : language === 'en' ? 'Zen Focus Mode' : 'जेन एकाग्रता'}
-                                          </span>
-                                          <span className={`text-[0.625rem] block opacity-80 ${isZenMode ? 'text-white' : 'text-gray-500'}`}>
-                                            {language === 'pb' ? 'ਨਿਰਵਿਕਲਪ ਧਿਆਨ' : language === 'en' ? 'Distraction-Free' : 'निर्विकल्प ध्यान'}
-                                          </span>
-                                        </div>
-                                      </div>
-                                      <span className="text-xs font-mono font-bold">{isZenMode ? '✓' : '○'}</span>
-                                    </button>
-
-                                    {/* 3. दिव्य श्वास चक्र (Breathing Guide) */}
-                                    <button
-                                      type="button"
-                                      onClick={() => setShowBreathingGuide(!showBreathingGuide)}
-                                      className={`p-2.5 rounded-xl border transition-all text-left flex items-center justify-between cursor-pointer ${
-                                        showBreathingGuide
-                                          ? 'bg-purple-600 text-white border-purple-600 shadow-sm'
-                                          : 'bg-white dark:bg-zinc-800 border-gray-200 dark:border-zinc-700 text-gray-800 dark:text-gray-200 hover:border-purple-400'
-                                      }`}
-                                    >
-                                      <div className="flex items-center gap-2">
-                                        <span>🌀</span>
-                                        <div>
-                                          <span className="font-serif font-bold text-xs block">
-                                            {language === 'pb' ? 'ਦਿਵਯ ਸੁਆਸ ਚੱਕਰ' : language === 'en' ? 'Breathing Cycle' : 'दिव्य श्वास चक्र'}
-                                          </span>
-                                          <span className={`text-[0.625rem] block opacity-80 ${showBreathingGuide ? 'text-white' : 'text-gray-500'}`}>
-                                            {language === 'pb' ? 'ਪ੍ਰਾਣਾਯਾਮ ਸਾਧਨਾ' : language === 'en' ? 'Calm Pranayama' : 'प्राणायाम साधना'}
-                                          </span>
-                                        </div>
-                                      </div>
-                                      <span className="text-xs font-mono font-bold">{showBreathingGuide ? '✓' : '○'}</span>
-                                    </button>
-                                  </div>
-
-                                  {/* Audio Track Switchers: म्यूट, तानपुरा, बांसुरी, सत्यनाम धुन */}
-                                  <div className="space-y-1.5 pt-2 border-t border-purple-500/10">
-                                    {/* Audio Speed Controls */}
-                                    <div className="bg-white/50 dark:bg-zinc-800/50 p-3 rounded-xl mb-3">
-                                      <div className="flex justify-between text-[0.6875rem] font-bold mb-2">
-                                        <span>{language === 'pb' ? 'ਪਾਠ ਦੀ ਗਤੀ' : language === 'en' ? 'Recitation Speed' : 'पाठ की गति'} (0.2x - 5x)</span>
-                                        <span>{audioSpeedLevel.toFixed(1)}x</span>
-                                      </div>
-                                      <input
-                                        type="range"
-                                        min="0.2"
-                                        max="5.0"
-                                        step="0.1"
-                                        value={audioSpeedLevel}
-                                        onChange={(e) => {
-                                          const newSpeed = parseFloat(e.target.value);
-                                          setAudioSpeedLevel(newSpeed);
-                                          speechReciter.setRate(newSpeed);
-                                        }}
-                                        className="w-full accent-amber-500"
-                                      />
-                                    </div>
-
-                                    <span className="text-[0.6875rem] font-serif font-bold text-gray-600 dark:text-gray-300 block">
-                                      {language === 'pb'
-                                        ? 'ਪਿਛੋਕੜ ਧੁਨੀ ਅਨੁਨਾਦ (Background Dhun):'
-                                        : language === 'en'
-                                        ? 'Background Sacred Dhun:'
-                                        : 'पृष्ठभूमि धुन अनुनाद (Background Dhun):'}
-                                    </span>
-                                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                      {[
-                                        {
-                                          id: 'mute',
-                                          label: language === 'pb' ? 'ਮਿਊਟ (ਬੰਦ)' : language === 'en' ? 'Mute' : 'म्यूट (बंद)',
-                                          active: !isBackgroundDhunPlaying,
-                                          action: () => {
-                                            ambientReaderAudio.stop();
-                                            setIsBackgroundDhunPlaying(false);
-                                            startedDhunByPureRef.current = false;
-                                          }
-                                        },
-                                        {
-                                          id: 'satyanaam',
-                                          label: language === 'pb' ? 'ਸਤਯਨਾਮ ਧੁਨ' : language === 'en' ? 'Satyanaam Dhun' : 'सत्यनाम धुन',
-                                          active: isBackgroundDhunPlaying && dhunSound === 'satyanaam',
-                                          action: () => {
-                                            handleChangeDhunSound('satyanaam');
-                                            if (!isBackgroundDhunPlaying) handleToggleBackgroundDhun('satyanaam');
-                                          }
-                                        },
-                                        {
-                                          id: 'tanpura',
-                                          label: language === 'pb' ? 'ਤਾਨਪੁਰਾ' : language === 'en' ? 'Tanpura' : 'तानपुरा',
-                                          active: isBackgroundDhunPlaying && dhunSound === 'tanpura',
-                                          action: () => {
-                                            handleChangeDhunSound('tanpura');
-                                            if (!isBackgroundDhunPlaying) handleToggleBackgroundDhun('tanpura');
-                                          }
-                                        },
-                                        {
-                                          id: 'flute',
-                                          label: language === 'pb' ? 'ਬੰਸਰੀ' : language === 'en' ? 'Flute' : 'बांसुरी',
-                                          active: isBackgroundDhunPlaying && dhunSound === 'flute',
-                                          action: () => {
-                                            handleChangeDhunSound('flute');
-                                            if (!isBackgroundDhunPlaying) handleToggleBackgroundDhun('flute');
-                                          }
-                                        },
-                                      ].map((trk) => (
-                                        <button
-                                          key={trk.id}
-                                          type="button"
-                                          onClick={trk.action}
-                                          className={`py-2 px-2.5 rounded-xl text-xs font-serif font-bold transition-all border cursor-pointer flex items-center justify-between whitespace-nowrap ${
-                                            trk.active
-                                              ? 'bg-purple-600 text-white border-purple-600 shadow-sm scale-[1.02]'
-                                              : 'bg-white dark:bg-zinc-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-zinc-700 hover:bg-purple-50'
-                                          }`}
-                                        >
-                                          <span>{trk.label}</span>
-                                          {trk.active && <span className="text-[0.625rem] font-mono">●</span>}
-                                        </button>
-                                      ))}
-                                    </div>
-
-                                    {/* Granth Auto-Play Continuity Setting (Full Path vs Single Chapter) */}
-                                    <div className="pt-2.5 mt-1 border-t border-purple-500/10 space-y-1.5">
-                                      <span className="text-[0.6875rem] font-serif font-bold text-gray-600 dark:text-gray-300 block">
-                                        {language === 'pb'
-                                          ? 'ਅਧਿਆਇ ਨਿਰੰਤਰਤਾ ਵਿਕਲਪ (Path Continuity):'
-                                          : language === 'en'
-                                          ? 'Path Continuity (Auto-Advance Across Sub-Chapters):'
-                                          : 'पाठ निरंतरता विकल्प (Path Continuity):'}
-                                      </span>
-                                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                        <button
-                                          type="button"
-                                          onClick={() => {
-                                            if (pathContinuityMode !== 'full-path') handleTogglePathContinuity();
-                                          }}
-                                          className={`py-2 px-3 rounded-xl text-xs font-serif font-bold transition-all border cursor-pointer text-left flex items-center justify-between ${
-                                            pathContinuityMode === 'full-path'
-                                              ? 'bg-[#8B2500] text-white border-[#7C1D00] shadow-sm'
-                                              : 'bg-white dark:bg-zinc-800 text-gray-800 dark:text-gray-200 border-gray-200 dark:border-zinc-700 hover:bg-amber-50'
-                                          }`}
-                                        >
-                                          <span>
-                                            {language === 'pb'
-                                              ? 'ਪੂਰਾ ਪਾਠ ਨਿਰੰਤਰ (੧ ਤੋਂ ਅੰਤ ਤੱਕ)'
-                                              : language === 'en'
-                                              ? 'Full Granth Continuous (Start → End)'
-                                              : 'पूर्ण पाठ निरंतर (१ से अंतिम अध्याय)'}
-                                          </span>
-                                          {pathContinuityMode === 'full-path' && <span className="text-[0.625rem] font-mono">●</span>}
-                                        </button>
-                                        <button
-                                          type="button"
-                                          onClick={() => {
-                                            if (pathContinuityMode !== 'single-chapter') handleTogglePathContinuity();
-                                          }}
-                                          className={`py-2 px-3 rounded-xl text-xs font-serif font-bold transition-all border cursor-pointer text-left flex items-center justify-between ${
-                                            pathContinuityMode === 'single-chapter'
-                                              ? 'bg-[#8B2500] text-white border-[#7C1D00] shadow-sm'
-                                              : 'bg-white dark:bg-zinc-800 text-gray-800 dark:text-gray-200 border-gray-200 dark:border-zinc-700 hover:bg-amber-50'
-                                          }`}
-                                        >
-                                          <span>
-                                            {language === 'pb'
-                                              ? 'ਇਕ ਉਪ-ਅਧਿਆਇ ਤੇ ਵਿਰਾਮ'
-                                              : language === 'en'
-                                              ? 'Stop After Each Sub-Chapter'
-                                              : 'एक उप-अध्याय के बाद विराम'}
-                                          </span>
-                                          {pathContinuityMode === 'single-chapter' && <span className="text-[0.625rem] font-mono">●</span>}
-                                        </button>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              )}
-
-                              {/* ========================================================= */}
-                              {/* GROUP 5: JAAP TARGETS (5, 11, 21, 51, 108)               */}
-                              {/* ========================================================= */}
-                              {(settingsTab === 'all' || settingsTab === 'targets') && (
-                                <div className="p-4 rounded-2xl bg-emerald-500/5 dark:bg-zinc-900 border-2 border-emerald-500/20 space-y-3">
-                                  <div className="flex items-center justify-between border-b border-emerald-500/15 pb-2">
-                                    <div className="flex items-center gap-2">
-                                      <span className="text-base">📿</span>
-                                      <h4 className="font-serif font-black text-xs sm:text-sm text-emerald-950 dark:text-emerald-300">
-                                        {language === 'pb' ? 'ਸਮੂਹ ੫: ਜਾਪ ਟੀਚਾ ਤੇ ਮਾਲਾ ਕਾਊਂਟਰ' : language === 'en' ? 'Group 5: Chanting Target & Mala Counter' : 'समूह ५: जाप लक्ष्य एवं माला काउंटर'}
-                                      </h4>
-                                    </div>
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setIsSettingsExpanded(false);
-                                        setShowMalaModal(true);
-                                      }}
-                                      className="px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-serif font-bold text-xs flex items-center gap-1 shadow-sm transition cursor-pointer"
-                                    >
-                                      <span>📿 {language === 'pb' ? 'ਮਾਲਾ ਖੋਲ੍ਹੋ' : language === 'en' ? 'Open Mala' : 'माला खोलें'}</span>
-                                    </button>
-                                  </div>
-
-                                  {/* Goal Buttons: 5, 11, 21, 51, 108, 0 */}
-                                  <div className="space-y-1.5">
-                                    <span className="text-[0.6875rem] font-serif font-bold text-gray-600 dark:text-gray-300 block">
-                                      🎯 {language === 'pb' ? 'ਮਣਕੇ / ਪਾਠ ਸੰਕਲਪ ਟੀਚਾ:' : language === 'en' ? 'Chanting / Reading Goal Target:' : 'मनके / पाठ संकल्प लक्ष्य:'}
-                                    </span>
-                                    <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                                      {[
-                                        { val: 5 as const, label: '5' },
-                                        { val: 11 as const, label: '11' },
-                                        { val: 21 as const, label: '21' },
-                                        { val: 51 as const, label: '51' },
-                                        { val: 108 as const, label: '108' },
-                                        { val: 0 as const, label: language === 'pb' ? 'ਅਖੰਡ' : language === 'en' ? 'Infinite' : 'अनंत' },
-                                      ].map((tgt) => {
-                                        const isSelected = selectedTarget === tgt.val;
-                                        return (
-                                          <button
-                                            key={tgt.val}
-                                            type="button"
-                                            onClick={() => setSelectedTarget(tgt.val)}
-                                            className={`py-2 rounded-xl text-xs font-serif font-black transition-all border cursor-pointer flex flex-col items-center justify-center ${
-                                              isSelected
-                                                ? 'bg-emerald-600 text-white border-emerald-600 shadow-md ring-2 ring-emerald-400/40 scale-105'
-                                                : 'bg-white dark:bg-zinc-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-zinc-700 hover:bg-emerald-50'
-                                            }`}
-                                          >
-                                            <span className="text-sm font-mono">{tgt.label}</span>
-                                            <span className="text-[0.5625rem] opacity-80">
-                                              {tgt.val === 0
-                                                ? (language === 'pb' ? 'ਅਖੰਡ' : language === 'en' ? 'Akhand' : 'अखंड')
-                                                : (language === 'pb' ? 'ਮਣਕੇ' : language === 'en' ? 'Beads' : 'मनके')}
-                                            </span>
-                                          </button>
-                                        );
-                                      })}
-                                    </div>
-                                    <p className="text-[0.625rem] font-serif text-gray-500 dark:text-gray-400 italic pt-1">
-                                      {language === 'pb'
-                                        ? 'ਨਿਰਧਾਰਿਤ ਟੀਚਾ ਪੂਰਾ ਹੋਣ ਤੇ ਮਾਲਾ ਆਟੋਮੈਟਿਕ ਵਧਾਈ ਦਿੰਦੀ ਹੈ।'
-                                        : language === 'en'
-                                        ? 'Completing your chosen target automatically displays a sacred blessing celebration.'
-                                        : 'निर्धारित लक्ष्य पूरा होने पर माला एवं पाठक स्वतः दिव्य उत्सव एवं मंगल बधाई प्रदर्शित करता है।'}
-                                    </p>
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-
-                            {/* Pinned Footer */}
-                            <div className="px-4 py-3 border-t border-amber-200/40 dark:border-zinc-800 flex justify-end shrink-0">
-                              <button
-                                type="button"
-                                onClick={() => setIsSettingsExpanded(false)}
-                                className="px-5 py-2 rounded-xl bg-[#8B2500] text-white text-xs font-bold font-serif shadow hover:opacity-95 transition cursor-pointer"
-                              >
-                                {language === 'pb' ? 'ਬੰਦ ਕਰੋ' : language === 'en' ? 'Done' : 'बंद करें'}
-                              </button>
-                            </div>
-                          </motion.div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
     </div>
   );
 };

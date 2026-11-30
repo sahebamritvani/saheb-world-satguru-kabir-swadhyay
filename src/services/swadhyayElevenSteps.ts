@@ -612,8 +612,8 @@ export function getElevenStepSwadhyayData(sakhi: Sakhi, language: Language): Ele
           contemplationPrompt || angProfile.reflectionLens,
           angProfile.reflectionLens !== contemplationPrompt
             ? angProfile.reflectionLens
-            : `'${categoryTitle}' (ਸਾਖੀ #${sakhi.number}) ਦੇ ਸਿਧਾਂਤ — ${angProfile.angFocus} — ਵਿੱਚ ਮੇਰੇ ਮਨ ਦੀ ਸਭ ਤੋਂ ਵੱਡੀ ਰੁਕਾਵਟ ਕੀ ਹੈ?`,
-          `ਮੈਂ ਅੱਜ "${practical || angProfile.practiceDirective}" ਨੂੰ ਆਪਣੇ ਵਿਹਾਰ ਵਿੱਚ ਕਿਸ ਸਮੇਂ ਲਾਗੂ ਕਰਾਂਗਾ?`,
+            : `'${categoryTitle}' (ਸਾਖੀ #${sakhi.number}) ਦੇ ਸਿਧਾਂਤ — ${angProfile.angFocus} — ਵਿੱਚ ਸਾਡੇ ਮਨ ਦੀ ਸਭ ਤੋਂ ਵੱਡੀ ਰੁਕਾਵਟ ਕੀ ਹੈ?`,
+          `ਅਸੀਂ ਅੱਜ "${practical || angProfile.practiceDirective}" ਨੂੰ ਆਪਣੇ ਵਿਹਾਰ ਵਿੱਚ ਕਿਸ ਸਮੇਂ ਲਾਗੂ ਕਰਾਂਗੇ?`,
         ]
       : language === 'en'
       ? [
@@ -621,14 +621,14 @@ export function getElevenStepSwadhyayData(sakhi: Sakhi, language: Language): Ele
           angProfile.reflectionLens !== contemplationPrompt
             ? angProfile.reflectionLens
             : `What inner habit resists '${categoryTitle}' (Sakhi #${sakhi.number}): ${angProfile.angFocus}?`,
-          `When will I directly practice "${practical || angProfile.practiceDirective}" in my next real-life interaction?`,
+          `When will we directly practice "${practical || angProfile.practiceDirective}" in our next real-life interaction?`,
         ]
       : [
           contemplationPrompt || angProfile.reflectionLens,
           angProfile.reflectionLens !== contemplationPrompt
             ? angProfile.reflectionLens
-            : `'${categoryTitle}' (साखी #${sakhi.number}) के मूल लक्ष्य — ${angProfile.angFocus} — के मार्ग में मेरे मन की कौन-सी वृत्ति सबसे बड़ी बाधा बनती है?`,
-          `आज मैं "${practical || angProfile.practiceDirective}" — इस सूत्र को अपने जीवन की किस परिस्थिति में तत्काल लागू करूँगा?`,
+            : `'${categoryTitle}' (साखी #${sakhi.number}) के मूल लक्ष्य — ${angProfile.angFocus} — के मार्ग में हमारे मन की कौन-सी वृत्ति सबसे बड़ी बाधा बनती है?`,
+          `आज हम "${practical || angProfile.practiceDirective}" — इस सूत्र को अपने जीवन की किस परिस्थिति में तत्काल लागू करेंगे?`,
         ];
 
   const oneLineBlessing = buildThemeOneLineBlessing(sakhi, language);
@@ -909,7 +909,7 @@ export async function fetchAiElevenStepSwadhyay(params: {
   }
 
   const normalizedServerQuestions = Array.isArray(json.data.step5_quiz)
-    ? json.data.step5_quiz.slice(0, 3).map((q: any, idx: number) =>
+    ? json.data.step5_quiz.slice(0, 5).map((q: any, idx: number) =>
         normalizeElevenStepQuizQuestion(q, language, idx)
       )
     : [];
@@ -969,9 +969,9 @@ export function mergeAiIntoElevenStepData(
       ? ai.step8_crossReferences.slice(0, 4)
       : base.step8_crossReferences.references;
 
-  const validQuestions =
+  const mappedAiQuestions =
     Array.isArray(ai.step5_quiz) && ai.step5_quiz.length > 0
-      ? ai.step5_quiz.slice(0, 3).map((q, idx) =>
+      ? ai.step5_quiz.slice(0, 5).map((q, idx) =>
           normalizeElevenStepQuizQuestion(
             q,
             language,
@@ -979,7 +979,18 @@ export function mergeAiIntoElevenStepData(
             base.step5_quiz.questions[idx] || base.step5_quiz.questions[0]
           )
         )
-      : base.step5_quiz.questions;
+      : [];
+  const questionPool = [...mappedAiQuestions];
+  for (const fallbackQ of base.step5_quiz.questions) {
+    if (questionPool.length >= 5) break;
+    const dup = questionPool.some(
+      (q) =>
+        q.id === fallbackQ.id ||
+        (q.questionText || '').trim().toLowerCase() === (fallbackQ.questionText || '').trim().toLowerCase()
+    );
+    if (!dup) questionPool.push(fallbackQ);
+  }
+  const validQuestions = questionPool.length > 0 ? questionPool.slice(0, 5) : base.step5_quiz.questions.slice(0, 5);
 
   const validBullets =
     Array.isArray(ai.step7_keyLearning) && ai.step7_keyLearning.length >= 4

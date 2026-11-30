@@ -28,7 +28,6 @@ import {
   Highlighter,
   FileText,
   LayoutGrid,
-  X,
   Settings
 } from 'lucide-react';
 import { Language, ReaderCustomTheme, ReaderFontSize } from '../types';
@@ -72,6 +71,11 @@ interface PothiFlipBookProps {
   onSaveBookmark?: (verseId: string | number) => void;
   onClose?: () => void;
   onThemeChange?: (theme: ReaderCustomTheme) => void;
+  onOpenSettings?: () => void;
+  onBoundaryPrev?: () => void;
+  onBoundaryNext?: () => void;
+  hasPrevBoundary?: boolean;
+  hasNextBoundary?: boolean;
 }
 
 // Error boundary to gracefully catch any third-party canvas or DOM flip crashes
@@ -306,7 +310,11 @@ export const PothiAngPage = forwardRef<HTMLDivElement, {
                 <button
                   onClick={() => setShowMeaning(!showMeaning)}
                   className="p-1 rounded text-xs opacity-70 hover:opacity-100 transition cursor-pointer"
-                  title={showMeaning ? "अर्थ छिपाएं" : "अर्थ देखें"}
+                  title={
+                    showMeaning
+                      ? (language === 'pb' ? 'ਅਰਥ ਛੁਪਾਓ' : language === 'en' ? 'Hide meaning' : 'अर्थ छिपाएं')
+                      : (language === 'pb' ? 'ਅਰਥ ਦੇਖੋ' : language === 'en' ? 'Show meaning' : 'अर्थ देखें')
+                  }
                 >
                   {showMeaning ? <Eye className="w-3 h-3 text-amber-600" /> : <EyeOff className="w-3 h-3 opacity-60" />}
                 </button>
@@ -339,7 +347,11 @@ export const PothiAngPage = forwardRef<HTMLDivElement, {
               </p>
             ) : !showMeaning ? (
               <p className="text-[11px] text-center italic opacity-60 py-1">
-                (भावार्थ छिपा हुआ है - देखने हेतु आँख के चिह्न पर टैप करें)
+                {language === 'pb'
+                  ? '(ਭਾਵਾਰਥ ਛੁਪਿਆ ਹੋਇਆ ਹੈ - ਦੇਖਣ ਲਈ ਅੱਖ ਦੇ ਚਿੰਨ੍ਹ ਤੇ ਟੈਪ ਕਰੋ)'
+                  : language === 'en'
+                  ? '(Meaning hidden - tap the eye icon to view)'
+                  : '(भावार्थ छिपा हुआ है - देखने हेतु आँख के चिह्न पर टैप करें)'}
               </p>
             ) : null}
 
@@ -377,11 +389,19 @@ export const PothiFlipBook: React.FC<PothiFlipBookProps> = ({
   onPageChange,
   onThemeChange,
   onSaveBookmark,
-  onClose
+  onClose,
+  onOpenSettings,
+  onBoundaryPrev,
+  onBoundaryNext,
+  hasPrevBoundary = false,
+  hasNextBoundary = false
 }) => {
   const { theme } = useAppTheme();
   const bookRef = useRef<any>(null);
-  const [currentPage, setCurrentPage] = useState<number>(initialPage);
+  const [currentPage, setCurrentPage] = useState<number>(() =>
+    Math.max(0, Math.min(Math.max(0, pages.length - 1), initialPage))
+  );
+  const currentPageRef = useRef<number>(currentPage);
   const [showMeaning, setShowMeaning] = useState<boolean>(true);
   const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
   const [speakingPageId, setSpeakingPageId] = useState<string | number | null>(null);
@@ -392,66 +412,137 @@ export const PothiFlipBook: React.FC<PothiFlipBookProps> = ({
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const autoFlipTimerRef = useRef<any>(null);
-  const [showSettings, setShowSettings] = useState(false);
+  const [flipSoundEnabled, setFlipSoundEnabled] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('sahebworld_flip_sound_enabled') !== 'false';
+    } catch {
+      return true;
+    }
+  });
+
+  useEffect(() => {
+    const onFlipSoundChange = (e: Event) => {
+      const custom = e as CustomEvent<{ enabled?: boolean }>;
+      if (typeof custom?.detail?.enabled === 'boolean') {
+        setFlipSoundEnabled(custom.detail.enabled);
+      } else {
+        try {
+          setFlipSoundEnabled(localStorage.getItem('sahebworld_flip_sound_enabled') !== 'false');
+        } catch {}
+      }
+    };
+    window.addEventListener('sahebworld_flip_sound_changed', onFlipSoundChange);
+    return () => window.removeEventListener('sahebworld_flip_sound_changed', onFlipSoundChange);
+  }, []);
+
+  const playPaperTurnSound = () => {
+    if (!flipSoundEnabled || typeof window === 'undefined') return;
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const duration = 0.065;
+      const sampleRate = ctx.sampleRate;
+      const buffer = ctx.createBuffer(1, Math.floor(sampleRate * duration), sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        const env = Math.sin((i / data.length) * Math.PI);
+        data[i] = (Math.random() * 2 - 1) * env * 0.16;
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1400;
+      filter.Q.value = 0.9;
+      noise.connect(filter);
+      filter.connect(ctx.destination);
+      noise.start();
+      noise.onended = () => {
+        ctx.close().catch(() => {});
+      };
+    } catch {
+      // Safe no-op on restricted audio contexts
+    }
+  };
 
   // Touch gesture state for native fallback and smooth touch tracking
-  const [touchStartX, setTouchStartX] = useState<number | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    currentPageRef.current = currentPage;
+  }, [currentPage]);
+
+  useEffect(() => {
+    const maxIdx = Math.max(0, pages.length - 1);
+    const clamped = Math.max(0, Math.min(maxIdx, initialPage));
+    currentPageRef.current = clamped;
+    setCurrentPage(clamped);
+  }, [initialPage, pages.length]);
 
   // Handle Page Flip Event from react-pageflip
   const handleFlip = (e: any) => {
     if (e && typeof e.data === 'number') {
-      const newPageIdx = e.data;
+      const newPageIdx = Math.max(0, Math.min(Math.max(0, pages.length - 1), e.data));
+      playPaperTurnSound();
+      currentPageRef.current = newPageIdx;
       setCurrentPage(newPageIdx);
-      if (onPageChange) {
-        onPageChange(newPageIdx);
-      }
+      onPageChange?.(newPageIdx);
     }
   };
 
   // Flip Next / Prev programmatic calls
   const flipNext = () => {
-    if (bookRef.current) {
-      try {
-        bookRef.current.pageFlip().flipNext();
-        return;
-      } catch (err) {
-        // Fall through
+    const curr = currentPageRef.current;
+    if (curr < pages.length - 1) {
+      const next = curr + 1;
+      playPaperTurnSound();
+      currentPageRef.current = next;
+      setCurrentPage(next);
+      if (bookRef.current) {
+        try {
+          bookRef.current.pageFlip().flipNext();
+        } catch {}
       }
+      onPageChange?.(next);
+    } else if (hasNextBoundary && onBoundaryNext) {
+      playPaperTurnSound();
+      onBoundaryNext();
     }
-    setCurrentPage(prev => {
-      const next = Math.min(pages.length - 1, prev + 1);
-      if (onPageChange) onPageChange(next);
-      return next;
-    });
   };
 
   const flipPrev = () => {
-    if (bookRef.current) {
-      try {
-        bookRef.current.pageFlip().flipPrev();
-        return;
-      } catch (err) {
-        // Fall through
+    const curr = currentPageRef.current;
+    if (curr > 0) {
+      const prev = curr - 1;
+      playPaperTurnSound();
+      currentPageRef.current = prev;
+      setCurrentPage(prev);
+      if (bookRef.current) {
+        try {
+          bookRef.current.pageFlip().flipPrev();
+        } catch {}
       }
+      onPageChange?.(prev);
+    } else if (hasPrevBoundary && onBoundaryPrev) {
+      playPaperTurnSound();
+      onBoundaryPrev();
     }
-    setCurrentPage(prev => {
-      const next = Math.max(0, prev - 1);
-      if (onPageChange) onPageChange(next);
-      return next;
-    });
   };
 
   const jumpToPage = (pageIdx: number) => {
+    const clamped = Math.max(0, Math.min(Math.max(0, pages.length - 1), pageIdx));
     if (bookRef.current) {
       try {
-        bookRef.current.pageFlip().turnToPage(pageIdx);
+        bookRef.current.pageFlip().turnToPage(clamped);
         return;
-      } catch (err) {
+      } catch {
         // Fall through
       }
     }
-    setCurrentPage(pageIdx);
-    if (onPageChange) onPageChange(pageIdx);
+    currentPageRef.current = clamped;
+    setCurrentPage(clamped);
+    onPageChange?.(clamped);
   };
 
   // Speech Reciter
@@ -516,21 +607,25 @@ export const PothiFlipBook: React.FC<PothiFlipBookProps> = ({
     }
   };
 
-  // Touch handlers for direct touch support
+  // Touch handlers for direct horizontal swipe support without breaking vertical scroll
   const handleTouchStart = (e: React.TouchEvent) => {
-    setTouchStartX(e.touches[0].clientX);
+    if (!e.touches || e.touches.length === 0) return;
+    touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX === null) return;
-    const touchEndX = e.changedTouches[0].clientX;
-    const diff = touchStartX - touchEndX;
-    if (diff > 45) {
-      flipNext();
-    } else if (diff < -45) {
-      flipPrev();
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start || !e.changedTouches || e.changedTouches.length === 0) return;
+    const dx = start.x - e.changedTouches[0].clientX;
+    const dy = start.y - e.changedTouches[0].clientY;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+      if (dx > 0) {
+        flipNext();
+      } else {
+        flipPrev();
+      }
     }
-    setTouchStartX(null);
   };
 
   if (!pages || pages.length === 0) {
@@ -637,11 +732,41 @@ export const PothiFlipBook: React.FC<PothiFlipBookProps> = ({
           </p>
         </div>
 
-        <button 
-          onClick={toggleFullscreen}
-          className={`min-h-[40px] px-2.5 py-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition active:scale-90 flex items-center gap-1 text-xs font-bold whitespace-nowrap ${
-            isFullscreen ? 'bg-[#8B2500] text-white hover:bg-amber-700' : ''
-          }`}
+        <div className="flex items-center gap-1.5 shrink-0">
+          {/* Quick Language Switcher in 3D Pothi */}
+          <div
+            role="group"
+            aria-label="Pothi Language"
+            className="flex items-center bg-black/5 dark:bg-white/10 rounded-lg p-0.5 border border-amber-500/30 shrink-0"
+          >
+            {(['hi', 'pb', 'en'] as Language[]).map((lng) => (
+              <button
+                key={lng}
+                type="button"
+                onClick={() => {
+                  if (onLanguageChange) {
+                    onLanguageChange(lng);
+                  } else {
+                    window.dispatchEvent(new CustomEvent('sahebworld_lang_change', { detail: lng }));
+                  }
+                }}
+                className={`min-h-[30px] px-2 py-0.5 rounded-md text-[11px] font-bold transition whitespace-nowrap cursor-pointer ${
+                  language === lng
+                    ? 'bg-[#8B2500] text-white shadow-xs'
+                    : 'text-stone-700 dark:text-stone-300 hover:bg-black/5 dark:hover:bg-white/10'
+                }`}
+                title={lng === 'hi' ? 'हिंदी (Hindi)' : lng === 'pb' ? 'ਪੰਜਾਬੀ (Gurmukhi)' : 'English'}
+              >
+                {lng === 'hi' ? 'हिंदी' : lng === 'pb' ? 'ਪੰਜਾਬੀ' : 'EN'}
+              </button>
+            ))}
+          </div>
+
+          <button 
+            onClick={toggleFullscreen}
+            className={`min-h-[40px] px-2.5 py-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition active:scale-90 flex items-center gap-1 text-xs font-bold whitespace-nowrap ${
+              isFullscreen ? 'bg-[#8B2500] text-white hover:bg-amber-700' : ''
+            }`}
           style={isFullscreen ? undefined : { color: theme.textSecondary }}
         >
           {isFullscreen ? <Minimize2 size={18} /> : <Maximize2 size={20} />}
@@ -652,85 +777,24 @@ export const PothiFlipBook: React.FC<PothiFlipBookProps> = ({
           )}
         </button>
         
-        <button 
-          onClick={() => setShowSettings(!showSettings)}
-          className="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition active:scale-90"
+        <button
+          type="button"
+          onClick={() => {
+            if (onOpenSettings) {
+              onOpenSettings();
+            } else {
+              window.dispatchEvent(new CustomEvent('sahebworld_open_settings', { detail: { tab: 'reading' } }));
+            }
+          }}
+          className="min-h-[40px] min-w-[40px] flex items-center justify-center p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition active:scale-90 cursor-pointer"
           style={{ color: theme.textSecondary }}
+          title={language === 'pb' ? 'ਏਕੀਕ੍ਰਿਤ ਪਾਠ ਤੇ ਐਪ ਸੈਟਿੰਗਜ਼' : language === 'en' ? 'Unified Reading & App Settings' : 'एकीकृत पठन एवं ऐप सेटिंग्स'}
+          aria-label={language === 'pb' ? 'ਸੈਟਿੰਗਜ਼' : language === 'en' ? 'Settings' : 'सेटिंग्स'}
         >
           <Settings size={20} />
         </button>
-      </div>
-
-      {showSettings && (
-        <div className="saheb-modal-backdrop bg-black/60 backdrop-blur-sm" onClick={() => setShowSettings(false)}>
-          <div className="saheb-modal-dialog bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <div className="px-4 py-3 border-b border-gray-200 dark:border-zinc-800 flex justify-between items-center shrink-0">
-              <h3 className="font-bold text-base sm:text-lg">Settings</h3>
-              <button
-                type="button"
-                onClick={() => setShowSettings(false)}
-                className="p-1.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
-                aria-label="Close"
-              >
-                <X size={20} />
-              </button>
-            </div>
-            
-            <div className="saheb-modal-body flex flex-col gap-5">
-              {/* Font Size */}
-              <div className="flex justify-between items-center gap-2">
-                <span className="text-sm font-medium">Font Size</span>
-                <div className="flex flex-wrap gap-1.5">
-                  {(['small', 'normal', 'large', 'xlarge'] as ReaderFontSize[]).map(size => (
-                    <button key={size} type="button" onClick={() => onFontSizeChange && onFontSizeChange(size)} className={`px-2.5 py-1 rounded text-xs font-bold cursor-pointer ${fontSize === size ? 'bg-[#8B2500] text-white' : 'bg-gray-200 dark:bg-zinc-800'}`}>{size}</button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Bold Toggle */}
-              <div className="flex justify-between items-center">
-                <span className="text-sm font-medium">Bold Text</span>
-                <input type="checkbox" className="w-5 h-5 accent-amber-600" />
-              </div>
-
-              {/* Day/Night Toggle */}
-              <div className="flex justify-between items-center">
-                <span className="text-sm font-medium">Day/Night Mode</span>
-                <button 
-                  type="button"
-                  onClick={() => onThemeChange && onThemeChange(themeMode === 'pothi' ? 'dark' : 'pothi')} 
-                  className="px-4 py-1.5 bg-gray-200 dark:bg-zinc-800 rounded-lg text-xs font-bold cursor-pointer"
-                >
-                  Toggle
-                </button>
-              </div>
-
-              {/* Language Selection */}
-              <div className="border-t border-gray-200 dark:border-zinc-800 pt-4">
-                <div className="flex gap-2 mb-2">
-                  <button type="button" onClick={() => onLanguageChange && onLanguageChange('hi')} className={`flex-1 py-2 rounded-xl text-xs font-bold cursor-pointer ${language === 'hi' ? 'bg-[#8B2500] text-white' : 'bg-gray-200 dark:bg-zinc-800'}`}>Hindi</button>
-                  <button type="button" onClick={() => onLanguageChange && onLanguageChange('pb')} className={`flex-1 py-2 rounded-xl text-xs font-bold cursor-pointer ${language === 'pb' ? 'bg-[#8B2500] text-white' : 'bg-gray-200 dark:bg-zinc-800'}`}>Punjabi</button>
-                  <button type="button" onClick={() => onLanguageChange && onLanguageChange('en')} className={`flex-1 py-2 rounded-xl text-xs font-bold cursor-pointer ${language === 'en' ? 'bg-[#8B2500] text-white' : 'bg-gray-200 dark:bg-zinc-800'}`}>English</button>
-                </div>
-                {/* Script indicator */}
-                <div className="text-xs text-gray-500 text-center">
-                  Script: {language === 'hi' ? 'Devanagari' : language === 'pb' ? 'Gurmukhi' : 'ABC'}
-                </div>
-              </div>
-            </div>
-
-            <div className="px-4 py-3 border-t border-gray-200 dark:border-zinc-800 flex justify-end shrink-0">
-              <button
-                type="button"
-                onClick={() => setShowSettings(false)}
-                className="px-4 py-2 rounded-xl bg-[#8B2500] text-white text-xs font-bold cursor-pointer"
-              >
-                {language === 'pb' ? 'ਬੰਦ ਕਰੋ' : language === 'hi' ? 'बंद करें' : 'Done'}
-              </button>
-            </div>
-          </div>
         </div>
-      )}
+      </div>
 
       {/* Main Content Area: 3D Single Ang Page Flip Experience */}
       <div 
@@ -759,43 +823,55 @@ export const PothiFlipBook: React.FC<PothiFlipBookProps> = ({
             </div>
 
             {/* Bottom 3D Page Navigation Controller Dock */}
-            <div className="flex items-center justify-between gap-3 p-3 bg-white/90 dark:bg-zinc-900/90 rounded-2xl border border-amber-500/30 shadow-lg backdrop-blur-sm">
-              <button
-                type="button"
-                onClick={flipPrev}
-                disabled={currentPage === 0}
-                className={`px-4 py-2 rounded-xl text-xs font-bold font-serif flex items-center gap-1.5 transition cursor-pointer ${
-                  currentPage === 0
-                    ? 'opacity-30 cursor-not-allowed bg-gray-100 dark:bg-zinc-800 text-gray-400'
-                    : 'bg-[#8B2500] text-white shadow-md hover:bg-amber-700 active:scale-95'
-                }`}
-              >
-                <ChevronLeft size={16} />
-                <span>{language === 'pb' ? 'ਪਿਛਲਾ ਪੰਨਾ' : language === 'en' ? 'Prev Page' : 'पिछला पन्ना'}</span>
-              </button>
+            <div
+              onTouchStart={(e) => e.stopPropagation()}
+              onTouchEnd={(e) => e.stopPropagation()}
+              className="relative z-20 flex items-center justify-between gap-3 p-3 bg-white/90 dark:bg-zinc-900/90 rounded-2xl border border-amber-500/30 shadow-lg backdrop-blur-sm select-none"
+            >
+              {(() => {
+                const isPrevDisabled = currentPage === 0 && !(hasPrevBoundary && onBoundaryPrev);
+                const isNextDisabled = currentPage >= pages.length - 1 && !(hasNextBoundary && onBoundaryNext);
+                return (
+                  <>
+                    <button
+                      type="button"
+                      onClick={flipPrev}
+                      disabled={isPrevDisabled}
+                      className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold font-serif flex items-center gap-1.5 transition whitespace-nowrap ${
+                        isPrevDisabled
+                          ? 'opacity-35 cursor-not-allowed bg-gray-100 dark:bg-zinc-800 text-gray-400'
+                          : 'cursor-pointer bg-[#8B2500] text-white shadow-md hover:bg-amber-700 active:scale-95'
+                      }`}
+                    >
+                      <ChevronLeft size={16} />
+                      <span>{language === 'pb' ? 'ਪਿਛਲਾ ਪੰਨਾ' : language === 'en' ? 'Prev Page' : 'पिछला पन्ना'}</span>
+                    </button>
 
-              <div className="text-center font-serif">
-                <span className="text-xs font-mono font-black text-amber-800 dark:text-amber-300 block">
-                  📖 {currentPage + 1} / {pages.length}
-                </span>
-                <span className="text-[10px] text-gray-500 dark:text-gray-400 block">
-                  {language === 'pb' ? 'ਸਵਾਈਪ ਕਰੋ / ਬਟਨ ਦਬਾਓ' : language === 'en' ? 'Swipe or Tap Buttons' : 'स्वाइप करें या बटन दबाएं'}
-                </span>
-              </div>
+                    <div className="text-center font-serif">
+                      <span className="text-xs font-mono font-black text-amber-800 dark:text-amber-300 block tabular-nums">
+                        📖 {currentPage + 1} / {pages.length}
+                      </span>
+                      <span className="text-[10px] text-gray-500 dark:text-gray-400 block">
+                        {language === 'pb' ? 'ਸਵਾਈਪ ਕਰੋ / ਬਟਨ ਦਬਾਓ' : language === 'en' ? 'Swipe or Tap Buttons' : 'स्वाइप करें या बटन दबाएं'}
+                      </span>
+                    </div>
 
-              <button
-                type="button"
-                onClick={flipNext}
-                disabled={currentPage >= pages.length - 1}
-                className={`px-4 py-2 rounded-xl text-xs font-bold font-serif flex items-center gap-1.5 transition cursor-pointer ${
-                  currentPage >= pages.length - 1
-                    ? 'opacity-30 cursor-not-allowed bg-gray-100 dark:bg-zinc-800 text-gray-400'
-                    : 'bg-[#8B2500] text-white shadow-md hover:bg-amber-700 active:scale-95'
-                }`}
-              >
-                <span>{language === 'pb' ? 'ਅਗਲਾ ਪੰਨਾ' : language === 'en' ? 'Next Page' : 'अगला पन्ना'}</span>
-                <ChevronRight size={16} />
-              </button>
+                    <button
+                      type="button"
+                      onClick={flipNext}
+                      disabled={isNextDisabled}
+                      className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold font-serif flex items-center gap-1.5 transition whitespace-nowrap ${
+                        isNextDisabled
+                          ? 'opacity-35 cursor-not-allowed bg-gray-100 dark:bg-zinc-800 text-gray-400'
+                          : 'cursor-pointer bg-[#8B2500] text-white shadow-md hover:bg-amber-700 active:scale-95'
+                      }`}
+                    >
+                      <span>{language === 'pb' ? 'ਅਗਲਾ ਪੰਨਾ' : language === 'en' ? 'Next Page' : 'अगला पन्ना'}</span>
+                      <ChevronRight size={16} />
+                    </button>
+                  </>
+                );
+              })()}
             </div>
           </div>
         </PothiErrorBoundary>

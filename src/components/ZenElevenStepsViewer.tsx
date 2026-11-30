@@ -402,32 +402,39 @@ export const ZenElevenStepsViewer: React.FC<ZenElevenStepsViewerProps> = ({
 
             <div className="p-5 rounded-2xl bg-amber-500/5 border border-amber-500/20 space-y-4">
               <div className="space-y-1.5">
-                <div className="text-xs font-bold text-amber-900 dark:text-amber-200">
+                <div className="text-xs font-black uppercase tracking-wider text-amber-900 dark:text-amber-200">
                   {language === 'pb'
-                    ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਨੇ ਇਹ ਉਪਦੇਸ਼ ਕਿਉਂ ਦਿੱਤਾ:'
+                    ? '💎 ਅਸਲ ਤੇ ਗੂੜ੍ਹ ਭਾਵਾਰਥ'
                     : language === 'en'
-                    ? 'Why Satguru Kabir Saheb Gave This Teaching:'
-                    : 'सतगुरु कबीर साहेब ने यह उपदेश क्यों दिया:'}
+                    ? '💎 True & Deep Spiritual Essence'
+                    : '💎 वास्तविक एवं गूढ़ भावार्थ'}
                 </div>
                 <div className="text-sm sm:text-base leading-relaxed text-stone-800 dark:text-stone-200 whitespace-pre-line">
                   <SmartGlossaryText text={eightStepData.step4_bhavarthSatsang.bhavarth} language={language} />
                 </div>
               </div>
               {eightStepData.step4_bhavarthSatsang.deepSatsangGyan && (
-                <div className="p-4 rounded-xl bg-amber-500/10 border-l-4 border-amber-600 text-xs sm:text-sm text-stone-700 dark:text-stone-300 space-y-1.5">
-                  <div className="font-bold text-amber-900 dark:text-amber-200">
+                <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs sm:text-sm text-stone-700 dark:text-stone-300 space-y-1.5">
+                  <div className="font-black uppercase tracking-wider text-amber-900 dark:text-amber-200">
                     {language === 'pb'
-                      ? '।। ਰੋਜ਼ਾਨਾ ਜੀਵਨ ਉਦਾਹਰਨ ਤੇ ਵਿਵਹਾਰਕ ਸਤਿਸੰਗ ।।'
+                      ? '🔥 ਜੀਵਨ ਵਿੱਚ ਉਤਾਰਨ ਯੋਗ ਪ੍ਰੇਰਣਾ'
                       : language === 'en'
-                      ? '।। Everyday Life Example & Practical Satsang ।।'
-                      : '।। दैनिक जीवन दृष्टांत एवं व्यवहारिक सत्संग ।।'}
+                      ? '🔥 Actionable Life Motivation'
+                      : '🔥 जीवन में उतारने योग्य प्रेरणा'}
                   </div>
                   <p className="whitespace-pre-line leading-relaxed">{eightStepData.step4_bhavarthSatsang.deepSatsangGyan}</p>
                 </div>
               )}
               {eightStepData.step4_bhavarthSatsang.mindMayaAnalysis && (
-                <div className="p-3.5 rounded-xl bg-black/5 dark:bg-white/5 border border-amber-500/20 text-xs text-stone-700 dark:text-stone-300 whitespace-pre-line leading-relaxed">
-                  {eightStepData.step4_bhavarthSatsang.mindMayaAnalysis}
+                <div className="p-4 rounded-xl bg-black/5 dark:bg-white/5 border border-amber-500/20 text-xs sm:text-sm text-stone-700 dark:text-stone-300 space-y-1.5">
+                  <div className="font-black uppercase tracking-wider text-amber-900 dark:text-amber-200">
+                    {language === 'pb'
+                      ? '🧭 ਆਤਮ-ਮੰਥਨ'
+                      : language === 'en'
+                      ? '🧭 Deep Self-Reflection'
+                      : '🧭 आत्म-मंथन'}
+                  </div>
+                  <p className="whitespace-pre-line leading-relaxed">{eightStepData.step4_bhavarthSatsang.mindMayaAnalysis}</p>
                 </div>
               )}
             </div>

@@ -41,6 +41,7 @@ import {
   Target,
   Play,
   Square,
+  Camera,
 } from 'lucide-react';
 import { 
   ADMIN_GRANTH_SLOTS, 
@@ -224,6 +225,99 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       return true;
     }
   });
+
+  const [flipSoundEnabled, setFlipSoundEnabled] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('sahebworld_flip_sound_enabled') !== 'false';
+    } catch {
+      return true;
+    }
+  });
+
+  const [fullscreenTarget, setFullscreenTarget] = useState<Element | null>(() =>
+    typeof document !== 'undefined' ? document.fullscreenElement : null
+  );
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const syncFullscreenTarget = () => {
+      setFullscreenTarget(document.fullscreenElement || null);
+    };
+    document.addEventListener('fullscreenchange', syncFullscreenTarget);
+    document.addEventListener('webkitfullscreenchange', syncFullscreenTarget);
+    return () => {
+      document.removeEventListener('fullscreenchange', syncFullscreenTarget);
+      document.removeEventListener('webkitfullscreenchange', syncFullscreenTarget);
+    };
+  }, []);
+
+  const handleToggleFlipSound = () => {
+    sacredHaptics.lightTap();
+    const next = !flipSoundEnabled;
+    setFlipSoundEnabled(next);
+    try {
+      localStorage.setItem('sahebworld_flip_sound_enabled', next ? 'true' : 'false');
+      window.dispatchEvent(new CustomEvent('sahebworld_flip_sound_changed', { detail: { enabled: next } }));
+    } catch {}
+    showSuiteNotice(
+      next
+        ? isHi ? '३D पन्ना पलटने की ध्वनि चालू!' : isPb ? '੩D ਪੰਨਾ ਪਲਟਣ ਦੀ ਆਵਾਜ਼ ਚਾਲੂ!' : '3D Page-Flip Sound On'
+        : isHi ? '३D पन्ना पलटने की ध्वनि बंद!' : isPb ? '੩D ਪੰਨਾ ਪਲਟਣ ਦੀ ਆਵਾਜ਼ ਬੰਦ!' : '3D Page-Flip Sound Off'
+    );
+  };
+
+  // Nature Themes & Custom Gallery Wallpaper State
+  const [natureCategoryTab, setNatureCategoryTab] = useState<'dhams' | 'gardens' | 'nature' | 'geometry'>('dhams');
+  const naturePhotoInputRef = useRef<HTMLInputElement>(null);
+  const [customWallpaperSrc, setCustomWallpaperSrc] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem('sahebworld_custom_wallpaper_photo');
+    } catch {
+      return null;
+    }
+  });
+
+  const handleNaturePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const rawData = event.target?.result as string;
+      if (!rawData) return;
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 1280;
+        let w = img.width;
+        let h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+        const offscreen = document.createElement('canvas');
+        offscreen.width = w;
+        offscreen.height = h;
+        const ctx = offscreen.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = offscreen.toDataURL('image/jpeg', 0.88);
+          try {
+            localStorage.setItem('sahebworld_custom_wallpaper_photo', dataUrl);
+          } catch {}
+          setCustomWallpaperSrc(dataUrl);
+          setGlobalWallpaper(dataUrl);
+          sacredHaptics.lightTap();
+        }
+      };
+      img.src = rawData;
+    };
+    reader.readAsDataURL(file);
+  };
   const [showBhavarthSetting, setShowBhavarthSetting] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem('sahebworld_show_bhavarth');
@@ -959,12 +1053,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           className="border-b py-2 px-3 sm:px-4 text-center select-none flex items-center justify-between gap-2 shrink-0"
         >
           <div className="hidden sm:block w-8 shrink-0" />
-          <span
-            style={{ color: theme.sacredMaroon }}
-            className="text-sm sm:text-lg font-bold tracking-wider sm:tracking-widest font-serif drop-shadow-xs min-w-0 truncate"
-          >
-            {exactTop}
-          </span>
+          <div className="min-w-0 flex-1 text-left sm:text-center">
+            <span
+              style={{ color: theme.sacredMaroon }}
+              className="text-sm sm:text-base font-bold tracking-wider font-serif drop-shadow-xs block truncate"
+            >
+              {exactTop}
+            </span>
+            <span
+              style={{ color: theme.textSecondary }}
+              className="text-[11px] font-serif font-semibold block truncate opacity-85"
+            >
+              {isPb ? 'ਏਕੀਕ੍ਰਿਤ ਪਾਠ ਤੇ ਐਪ ਸੈਟਿੰਗਜ਼' : isHi ? 'एकीकृत पठन एवं ऐप सेटिंग्स' : 'Unified Reading & App Settings'}
+            </span>
+          </div>
           <button
             id="close-settings-modal-back"
             onClick={handleCloseModal}
@@ -1210,7 +1312,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 role="switch"
                 aria-checked={!!globalWallpaper}
                 aria-label="Toggle Global Nature Theme"
-                onClick={() => setGlobalWallpaper(globalWallpaper ? null : 'banyan_ghat')}
+                onClick={() => setGlobalWallpaper(globalWallpaper ? null : 'lahartara_pond')}
                 style={{
                   backgroundColor: globalWallpaper ? '#059669' : '#D1D5DB',
                 }}
@@ -1225,50 +1327,155 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </button>
             </div>
 
-            {/* 7 Nature Scene Presets */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {GLOBAL_NATURE_PRESETS.map((preset) => {
-                const isSelected = globalWallpaper === preset.id;
-                return (
+            {/* Hidden Photo Upload Input */}
+            <input
+              ref={naturePhotoInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handleNaturePhotoUpload}
+            />
+
+            {/* Gallery Upload & Custom Photo Pill */}
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => naturePhotoInputRef.current?.click()}
+                style={{ borderColor: theme.borderOrnament }}
+                className="flex-1 py-2 px-3 rounded-xl border border-dashed border-emerald-600/50 hover:border-emerald-600 bg-emerald-500/10 hover:bg-emerald-500/20 text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer"
+              >
+                <Camera className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span className="truncate" style={{ color: theme.textPrimary }}>
+                  {language === 'pb'
+                    ? '📸 ਆਪਣੀ ਗੈਲਰੀ ਚੋਂ ਧਾਮ/ਚਿੱਤਰ ਚੁਣੋ'
+                    : language === 'en'
+                    ? '📸 Upload Dham/Photo from Gallery'
+                    : '📸 अपनी गैलरी से धाम/चित्र अपलोड करें'}
+                </span>
+              </button>
+
+              {customWallpaperSrc && (
+                <div className="flex items-center gap-1.5">
                   <button
-                    key={preset.id}
                     type="button"
-                    onClick={() => setGlobalWallpaper(isSelected ? null : preset.id)}
-                    style={{
-                      borderColor: isSelected ? '#10B981' : theme.cardBorder,
-                      backgroundColor: isSelected
-                        ? (isDarkMode ? 'rgba(16, 185, 129, 0.22)' : 'rgba(16, 185, 129, 0.14)')
-                        : theme.cardBg,
+                    onClick={() => {
+                      setGlobalWallpaper(globalWallpaper === customWallpaperSrc ? null : customWallpaperSrc);
+                      sacredHaptics.lightTap();
                     }}
-                    className={`p-2 rounded-xl border text-left transition cursor-pointer flex items-center gap-2 ${
-                      isSelected ? 'ring-2 ring-emerald-500 shadow-sm font-bold' : 'hover:opacity-95'
+                    className={`py-1.5 px-2.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
+                      globalWallpaper === customWallpaperSrc
+                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                        : 'border-emerald-500/40 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-500/10'
                     }`}
                   >
-                    <span
-                      className="w-8 h-8 rounded-lg shrink-0 border border-white/40 shadow-xs"
-                      style={{
-                        backgroundImage: preset.previewBg,
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center',
-                      }}
-                    />
-                    <span className="min-w-0 flex-1">
-                      <span
-                        className="block text-[11px] font-serif font-bold truncate"
-                        style={{ color: theme.textPrimary }}
-                      >
-                        {preset.name[language] || preset.name.hi}
-                      </span>
-                      <span
-                        className="block text-[9px] truncate opacity-75"
-                        style={{ color: theme.textSecondary }}
-                      >
-                        {preset.sub[language] || preset.sub.hi}
-                      </span>
-                    </span>
+                    <Check className="w-3.5 h-3.5" />
+                    <span>{language === 'pb' ? 'ਮੇਰੀ ਫੋਟੋ' : language === 'en' ? 'My Photo' : 'कस्टम चित्र'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    title="कस्टम फ़ोटो हटाएं"
+                    onClick={() => {
+                      try {
+                        localStorage.removeItem('sahebworld_custom_wallpaper_photo');
+                      } catch {}
+                      if (globalWallpaper === customWallpaperSrc) {
+                        setGlobalWallpaper(null);
+                      }
+                      setCustomWallpaperSrc(null);
+                      sacredHaptics.lightTap();
+                    }}
+                    className="p-1.5 rounded-xl border border-red-500/30 text-red-500 hover:bg-red-500/10 transition cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* 4 Category Filter Pills */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1">
+              {[
+                { id: 'dhams', icon: '🏛️', hi: 'पावन धाम', pb: 'ਪਾਵਨ ਧਾਮ', en: 'Dhams' },
+                { id: 'gardens', icon: '🌸', hi: 'पुष्प उद्यान', pb: 'ਫੁੱਲ ਬਗ਼ੀਚਾ', en: 'Gardens' },
+                { id: 'nature', icon: '🌿', hi: 'शांत प्रकृति', pb: 'ਸ਼ਾਂਤ ਕੁਦਰਤ', en: 'Nature' },
+                { id: 'geometry', icon: '💠', hi: 'दिव्य ज्यामिति', pb: 'ਦਿਵਯ ਜਿਆਮਿਤੀ', en: 'Geometry' },
+              ].map((cat) => {
+                const isCatActive = natureCategoryTab === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => {
+                      setNatureCategoryTab(cat.id as any);
+                      sacredHaptics.lightTap();
+                    }}
+                    className={`py-1.5 px-2 rounded-xl text-[11px] font-bold border transition text-center flex items-center justify-center gap-1 cursor-pointer ${
+                      isCatActive
+                        ? 'bg-emerald-700 text-white border-emerald-700 shadow-xs'
+                        : 'border-black/10 dark:border-white/10 hover:bg-black/5 dark:hover:bg-white/5 opacity-80'
+                    }`}
+                  >
+                    <span>{cat.icon}</span>
+                    <span className="truncate">{cat[language as 'hi' | 'pb' | 'en'] || cat.hi}</span>
                   </button>
                 );
               })}
+            </div>
+
+            {/* Curated Presets Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-2 gap-2 pt-1">
+              {GLOBAL_NATURE_PRESETS
+                .filter((p) => p.category === natureCategoryTab)
+                .map((preset) => {
+                  const isSelected = globalWallpaper === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => {
+                        setGlobalWallpaper(isSelected ? null : preset.id);
+                        sacredHaptics.lightTap();
+                      }}
+                      style={{
+                        borderColor: isSelected ? '#10B981' : theme.cardBorder,
+                        backgroundColor: isSelected
+                          ? (isDarkMode ? 'rgba(16, 185, 129, 0.22)' : 'rgba(16, 185, 129, 0.14)')
+                          : theme.cardBg,
+                      }}
+                      className={`p-2 rounded-xl border text-left transition cursor-pointer flex items-center gap-2 relative overflow-hidden ${
+                        isSelected ? 'ring-2 ring-emerald-500 shadow-sm font-bold' : 'hover:opacity-95'
+                      }`}
+                    >
+                      <span
+                        className="w-10 h-10 rounded-lg shrink-0 border border-white/40 shadow-xs"
+                        style={{
+                          backgroundImage: preset.previewBg,
+                          backgroundSize: 'cover',
+                          backgroundPosition: 'center',
+                        }}
+                      />
+                      <span className="min-w-0 flex-1 pr-4">
+                        <span
+                          className="block text-[11px] font-serif font-bold truncate"
+                          style={{ color: theme.textPrimary }}
+                        >
+                          {preset.name[language] || preset.name.hi}
+                        </span>
+                        <span
+                          className="block text-[9px] truncate opacity-75 leading-tight"
+                          style={{ color: theme.textSecondary }}
+                        >
+                          {preset.sub[language] || preset.sub.hi}
+                        </span>
+                      </span>
+                      {isSelected && (
+                        <span className="absolute top-1.5 right-1.5 p-0.5 rounded-full bg-emerald-600 text-white">
+                          <Check className="w-2.5 h-2.5" />
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
             </div>
           </div>
 
@@ -2817,6 +3024,114 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     </div>
                   </div>
 
+                  {/* Unified 3D Page-Flip Mode, Flip Sound & Quick Typography */}
+                  <div
+                    className="p-3.5 rounded-2xl border space-y-3"
+                    style={{ backgroundColor: theme.bgSecondary, borderColor: theme.borderOrnament }}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 style={{ color: theme.sacredMaroon }} className="font-serif font-bold text-xs uppercase tracking-wider flex items-center gap-1.5">
+                        <BookOpen className="w-4 h-4 text-amber-600 shrink-0" />
+                        <span>{isPb ? '੩D ਪੰਨਾ ਪਲਟਣ ਤੇ ਫੌਂਟ ਕੰਟਰੋਲ' : isHi ? '३D पन्ना पलट, ध्वनि एवं अक्षर नियंत्रण' : '3D Page-Flip, Sound & Typography'}</span>
+                      </h4>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleSelectReadingMode(readingFramework === 'flip' ? 'scroll' : 'flip')}
+                        className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-serif font-bold flex items-center justify-between gap-2 transition cursor-pointer ${
+                          readingFramework === 'flip'
+                            ? 'bg-[#8B2500] text-white border-amber-600 shadow-sm'
+                            : 'bg-white dark:bg-zinc-800 text-stone-800 dark:text-stone-200 border-stone-200 dark:border-zinc-700'
+                        }`}
+                      >
+                        <span className="truncate">
+                          {isPb ? '📖 ੩D ਪੋਥੀ ਪੰਨਾ ਮੋਡ' : isHi ? '📖 ३D पोथी पन्ना मोड' : '📖 3D Page-Flip Mode'}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-black/15">
+                          {readingFramework === 'flip' ? (isHi ? 'चालू' : isPb ? 'ਚਾਲੂ' : 'ON') : (isHi ? 'बंद' : isPb ? 'ਬੰਦ' : 'OFF')}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleToggleFlipSound}
+                        className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-serif font-bold flex items-center justify-between gap-2 transition cursor-pointer ${
+                          flipSoundEnabled
+                            ? 'bg-emerald-700 text-white border-emerald-600 shadow-sm'
+                            : 'bg-white dark:bg-zinc-800 text-stone-800 dark:text-stone-200 border-stone-200 dark:border-zinc-700'
+                        }`}
+                      >
+                        <span className="truncate">
+                          {isPb ? '🔊 ਪੰਨਾ ਪਲਟਣ ਦੀ ਆਵਾਜ਼' : isHi ? '🔊 पन्ना पलटने की ध्वनि' : '🔊 Page-Flip Sound'}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-black/15">
+                          {flipSoundEnabled ? (isHi ? 'चालू' : isPb ? 'ਚਾਲੂ' : 'ON') : (isHi ? 'बंद' : isPb ? 'ਬੰਦ' : 'OFF')}
+                        </span>
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                      <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/70 dark:bg-zinc-900/60 border border-amber-500/20">
+                        <span className="text-[11px] font-serif font-bold truncate" style={{ color: theme.textPrimary }}>
+                          {isPb ? 'ਅੱਖਰ ਆਕਾਰ' : isHi ? 'अक्षर आकार' : 'Font Size'}
+                        </span>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nextIdx = Math.max(0, currentFontIndex - 1);
+                              const preset = FONT_SIZE_PRESETS[nextIdx];
+                              if (preset) setFontSize(preset.id);
+                            }}
+                            className="min-w-[36px] min-h-[36px] rounded-lg border border-amber-500/30 bg-amber-500/10 font-black text-xs cursor-pointer"
+                            aria-label="Decrease font size"
+                          >
+                            A-
+                          </button>
+                          <span className="text-[11px] font-mono font-bold px-1.5 min-w-[42px] text-center">
+                            {FONT_SIZE_PRESETS[currentFontIndex]?.label || 'A'}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nextIdx = Math.min(FONT_SIZE_PRESETS.length - 1, currentFontIndex + 1);
+                              const preset = FONT_SIZE_PRESETS[nextIdx];
+                              if (preset) setFontSize(preset.id);
+                            }}
+                            className="min-w-[36px] min-h-[36px] rounded-lg border border-amber-500/30 bg-amber-500/10 font-black text-xs cursor-pointer"
+                            aria-label="Increase font size"
+                          >
+                            A+
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/70 dark:bg-zinc-900/60 border border-amber-500/20">
+                        <span className="text-[11px] font-serif font-bold truncate" style={{ color: theme.textPrimary }}>
+                          {isPb ? 'ਲਾਈਨ ਦੂਰੀ' : isHi ? 'पंक्ति दूरी' : 'Spacing'}
+                        </span>
+                        <div className="flex items-center gap-1 shrink-0">
+                          {(['small', 'medium', 'large'] as const).map((lh, idx) => (
+                            <button
+                              key={lh}
+                              type="button"
+                              onClick={() => setLineHeight(lh)}
+                              className={`min-h-[34px] px-2 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
+                                lineHeight === lh
+                                  ? 'bg-[#8B2500] text-white border-[#8B2500]'
+                                  : 'bg-transparent border-amber-500/25'
+                              }`}
+                            >
+                              {idx === 0 ? '1x' : idx === 1 ? '1.5x' : '2x'}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
                   {/* Auto-Scroll Speed Selector */}
                   <div className="p-3.5 rounded-2xl border space-y-2.5" style={{ backgroundColor: theme.bgSecondary, borderColor: theme.borderOrnament }}>
                     <div className="flex items-center justify-between gap-2">
@@ -3016,8 +3331,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     </div>
   );
 
-  if (typeof document !== 'undefined' && document.body) {
-    return createPortal(modalContent, document.body);
+  if (typeof document !== 'undefined' && (fullscreenTarget || document.body)) {
+    return createPortal(modalContent, fullscreenTarget || document.body);
   }
   return modalContent;
 };

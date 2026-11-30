@@ -126,41 +126,120 @@ export interface GlobalNaturePreset {
     | string;
   name: { hi: string; pb: string; en: string };
   sub: { hi: string; pb: string; en: string };
+  category?: 'dhams' | 'gardens' | 'nature' | 'geometry';
   accent: string;
   previewBg: string;
 }
 
 export const GLOBAL_NATURE_PRESETS: GlobalNaturePreset[] = [
+  // 🏛️ श्रेणी १: पावन धाम एवं तीर्थ स्थल (Sacred Kabir Dhams & Sthals)
+  {
+    id: 'lahartara_pond',
+    category: 'dhams',
+    name: { hi: 'काशी लहरतारा सरोवर', pb: 'ਕਾਸ਼ੀ ਲਹਿਰਤਾਰਾ ਸਰੋਵਰ', en: 'Lahartara Sacred Pond, Kashi' },
+    sub: { hi: 'प्राकट्य नीर, प्राचीन घाट एवं श्वेत कमल', pb: 'ਸਤਿਗੁਰੂ ਪ੍ਰਗਟਾਸ ਤਾਲ ਤੇ ਕਮਲ', en: 'Sacred Dawn Light & Lotus Water' },
+    accent: '#38BDF8',
+    previewBg: `url("${lahartaraPondWallpaper}")`,
+  },
+  {
+    id: 'maghar_dham',
+    category: 'dhams',
+    name: { hi: 'मगहर निर्वाण स्थली', pb: 'ਮਗਹਰ ਨਿਰਵਾਣ ਅਸਥਲੀ', en: 'Maghar Nirvana Sthal' },
+    sub: { hi: 'शांत संगमरमर गुंबद व पावन प्रांगण', pb: 'ਸ਼ਾਂਤ ਸ਼ਵੇਤ ਗੁੰਬਦ ਤੇ ਪਾਵਨ ਵੇਹੜਾ', en: 'Peaceful Marble Dome & Courtyard' },
+    accent: '#F59E0B',
+    previewBg: `url("${magharDhamWallpaper}")`,
+  },
+  {
+    id: 'kabir_chaura_kashi',
+    category: 'dhams',
+    name: { hi: 'कबीर चौरा मठ मूलगादी', pb: 'ਕਬੀਰ ਚੌਰਾ ਮਠ ਮੂਲਗੱਦੀ', en: 'Kabir Chaura Math, Kashi' },
+    sub: { hi: 'हेरिटेज बलुआ पत्थर प्रांगण व पावन दीप', pb: 'ਇਤਿਹਾਸਕ ਪ੍ਰਾਂਗਣ ਤੇ ਜਗਮਗ ਦੀਪ', en: 'Sandstone Courtyard & Glowing Diyas' },
+    accent: '#FBBF24',
+    previewBg: `url("${kabirChauraKashiWallpaper}")`,
+  },
+  {
+    id: 'damakheda_bandhavgarh',
+    category: 'dhams',
+    name: { hi: 'दामाखेड़ा व बान्धवगढ़ पावन धाम', pb: 'ਦਾਮਾਖੇੜਾ ਤੇ ਬਾਂਧਵਗੜ੍ਹ ਧਾਮ', en: 'Damakheda & Bandhavgarh Dham' },
+    sub: { hi: 'भव्य श्वेत मंदिर शिखर, पावन ध्वजा व शांत पर्वत', pb: 'ਸ਼ਵੇਤ ਮੰਦਿਰ ਸ਼ਿਖਰ ਤੇ ਸ਼ਾਂਤ ਪਰਬਤ', en: 'Majestic Temple Spire & Sacred Hill' },
+    accent: '#FB923C',
+    previewBg: `url("${damakhedaDarshanWallpaper}")`,
+  },
+
+  // 🌸 श्रेणी २: पुष्प उद्यान एवं कमल (Flowers & Sacred Gardens)
+  {
+    id: 'white_lotus_sanctuary',
+    category: 'gardens',
+    name: { hi: 'श्वेत कमल सरोवर', pb: 'ਸ਼ਵੇਤ ਕਮਲ ਸਰੋਵਰ', en: 'White Lotus Sanctuary' },
+    sub: { hi: 'मरकत-स्वर्ण जल पर प्रफुल्लित श्वेत कमल', pb: 'ਨਿਰਮਲ ਜਲ ਤੇ ਖਿੜੇ ਸ਼ਵੇਤ ਕਮਲ', en: 'Pure Blooming Lotuses on Calm Water' },
+    accent: '#34D399',
+    previewBg: `url("${lightLotusWallpaper}")`,
+  },
+  {
+    id: 'parijat_rose_garden',
+    category: 'gardens',
+    name: { hi: 'पारिजात व गुलाब उद्यान', pb: 'ਪਾਰਿਜਾਤ ਤੇ ਗੁਲਾਬ ਬਗ਼ੀਚਾ', en: 'Parijat & Rose Garden' },
+    sub: { hi: 'ताज़े पारिजात, गेंदा व गुलाब पुष्पों की पावन माला', pb: 'ਤਾਜ਼ੇ ਗੁਲਾਬ ਤੇ ਪਾਰਿਜਾਤ ਫੁੱਲਾਂ ਦੀ ਆਭਾ', en: 'Fresh Jasmine, Marigold & Rose Border' },
+    accent: '#E11D48',
+    previewBg: `url("${lightFloralWallpaper}")`,
+  },
+
+  // 🌿 श्रेणी ३: शांत प्रकृति (Serene Nature)
+  {
+    id: 'brahma_muhurta_dawn',
+    category: 'nature',
+    name: { hi: 'ब्रह्म मुहूर्त सूर्योदय', pb: 'ਬ੍ਰਹਮ ਮੁਹੂਰਤ ਸੂਰਜ-ਉਦੇ', en: 'Brahma Muhurta Dawn' },
+    sub: { hi: 'धुंध-छादित पर्वत शृंखला, स्वर्णिम किरणें व शांत सरिता', pb: 'ਪਰਬਤ, ਸੁਨਹਿਰੀ ਕਿਰਨਾਂ ਤੇ ਸ਼ਾਂਤ ਨਦੀ', en: 'Golden Sunrise over Mountains & River' },
+    accent: '#FAD074',
+    previewBg: 'linear-gradient(135deg, #1A0F03 0%, #4A280B 50%, #9E5B1A 100%)',
+  },
+  {
+    id: 'moonlit_serenity',
+    category: 'nature',
+    name: { hi: 'चंद्रमा व शांत निर्झर', pb: 'ਚੰਦਰਮਾ ਤੇ ਸ਼ਾਂਤ ਨਿਰਝਰ', en: 'Moonlit Serenity' },
+    sub: { hi: 'चांदनी रात, शांत जल, मंद तारे व रजत किरणें', pb: 'ਚਾਨਣੀ ਰਾਤ, ਸ਼ਾਂਤ ਪਾਣੀ ਤੇ ਚਮਕਦੇ ਤਾਰੇ', en: 'Peaceful Moonlit Night over Still Waters' },
+    accent: '#7DD3FC',
+    previewBg: 'linear-gradient(135deg, #020817 0%, #071530 50%, #1E3A8A 100%)',
+  },
+
+  // 💠 श्रेणी ४: दिव्य ज्यामितीय पैटर्न (Sacred Geometric Patterns)
+  {
+    id: 'ashtakamal_mandala',
+    category: 'geometry',
+    name: { hi: 'सत्यलोक अष्टकमल मंडल', pb: 'ਸਤਿਲੋਕ ਅਸ਼ਟਕਮਲ ਮੰਡਲ', en: 'Eight-Petal Lotus Mandala' },
+    sub: { hi: 'महरून भोजपत्र पर स्वर्ण अष्टकमल दल ज्यामिति', pb: 'ਮਹਿਰੂਨ ਪਿੱਠਭੂਮੀ ਤੇ ਸੁਨਹਿਰੀ ਅਸ਼ਟਕਮਲ', en: 'Sacred Golden Geometry on Royal Maroon' },
+    accent: '#FACC15',
+    previewBg: `url("${sahebEmblemWallpaper}")`,
+  },
+  {
+    id: 'royal_arch_lattice',
+    category: 'geometry',
+    name: { hi: 'स्वर्ण जाल व पारंपरिक मेहराब', pb: 'ਸੁਨਹਿਰੀ ਜਾਲ ਤੇ ਮਹਿਰਾਬ', en: 'Royal Arch & Geometric Lattice' },
+    sub: { hi: 'पारंपरिक मेहराबदार झरोखा व स्वर्ण जाली किनारी', pb: 'ਪਰੰਪਰਾਗਤ ਮਹਿਰਾਬ ਤੇ ਸੁਨਹਿਰੀ ਜਾਲੀ', en: 'Traditional Architectural Jali & Arch' },
+    accent: '#F59E0B',
+    previewBg: 'linear-gradient(135deg, #240C04 0%, #4D1A08 50%, #7C2D12 100%)',
+  },
+
+  // Backward-compatible preserved presets
   {
     id: 'royal_bhojpatra',
+    category: 'geometry',
     name: { hi: 'शाही भोजपत्र क्रीम', pb: 'ਸ਼ਾਹੀ ਭੋਜਪੱਤਰ ਕਰੀਮ', en: 'Royal Bhojpatra Cream' },
     sub: { hi: 'स्वर्ण एवं प्राचीन भोजपत्र', pb: 'ਸੁਨਹਿਰੀ ਤੇ ਪ੍ਰਾਚੀਨ ਭੋਜਪੱਤਰ', en: 'Royal Cream & Gold' },
     accent: '#D97706',
     previewBg: 'linear-gradient(135deg, #FFFDF7 0%, #FDF6E2 50%, #F5E8C7 100%)',
   },
   {
-    id: 'maghar_dham',
-    name: { hi: 'मगहर पावन समाधि स्थल', pb: 'ਮਗਹਰ ਪਾਵਨ ਸਮਾਧੀ ਅਸਥਾਨ', en: 'Maghar Nirvana Dham' },
-    sub: { hi: 'सतगुरु निर्वाण महातीर्थ', pb: 'ਸਤਿਗੁਰੂ ਨਿਰਵਾਣ ਮਹਾਂਤੀਰਥ', en: 'Historic Nirvana Shrine' },
-    accent: '#F59E0B',
-    previewBg: `url("${magharDhamWallpaper}")`,
-  },
-  {
-    id: 'kabir_chaura_kashi',
-    name: { hi: 'कबीर चौरा धाम, काशी', pb: 'ਕਬੀਰ ਚੌਰਾ ਧਾਮ, ਕਾਸ਼ੀ', en: 'Kabir Chaura Math, Kashi' },
-    sub: { hi: 'ऐतिहासिक मूल साधना पीठ', pb: 'ਇਤਿਹਾਸਕ ਮੂਲ ਸਾਧਨਾ ਪੀਠ', en: 'Historic Kashi Sanctum' },
-    accent: '#FBBF24',
-    previewBg: `url("${kabirChauraKashiWallpaper}")`,
-  },
-  {
-    id: 'lahartara_pond',
-    name: { hi: 'लहरतारा पावन सरोवर', pb: 'ਲਹਿਰਤਾਰਾ ਪਾਵਨ ਸਰੋਵਰ', en: 'Lahartara Sacred Lotus Pond' },
-    sub: { hi: 'सतगुरु प्राकट्य नीर व श्वेत कमल', pb: 'ਸਤਿਗੁਰੂ ਪ੍ਰਗਟਾਸ ਤਾਲ ਤੇ ਕਮਲ', en: 'Sacred Lotus Water Sanctum' },
-    accent: '#38BDF8',
-    previewBg: `url("${lahartaraPondWallpaper}")`,
+    id: 'damakheda_darshan',
+    category: 'dhams',
+    name: { hi: 'दामाखेड़ा दर्शन स्थल', pb: 'ਦਾਮਾਖੇੜਾ ਦਰਸ਼ਨ ਅਸਥਾਨ', en: 'Damakheda Paavan Darshan' },
+    sub: { hi: 'वंश बयालीस मूल कबीर धर्मनगर', pb: 'ਵੰਸ਼ ਬਿਆਲੀਸ ਮੂਲ ਗੱਦੀ ਦਰਸ਼ਨ', en: 'Damakheda Sacred Seat' },
+    accent: '#FB923C',
+    previewBg: `url("${damakhedaDarshanWallpaper}")`,
   },
   {
     id: 'bandhavgarh_forest',
+    category: 'dhams',
     name: { hi: 'बांधवगढ़ पावन स्थल', pb: 'ਬਾਂਧਵਗੜ੍ਹ ਪਾਵਨ ਅਸਥਾਨ', en: 'Bandhavgarh Sacred Hill & Forest' },
     sub: { hi: 'धनी धर्मदास साधना वन', pb: 'ਧਨੀ ਧਰਮਦਾਸ ਸਾਧਨਾ ਵਣ', en: 'Sacred Sal Forest & Hill' },
     accent: '#34D399',
@@ -168,73 +247,19 @@ export const GLOBAL_NATURE_PRESETS: GlobalNaturePreset[] = [
   },
   {
     id: 'jagannath_puri_math',
+    category: 'dhams',
     name: { hi: 'जगन्नाथ पुरी कबीर मठ', pb: 'ਜਗਨਨਾਥ ਪੁਰੀ ਕਬੀਰ ਮਠ', en: 'Jagannath Puri Kabir Math' },
     sub: { hi: 'समुद्र तट पावन बड़ आश्रम', pb: 'ਸਮੁੰਦਰ ਤੱਟ ਪਾਵਨ ਮਠ', en: 'Oceanic Coastal Kabir Math' },
     accent: '#FACC15',
     previewBg: `url("${jagannathPuriMathWallpaper}")`,
   },
   {
-    id: 'damakheda_darshan',
-    name: { hi: 'दामाखेड़ा दर्शन स्थल', pb: 'ਦਾਮਾਖੇੜਾ ਦਰਸ਼ਨ ਅਸਥਾਨ', en: 'Damakheda Paavan Darshan' },
-    sub: { hi: 'वंश बयालीस मूल कबीर धर्मनगर', pb: 'ਵੰਸ਼ ਬਿਆਲੀਸ ਮੂਲ ਗੱਦੀ ਦਰਸ਼ਨ', en: 'Damakheda Sacred Seat' },
-    accent: '#FB923C',
-    previewBg: `url("${damakhedaDarshanWallpaper}")`,
-  },
-  {
     id: 'banyan_ghat',
+    category: 'nature',
     name: { hi: 'पावन बरगद घाट', pb: 'ਪਾਵਨ ਬਰਗਦ ਘਾਟ', en: 'Sacred Banyan Ghat' },
     sub: { hi: 'सूर्योदय व बरगद तट', pb: 'ਸੂਰਜ ਚੜ੍ਹਨ ਤੇ ਬਰਗਦ ਤੱਟ', en: 'Golden dawn & banyan bank' },
     accent: '#FACC15',
     previewBg: `url("${banyanGhatWallpaper}")`,
-  },
-  {
-    id: 'light_floral_geometric',
-    name: { hi: 'पुष्पीय ज्यामितीय (Light)', pb: 'ਫੁੱਲ ਤੇ ਜਿਆਮਿਤੀ ਰੋਸ਼ਨੀ', en: 'Light Floral & Geometric' },
-    sub: { hi: 'गुलाब फूल 🌹 व ज्यामितीय चक्र', pb: 'ਗੁਲਾਬ ਫੁੱਲ 🌹 ਅਤੇ ਜਿਆਮਿਤੀ ਆਕ੍ਰਿਤੀ', en: 'Roses 🌹 & sacred geometry' },
-    accent: '#E11D48',
-    previewBg: `url("${lightFloralWallpaper}")`,
-  },
-  {
-    id: 'saheb_icon_emblem',
-    name: { hi: 'साहेब वर्ल्ड प्रतीक', pb: 'ਸਾਹੇਬ ਵਰਲਡ ਪ੍ਰਤੀਕ', en: 'Saheb World Emblem' },
-    sub: { hi: 'गोल्डन चक्र व कमल', pb: 'ਸੁਨਹਿਰੀ ਚੱਕਰ ਤੇ ਕਮਲ', en: 'Golden chakra & lotus' },
-    accent: '#FBBF24',
-    previewBg: `url("${sahebEmblemWallpaper}")`,
-  },
-  {
-    id: 'dawn_mountain',
-    name: { hi: 'स्वर्णिम अरुणोदय', pb: 'ਸੁਨਹਿਰੀ ਅਰੁਣੋਦਯ', en: 'Dawn Mountain' },
-    sub: { hi: 'अरुणोदय पर्वत शिखर', pb: 'ਪਰਬਤ ਸਿਖਰ ਸਵੇਰ', en: 'Warm sunrise peaks' },
-    accent: '#FAD074',
-    previewBg: 'linear-gradient(135deg, #1A0F03 0%, #4A280B 50%, #9E5B1A 100%)',
-  },
-  {
-    id: 'emerald_forest',
-    name: { hi: 'शांत हरित वन', pb: 'ਸ਼ਾਂਤ ਹਰਿਆਵਲ ਵਣ', en: 'Emerald Forest' },
-    sub: { hi: 'शांत वन व प्रकाश किरणें', pb: 'ਸ਼ਾਂਤ ਵਣ ਤੇ ਦਿਵਯ ਰੋਸ਼ਨੀ', en: 'Peaceful forest grove' },
-    accent: '#6EE7B7',
-    previewBg: 'linear-gradient(135deg, #04120C 0%, #0B2D1F 50%, #2B7051 100%)',
-  },
-  {
-    id: 'sunset_sky',
-    name: { hi: 'संध्या कमल गगन', pb: 'ਸੰਧਿਆ ਕਮਲ ਗਗਨ', en: 'Sunset Lotus Sky' },
-    sub: { hi: 'संध्या गगन व सरसी आभा', pb: 'ਸੰਧਿਆ ਅਕਾਸ਼ ਤੇ ਸ਼ਾਂਤੀ', en: 'Evening twilight glow' },
-    accent: '#FFD166',
-    previewBg: 'linear-gradient(135deg, #1E0517 0%, #4A0E2E 50%, #8C1F38 100%, #F4A261 100%)',
-  },
-  {
-    id: 'sacred_river',
-    name: { hi: 'पावन सरिता तट', pb: 'ਪਾਵਨ ਸਰਿਤਾ ਤੱਟ', en: 'Sacred River' },
-    sub: { hi: 'नील सरिता व प्रज्वलित दीप', pb: 'ਨੀਲੀ ਨਦੀ ਤੇ ਸ਼ਾਂਤ ਲਹਿਰਾਂ', en: 'Calm flowing sacred river' },
-    accent: '#67E8F9',
-    previewBg: 'linear-gradient(135deg, #02101C 0%, #0B2D46 50%, #228BE6 100%)',
-  },
-  {
-    id: 'golden_autumn',
-    name: { hi: 'स्वर्ण वट पल्लव', pb: 'ਸੁਨਹਿਰੀ ਪੱਤਝੜ', en: 'Golden Autumn' },
-    sub: { hi: 'स्वर्ण आभा व अनहद शांति', pb: 'ਸੁਨਹਿਰੀ ਆਭਾ ਤੇ ਸ਼ਾਂਤੀ', en: 'Warm golden canopy' },
-    accent: '#FFE082',
-    previewBg: 'linear-gradient(135deg, #190E02 0%, #422406 50%, #B87319 100%)',
   },
 ];
 
@@ -856,10 +881,24 @@ export const SpiritualThemeProvider: React.FC<{ children: React.ReactNode }> = (
       light: 'linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35))',
     };
 
+    // Custom Photo Upload (data URL, blob URL, or HTTPS URL)
+    if (
+      wallpaperId.startsWith('data:') ||
+      wallpaperId.startsWith('blob:') ||
+      wallpaperId.startsWith('http://') ||
+      wallpaperId.startsWith('https://')
+    ) {
+      return {
+        backgroundImage: `url("${wallpaperId}")`,
+        overlay: overlays.medium,
+      };
+    }
+
     const wallpapers: Record<string, { backgroundImage: string; overlay: string }> = {
-      royal_bhojpatra: {
-        backgroundImage: 'linear-gradient(135deg, #FAF3E0 0%, #F5E6C4 50%, #EBD5A0 100%)',
-        overlay: 'linear-gradient(rgba(253, 248, 238, 0.40), rgba(253, 248, 238, 0.60))',
+      // 🏛️ श्रेणी १: पावन धाम एवं तीर्थ स्थल (Sacred Kabir Dhams & Sthals)
+      lahartara_pond: {
+        backgroundImage: `url("${lahartaraPondWallpaper}")`,
+        overlay: overlays.medium,
       },
       maghar_dham: {
         backgroundImage: `url("${magharDhamWallpaper}")`,
@@ -869,9 +908,45 @@ export const SpiritualThemeProvider: React.FC<{ children: React.ReactNode }> = (
         backgroundImage: `url("${kabirChauraKashiWallpaper}")`,
         overlay: overlays.medium,
       },
-      lahartara_pond: {
-        backgroundImage: `url("${lahartaraPondWallpaper}")`,
+      damakheda_bandhavgarh: {
+        backgroundImage: `url("${damakhedaDarshanWallpaper}")`,
         overlay: overlays.medium,
+      },
+
+      // 🌸 श्रेणी २: पुष्प उद्यान एवं कमल (Flowers & Sacred Gardens)
+      white_lotus_sanctuary: {
+        backgroundImage: `url("${lightLotusWallpaper}")`,
+        overlay: overlays.light,
+      },
+      parijat_rose_garden: {
+        backgroundImage: `url("${lightFloralWallpaper}")`,
+        overlay: overlays.light,
+      },
+
+      // 🌿 श्रेणी ३: शांत प्रकृति (Serene Nature)
+      brahma_muhurta_dawn: {
+        backgroundImage: 'linear-gradient(135deg, #1A0F03 0%, #4A280B 50%, #9E5B1A 100%)',
+        overlay: overlays.light,
+      },
+      moonlit_serenity: {
+        backgroundImage: 'linear-gradient(135deg, #020817 0%, #071530 50%, #1E3A8A 100%)',
+        overlay: overlays.medium,
+      },
+
+      // 💠 श्रेणी ४: दिव्य ज्यामितीय पैटर्न (Sacred Geometric Patterns)
+      ashtakamal_mandala: {
+        backgroundImage: `url("${sahebEmblemWallpaper}")`,
+        overlay: overlays.medium,
+      },
+      royal_arch_lattice: {
+        backgroundImage: 'linear-gradient(135deg, #240C04 0%, #4D1A08 50%, #7C2D12 100%)',
+        overlay: overlays.medium,
+      },
+
+      // Backwards-compatible aliases
+      royal_bhojpatra: {
+        backgroundImage: 'linear-gradient(135deg, #FAF3E0 0%, #F5E6C4 50%, #EBD5A0 100%)',
+        overlay: 'linear-gradient(rgba(253, 248, 238, 0.40), rgba(253, 248, 238, 0.60))',
       },
       bandhavgarh_forest: {
         backgroundImage: `url("${bandhavgarhHillWallpaper}")`,

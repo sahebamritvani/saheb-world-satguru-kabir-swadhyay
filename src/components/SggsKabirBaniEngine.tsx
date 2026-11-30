@@ -200,7 +200,7 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
   };
 
   const filteredVerses = useMemo(() => {
-    return versesCollection.filter(v => {
+    const matched = versesCollection.filter(v => {
       // Tab filter
       if (activeTab !== 'all' && activeTab !== 'raags' && activeTab !== 'history') {
         if (v.category !== activeTab) return false;
@@ -222,6 +222,32 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
         v.bhavarth.pb.toLowerCase().includes(q) ||
         v.ang.toString().includes(q)
       );
+    });
+
+    const getSalokOrder = (v: SggsKabirVerse): number => {
+      const idMatch = v.id.match(/salok-(\d+)/i);
+      if (idMatch) return parseInt(idMatch[1], 10);
+      const titleMatch = (v.title?.en || v.title?.hi || '').match(/(\d+)/);
+      if (titleMatch) return parseInt(titleMatch[1], 10);
+      return Number.MAX_SAFE_INTEGER;
+    };
+
+    const categoryRank: Record<SggsKabirVerse['category'], number> = {
+      salok: 0,
+      shabad: 1,
+      'bavan-akhari': 2,
+      dialogue: 3,
+    };
+
+    return [...matched].sort((a, b) => {
+      const rankDiff = (categoryRank[a.category] ?? 9) - (categoryRank[b.category] ?? 9);
+      if (rankDiff !== 0) return rankDiff;
+      if (a.category === 'salok' && b.category === 'salok') {
+        const numDiff = getSalokOrder(a) - getSalokOrder(b);
+        if (numDiff !== 0) return numDiff;
+      }
+      if (a.ang !== b.ang) return a.ang - b.ang;
+      return a.id.localeCompare(b.id);
     });
   }, [versesCollection, activeTab, selectedRaag, searchQuery]);
 
@@ -259,9 +285,9 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
               <span>☬</span>
               <span>
                 {language === 'pb'
-                  ? 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਤੇ ਸਤਗੁਰੂ ਕਬੀਰ ਬਾਣੀ ਸੰਗਮ'
+                  ? 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਤੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਬਾਣੀ ਸੰਗਮ'
                   : language === 'en'
-                  ? 'Sri Guru Granth Sahib Ji & Satguru Kabir Bani Concordance'
+                  ? 'Sri Guru Granth Sahib Ji & Satguru Kabir Saheb Bani Concordance'
                   : 'श्री गुरु ग्रंथ साहिब जी एवं सतगुरु कबीर वाणी संगम'}
               </span>
             </div>
@@ -270,17 +296,17 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
           <div>
             <h1 className="text-2xl sm:text-4xl font-black font-serif tracking-wide leading-tight">
               {language === 'pb'
-                ? 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਵਿੱਚ ਭਗਤ ਕਬੀਰ ਜੀ ਦੀ ਪਾਵਨ ਬਾਣੀ'
+                ? 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਵਿੱਚ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਪਾਵਨ ਬਾਣੀ'
                 : language === 'en'
-                ? 'Sacred Kabir Bani in Sri Guru Granth Sahib Ji'
+                ? 'Sacred Bani of Satguru Kabir Saheb in Sri Guru Granth Sahib Ji'
                 : 'श्री गुरु ग्रंथ साहिब जी में सतगुरु कबीर साहेब की पावन वाणी'}
             </h1>
             <p className="text-xs sm:text-sm text-amber-100/90 font-serif max-w-3xl mt-1.5 leading-relaxed">
               {language === 'pb'
-                ? 'ਪੰਚਮ ਪਾਤਸ਼ਾਹ ਸ੍ਰੀ ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਵੱਲੋਂ ਸ੍ਰੀ ਆਦਿ ਗ੍ਰੰਥ ਸਾਹੇਬ ਜੀ ਵਿੱਚ ਸੁਭਾਇਮਾਨ ੨੨੭ ਸ਼ਬਦ (੧੭ ਰਾਗ), ੨੪੩ ਸਲੋਕ, ਬਾਵਨ ਅੱਖਰੀ ਤੇ ਥਿਤੀ ਬਾਣੀ ਦਾ ਸਰਬੋਤਮ ਸੰਕਲਨ।'
+                ? 'ਪੰਚਮ ਪਾਤਸ਼ਾਹ ਸ੍ਰੀ ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਵੱਲੋਂ ਸ੍ਰੀ ਆਦਿ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਵਿੱਚ ਸੁਭਾਇਮਾਨ ੨੨੭ ਸ਼ਬਦ (੧੭ ਰਾਗ), ੨੪੩ ਸਲੋਕ, ਬਾਵਨ ਅੱਖਰੀ ਤੇ ਥਿਤੀ ਬਾਣੀ ਦਾ ਸਰਬੋਤਮ ਸੰਕਲਨ।'
                 : language === 'en'
-                ? 'Authentic collection of 227 Shabads (17 Raags), 243 Saloks, Bavan Akhree & Thiti enshrined by Guru Arjan Dev Ji in Sri Adi Granth Sahib Ji.'
-                : 'पंचम पातशाह श्री गुरु अर्जुन देव जी द्वारा श्री आदि ग्रंथ साहेब में प्रतिष्ठित २२७ शब्द (१७ राग), २४३ सलोक, बावन अखरी एवं पावन पदों का प्रामाणिक दिव्य ज्ञान-इंजन।'}
+                ? 'Authentic collection of 227 Shabads (17 Raags), 243 Saloks, Bavan Akhree & Thiti enshrined by Fifth Master Sri Guru Arjan Dev Ji in Sri Adi Granth Sahib Ji.'
+                : 'पंचम पातशाह श्री गुरु अर्जन देव जी द्वारा श्री आदि ग्रंथ साहिब में प्रतिष्ठित २२७ शब्द (१७ राग), २४३ सलोक, बावन अखरी एवं पावन पदों का प्रामाणिक दिव्य ज्ञान-इंजन।'}
             </p>
           </div>
 
@@ -314,8 +340,15 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
               <span className="text-lg sm:text-xl font-mono font-black block text-amber-300">
                 {language === 'pb' ? '੫੪੧+' : '541+'}
               </span>
-              <span className="text-[10px] opacity-80 font-serif">
-                {language === 'pb' ? 'ਕੁੱਲ ਪਾਵਨ ਬਾਣੀ ਅੰਗ' : language === 'en' ? 'Total Sacred Verses' : 'कुल पावन श्लोक/पद'}
+              <span className="text-[10px] opacity-90 font-serif block">
+                {language === 'pb' ? 'ਕੁੱਲ ਪਾਵਨ ਬਾਣੀ ਅੰਸ਼' : language === 'en' ? 'Total Sacred Verses' : 'कुल पावन श्लोक/पद'}
+              </span>
+              <span className="text-[9.5px] text-amber-100/85 font-serif block mt-0.5 leading-snug">
+                {language === 'pb'
+                  ? '੫੪੧+ ਕੁੱਲ ਬਾਣੀਆਂ (੨੧੮ ਸੰਕਲਿਤ ਪ੍ਰਸੰਗ ਉਪਲਬਧ)'
+                  : language === 'en'
+                  ? '541+ Total Verses (218 Compiled Entries Available)'
+                  : '५४१+ कुल वाणियाँ (२१८ संकलित प्रसंग उपलब्ध)'}
               </span>
             </div>
           </div>
@@ -518,7 +551,7 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
               <div>
                 <h3 className="font-serif font-black text-lg sm:text-2xl" style={{ color: theme.sacredMaroon }}>
                   {language === 'pb'
-                    ? 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਵਿੱਚ ਸਤਗੁਰੂ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ'
+                    ? 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਵਿੱਚ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ'
                     : language === 'en'
                     ? 'Sacred Bani of Satguru Kabir Saheb in Sri Guru Granth Sahib Ji'
                     : 'श्री गुरु ग्रंथ साहिब जी में सतगुरु कबीर साहेब की पावन वाणी'}
@@ -569,7 +602,7 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
                   </span>
                   <h4 className="font-serif font-black text-base sm:text-lg text-amber-800 dark:text-amber-300">
                     {language === 'pb' 
-                      ? 'ਸਲੋਕ ਸਤਗੁਰੂ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ (ਜੀਵਨ ਪਰਿਚੈ)' 
+                      ? 'ਸਲੋਕ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ (ਜੀਵਨ ਪਰਿਚੈ)' 
                       : language === 'en'
                       ? 'Salok Satguru Kabir Saheb (Sacred Life Introduction)'
                       : 'सलोक सतगुरु कबीर साहेब (जीवन परिचय)'}
@@ -594,17 +627,17 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
                       <p>In Kashi, Satguru Kabir Saheb took initiation from Swami Ramanand Ji and revealed the inner essence of Satyanaam. Surrounded by scholars in Banaras, he fearlessly dismantled hypocrisy, caste discrimination, and empty ritualism, guiding humanity toward Sahaj Samadhi and true divine realization.</p>
                       <p>When Sultan Sikandar Lodi visited Banaras in Samvat 1547, envious detractors subjected Satguru Kabir Saheb to severe trials, which he immortalized in Raag Gond (“Bhuja Baandh Bhila Kar Daario”).</p>
                       <p>Satguru Kabir Saheb spent his final days in Magahar (District Sant Kabir Nagar) in Samvat 1575, dissolving the superstition surrounding Magahar and leaving behind only fragrant flowers.</p>
-                      <p>His authentic teachings were compiled in the ‘Kabir Beejak’ by Dharamdas Ji, preserving his timeless wisdom for seekers across ages.</p>
+                      <p>His authentic teachings were compiled in the ‘Kabir Beejak’ by Dharamdas Saheb, preserving his timeless wisdom for seekers across ages.</p>
                       <p>Satguru Kabir Saheb’s sacred hymns and couplets are enshrined with supreme reverence in Sri Guru Granth Sahib Ji—numbering over 534 verses in total—with his 243 sacred Saloks commencing from Ang 1364.</p>
                     </>
                   ) : (
                     <>
                       <p>सतगुरु कबीर साहेब भारत के प्रसिद्ध संतों व आध्यात्मिक मार्गदर्शकों में सर्वोच्च स्थान रखते हैं। आपका प्राकट्य ज्येष्ठ सुदी १५ संवत १४५५ को काशी के पावन लहरतारा सरोवर पर कमल पुष्प पर हुआ। वहां से इस नवजात दिव्य बालक को नीरू नामक जुलाहे ने उठा लिया और अपने घर ले आया। नीरू की पत्नी (नीमा) ने इनका पालन-पोषण किया।</p>
                       <p>समय के अनुसार आपका नाम कबीर (सर्वश्रेष्ठ/महान) रखा गया। सतगुरु कबीर साहेब का स्वाभाविक झुकाव सत्य, नाम-सुमिरन और आध्यात्मिक ज्ञान की ओर था। आपका विवाह माता लोई से हुआ और इनके घर पुत्र कमाल व पुत्री कमाली ने जन्म लिया।</p>
-                      <p>सतगुरु कबीर साहेब ने काशी में स्वामी रामानंद जी से गुरु-दीक्षा ली और राम नाम (सत्यनाम) का मर्म उजागर किया। आपने सभी मत-मतांतरों के पाखंड, कर्मकांड और बाह्य आडंबरों का निर्भीकता से खंडन किया और जनमानस को सहज समाधि और सत्य ज्ञान का मार्ग दिखाया।</p>
+                      <p>सतगुरु कबीर साहेब ने काशी में स्वामी रामानंद जी से गुरु-दीक्षा ली और सत्यनाम का मर्म उजागर किया। आपने सभी मत-मतांतरों के पाखंड, कर्मकांड और बाह्य आडंबरों का निर्भीकता से खंडन किया और जनमानस को सहज समाधि और सत्य ज्ञान का मार्ग दिखाया।</p>
                       <p>बादशाह सिकंदर लोदी जब संवत १५४७ में बनारस आया तो ईर्ष्यालु लोगों ने सतगुरु कबीर साहेब को अनेक कष्ट पहुँचाने के प्रयास किए, जिनका वर्णन सतगुरु कबीर साहेब ने अपने इस शब्द द्वारा किया है- "भुजा बांधि भिला करि डारिओ" (राग गोंड)।</p>
                       <p>सतगुरु कबीर साहेब ने अपना नश्वर चोला मगहर (जिला संतकबीरनगर) में संवत १५७५ में त्यागा, जहां केवल सुगंधित पुष्प प्राप्त हुए।</p>
-                      <p>सतगुरु कबीर साहेब की पावन वाणी का प्रामाणिक संग्रह 'बीजक' के रूप में धर्मदास जी ने संकलित किया।</p>
+                      <p>सतगुरु कबीर साहेब की पावन वाणी का प्रामाणिक संग्रह 'बीजक' के रूप में धनी धर्मदास साहेब ने संकलित किया।</p>
                       <p>सतगुरु कबीर साहेब की पावन वाणी श्री गुरु ग्रंथ साहिब जी में अत्यंत आदरपूर्वक दर्ज है, जिनकी कुल संख्या ५३४ से अधिक है। इसमें आपके २४३ पावन सलोक श्री गुरु ग्रंथ साहिब जी के अंग १३६४ से आरंभ होते हैं।</p>
                     </>
                   )}
@@ -619,10 +652,10 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
                   </span>
                   <h4 className="font-serif font-black text-base sm:text-lg text-amber-800 dark:text-amber-300">
                     {language === 'pb' 
-                      ? 'ਇਤਿਹਾਸਕ ਸੰਦਰਭ ਅਤੇ ਸੰਕਲਨ (Historical Context)' 
+                      ? 'ਇਤਿਹਾਸਕ ਸੰਦਰਭ ਅਤੇ ਸੰਕਲਨ' 
                       : language === 'en'
                       ? 'Historical Context & Sacred Compilation'
-                      : 'ऐतिहासिक संदर्भ और संकलन (Historical Context)'}
+                      : 'ऐतिहासिक संदर्भ और संकलन'}
                   </h4>
                 </div>
 
@@ -638,21 +671,21 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
                     {language === 'pb'
                       ? ' ਸਿੱਖ ਧਰਮ ਦਾ ਸਭ ਤੋਂ ਪਵਿੱਤਰ, ਸਰਵੋੱਚ ਅਤੇ ਜਗਤ-ਜੋਤੀ ਪਰਮੇਸ਼ੁਰ ਸਵਰੂਪ ਗ੍ਰੰਥ ਹੈ। ਇਸ ਪਵਿੱਤਰ ਗ੍ਰੰਥ ਦੀ ਸੰਯੋਜਨਾ ਸੰਨ ੧੬੦੪ ਵਿੱਚ ਪੰਚਮ ਪਾਤਸ਼ਾਹ, ਸ੍ਰੀ ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਨੇ \'ਆਦਿ ਗ੍ਰੰਥ\' ਦੇ ਰੂਪ ਵਿੱਚ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ, ਅੰਮ੍ਰਿਤਸਰ ਵਿਖੇ ਕੀਤੀ ਸੀ।'
                       : language === 'en'
-                      ? ' is the eternal, supreme, and living spiritual scripture of Sikhism. Compiled in 1604 CE as the Adi Granth by the Fifth Guru, Sri Guru Arjan Dev Ji, at Sri Harmandir Sahib in Amritsar, it preserves timeless mystical poetry dedicated to the One Formless Creator.'
-                      : ' सिख धर्म का सबसे पवित्र, सर्वोच्च और जगत-ज्योति परमेश्वर स्वरूप ग्रंथ है। इस पवित्र ग्रंथ की संयोजना सन १६०४ में पांचवें पातशाह, श्री गुरु अर्जुन देव जी ने \'आदि ग्रंथ\' के रूप में की थी।'}
+                      ? ' is the eternal, supreme, and living spiritual scripture of Sikhism. Compiled in 1604 CE as the Adi Granth by the Fifth Master, Sri Guru Arjan Dev Ji, at Sri Harmandir Sahib in Amritsar, it preserves timeless mystical poetry dedicated to the One Formless Creator.'
+                      : ' सिख धर्म का सबसे पवित्र, सर्वोच्च और जगत-ज्योति परमेश्वर स्वरूप ग्रंथ है। इस पवित्र ग्रंथ की संयोजना सन १६०४ में पंचम पातशाह श्री गुरु अर्जन देव जी ने \'आदि ग्रंथ\' के रूप में की थी।'}
                   </p>
 
                   <div className="p-5 rounded-2xl bg-amber-500/5 border border-amber-500/20 italic font-serif leading-relaxed" style={{ color: theme.textPrimary }}>
                     {language === 'pb'
-                      ? '“ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਨੇ ਜਦੋਂ ਵੱਖ-ਵੱਖ ਧਰਮੀ ਪੁਰਸ਼ਾਂ, ਸੰਤਾਂ ਅਤੇ ਭਗਤਾਂ ਦੀ ਬਾਣੀ ਨੂੰ ਇਸ ਵਿੱਚ ਸ਼ਾਮਲ ਕਰਨ ਦਾ ਵਿਚਾਰ ਕੀਤਾ, ਤਾਂ ਉਨ੍ਹਾਂ ਨੇ ਦੇਖਿਆ ਕਿ ਸਤਗੁਰੂ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਪਰਮਾਤਮਾ ਦੇ ਨਿਰਗੁਣ ਰੂਪ, ਜ਼ਾਤ-ਪਾਤ ਦੇ ਖੰਡਨ, ਬਾਹਰੀ ਅਡੰਬਰਾਂ ਦੇ ਕਰੜੇ ਵਿਰੋਧ ਅਤੇ ਕੇਵਲ ਸੱਚੇ ਧਰਮ (ਸਤਯਨਾਮ ਸਿਮਰਨ) \'ਤੇ ਅਧਾਰਿਤ ਹੈ। ਇਹ ਵਿਚਾਰਧਾਰਾ ਗੁਰਮਤਿ (ਸਿੱਖ ਦਰਸ਼ਨ) ਦੇ ਬਿਲਕੁਲ ਅਨੁਕੂਲ ਸੀ।”'
+                      ? '“ਪੰਚਮ ਪਾਤਸ਼ਾਹ ਸ੍ਰੀ ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਨੇ ਜਦੋਂ ਵੱਖ-ਵੱਖ ਧਰਮੀ ਪੁਰਸ਼ਾਂ, ਸੰਤਾਂ ਅਤੇ ਭਗਤਾਂ ਦੀ ਬਾਣੀ ਨੂੰ ਇਸ ਵਿੱਚ ਸ਼ਾਮਲ ਕਰਨ ਦਾ ਵਿਚਾਰ ਕੀਤਾ, ਤਾਂ ਉਨ੍ਹਾਂ ਨੇ ਦੇਖਿਆ ਕਿ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਪਰਮਾਤਮਾ ਦੇ ਨਿਰਗੁਣ ਰੂਪ, ਜ਼ਾਤ-ਪਾਤ ਦੇ ਖੰਡਨ, ਬਾਹਰੀ ਅਡੰਬਰਾਂ ਦੇ ਕਰੜੇ ਵਿਰੋਧ ਅਤੇ ਕੇਵਲ ਸੱਚੇ ਧਰਮ (ਸਤਯਨਾਮ ਸਿਮਰਨ) \'ਤੇ ਅਧਾਰਿਤ ਹੈ। ਇਹ ਵਿਚਾਰਧਾਰਾ ਗੁਰਮਤਿ (ਸਿੱਖ ਦਰਸ਼ਨ) ਦੇ ਬਿਲਕੁਲ ਅਨੁਕੂਲ ਸੀ।”'
                       : language === 'en'
                       ? '“When Guru Arjan Dev Ji included the sacred hymns of illuminated Bhagats and saints, he recognized that Satguru Kabir Saheb’s Bani is wholly rooted in the Formless Divine (Nirguna), the dismantling of caste and hollow ritualism, and pure devotion through Satyanaam remembrance—perfectly aligned with Gurmat philosophy.”'
-                      : '“गुरु अर्जुन देव जी ने जब धर्मी पुरुषों, संतों और भगतों की वाणी को इसमें शामिल करने का विचार किया, तब उन्होंने देखा कि सतगुरु कबीर साहेब की वाणी परमात्मा के निरगुण रूप, जात-पात के खंडन, बाह्य आडंबरों के विरोध और केवल सच्चा धरम (सत्य नामस्मरण) पर आधारित है। यह विचारधारा गुरु मत (सिख दर्शन) के बिल्कुल अनुरूप थी।”'}
+                      : '“पंचम पातशाह श्री गुरु अर्जन देव जी ने जब धर्मी पुरुषों, संतों और भगतों की वाणी को इसमें शामिल करने का विचार किया, तब उन्होंने देखा कि सतगुरु कबीर साहेब की वाणी परमात्मा के निरगुण रूप, जात-पात के खंडन, बाह्य आडंबरों के विरोध और केवल सच्चा धरम (सत्यनाम स्मरण) पर आधारित है। यह विचारधारा गुरु मत (सिख दर्शन) के बिल्कुल अनुरूप थी।”'}
                   </div>
 
                   <p>
                     {language === 'pb'
-                      ? 'ਇਸੇ ਕਰਕੇ, ਸ੍ਰੀ ਆਦਿ ਗ੍ਰੰਥ ਸਾਹੇਬ ਜੀ ਵਿੱਚ ਸ਼ਾਮਲ ਕੀਤੇ ਗਏ ਸਾਰੇ ੧੫ ਭਗਤਾਂ ਵਿੱਚੋਂ ਸਤਗੁਰੂ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਨੂੰ ਸਭ ਤੋਂ ਉੱਚਾ, ਆਦਰਯੋਗ ਅਤੇ ਵਿਸ਼ਿਸ਼ਟ ਸਥਾਨ ਦਿੱਤਾ ਗਿਆ। ਇਹ ਸੰਗਮ ਦਰਸਾਉਂਦਾ ਹੈ ਕਿ ਸੱਚੀ ਅਧਿਆਤਮਿਕਤਾ ਕਿਸੇ ਖ਼ਾਸ ਵਰਗ ਜਾਂ ਫ਼ਿਰਕੇ ਤੱਕ ਸੀਮਿਤ ਨਹੀਂ ਹੈ, ਬਲਕਿ ਇਹ ਸਰਬ-ਸਾਂਝੀ ਹੈ।'
+                      ? 'ਇਸੇ ਕਰਕੇ, ਸ੍ਰੀ ਆਦਿ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਵਿੱਚ ਸ਼ਾਮਲ ਕੀਤੇ ਗਏ ਸਾਰੇ ੧੫ ਭਗਤਾਂ ਵਿੱਚੋਂ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਨੂੰ ਸਭ ਤੋਂ ਉੱਚਾ, ਆਦਰਯੋਗ ਅਤੇ ਵਿਸ਼ਿਸ਼ਟ ਸਥਾਨ ਦਿੱਤਾ ਗਿਆ। ਇਹ ਸੰਗਮ ਦਰਸਾਉਂਦਾ ਹੈ ਕਿ ਸੱਚੀ ਅਧਿਆਤਮਿਕਤਾ ਕਿਸੇ ਖ਼ਾਸ ਵਰਗ ਜਾਂ ਫ਼ਿਰਕੇ ਤੱਕ ਸੀਮਿਤ ਨਹੀਂ ਹੈ, ਬਲਕਿ ਇਹ ਸਰਬ-ਸਾਂਝੀ ਹੈ।'
                       : language === 'en'
                       ? 'For this reason, among all 15 Bhagats enshrined in Sri Guru Granth Sahib Ji, Satguru Kabir Saheb’s Bani occupies the most expansive and revered place—testifying that Universal Truth transcends geography, creed, and social boundaries.'
                       : 'इसीलिए, सभी १५ भक्तों में से सतगुरु कबीर साहेब की वाणी को गुरु ग्रंथ साहिब जी में सबसे ऊंचा और विशिष्ट स्थान दिया गया। यह दिव्य समागम इस बात का प्रत्यक्ष प्रमाण है कि सत्य केवल एक है और वह किसी भौगोलिक सीमा या जाति के बंधन में नहीं बंधा है।'}
@@ -684,16 +717,16 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
                   </span>
                   <h4 className="font-serif font-black text-base sm:text-lg text-amber-800 dark:text-amber-300">
                     {language === 'pb' 
-                      ? 'ਬਾਣੀ ਦਾ ਪ੍ਰਮਾਣਿਕ ਵੇਰਵਾ (Hymn Count & Statistics)' 
+                      ? 'ਬਾਣੀ ਦਾ ਪ੍ਰਮਾਣਿਕ ਵੇਰਵਾ' 
                       : language === 'en'
                       ? 'Authentic Hymn Count & Scriptural Statistics'
-                      : 'वाणी का प्रमाणिक विवरण (Hymn Count & Statistics)'}
+                      : 'वाणी का प्रमाणिक विवरण'}
                   </h4>
                 </div>
 
                 <p>
                   {language === 'pb'
-                    ? 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਵਿੱਚ ਸਤਗੁਰੂ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਸਭ ਤੋਂ ਵੱਧ ਸੰਖਿਆ ਵਿੱਚ ਦਰਜ ਹੈ। ਸਮੂਹ ਭਗਤਾਂ ਵਿੱਚੋਂ ਉਨ੍ਹਾਂ ਦਾ ਯੋਗਦਾਨ ਸਭ ਤੋਂ ਵੱਡਾ ਅਤੇ ਵਿਸ਼ਾਲ ਹੈ:'
+                    ? 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਵਿੱਚ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਸਭ ਤੋਂ ਵੱਧ ਸੰਖਿਆ ਵਿੱਚ ਦਰਜ ਹੈ। ਸਮੂਹ ਭਗਤਾਂ ਵਿੱਚੋਂ ਉਨ੍ਹਾਂ ਦਾ ਯੋਗਦਾਨ ਸਭ ਤੋਂ ਵੱਡਾ ਅਤੇ ਵਿਸ਼ਾਲ ਹੈ:'
                     : language === 'en'
                     ? 'Satguru Kabir Saheb’s sacred compositions form the largest single Bhagat contribution in Sri Guru Granth Sahib Ji:'
                     : 'श्री गुरु ग्रंथ साहिब जी में सतगुरु कबीर साहेब की वाणी सबसे ज्यादा संख्या में दर्ज है। उनका योगदान किसी भी अन्य भक्त से कहीं अधिक है:'}
@@ -708,46 +741,37 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
                     <span className="text-xs font-serif font-bold text-gray-700 dark:text-gray-300 block">
                       {language === 'pb' ? 'ਕੁੱਲ ਸ਼ਬਦ / ਪਦੇ' : language === 'en' ? 'Total Shabads / Padas' : 'कुल शब्द / पद'}
                     </span>
-                    <span className="text-[10px] text-gray-500 block">
-                      (Total Shabads/Padas)
+                  </div>
+
+                  <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-center space-y-1">
+                    <span className="text-2xl sm:text-3xl font-mono font-black text-amber-700 dark:text-amber-300 block">
+                      243
+                    </span>
+                    <span className="text-xs font-serif font-bold text-gray-700 dark:text-gray-300 block">
+                      {language === 'pb' ? 'ਕੁੱਲ ਸਲੋਕ' : language === 'en' ? 'Total Saloks (Couplets)' : 'कुल सलोक'}
                     </span>
                   </div>
 
                   <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-center space-y-1">
                     <span className="text-2xl sm:text-3xl font-mono font-black text-amber-700 dark:text-amber-300 block">
-                      237
+                      541+
                     </span>
                     <span className="text-xs font-serif font-bold text-gray-700 dark:text-gray-300 block">
-                      {language === 'pb' ? 'ਕੁੱਲ ਸਲੋਕ (Couplets)' : language === 'en' ? 'Total Saloks (Couplets)' : 'कुल सलोक (Couplets)'}
-                    </span>
-                    <span className="text-[10px] text-gray-500 block">
-                      (Sakhis/Couplets)
-                    </span>
-                  </div>
-
-                  <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-center space-y-1">
-                    <span className="text-2xl sm:text-3xl font-mono font-black text-amber-700 dark:text-amber-300 block">
-                      ~544
-                    </span>
-                    <span className="text-xs font-serif font-bold text-gray-700 dark:text-gray-300 block">
-                      {language === 'pb' ? 'ਕੁੱਲ ਬਾਣੀ ਅੰਸ਼ (Hymns)' : language === 'en' ? 'Total Combined Verses' : 'कुल संयुक्त वाणी (Hymns)'}
-                    </span>
-                    <span className="text-[10px] text-gray-500 block">
-                      (Approx Combined Verses)
+                      {language === 'pb' ? 'ਕੁੱਲ ਬਾਣੀ ਅੰਸ਼' : language === 'en' ? 'Total Combined Verses' : 'कुल संयुक्त वाणी'}
                     </span>
                   </div>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-black/5 dark:bg-white/5 space-y-2 border border-amber-500/10">
                   <h5 className="font-serif font-black text-sm text-amber-700 dark:text-amber-300">
-                    📜 {language === 'pb' ? 'ਵਿਸ਼ੇਸ਼ ਵੱਡੀਆਂ ਰਚਨਾਵਾਂ (Large Compositions):' : language === 'en' ? 'Special Extended Compositions:' : 'विशेष बड़ी रचनाएँ (Large Compositions):'}
+                    📜 {language === 'pb' ? 'ਵਿਸ਼ੇਸ਼ ਵੱਡੀਆਂ ਰਚਨਾਵਾਂ:' : language === 'en' ? 'Special Extended Compositions:' : 'विशेष बड़ी रचनाएँ:'}
                   </h5>
                   <p className="leading-relaxed text-xs sm:text-sm">
                     {language === 'pb'
-                      ? 'ਸਤਗੁਰੂ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਦੀ ਇੱਕ ਸਭ ਤੋਂ ਵੱਡੀ ਵਿਸ਼ੇਸ਼ਤਾ ਇਹ ਹੈ ਕਿ ਇਸ ਵਿੱਚ \'ਬਾਵਨ ਅੱਖਰੀ\' (Bavan Akhree - ਅੰਗ ੩੪੦) ਅਤੇ \'ਥਿਤੀ\' (Thiti - ਅੰਗ ੩੪੩) ਵਰਗੀਆਂ ਵਿਸ਼ਾਲ ਰਚਨਾਵਾਂ ਵੀ ਦਰਜ ਹਨ। ਇਹ ਰਚਨਾਵਾਂ ਆਤਮ-ਗਿਆਨ, ਅੱਖਰ-ਭੇਦ, ਅਤੇ ਬ੍ਰਹਮ ਵਿਚਾਰ ਨੂੰ ਬਹੁਤ ਹੀ ਸਰਲ ਪਰ ਗੂੜ੍ਹ ਸ਼ਬਦਾਂ ਵਿੱਚ ਸਮਝਾਉਂਦੀਆਂ ਹਨ।'
+                      ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਦੀ ਇੱਕ ਸਭ ਤੋਂ ਵੱਡੀ ਵਿਸ਼ੇਸ਼ਤਾ ਇਹ ਹੈ ਕਿ ਇਸ ਵਿੱਚ \'ਬਾਵਨ ਅੱਖਰੀ\' (ਅੰਗ ੩੪੦) ਅਤੇ \'ਥਿਤੀ\' (ਅੰਗ ੩੪੩) ਵਰਗੀਆਂ ਵਿਸ਼ਾਲ ਰਚਨਾਵਾਂ ਵੀ ਦਰਜ ਹਨ। ਇਹ ਰਚਨਾਵਾਂ ਆਤਮ-ਗਿਆਨ, ਅੱਖਰ-ਭੇਦ, ਅਤੇ ਬ੍ਰਹਮ ਵਿਚਾਰ ਨੂੰ ਬਹੁਤ ਹੀ ਸਰਲ ਪਰ ਗੂੜ੍ਹ ਸ਼ਬਦਾਂ ਵਿੱਚ ਸਮਝਾਉਂਦੀਆਂ ਹਨ।'
                       : language === 'en'
                       ? 'A unique hallmark of Satguru Kabir Saheb’s Bani in Guru Granth Sahib Ji is the inclusion of extended philosophical works such as ‘Bavan Akhree’ (52 Letters Acrostic, Ang 340) and ‘Thiti’ (Lunar Days, Ang 343), illuminating Self-knowledge and impermanence.'
-                      : 'सतगुरु कबीर साहेब की वाणी की एक सबसे बड़ी विशेषता यह है कि इसमें \'बावन अखरी\' (Bavan Akhree) और \'थिती\' (Thiti) जैसी बड़ी रचनाएं भी दर्ज हैं, जो आत्म-ज्ञान, संसार की अनित्यता और अक्षर-भेद को अत्यंत गहराई से समझाती हैं।'}
+                      : 'सतगुरु कबीर साहेब की वाणी की एक सबसे बड़ी विशेषता यह है कि इसमें \'बावन अखरी\' और \'थिती\' जैसी बड़ी रचनाएं भी दर्ज हैं, जो आत्म-ज्ञान, संसार की अनित्यता और अक्षर-भेद को अत्यंत गहराई से समझाती हैं।'}
                   </p>
                 </div>
               </div>
@@ -762,7 +786,7 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
                   </span>
                   <h4 className="font-serif font-black text-base sm:text-lg text-amber-800 dark:text-amber-300">
                     {language === 'pb' 
-                      ? 'ਰਾਗ ਅਤੇ ਅੰਗ ਵਰਗੀਕਰਨ (Raag & Ang Pages)' 
+                      ? 'ਰਾਗ ਅਤੇ ਅੰਗ ਵਰਗੀਕਰਨ' 
                       : language === 'en'
                       ? 'Raag & Ang (Page Range) Classification'
                       : 'राग और अंग (पृष्ठ संख्या) वर्गीकरण'}
@@ -771,7 +795,7 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
 
                 <p className="leading-relaxed">
                   {language === 'pb'
-                    ? 'ਸਤਗੁਰੂ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਨੂੰ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਦੇ ਵੱਖ-ਵੱਖ \'ਅੰਗਾਂ\' (ਪੰਨਿਆਂ) \'ਤੇ ਉਨ੍ਹਾਂ ਦੀ ਰਾਗ-ਵਿਵਸਥਾ ਅਨੁਸਾਰ ਸੰਕਲਿਤ ਕੀਤਾ ਗਿਆ ਹੈ। ਸਤਗੁਰੂ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਕੁੱਲ ੧੭ ਮੁੱਖ ਰਾਗਾਂ ਵਿੱਚ ਦਰਜ ਹੈ:'
+                    ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਨੂੰ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਦੇ ਵੱਖ-ਵੱਖ \'ਅੰਗਾਂ\' (ਪੰਨਿਆਂ) \'ਤੇ ਉਨ੍ਹਾਂ ਦੀ ਰਾਗ-ਵਿਵਸਥਾ ਅਨੁਸਾਰ ਸੰਕਲਿਤ ਕੀਤਾ ਗਿਆ ਹੈ। ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਕੁੱਲ ੧੭ ਮੁੱਖ ਰਾਗਾਂ ਵਿੱਚ ਦਰਜ ਹੈ:'
                     : language === 'en'
                     ? 'Satguru Kabir Saheb’s sacred verses are systematically arranged across Sri Guru Granth Sahib Ji according to 17 classical musical Raags:'
                     : 'सतगुरु कबीर साहेब की वाणी को श्री गुरु ग्रंथ साहिब जी के विभिन्न \'अंगों\' (पृष्ठों) पर उनकी राग-व्यवस्था के अनुसार दर्ज किया गया है। सतगुरु कबीर साहेब की वाणी कुल १७ मुख्य रागों में निबद्ध है:'}
@@ -832,12 +856,12 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
                   <div className="flex items-center gap-2">
                     <Feather className="w-5 h-5 text-amber-600" />
                     <h5 className="font-serif font-black text-sm text-amber-900 dark:text-amber-300">
-                      {language === 'pb' ? 'ਸਲੋਕ ਭਗਤ ਕਬੀਰ ਜੀਉ ਕੇ (Salok)' : language === 'en' ? 'Salok Bhagat Kabir Jio Ke (Couplets)' : 'सलोक भगत कबीर जीउ के (Salok)'}
+                      {language === 'pb' ? 'ਸਲੋਕ ਭਗਤ ਕਬੀਰ ਜੀਉ ਕੇ' : language === 'en' ? 'Salok Bhagat Kabir Jio Ke (Couplets)' : 'सलोक भगत कबीर जीउ के'}
                     </h5>
                   </div>
                   <p className="text-xs sm:text-sm leading-relaxed">
                     {language === 'pb'
-                      ? 'ਸਤਗੁਰੂ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਸਾਰੇ ਸਲੋਕਾਂ ਦਾ ਸੰਗ੍ਰਹਿ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਦੇ ਆਖ਼ਰੀ ਭਾਗ ਵਿੱਚ ਅੰਗ ੧੩੬੪ ਤੋਂ ਲੈ ਕੇ ਅੰਗ ੧੩੭੭ ਤੱਕ ਬੜੀ ਹੀ ਸ਼ਰਧਾ ਅਤੇ ਮਰਯਾਦਾ ਨਾਲ ਦਰਜ ਕੀਤਾ ਗਿਆ ਹੈ। ਇਹ ਸਲੋਕ ਅਧਿਆਤਮਿਕ ਰਸ ਅਤੇ ਬ੍ਰਹਮ-ਵਿਚਾਰ ਦੇ ਅਮੁੱਲ ਰਤਨ ਹਨ।'
+                      ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਸਾਰੇ ਸਲੋਕਾਂ ਦਾ ਸੰਗ੍ਰਹਿ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਦੇ ਆਖ਼ਰੀ ਭਾਗ ਵਿੱਚ ਅੰਗ ੧੩੬੪ ਤੋਂ ਲੈ ਕੇ ਅੰਗ ੧੩੭੭ ਤੱਕ ਬੜੀ ਹੀ ਸ਼ਰਧਾ ਅਤੇ ਮਰਯਾਦਾ ਨਾਲ ਦਰਜ ਕੀਤਾ ਗਿਆ ਹੈ। ਇਹ ਸਲੋਕ ਅਧਿਆਤਮਿਕ ਰਸ ਅਤੇ ਬ੍ਰਹਮ-ਵਿਚਾਰ ਦੇ ਅਮੁੱਲ ਰਤਨ ਹਨ।'
                       : language === 'en'
                       ? 'The revered collection of Satguru Kabir Saheb’s Saloks is enshrined near the conclusion of Sri Guru Granth Sahib Ji from Ang 1364 to Ang 1377. These couplets are priceless spiritual gems of awakening, Sahaj Samadhi, and Naam-remembrance.'
                       : 'सतगुरु कबीर साहेब के पवित्र सलोकों का दिव्य संग्रह पवित्र ग्रंथ के अंतिम भाग में अंग १३६४ से अंग १३७७ तक बड़ी ही श्रद्धा एवं मर्यादा के साथ दर्ज किया गया है। ये सलोक सीधे जीवन-परिवर्तन, सहज समाधि और नाम-स्मरण के अनमोल मोती हैं।'}
@@ -907,18 +931,24 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
               language={language}
               itemLabel={{ hi: 'वाणी', pb: 'ਬਾਣੀ', en: 'Verses' }}
             />
-            {paginatedVerses.map((verse) => {
+            {paginatedVerses.map((verse, vIdx) => {
               const isExpanded = expandedVerseId === verse.id;
               const currentStep = activeStepTab[verse.id] || 0;
               const isBookmarked = savedBookmarks.includes(verse.id);
 
               return (
-                <div
-                  key={verse.id}
-                  id={verse.id}
-                  style={{ backgroundColor: theme.cardBg }}
-                  className="rounded-3xl p-5 sm:p-7 shadow-sm transition-all space-y-4 border border-amber-500/10 backdrop-blur-md"
-                >
+                <React.Fragment key={verse.id}>
+                  {vIdx > 0 && (
+                    <div
+                      className="h-px w-full bg-gradient-to-r from-transparent via-amber-500/45 to-transparent my-1"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <div
+                    id={verse.id}
+                    style={{ backgroundColor: theme.cardBg }}
+                    className="rounded-3xl p-5 sm:p-7 shadow-sm transition-all space-y-4 border border-amber-500/20 backdrop-blur-md"
+                  >
                   {/* Card Header: Category Badge, Ang Number & Action buttons */}
                   <div className="flex items-center justify-between gap-2 flex-wrap border-b pb-3 border-amber-500/10">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -1087,7 +1117,11 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
                       <div className="space-y-1 text-left pt-2 border-t border-amber-500/10">
                         {scriptMode === 'tri' && (
                           <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400 block mb-0.5">
-                            🔤 Roman Phonetic:
+                            {language === 'pb'
+                              ? '🔤 ਰੋਮਨ ਉਚਾਰਨ:'
+                              : language === 'en'
+                              ? '🔤 Roman Phonetic:'
+                              : '🔤 रोमन उच्चारण:'}
                           </span>
                         )}
                         {verse.moolRoman.map((line, lIdx) => (
@@ -1187,7 +1221,7 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
                       {currentStep === 4 && (
                         <div className="p-4 rounded-2xl bg-purple-500/5 border border-purple-500/15 space-y-2">
                           <span className="text-xs font-black text-purple-800 dark:text-purple-300 font-serif block">
-                            🙏 {language === 'pb' ? 'ਸਤਗੁਰੂ ਅੱਗੇ ਸਮਰਪਣ ਅਰਦਾਸ:' : language === 'en' ? 'Devotional Prayer & Surrender:' : 'सतगुरु के चरणों में समर्पण एवं प्रार्थना:'}
+                            🙏 {language === 'pb' ? 'ਸਤਿਗੁਰੂ ਅੱਗੇ ਸਮਰਪਣ ਅਰਦਾਸ:' : language === 'en' ? 'Devotional Prayer & Surrender:' : 'सतगुरु के चरणों में समर्पण एवं प्रार्थना:'}
                           </span>
                           <p className="text-xs sm:text-sm font-serif leading-relaxed italic text-purple-950 dark:text-purple-200">
                             "{verse.samarpan[language] || verse.samarpan.hi}"
@@ -1201,7 +1235,8 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
                       </div>
                     </div>
                   )}
-                </div>
+                  </div>
+                </React.Fragment>
               );
             })}
             <PaginationControls

@@ -249,32 +249,29 @@
   }
 }
 
-/* Unified Global Modal & Popup Viewport System (Centered cleanly between 42px top & bottom bars) */
+/* Unified Global Modal & Popup Viewport System (Zero top/bottom dark gaps in normal & Full-Screen modes) */
 .saheb-modal-backdrop {
   position: fixed;
-  top: 42px;
-  bottom: 42px;
-  left: 0;
-  right: 0;
-  z-index: 9999;
+  inset: 0;
+  z-index: 10000;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 12px;
-  background: rgba(18, 12, 8, 0.78);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  padding: 12px;
+  background: rgba(12, 8, 5, 0.85);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   overflow: hidden;
 }
 
 .saheb-modal-backdrop.saheb-modal-top {
-  z-index: 10000;
+  z-index: 10010;
 }
 
 .saheb-modal-dialog {
   width: 100%;
-  max-width: 460px;
-  max-height: 100%;
+  max-width: 440px;
+  max-height: 90dvh;
   margin: auto;
   display: flex;
   flex-direction: column;

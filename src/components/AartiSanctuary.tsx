@@ -3,26 +3,15 @@ import { motion, AnimatePresence } from 'motion/react';
 import { 
   Flame, 
   Bell, 
-  Sparkles, 
   Heart, 
-  Edit3, 
-  Save, 
   Copy, 
   Check, 
-  RotateCcw, 
   Sun, 
-  Moon, 
   Scroll, 
-  PlusCircle, 
-  Trash2,
   Volume2,
-  VolumeX,
-  Feather,
   Music,
-  X,
   Mic,
   MicOff,
-  ArrowLeft,
   Wind,
   BookOpen
 } from 'lucide-react';
@@ -47,8 +36,7 @@ export type AartiSection = 'aarti1' | 'aarti2' | 'aarti3' | 'aarti4' | 'prabhat'
 
 export const AUTHENTIC_AARTI_DEFAULTS: Record<AartiSection, Record<Language, string>> = {
   aarti1: {
-    hi: `।।सत्यनाम।।
-आरती-१
+    hi: `आरती-१
 
 जय जय सत्य कबीर, गुरु जय जय सत्य कबीर।
 अजर अमर हो साहेब, अजर अमर हो साहेब।
@@ -58,69 +46,63 @@ export const AUTHENTIC_AARTI_DEFAULTS: Record<AartiSection, Record<Language, str
 सत्यनाम सत सुकृत, सतरत हतकामी, विगत कलेश सतधामी त्रिभुवन पति स्वामी। टेक।
 
 जयति जयति कब्बीरं, नाशक भवपीरं, धारयो मनुज शरीरं, शिशु वर सरतीरं।
-गुरु जय जय सत्य कबीर....
+गुरु जय जय सत्य कबीर...
 
 कमल पत्र पर शोभित शोभाजित कैसे, नीलाचल पर राजित मुक्तिमणि जैसे।
-गुरु जय जय सत्य कबीर….
-
-परम मनोहर रूपम् प्रमुदित सुख राशि, अति अभिनव अविनाशी काशी पुरवासी ।
-गुरु जय जय सत्य कबीर....
-
-हंस उबारन कारण, प्रगटे तनधारी, पारख रूप बिहारी अविचल अविकारी ।
 गुरु जय जय सत्य कबीर...
 
-साहेब कबीर की आरती ,अगणित अघहारी।
-धर्मदास बलिहारी, मुद मंगलकारी ।
+परम मनोहर रूपम् प्रमुदित सुख राशि, अति अभिनव अविनाशी काशी पुरवासी।
 गुरु जय जय सत्य कबीर...
 
-साहेब कबीर की आरती जो कोई गावै ।
-भक्ति पदारथ पावै मुक्ति पदारथ पावै ,भव में नही आवे ।
+हंस उबारन कारण, प्रगटे तनधारी, पारख रूप बिहारी अविचल अविकारी।
+गुरु जय जय सत्य कबीर...
+
+साहेब कबीर की आरती, अगणित अघहारी।
+धर्मदास बलिहारी, मुद मंगलकारी।
+गुरु जय जय सत्य कबीर...
+
+साहेब कबीर की आरती जो कोई गावै।
+भक्ति पदारथ पावै मुक्ति पदारथ पावै, भव में नहीं आवे।
 गुरु जय जय सत्य कबीर...
 
 जय जय सत्य कबीर, गुरु जय जय सत्य कबीर।
-अजर अमर हो साहेब ,अजर अमर हो साहेब ।
-चारों युग के पीर,गुरु जय जय सत्य कबीर।
-जय जय सत्य कबीर, गुरु जय जय सत्य कबीर।
+अजर अमर हो साहेब, अजर अमर हो साहेब।
+चारों युग के पीर, गुरु जय जय सत्य कबीर।
+जय जय सत्य कबीर, गुरु जय जय सत्य कबीर।`,
+    pb: `ਆਰਤੀ-੧
 
-।। साहेब बंदगी साहेब ।।`,
-    pb: `।।ਸਤ੍ਯਨਾਮ।।
-ਆਰਤੀ-੧
-
-ਜੈ ਜੈ ਸਤ੍ਯ ਕਬੀਰ, ਗੁਰੂ ਜੈ ਜੈ ਸਤ੍ਯ ਕਬੀਰ।
+ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ, ਗੁਰੂ ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ।
 ਅਜਰ ਅਮਰ ਹੋ ਸਾਹੇਬ, ਅਜਰ ਅਮਰ ਹੋ ਸਾਹੇਬ।
-ਚਾਰੋਂ ਯੁਗ ਕੇ ਪੀਰ, ਗੁਰੂ ਜੈ ਜੈ ਸਤ੍ਯ ਕਬੀਰ।
-ਜੈ ਜੈ ਸਤ੍ਯ ਕਬੀਰ, ਗੁਰੂ ਜੈ ਜੈ ਸਤ੍ਯ ਕਬੀਰ।
+ਚਾਰੋਂ ਯੁਗ ਕੇ ਪੀਰ, ਗੁਰੂ ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ।
+ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ, ਗੁਰੂ ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ।
 
-ਸਤ੍ਯਨਾਮ ਸਤ ਸੁਕ੍ਰਿਤ, ਸਤਰਤ ਹਤਕਾਮੀ, ਵਿਗਤ ਕਲੇਸ਼ ਸਤਧਾਮੀ ਤ੍ਰਿਭੁਵਨ ਪਤਿ ਸ੍ਵਾਮੀ। ਟੇਕ।
+ਸਤਯਨਾਮ ਸਤ ਸੁਕ੍ਰਿਤ, ਸਤਰਤ ਹਤਕਾਮੀ, ਵਿਗਤ ਕਲੇਸ਼ ਸਤਧਾਮੀ ਤ੍ਰਿਭੁਵਨ ਪਤਿ ਸਵਾਮੀ। ਟੇਕ।
 
-ਜਯਤਿ ਜਯਤਿ ਕੱਬੀਰੰ, ਨਾਸ਼ਕ ਭਵਪੀਰੰ, ਧਾਰ੍ਯੋ ਮਨੁਜ ਸ਼ਰੀਰੰ, ਸ਼ਿਸ਼ੁ ਵਰ ਸਰਤੀਰੰ।
-ਗੁਰੂ ਜੈ ਜੈ ਸਤ੍ਯ ਕਬੀਰ....
+ਜਯਤਿ ਜਯਤਿ ਕੱਬੀਰੰ, ਨਾਸ਼ਕ ਭਵਪੀਰੰ, ਧਾਰਯੋ ਮਨੁਜ ਸ਼ਰੀਰੰ, ਸ਼ਿਸ਼ੂ ਵਰ ਸਰਤੀਰੰ।
+ਗੁਰੂ ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ...
 
 ਕਮਲ ਪਤ੍ਰ ਪਰ ਸ਼ੋਭਿਤ ਸ਼ੋਭਾਜਿਤ ਕੈਸੇ, ਨੀਲਾਚਲ ਪਰ ਰਾਜਿਤ ਮੁਕ੍ਤਿਮਣਿ ਜੈਸੇ।
-ਗੁਰੂ ਜੈ ਜੈ ਸਤ੍ਯ ਕਬੀਰ….
+ਗੁਰੂ ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ...
 
 ਪਰਮ ਮਨੋਹਰ ਰੂਪਮ੍ ਪ੍ਰਮੁਦਿਤ ਸੁਖ ਰਾਸ਼ਿ, ਅਤਿ ਅਭਿਨਵ ਅਵਿਨਾਸ਼ੀ ਕਾਸ਼ੀ ਪੁਰਵਾਸੀ।
-ਗੁਰੂ ਜੈ ਜੈ ਸਤ੍ਯ ਕਬੀਰ....
+ਗੁਰੂ ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ...
 
 ਹੰਸ ਉਬਾਰਨ ਕਾਰਣ, ਪ੍ਰਗਟੇ ਤਨਧਾਰੀ, ਪਾਰਖ ਰੂਪ ਬਿਹਾਰੀ ਅਵਿਚਲ ਅਵਿਕਾਰੀ।
-ਗੁਰੂ ਜੈ ਜੈ ਸਤ੍ਯ ਕਬੀਰ...
+ਗੁਰੂ ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ...
 
 ਸਾਹੇਬ ਕਬੀਰ ਕੀ ਆਰਤੀ, ਅਗਣਿਤ ਅਘਹਾਰੀ।
 ਧਰਮਦਾਸ ਬਲਿਹਾਰੀ, ਮੁਦ ਮੰਗਲਕਾਰੀ।
-ਗੁਰੂ ਜੈ ਜੈ ਸਤ੍ਯ ਕਬੀਰ...
+ਗੁਰੂ ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ...
 
 ਸਾਹੇਬ ਕਬੀਰ ਕੀ ਆਰਤੀ ਜੋ ਕੋਈ ਗਾਵੈ।
-ਭਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ ਮੁਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ, ਭਵ ਮੇਂ ਨਹੀ ਆਵੈ।
-ਗੁਰੂ ਜੈ ਜੈ ਸਤ੍ਯ ਕਬੀਰ...
+ਭਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ ਮੁਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ, ਭਵ ਮੇਂ ਨਹੀਂ ਆਵੈ।
+ਗੁਰੂ ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ...
 
-ਜੈ ਜੈ ਸਤ੍ਯ ਕਬੀਰ, ਗੁਰੂ ਜੈ ਜੈ ਸਤ੍ਯ ਕਬੀਰ।
+ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ, ਗੁਰੂ ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ।
 ਅਜਰ ਅਮਰ ਹੋ ਸਾਹੇਬ, ਅਜਰ ਅਮਰ ਹੋ ਸਾਹੇਬ।
-ਚਾਰੋਂ ਯੁਗ ਕੇ ਪੀਰ, ਗੁਰੂ ਜੈ ਜੈ ਸਤ੍ਯ ਕਬੀਰ।
-ਜੈ ਜੈ ਸਤ੍ਯ ਕਬੀਰ, ਗੁਰੂ ਜੈ ਜੈ ਸਤ੍ਯ ਕਬੀਰ।
-
-।।ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ।।`,
-    en: `।। Satyanaam ।।
-Aarti - 1
+ਚਾਰੋਂ ਯੁਗ ਕੇ ਪੀਰ, ਗੁਰੂ ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ।
+ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ, ਗੁਰੂ ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ।`,
+    en: `Aarti - 1
 
 Jai Jai Satya Kabir, Guru Jai Jai Satya Kabir.
 Ajar Amar Ho Saheb, Ajar Amar Ho Saheb.
@@ -146,46 +128,40 @@ Dharmadas Balihari, Mud Mangalkaari.
 Guru Jai Jai Satya Kabir...
 
 Saheb Kabir Ki Aarti Jo Koyi Gaavai,
-Bhakti Padarath Paavai Mukti Padarath Paavai, Bhav Mein Nahi Aavai.
+Bhakti Padarath Paavai Mukti Padarath Paavai, Bhav Mein Nahin Aavai.
 Guru Jai Jai Satya Kabir...
 
 Jai Jai Satya Kabir, Guru Jai Jai Satya Kabir.
 Ajar Amar Ho Saheb, Ajar Amar Ho Saheb.
 Charon Yug Ke Peer, Guru Jai Jai Satya Kabir.
-Jai Jai Satya Kabir, Guru Jai Jai Satya Kabir.
-
-।। Saheb Bandagi Saheb ।।`
+Jai Jai Satya Kabir, Guru Jai Jai Satya Kabir.`
   },
   aarti2: {
-    hi: `।।सत्यनाम।।
-आरती-२
+    hi: `आरती-२
 
-आरती हो साहेब आरती हो ।
-आरती गरीब निवाज, साहेब आरती हो ।
-आरती दीन दयाल, साहेब आरती हो ।
+आरती हो साहेब आरती हो।
+आरती गरीब निवाज, साहेब आरती हो।
+आरती दीन दयाल, साहेब आरती हो।
 
-ज्ञान आधार विवेक की बाती, सुरति जोत जहं जाग ।
+ज्ञान आधार विवेक की बाती, सुरति जोत जहं जाग।
 साहेब आरती हो...
 
-आरती करूँ सतगुरु साहेब की गुरु साहेब की , जहाँ सब सन्त समाज ।
+आरती करूँ सतगुरु साहेब की गुरु साहेब की, जहाँ सब सन्त समाज।
 साहेब आरती हो...
 
-दरस परस मन बहुत आनंद भयो गुरू चरण शरण भयो, छुट्टी गयो यम को जाल ।
+दरस परस मन बहुत आनंद भयो गुरु चरण शरण भयो, छुट्टी गयो यम को जाल।
 साहेब आरती हो...
 
-साहेब कबीर संतन की कृपा से, भयो है परम परकाश ।
+साहेब कबीर संतन की कृपा से, भयो है परम परकाश।
 साहेब आरती हो...
 
-सत्य कबीर की आरती जो कोई नर गावै ।
-भक्ति पदारथ पावै मुक्ति पदारथ पावै ,भव में नही आवे ॥
+सत्य कबीर की आरती जो कोई नर गावै।
+भक्ति पदारथ पावै मुक्ति पदारथ पावै, भव में नहीं आवे॥
 
-आरती हो साहेब आरती हो ।
-आरती गरीब निवाज, साहेब आरती हो ।
-आरती दीन दयाल, साहेब आरती हो ।
-
-।।साहेब बंदगी साहेब।।`,
-    pb: `।।ਸਤ੍ਯਨਾਮ।।
-ਆਰਤੀ-੨
+आरती हो साहेब आरती हो।
+आरती गरीब निवाज, साहेब आरती हो।
+आरती दीन दयाल, साहेब आरती हो।`,
+    pb: `ਆਰਤੀ-੨
 
 ਆਰਤੀ ਹੋ ਸਾਹੇਬ ਆਰਤੀ ਹੋ।
 ਆਰਤੀ ਗ਼ਰੀਬ ਨਿਵਾਜ਼, ਸਾਹੇਬ ਆਰਤੀ ਹੋ।
@@ -203,16 +179,13 @@ Jai Jai Satya Kabir, Guru Jai Jai Satya Kabir.
 ਸਾਹੇਬ ਕਬੀਰ ਸੰਤਨ ਕੀ ਕ੍ਰਿਪਾ ਸੇ, ਭਯੋ ਹੈ ਪਰਮ ਪਰਕਾਸ਼।
 ਸਾਹੇਬ ਆਰਤੀ ਹੋ...
 
-ਸਤ੍ਯ ਕਬੀਰ ਕੀ ਆਰਤੀ ਜੋ ਕੋਈ ਨਰ ਗਾਵੈ।
-ਭਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ ਮੁਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ, ਭਵ ਮੇਂ ਨਹੀ ਆਵੈ॥
+ਸਤਯ ਕਬੀਰ ਕੀ ਆਰਤੀ ਜੋ ਕੋਈ ਨਰ ਗਾਵੈ।
+ਭਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ ਮੁਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ, ਭਵ ਮੇਂ ਨਹੀਂ ਆਵੈ॥
 
 ਆਰਤੀ ਹੋ ਸਾਹੇਬ ਆਰਤੀ ਹੋ।
 ਆਰਤੀ ਗ਼ਰੀਬ ਨਿਵਾਜ਼, ਸਾਹੇਬ ਆਰਤੀ ਹੋ।
-ਆਰਤੀ ਦੀਨ ਦਿਆਲ, ਸਾਹੇਬ ਆਰਤੀ ਹੋ।
-
-।।ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ।।`,
-    en: `।। Satyanaam ।।
-Aarti - 2
+ਆਰਤੀ ਦੀਨ ਦਿਆਲ, ਸਾਹੇਬ ਆਰਤੀ ਹੋ।`,
+    en: `Aarti - 2
 
 Aarti Ho Saheb Aarti Ho.
 Aarti Gareeb Niwaaj, Saheb Aarti Ho.
@@ -231,54 +204,48 @@ Saheb Kabir Santan Ki Kripa Se, Bhayo Hai Param Prakash.
 Saheb Aarti Ho...
 
 Satya Kabir Ki Aarti Jo Koyi Nar Gaavai,
-Bhakti Padarath Paavai Mukti Padarath Paavai, Bhav Mein Nahi Aavai.
+Bhakti Padarath Paavai Mukti Padarath Paavai, Bhav Mein Nahin Aavai.
 
 Aarti Ho Saheb Aarti Ho.
 Aarti Gareeb Niwaaj, Saheb Aarti Ho.
-Aarti Deen Dayaal, Saheb Aarti Ho.
-
-।। Saheb Bandagi Saheb ।।`
+Aarti Deen Dayaal, Saheb Aarti Ho.`
   },
   aarti3: {
-    hi: `।।सत्यनाम।।
-आरती-३
+    hi: `आरती-३
 
-जय जय श्री गुरुदेव ,जय जय श्री गुरुदेव ।।
+जय जय श्री गुरुदेव, जय जय श्री गुरुदेव॥
 
-पारख रूप कृपालम्, मुदमय त्रियकालम् ।
-मानस साधु मरालं नाशक भव जालम् ॥
+पारख रूप कृपालम्, मुदमय त्रियकालम्।
+मानस साधु मरालं नाशक भव जालम्॥
 जय जय श्री गुरुदेव...
 
-कुन्द इन्दु वर सुन्दर सन्तन हितकारी ।
-शान्ताकार शरीरं, श्वेताम्बर धारी ॥
+कुन्द इन्दु वर सुन्दर सन्तन हितकारी।
+शान्ताकार शरीरं, श्वेताम्बर धारी॥
 जय जय श्री गुरुदेव...
 
 श्वेत मुकुट चक्रांकित मस्तक पर सोहे।
-शुभ्र तिलक युत भृकुटि लखि मुनिमन मोहे ॥
+शुभ्र तिलक युत भृकुटि लखि मुनिमन मोहे॥
 जय जय श्री गुरुदेव...
 
-हीरामणि मुक्तादिक भूषित उरुदेशम ।
-पद्मासन् सिंहासन स्थित मंगलभेषम् ॥
+हीरामणि मुक्तादिक भूषित उरुदेशम।
+पद्मासन सिंहासन स्थित मंगलभेषम्॥
 जय जय श्री गुरुदेव...
 
-तरुण अरुण कंजांघ्रि जन मन वशकारी ।
-तम अज्ञान प्रहारी नखद्युति अति भारी ॥
+तरुण अरुण कंजांघ्रि जन मन वशकारी।
+तम अज्ञान प्रहारी नखद्युति अति भारी॥
 जय जय श्री गुरुदेव...
 
-सत्य कबीर की आरती जो कोई नर गावै ।
-भक्ति पदारथ पावै मुक्ति पदारथ पावै , भव में नही आवे ॥
+सत्य कबीर की आरती जो कोई नर गावै।
+भक्ति पदारथ पावै मुक्ति पदारथ पावै, भव में नहीं आवे॥
 जय जय श्री गुरुदेव...
 
-जय जय श्री गुरुदेव ,जय जय श्री गुरुदेव ।।
-पारख रूप कृपालम्, मुदमय त्रियकालम् ।
-मानस साधु मरालं नाशक भव जालम् ॥
-जय जय श्री गुरुदेव…
+जय जय श्री गुरुदेव, जय जय श्री गुरुदेव॥
+पारख रूप कृपालम्, मुदमय त्रियकालम्।
+मानस साधु मरालं नाशक भव जालम्॥
+जय जय श्री गुरुदेव...`,
+    pb: `ਆਰਤੀ-੩
 
-।।साहेब बंदगी साहेब।।`,
-    pb: `।।ਸਤ੍ਯਨਾਮ।।
-ਆਰਤੀ-੩
-
-ਜੈ ਜੈ ਸ਼੍ਰੀ ਗੁਰੂਦੇਵ, ਜੈ ਜੈ ਸ਼੍ਰੀ ਗੁਰੂਦੇਵ।।
+ਜੈ ਜੈ ਸ਼੍ਰੀ ਗੁਰੂਦੇਵ, ਜੈ ਜੈ ਸ਼੍ਰੀ ਗੁਰੂਦੇਵ॥
 
 ਪਾਰਖ ਰੂਪ ਕ੍ਰਿਪਾਲਮ੍, ਮੁਦਮਯ ਤ੍ਰਿਯਕਾਲਮ੍।
 ਮਾਨਸ ਸਾਧੁ ਮਰਾਲੰ ਨਾਸ਼ਕ ਭਵ ਜਾਲਮ੍॥
@@ -300,18 +267,15 @@ Aarti Deen Dayaal, Saheb Aarti Ho.
 ਤਮ ਅਗਿਆਨ ਪ੍ਰਹਾਰੀ ਨਖਦ੍ਯੁਤਿ ਅਤਿ ਭਾਰੀ॥
 ਜੈ ਜੈ ਸ਼੍ਰੀ ਗੁਰੂਦੇਵ...
 
-ਸਤ੍ਯ ਕਬੀਰ ਕੀ ਆਰਤੀ ਜੋ ਕੋਈ ਨਰ ਗਾਵੈ।
-ਭਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ ਮੁਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ, ਭਵ ਮੇਂ ਨਹੀ ਆਵੈ॥
+ਸਤਯ ਕਬੀਰ ਕੀ ਆਰਤੀ ਜੋ ਕੋਈ ਨਰ ਗਾਵੈ।
+ਭਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ ਮੁਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ, ਭਵ ਮੇਂ ਨਹੀਂ ਆਵੈ॥
 ਜੈ ਜੈ ਸ਼੍ਰੀ ਗੁਰੂਦੇਵ...
 
-ਜੈ ਜੈ ਸ਼੍ਰੀ ਗੁਰੂਦੇਵ, ਜੈ ਜੈ ਸ਼੍ਰੀ ਗੁਰੂਦੇਵ।।
+ਜੈ ਜੈ ਸ਼੍ਰੀ ਗੁਰੂਦੇਵ, ਜੈ ਜੈ ਸ਼੍ਰੀ ਗੁਰੂਦੇਵ॥
 ਪਾਰਖ ਰੂਪ ਕ੍ਰਿਪਾਲਮ੍, ਮੁਦਮਯ ਤ੍ਰਿਯਕਾਲਮ੍।
 ਮਾਨਸ ਸਾਧੁ ਮਰਾਲੰ ਨਾਸ਼ਕ ਭਵ ਜਾਲਮ੍॥
-ਜੈ ਜੈ ਸ਼੍ਰੀ ਗੁਰੂਦੇਵ…
-
-।।ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ।।`,
-    en: `।। Satyanaam ।।
-Aarti - 3
+ਜੈ ਜੈ ਸ਼੍ਰੀ ਗੁਰੂਦੇਵ...`,
+    en: `Aarti - 3
 
 Jai Jai Shri Gurudev, Jai Jai Shri Gurudev.
 
@@ -336,77 +300,68 @@ Tam Agyaan Prahari Nakh-dyuti Ati Bhaari.
 Jai Jai Shri Gurudev...
 
 Satya Kabir Ki Aarti Jo Koyi Nar Gaavai,
-Bhakti Padarath Paavai Mukti Padarath Paavai, Bhav Mein Nahi Aavai.
+Bhakti Padarath Paavai Mukti Padarath Paavai, Bhav Mein Nahin Aavai.
 Jai Jai Shri Gurudev...
 
 Jai Jai Shri Gurudev, Jai Jai Shri Gurudev.
 Paarakh Roop Kripaalam, Mudmay Triyakaalam.
 Maanas Saadhu Maraalam Naashak Bhav Jaalam.
-Jai Jai Shri Gurudev...
-
-।। Saheb Bandagi Saheb ।।`
+Jai Jai Shri Gurudev...`
   },
   aarti4: {
-    hi: `।।सत्यनाम।।
-आरती-४
+    hi: `आरती-४
 
-आरति सत्यनाम की कीजै । 
-जीवन जनम सुफल कर लीजै ॥
+आरति सत्यनाम की कीजै।
+जीवन जनम सुफल कर लीजै॥
 
-अग्र की थार अनुपम बाती । 
-ज्योति प्रकाश करे दिन राती ॥
-आरति सत्यनाम की कीजै..
+अग्र की थार अनुपम बाती।
+ज्योति प्रकाश करे दिन राती॥
+आरति सत्यनाम की कीजै...
 
-मुरली ध्वनि अनूपम बाजे । 
-शब्द अनाहद धनु तहँ गाजे ॥
-आरति सत्यनाम की कीजै…
+मुरली ध्वनि अनूपम बाजे।
+शब्द अनाहद धनु तहँ गाजे॥
+आरति सत्यनाम की कीजै...
 
-त्रिकुटी संगम झलके हीरा ।
-चरण कमल चित राखु शरीरा ।।
-आरति सत्यनाम की कीजै…
+त्रिकुटी संगम झलके हीरा।
+चरण कमल चित राखु शरीरा॥
+आरति सत्यनाम की कीजै...
 
-सतसुकृति आरति चित दीजे । 
-तन मन धनहि निछावरि कीजै ॥
-आरति सत्यनाम की कीजै…
+सतसुकृति आरति चित दीजे।
+तन मन धनहि निछावरि कीजै॥
+आरति सत्यनाम की कीजै...
 
 सत्य कबीर की आरती जो कोई नर गावे।
-भक्ति पदार्थ पावे , मुक्ति पदार्थ पावे भव में नहीं आवे।।
+भक्ति पदार्थ पावे, मुक्ति पदार्थ पावे भव में नहीं आवे॥
 
-आरति सत्यनाम की कीजै । 
-जीवन जनम सुफल कर लीजै ।।
+आरति सत्यनाम की कीजै।
+जीवन जनम सुफल कर लीजै॥`,
+    pb: `ਆਰਤੀ-੪
 
-।।साहेब बंदगी साहेब।।`,
-    pb: `।।ਸਤ੍ਯਨਾਮ।।
-ਆਰਤੀ-੪
-
-ਆਰਤੀ ਸਤ੍ਯਨਾਮ ਕੀ ਕੀਜੈ।
+ਆਰਤਿ ਸਤਯਨਾਮ ਕੀ ਕੀਜੈ।
 ਜੀਵਨ ਜਨਮ ਸੁਫਲ ਕਰ ਲੀਜੈ॥
 
 ਅਗ੍ਰ ਕੀ ਥਾਰ ਅਨੂਪਮ ਬਾਤੀ।
 ਜ੍ਯੋਤਿ ਪ੍ਰਕਾਸ਼ ਕਰੇ ਦਿਨ ਰਾਤੀ॥
-ਆਰਤੀ ਸਤ੍ਯਨਾਮ ਕੀ ਕੀਜੈ..
+ਆਰਤਿ ਸਤਯਨਾਮ ਕੀ ਕੀਜੈ...
 
 ਮੁਰਲੀ ਧ੍ਵਨਿ ਅਨੂਪਮ ਬਾਜੇ।
 ਸ਼ਬ੍ਦ ਅਨਾਹਦ ਧਨੁ ਤਹਾਂ ਗਾਜੇ॥
-ਆਰਤੀ ਸਤ੍ਯਨਾਮ ਕੀ ਕੀਜੈ…
+ਆਰਤਿ ਸਤਯਨਾਮ ਕੀ ਕੀਜੈ...
 
 ਤ੍ਰਿਕੁਟੀ ਸੰਗਮ ਝਲਕੇ ਹੀਰਾ।
-ਚਰਣ ਕਮਲ ਚਿਤ ਰਾਖੁ ਸ਼ਰੀਰਾ।।
-ਆਰਤੀ ਸਤ੍ਯਨਾਮ ਕੀ ਕੀਜੈ…
+ਚਰਣ ਕਮਲ ਚਿਤ ਰਾਖੁ ਸ਼ਰੀਰਾ॥
+ਆਰਤਿ ਸਤਯਨਾਮ ਕੀ ਕੀਜੈ...
 
 ਸਤਸੁਕ੍ਰਿਤਿ ਆਰਤੀ ਚਿਤ ਦੀਜੇ।
 ਤਨ ਮਨ ਧਨਹਿ ਨਿਛਾਵਰਿ ਕੀਜੈ॥
-ਆਰਤੀ ਸਤ੍ਯਨਾਮ ਕੀ ਕੀਜੈ…
+ਆਰਤਿ ਸਤਯਨਾਮ ਕੀ ਕੀਜੈ...
 
-ਸਤ੍ਯ ਕਬੀਰ ਕੀ ਆਰਤੀ ਜੋ ਕੋਈ ਨਰ ਗਾਵੈ।
-ਭਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ, ਮੁਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ ਭਵ ਮੇਂ ਨਹੀ ਆਵੈ।।
+ਸਤਯ ਕਬੀਰ ਕੀ ਆਰਤੀ ਜੋ ਕੋਈ ਨਰ ਗਾਵੈ।
+ਭਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ, ਮੁਕ੍ਤਿ ਪਦਾਰਥ ਪਾਵੈ ਭਵ ਮੇਂ ਨਹੀਂ ਆਵੈ॥
 
-ਆਰਤੀ ਸਤ੍ਯਨਾਮ ਕੀ ਕੀਜੈ।
-ਜੀਵਨ ਜਨਮ ਸੁਫਲ ਕਰ ਲੀਜੈ।।
-
-।।ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ।।`,
-    en: `।। Satyanaam ।।
-Aarti - 4
+ਆਰਤਿ ਸਤਯਨਾਮ ਕੀ ਕੀਜੈ।
+ਜੀਵਨ ਜਨਮ ਸੁਫਲ ਕਰ ਲੀਜੈ॥`,
+    en: `Aarti - 4
 
 Aarti Satyanaam Ki Keejai.
 Jeevan Janam Sufal Kar Leejai.
@@ -424,86 +379,66 @@ Charan Kamal Chit Raakhu Sharira.
 Aarti Satyanaam Ki Keejai...
 
 Satsukriti Aarti Chit Deeje.
-Tan Man Dhan-hi Nichhaavari Keejai.
+Tan Man Dhan-hi Nichhaavari Keeje.
 Aarti Satyanaam Ki Keejai...
 
 Satya Kabir Ki Aarti Jo Koyi Nar Gaave,
-Bhakti Padarath Paave, Mukti Padarath Paave Bhav Mein Nahi Aave.
+Bhakti Padarath Paave, Mukti Padarath Paave Bhav Mein Nahin Aave.
 
 Aarti Satyanaam Ki Keejai.
-Jeevan Janam Sufal Kar Leejai.
-
-।। Saheb Bandagi Saheb ।।`
+Jeevan Janam Sufal Kar Leejai.`
   },
   prabhat: {
-    hi: `।।सत्यनाम।।
-प्रभात मंगल गान
+    hi: `प्रभात मंगल गान
 सतगुरु कबीराय नमः
 
 उठ जाग मुसाफिर भोर भई, अब रैन कहाँ जो सोवत है।
 जो सोवत है सो खोवत है, जो जागत है सो पावत है॥
 
 टुक नींद से अंखियां खोल जरा, अपने प्रभु के गुण गाए ले।
-सतगुरु के चरणन शीश नवा, जनम पदारथ पाए ले॥
-
-।।साहेब बंदगी साहेब।।`,
-    pb: `।।ਸਤ੍ਯਨਾਮ।।
-ਪ੍ਰਭਾਤ ਮੰਗਲ ਗਾਨ
+सतगुरु के चरणन शीश नवा, जनम पदारथ पाए ले॥`,
+    pb: `ਪ੍ਰਭਾਤ ਮੰਗਲ ਗਾਨ
 ਸਤਿਗੁਰੂ ਕਬੀਰਾਯ ਨਮਃ
 
 ਉਠ ਜਾਗ ਮੁਸਾਫ਼ਿਰ ਭੋਰ ਭਈ, ਅਬ ਰੈਨ ਕਹਾਂ ਜੋ ਸੋਵਤ ਹੈ।
 ਜੋ ਸੋਵਤ ਹੈ ਸੋ ਖੋਵਤ ਹੈ, ਜੋ ਜਾਗਤ ਹੈ ਸੋ ਪਾਵਤ ਹੈ॥
 
 ਟੁਕ ਨੀਂਦ ਸੇ ਅੱਖੀਆਂ ਖੋਲ੍ਹ ਜ਼ਰਾ, ਅਪਣੇ ਪ੍ਰਭੂ ਕੇ ਗੁਣ ਗਾਏ ਲੇ।
-ਸਤਿਗੁਰੂ ਕੇ ਚਰਨਨ ਸੀਸ ਨਿਵਾ, ਜਨਮ ਪਦਾਰਥ ਪਾਏ ਲੇ॥
-
-।।ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ।।`,
-    en: `।। Satyanaam ।।
-Morning Mangal Gaan
+ਸਤਿਗੁਰੂ ਕੇ ਚਰਨਨ ਸੀਸ ਨਿਵਾ, ਜਨਮ ਪਦਾਰਥ ਪਾਏ ਲੇ॥`,
+    en: `Morning Mangal Gaan
 Satguru Kabiraya Namah
 
 Wake up, seeker, the sacred dawn has arrived; why slumber away in darkness?
 One who sleeps loses the golden hour; one who awakens discovers the supreme treasure.
 
 Open your eyes from the sleep of delusion, sing the glory of the Supreme Lord.
-Bow at the lotus feet of Satguru Kabir and fulfill the highest purpose of this human birth.
-
-।। Saheb Bandagi Saheb ।।`
+Bow at the lotus feet of Satguru Kabir and fulfill the highest purpose of this human birth.`
   },
   bhog: {
-    hi: `।।सत्यनाम।।
-भोग आरती एवं बंदगी पाठ
+    hi: `भोग आरती एवं बंदगी पाठ
 सतगुरु कबीराय नमः
 
 आरती सतगुरु कीजै, भोग लगाइए पावन।
 शीतल निर्मल भोग बनायो, प्रेम सुधा रस सावन॥
 
 तन मन धन सब अर्पण कीन्हो, चरण शरण चित लायो।
-साहेब कबीर दया के सागर, जीवन सफल करायो॥
-
-।।साहेब बंदगी साहेब।।`,
-    pb: `।।ਸਤ੍ਯਨਾਮ।।
-ਭੋਗ ਆਰਤੀ ਤੇ ਬੰਦਗੀ ਪਾਠ
+साहेब कबीर दया के सागर, जीवन सफल करायो॥`,
+    pb: `ਭੋਗ ਆਰਤੀ ਤੇ ਬੰਦਗੀ ਪਾਠ
 ਸਤਿਗੁਰੂ ਕਬੀਰਾਯ ਨਮਃ
 
 ਆਰਤੀ ਸਤਿਗੁਰੂ ਕੀਜੈ, ਭੋਗ ਲਗਾਈਏ ਪਾਵਨ।
 ਸ਼ੀਤਲ ਨਿਰਮਲ ਭੋਗ ਬਨਾਯੋ, ਪ੍ਰੇਮ ਸੁਧਾ ਰਸ ਸਾਵਨ॥
 
 ਤਨ ਮਨ ਧਨ ਸਬ ਅਰਪਣ ਕੀਨ੍ਹੋ, ਚਰਣ ਸ਼ਰਣ ਚਿਤ ਲਾਯੋ।
-ਸਾਹੇਬ ਕਬੀਰ ਦਯਾ ਕੇ ਸਾਗਰ, ਜੀਵਨ ਸਫਲ ਕਰਾਯੋ॥
-
-।।ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ।।`,
-    en: `।। Satyanaam ।।
-Bhog Aarti & Bandagi Path
+ਸਾਹੇਬ ਕਬੀਰ ਦਯਾ ਕੇ ਸਾਗਰ, ਜੀਵਨ ਸਫਲ ਕਰਾਯੋ॥`,
+    en: `Bhog Aarti & Bandagi Path
 Satguru Kabiraya Namah
 
 Offer pure devotion and sacred sanctified Bhog at the lotus feet of Satguru.
 Prepared with pristine love and divine nectar of nectarine surrender.
 
-Offering body, mind, and soul in surrender to Satguru Kabir, the ocean of eternal grace.
-He bestows divine compassion and crowns this earthly life with fulfillment.
-
-।। Saheb Bandagi Saheb ।।`
+Offering body, mind, and soul in surrender to Satguru Kabir Saheb, the ocean of eternal grace.
+He bestows divine compassion and crowns this earthly life with fulfillment.`
   }
 };
 
@@ -613,8 +548,6 @@ export const AartiSanctuary: React.FC<AartiSanctuaryProps> = ({
   const [isDiyaBurning, setIsDiyaBurning] = useState<boolean>(true);
   const [fontSize, setFontSize] = useState<'normal' | 'large' | 'xlarge'>('large');
   const [viewWithBhavarth, setViewWithBhavarth] = useState<boolean>(true);
-  const [isEditing, setIsEditing] = useState<boolean>(false);
-  const [editText, setEditText] = useState<string>('');
   const [copied, setCopied] = useState<boolean>(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState<boolean>(false);
   const [isVocalRecitation, setIsVocalRecitation] = useState<boolean>(true);
@@ -624,37 +557,13 @@ export const AartiSanctuary: React.FC<AartiSanctuaryProps> = ({
   const gainNodeRef = useRef<GainNode | null>(null);
   const isCancelledRef = useRef<boolean>(false);
 
-  // Stored texts by section and language
-  const [aartiTexts, setAartiTexts] = useState<Record<AartiSection, Record<Language, string>>>(AUTHENTIC_AARTI_DEFAULTS);
-
-  // Load saved aarti texts from localStorage per language
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const getStored = (sec: AartiSection, lng: Language) => {
-        const key = `saheb_custom_aarti_${sec}_${lng}`;
-        const val = localStorage.getItem(key);
-        if (val !== null && val.trim() !== '') return val;
-        return AUTHENTIC_AARTI_DEFAULTS[sec][lng] || '';
-      };
-
-      const sections: AartiSection[] = ['aarti1', 'aarti2', 'aarti3', 'aarti4', 'prabhat', 'bhog'];
-      const loaded: Record<AartiSection, Record<Language, string>> = {} as any;
-      sections.forEach(sec => {
-        loaded[sec] = {
-          hi: getStored(sec, 'hi'),
-          pb: getStored(sec, 'pb'),
-          en: getStored(sec, 'en')
-        };
-      });
-
-      setAartiTexts(loaded);
-    }
     return () => {
       stopDevotionalAudio();
     };
   }, []);
 
-  const currentText = aartiTexts[activeSection]?.[language] || AUTHENTIC_AARTI_DEFAULTS[activeSection][language];
+  const currentText = AUTHENTIC_AARTI_DEFAULTS[activeSection][language];
 
   // Web Audio API pure temple bell chime
   const playSacredBell = () => {
@@ -877,68 +786,8 @@ export const AartiSanctuary: React.FC<AartiSanctuaryProps> = ({
     }
   }, [activeSection, language]);
 
-  const handleStartEdit = () => {
-    sacredHaptics.lightTap();
-    setEditText(aartiTexts[activeSection]?.[language] || AUTHENTIC_AARTI_DEFAULTS[activeSection][language]);
-    setIsEditing(true);
-  };
-
-  // Sync editText whenever language or section changes during edit mode
-  useEffect(() => {
-    if (isEditing) {
-      setEditText(aartiTexts[activeSection]?.[language] || AUTHENTIC_AARTI_DEFAULTS[activeSection][language]);
-    }
-  }, [language, activeSection]);
-
-  const handleSaveEdit = () => {
-    sacredHaptics.successVibration();
-    const updated = {
-      ...aartiTexts,
-      [activeSection]: {
-        ...aartiTexts[activeSection],
-        [language]: editText.trim()
-      }
-    };
-    setAartiTexts(updated);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(`saheb_custom_aarti_${activeSection}_${language}`, editText.trim());
-    }
-    setIsEditing(false);
-    if (onOpenBlessing) {
-      onOpenBlessing(
-        language === 'pb' ? 'ਪਵਿੱਤਰ ਆਰਤੀ ਸੁਰੱਖਿਅਤ ਹੋ ਗਈ' : language === 'en' ? 'Sacred Aarti Saved' : 'पावन आरती सुरक्षित हुई',
-        language === 'pb' ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਚਰਨਾਂ ਵਿੱਚ ਆਪ ਜੀ ਦੀ ਭੇਟਾ ਪ੍ਰਵਾਨ ਹੋਵੇ।' : language === 'en' ? 'May your devotion be accepted at the lotus feet of Satguru Kabir Saheb.' : 'सतगुरु कबीर साहेब के चरणों में आपकी यह पावन अर्चना स्वीकार हो।'
-      );
-    }
-  };
-
-  const handleResetToDefault = () => {
-    sacredHaptics.mediumTap();
-    const originalText = AUTHENTIC_AARTI_DEFAULTS[activeSection][language];
-    const updated = {
-      ...aartiTexts,
-      [activeSection]: {
-        ...aartiTexts[activeSection],
-        [language]: originalText
-      }
-    };
-    setAartiTexts(updated);
-    if (isEditing) {
-      setEditText(originalText);
-    }
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem(`saheb_custom_aarti_${activeSection}_${language}`);
-    }
-    if (onOpenBlessing) {
-      onOpenBlessing(
-        language === 'pb' ? 'ਮੂਲ ਪਾਠ ਮੁੜ ਸਥਾਪਿਤ' : language === 'en' ? 'Authentic Text Restored' : 'मूल पावन पाठ पुनर्स्थापित',
-        language === 'pb' ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਪ੍ਰਮਾਣਿਕ ਆਰਤੀ ਬਹਾਲ ਹੋ ਗਈ ਹੈ।' : language === 'en' ? 'Authentic Aarti verses of Satguru Kabir Saheb have been restored.' : 'सतगुरु कबीर साहेब की प्रामाणिक आरती बहाल कर दी गई है।'
-      );
-    }
-  };
-
   const handleCopy = () => {
-    const text = aartiTexts[activeSection]?.[language] || AUTHENTIC_AARTI_DEFAULTS[activeSection][language];
+    const text = AUTHENTIC_AARTI_DEFAULTS[activeSection][language];
     if (!text) return;
     navigator.clipboard.writeText(text);
     setCopied(true);
@@ -946,17 +795,9 @@ export const AartiSanctuary: React.FC<AartiSanctuaryProps> = ({
     sacredHaptics.lightTap();
   };
 
-  const handleCloseSanctuary = () => {
-    sacredHaptics.lightTap();
-    stopDevotionalAudio();
-    if (onClose) {
-      onClose();
-    }
-  };
-
   const sectionTitles: Record<AartiSection, Record<Language, string>> = {
     aarti1: {
-      pb: 'ਆਰਤੀ-੧ (ਜੈ ਜੈ ਸਤ੍ਯ ਕਬੀਰ)',
+      pb: 'ਆਰਤੀ-੧ (ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ)',
       hi: 'आरती-१ (जय जय सत्य कबीर)',
       en: 'Aarti - 1 (Jai Jai Satya Kabir)'
     },
@@ -971,7 +812,7 @@ export const AartiSanctuary: React.FC<AartiSanctuaryProps> = ({
       en: 'Aarti - 3 (Jai Jai Shri Gurudev)'
     },
     aarti4: {
-      pb: 'ਆਰਤੀ-੪ (ਆਰਤੀ ਸਤ੍ਯਨਾਮ ਕੀ)',
+      pb: 'ਆਰਤੀ-੪ (ਆਰਤਿ ਸਤਯਨਾਮ ਕੀ)',
       hi: 'आरती-४ (आरति सत्यनाम की)',
       en: 'Aarti - 4 (Aarti Satyanaam Ki)'
     },
@@ -1106,7 +947,6 @@ export const AartiSanctuary: React.FC<AartiSanctuaryProps> = ({
               onClick={() => {
                 sacredHaptics.lightTap();
                 setActiveSection(sectionKey);
-                setIsEditing(false);
               }}
               style={
                 isSelected
@@ -1170,14 +1010,9 @@ export const AartiSanctuary: React.FC<AartiSanctuaryProps> = ({
             >
               {sectionTitles[activeSection][language]}
             </h2>
-            <div className="space-y-0.5 font-serif">
-              <p className="text-sm sm:text-base font-black text-amber-900 dark:text-amber-300">
-                {language === 'hi' ? 'सतगुरु कबीराय नमः' : language === 'pb' ? 'ਸਤਿਗੁਰੂ ਕਬੀਰਾਯ ਨਮਃ' : 'Satguru Kabiraya Namah'}
-              </p>
-              <p className="text-xs font-bold" style={{ color: theme.sacredMaroon }}>
-                {language === 'hi' ? '।।साहेब बंदगी साहेब।।🙏' : language === 'pb' ? '।।ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ।।🙏' : '।। Saheb Bandagi Saheb ।।🙏'}
-              </p>
-            </div>
+            <p className="text-sm sm:text-base font-black font-serif text-amber-900 dark:text-amber-300">
+              {language === 'hi' ? 'सतगुरु कबीराय नमः' : language === 'pb' ? 'ਸਤਿਗੁਰੂ ਕਬੀਰਾਯ ਨਮਃ' : 'Satguru Kabiraya Namah'}
+            </p>
           </div>
 
           {/* Action Tools & In-Sanctuary Language Switcher */}
@@ -1208,249 +1043,145 @@ export const AartiSanctuary: React.FC<AartiSanctuaryProps> = ({
             </div>
 
             {/* Couplet Bhavarth Mode Toggle Button */}
-            {!isEditing && (
-              <button
-                type="button"
-                onClick={() => {
-                  sacredHaptics.lightTap();
-                  setViewWithBhavarth(!viewWithBhavarth);
-                }}
-                style={
-                  viewWithBhavarth
-                    ? { backgroundColor: theme.buttonPrimaryBg, color: theme.buttonPrimaryText, borderColor: theme.accentGold }
-                    : undefined
-                }
-                className={`px-2.5 py-1 rounded-xl border text-xs font-serif font-bold transition flex items-center gap-1.5 cursor-pointer ${
-                  viewWithBhavarth
-                    ? 'shadow-xs'
-                    : 'border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-300 hover:bg-amber-50 dark:hover:bg-zinc-800'
-                }`}
-                title={viewWithBhavarth ? 'केवल मूल पाठ देखें' : 'दोहे व चौपाई का भावार्थ देखें'}
-              >
-                <BookOpen className="w-3.5 h-3.5" />
-                <span>
-                  {viewWithBhavarth
-                    ? (language === 'pb' ? 'ਭਾਵਾਰਥ: ਖੁੱਲ੍ਹਾ' : language === 'en' ? 'Meaning: ON' : 'भावार्थ: चालू')
-                    : (language === 'pb' ? 'ਮੂਲ ਪਾਠ' : language === 'en' ? 'Text Only' : 'केवल पाठ')}
-                </span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => {
+                sacredHaptics.lightTap();
+                setViewWithBhavarth(!viewWithBhavarth);
+              }}
+              style={
+                viewWithBhavarth
+                  ? { backgroundColor: theme.buttonPrimaryBg, color: theme.buttonPrimaryText, borderColor: theme.accentGold }
+                  : undefined
+              }
+              className={`min-h-[36px] px-2.5 py-1 rounded-xl border text-xs font-serif font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                viewWithBhavarth
+                  ? 'shadow-xs'
+                  : 'border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-300 hover:bg-amber-50 dark:hover:bg-zinc-800'
+              }`}
+              title={viewWithBhavarth ? 'केवल मूल पाठ देखें' : 'दोहे व चौपाई का भावार्थ देखें'}
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>
+                {viewWithBhavarth
+                  ? (language === 'pb' ? 'ਭਾਵਾਰਥ: ਖੁੱਲ੍ਹਾ' : language === 'en' ? 'Meaning: ON' : 'भावार्थ: चालू')
+                  : (language === 'pb' ? 'ਮੂਲ ਪਾਠ' : language === 'en' ? 'Text Only' : 'केवल पाठ')}
+              </span>
+            </button>
 
             <button
               onClick={() => setFontSize(fontSize === 'normal' ? 'large' : fontSize === 'large' ? 'xlarge' : 'normal')}
-              className="px-2 py-1 rounded-xl border border-stone-300 dark:border-stone-700 text-xs font-bold text-stone-700 dark:text-stone-300 hover:bg-amber-50 cursor-pointer"
+              className="min-h-[36px] px-2.5 py-1 rounded-xl border border-stone-300 dark:border-stone-700 text-xs font-bold text-stone-700 dark:text-stone-300 hover:bg-amber-50 cursor-pointer"
               title="Change Font Size"
             >
               {fontSize === 'normal' ? 'A' : fontSize === 'large' ? 'A+' : 'A++'}
             </button>
 
-            {currentText && !isEditing && (
+            {currentText && (
               <button
                 onClick={handleCopy}
-                className="p-1.5 rounded-xl border border-stone-300 dark:border-stone-700 text-stone-600 hover:bg-amber-50 cursor-pointer"
-                title="Copy Aarti"
+                className="min-h-[36px] min-w-[36px] flex items-center justify-center p-1.5 rounded-xl border border-stone-300 dark:border-stone-700 text-stone-600 hover:bg-amber-50 cursor-pointer"
+                title={language === 'pb' ? 'ਕਾਪੀ ਕਰੋ' : language === 'en' ? 'Copy Aarti' : 'आरती कॉपी करें'}
               >
                 {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
               </button>
             )}
-
-            {/* Reset to Authentic Text Button */}
-            {!isEditing && (
-              <button
-                onClick={handleResetToDefault}
-                className="p-1.5 rounded-xl border border-amber-300 text-amber-800 hover:bg-amber-100/60 cursor-pointer"
-                title={language === 'pb' ? 'ਮੂਲ ਪਾਠ ਮੁੜ ਸਥਾਪਿਤ ਕਰੋ' : language === 'en' ? 'Reset to Authentic Text' : 'मूल पाठ रीसेट करें'}
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-              </button>
-            )}
-
-            <button
-              onClick={isEditing ? handleSaveEdit : handleStartEdit}
-              style={{ 
-                backgroundColor: isEditing ? theme.buttonPrimaryBg : theme.stepActiveBg,
-                color: isEditing ? theme.buttonPrimaryText : theme.sacredMaroon
-              }}
-              className="px-3 py-1.5 rounded-xl border border-amber-300 text-xs font-bold font-serif transition flex items-center gap-1.5 cursor-pointer"
-            >
-              {isEditing ? <Save className="w-3.5 h-3.5" /> : <Edit3 className="w-3.5 h-3.5" />}
-              <span>
-                {isEditing 
-                  ? (language === 'pb' ? 'ਸੁਰੱਖਿਅਤ ਕਰੋ' : language === 'en' ? 'Save Aarti' : 'सुरक्षित करें')
-                  : (language === 'pb' ? 'ਸੰਪਾਦਿਤ ਕਰੋ' : language === 'en' ? 'Edit Aarti' : 'संपादित करें')}
-              </span>
-            </button>
           </div>
         </div>
 
-        {/* Content Area: Either Editor, Rendered Custom Aarti, or Empty Space Placeholder */}
-        {isEditing ? (
-          /* Editor Mode */
-          <div className="space-y-3">
-            <label className="text-xs font-bold text-amber-900 dark:text-amber-300 block">
-              {language === 'pb' 
-                ? 'ਇੱਥੇ ਆਪਣੀ ਪਵਿੱਤਰ ਆਰਤੀ ਦੇ ਬੋਲ ਲਿਖੋ ਜਾਂ ਪੇਸਟ ਕਰੋ:' 
-                : language === 'en'
-                ? 'Write or paste your sacred Aarti text here:'
-                : 'यहां अपनी पावन आरती के बोल लिखें अथवा पेस्ट करें:'}
-            </label>
-            <textarea
-              value={editText}
-              onChange={(e) => setEditText(e.target.value)}
-              placeholder={
-                language === 'pb'
-                  ? 'ਆਰਤੀ ਕੀਜੈ ਸਤਿਗੁਰੂ ਦੇਵਾ...\n(ਇੱਥੇ ਆਪਣੇ ਪਾਵਨ ਆਰਤੀ ਦੇ ਬੋਲ ਦਰਜ ਕਰੋ)'
-                  : language === 'en'
-                  ? 'Jai Jai Satya Kabir...\n(Type or paste your Aarti text here)'
-                  : 'आरती कीजै सतगुरु देवा...\n(यहां अपने पावन आरती के बोल दर्ज करें)'
-              }
-              rows={14}
-              className="w-full p-4 rounded-2xl border border-amber-300 bg-amber-50/50 dark:bg-stone-900 text-stone-900 dark:text-stone-100 font-serif leading-relaxed text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-amber-500"
-            />
-            <div className="flex items-center justify-between gap-2">
-              <button
-                onClick={handleResetToDefault}
-                className="px-3 py-2 rounded-xl border border-amber-300 text-xs font-bold text-amber-800 hover:bg-amber-100 cursor-pointer flex items-center gap-1.5"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>{language === 'pb' ? 'ਮੂਲ ਪਾਠ' : language === 'en' ? 'Default' : 'मूल पाठ'}</span>
-              </button>
-
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setIsEditing(false)}
-                  className="px-4 py-2 rounded-xl border border-stone-300 text-xs font-bold text-stone-700 hover:bg-stone-100 cursor-pointer"
-                >
-                  {language === 'pb' ? 'ਰੱਦ ਕਰੋ' : language === 'en' ? 'Cancel' : 'रद्द करें'}
-                </button>
-                <button
-                  onClick={handleSaveEdit}
-                  style={{ backgroundColor: theme.buttonPrimaryBg, color: theme.buttonPrimaryText }}
-                  className="px-5 py-2 rounded-xl text-xs font-bold font-serif hover:scale-105 transition cursor-pointer"
-                >
-                  {language === 'pb' ? 'ਆਰਤੀ ਸੁਰੱਖਿਅਤ ਕਰੋ' : language === 'en' ? 'Save Aarti' : 'आरती सुरक्षित करें'}
-                </button>
-              </div>
-            </div>
-          </div>
-        ) : currentText ? (
-          viewWithBhavarth && AARTI_BHAVARTH_MAP[activeSection] ? (
-            /* Rendered Couplet-by-Couplet with Bhavarth View */
-            <div className="space-y-5">
-              {/* Top Sacred Invocation */}
-              <div className="text-center py-1.5">
-                <span className="inline-block px-5 py-1 rounded-full bg-gradient-to-r from-amber-500/20 via-orange-500/25 to-amber-500/20 text-amber-950 dark:text-amber-200 border border-amber-400/50 text-sm sm:text-base font-black font-serif shadow-xs tracking-wide whitespace-nowrap">
-                  {SACRED_BRANDING.header[language] || SACRED_BRANDING.header.hi}
-                </span>
-              </div>
-
-              {/* Couplets with Bhavarth after every 2 lines */}
-              {AARTI_BHAVARTH_MAP[activeSection].map((verse, idx) => {
-                const lines = (verse.lines as any)[language] && (verse.lines as any)[language].length > 0 
-                  ? (verse.lines as any)[language] 
-                  : verse.lines.hi;
-                return (
-                  <div 
-                    key={idx}
-                    className="p-4 sm:p-5 rounded-2xl bg-white/70 dark:bg-stone-900/70 border border-amber-200/70 dark:border-amber-900/40 shadow-xs space-y-3"
-                  >
-                    <div className={`text-center font-serif font-black tracking-wide leading-relaxed text-stone-950 dark:text-stone-100 ${
-                      fontSize === 'normal' ? 'text-base sm:text-lg' : fontSize === 'large' ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl'
-                    }`}>
-                      {lines.map((l: string, lIdx: number) => (
-                        <p key={lIdx} className="my-1">{l}</p>
-                      ))}
-                    </div>
-
-                    {/* Dedicated Bhavarth Section after every 2 lines */}
-                    <div className="p-3.5 rounded-xl bg-amber-500/10 dark:bg-amber-950/40 border border-amber-400/40 text-xs sm:text-sm font-serif leading-relaxed text-left">
-                      <div className="flex items-center justify-between mb-1.5 text-amber-900 dark:text-amber-300 font-bold text-xs">
-                        <span className="flex items-center gap-1">
-                          <span>✨</span>
-                          <span>{language === 'pb' ? '।। ਭਾਵਾਰਥ ।।' : language === 'en' ? '|| Sacred Meaning ||' : '।। भावार्थ ।।'}</span>
-                        </span>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/20">
-                          {language === 'pb' ? `ਪਦ ${idx + 1}` : language === 'en' ? `Couplet ${idx + 1}` : `चरण ${idx + 1}`}
-                        </span>
-                      </div>
-                      <p className="text-stone-800 dark:text-amber-100">
-                        {(verse.bhavarth as any)[language] || verse.bhavarth.hi}
-                      </p>
-                      {verse.bhavarth.en && language !== 'en' && (
-                        <p className="mt-2 pt-1.5 border-t border-amber-400/20 text-xs text-stone-600 dark:text-amber-200/70 italic">
-                          <span className="font-bold not-italic block text-[10px] uppercase font-mono">English Meaning:</span>
-                          {verse.bhavarth.en}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-
-              {/* Concluding Salutation */}
-              <div className="text-center pt-4 border-t border-amber-300/40">
-                <span className="inline-block px-6 py-2 rounded-full bg-gradient-to-r from-amber-500/15 via-orange-500/20 to-amber-500/15 text-amber-950 dark:text-amber-100 border border-amber-400/50 text-xs sm:text-sm font-black font-serif shadow-xs tracking-wider">
-                  {language === 'pb' ? '🙏 ।।ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ।। 🙏' : language === 'en' ? '🙏 || Saheb Bandagi Saheb || 🙏' : '🙏 ।।साहेब बंदगी साहेब।। 🙏'}
-                </span>
-              </div>
-            </div>
-          ) : (
-            /* Rendered Saved Custom or Continuous Aarti */
-            <div className="space-y-6 text-center">
-              <div className={`font-serif whitespace-pre-line leading-loose tracking-wide text-stone-900 dark:text-stone-100 font-medium ${
-                fontSize === 'normal' ? 'text-base sm:text-lg' : fontSize === 'large' ? 'text-lg sm:text-xl font-bold' : 'text-xl sm:text-2xl font-bold'
-              }`}>
-                {currentText}
-              </div>
-
-              <div className="pt-4 border-t border-amber-200/50 text-xs text-stone-500 font-serif">
-                {language === 'hi' ? '।।साहेब बंदगी साहेब।।' : language === 'pb' ? '।।ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ।।' : '।।Saheb Bandagi Saheb।।'}
-              </div>
-            </div>
-          )
-        ) : (
-          /* Empty Space Fallback */
-          <div className="p-8 sm:p-12 rounded-3xl border-2 border-dashed border-amber-300 dark:border-stone-700 bg-amber-50/50 dark:bg-stone-900/30 text-center space-y-4">
-            <div className="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center bg-amber-100 dark:bg-stone-800 border border-amber-300 text-amber-700">
-              <Scroll className="w-7 h-7" />
-            </div>
-
-            <div className="space-y-2 max-w-md mx-auto">
-              <h3 
-                style={{ color: theme.sacredMaroon }}
-                className="text-base sm:text-lg font-bold font-serif"
-              >
-                {language === 'hi'
-                  ? 'आपकी पावन आरती के लिए यह स्थान समर्पित है'
-                  : language === 'pb'
-                  ? 'ਆਪ ਜੀ ਦੀ ਪਵਿੱਤਰ ਆਰਤੀ ਲਈ ਇਹ ਅਸਥਾਨ ਸਮਰਪਿਤ ਹੈ'
-                  : 'Dedicated Sacred Space for Your Aarti'}
-              </h3>
-              <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed font-medium">
-                {language === 'hi'
-                  ? 'सत साहेब जी! नीचे दिए गए बटन पर टैप कर आप अपनी आरती के पावन बोल यहां दर्ज या पेस्ट कर सकते हैं।'
-                  : language === 'pb'
-                  ? 'ਸਤਿ ਸਾਹੇਬ ਜੀ! ਹੇਠਾਂ ਦਿੱਤੇ ਬਟਨ ਤੇ ਕਲਿੱਕ ਕਰਕੇ ਆਪ ਜੀ ਆਪਣੀ ਮਨਪਸੰਦ ਆਰਤੀ ਦੇ ਪਾਵਨ ਬੋਲ ਇੱਥੇ ਦਰਜ ਜਾਂ ਪੇਸਟ ਕਰ ਸਕਦੇ ਹੋ।'
-                  : 'Sat Saheb Ji! Tap below to type or paste your sacred Aarti text anytime.'}
+        {/* Content Area */}
+        {viewWithBhavarth && AARTI_BHAVARTH_MAP[activeSection] ? (
+          /* Rendered Couplet-by-Couplet with Bhavarth View */
+          <div className="space-y-5">
+            {/* Single Clean Top Sacred Invocation */}
+            <div className="text-center py-2 border-b border-amber-300/35">
+              <p className="text-base sm:text-lg font-black font-serif tracking-wide text-amber-950 dark:text-amber-200 whitespace-nowrap">
+                {SACRED_BRANDING.header[language] || SACRED_BRANDING.header.hi}
               </p>
             </div>
 
-            <button
-              onClick={handleStartEdit}
-              style={{ backgroundColor: theme.buttonPrimaryBg, color: theme.buttonPrimaryText }}
-              className="px-5 py-2.5 rounded-2xl text-xs font-bold font-serif shadow-md hover:scale-105 active:scale-95 transition flex items-center gap-2 mx-auto cursor-pointer"
-            >
-              <PlusCircle className="w-4 h-4" />
-              <span>
-                {language === 'pb' ? 'ਆਰਤੀ ਦੇ ਬੋਲ ਦਰਜ ਕਰੋ' : language === 'en' ? 'Add Aarti Text' : 'आरती के बोल दर्ज करें'}
-              </span>
-            </button>
+            {/* Couplets with Bhavarth after every stanza */}
+            {AARTI_BHAVARTH_MAP[activeSection].map((verse, idx) => {
+              const lines = (verse.lines as any)[language] && (verse.lines as any)[language].length > 0 
+                ? (verse.lines as any)[language] 
+                : verse.lines.hi;
+              return (
+                <div 
+                  key={idx}
+                  className="p-4 sm:p-5 rounded-2xl bg-white/70 dark:bg-stone-900/70 border border-amber-200/70 dark:border-amber-900/40 shadow-xs space-y-3"
+                >
+                  <div className={`text-center font-serif font-black tracking-wide leading-relaxed text-stone-950 dark:text-stone-100 ${
+                    fontSize === 'normal' ? 'text-base sm:text-lg' : fontSize === 'large' ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl'
+                  }`}>
+                    {lines.map((l: string, lIdx: number) => (
+                      <p key={lIdx} className="my-1 !text-center">{l}</p>
+                    ))}
+                  </div>
+
+                  {/* Dedicated Bhavarth Section */}
+                  <div className="p-3.5 rounded-xl bg-amber-500/10 dark:bg-amber-950/40 border border-amber-400/40 text-xs sm:text-sm font-serif leading-relaxed text-left">
+                    <div className="flex items-center justify-between mb-1.5 text-amber-900 dark:text-amber-300 font-bold text-xs">
+                      <span className="flex items-center gap-1">
+                        <span>✨</span>
+                        <span>{language === 'pb' ? '।। ਭਾਵਾਰਥ ।।' : language === 'en' ? '|| Sacred Meaning ||' : '।। भावार्थ ।।'}</span>
+                      </span>
+                      <span className="text-[11px] font-mono tabular-nums text-amber-800 dark:text-amber-300 opacity-80">
+                        {language === 'pb' ? `ਪਦ ${idx + 1}` : language === 'en' ? `Couplet ${idx + 1}` : `चरण ${idx + 1}`}
+                      </span>
+                    </div>
+                    <p className="text-stone-800 dark:text-amber-100">
+                      {(verse.bhavarth as any)[language] || verse.bhavarth.hi}
+                    </p>
+                    {verse.bhavarth.en && language !== 'en' && (
+                      <p className="mt-2 pt-1.5 border-t border-amber-400/20 text-xs text-stone-600 dark:text-amber-200/70 italic">
+                        <span className="font-bold not-italic block text-[10px] uppercase font-mono">English Meaning:</span>
+                        {verse.bhavarth.en}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* Single Clean Concluding Salutation */}
+            <div className="text-center pt-4 border-t border-amber-300/40">
+              <p
+                style={{ color: theme.sacredMaroon }}
+                className="text-sm sm:text-base font-black font-serif tracking-wider"
+              >
+                {language === 'pb' ? '🙏 ।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।। 🙏' : language === 'en' ? '🙏 || Saheb Bandagi Saheb || 🙏' : '🙏 ।। साहेब बंदगी साहेब ।। 🙏'}
+              </p>
+            </div>
+          </div>
+        ) : (
+          /* Rendered Continuous Aarti */
+          <div className="space-y-6 text-center">
+            <div className="text-center py-2 border-b border-amber-300/35">
+              <p className="text-base sm:text-lg font-black font-serif tracking-wide text-amber-950 dark:text-amber-200 whitespace-nowrap">
+                {SACRED_BRANDING.header[language] || SACRED_BRANDING.header.hi}
+              </p>
+            </div>
+
+            <div className={`font-serif whitespace-pre-line leading-loose tracking-wide text-stone-900 dark:text-stone-100 font-medium ${
+              fontSize === 'normal' ? 'text-base sm:text-lg' : fontSize === 'large' ? 'text-lg sm:text-xl font-bold' : 'text-xl sm:text-2xl font-bold'
+            }`}>
+              {currentText}
+            </div>
+
+            <div className="pt-4 border-t border-amber-300/40">
+              <p
+                style={{ color: theme.sacredMaroon }}
+                className="text-sm sm:text-base font-black font-serif tracking-wider"
+              >
+                {language === 'pb' ? '🙏 ।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।। 🙏' : language === 'en' ? '🙏 || Saheb Bandagi Saheb || 🙏' : '🙏 ।। साहेब बंदगी साहेब ।। 🙏'}
+              </p>
+            </div>
           </div>
         )}
 
-        {/* Flower Offering & Close Footer */}
-        <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
-          {onOpenBlessing && (
+        {/* Flower Offering Footer */}
+        {onOpenBlessing && (
+          <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
             <button
               onClick={() => {
                 sacredHaptics.successVibration();
@@ -1460,23 +1191,13 @@ export const AartiSanctuary: React.FC<AartiSanctuaryProps> = ({
                 );
               }}
               style={{ backgroundColor: theme.stepActiveBg, color: theme.sacredMaroon }}
-              className="px-5 py-2.5 rounded-2xl border border-amber-300 font-bold text-xs hover:scale-105 transition flex items-center gap-2 cursor-pointer shadow-xs"
+              className="min-h-[44px] px-5 py-2.5 rounded-2xl border border-amber-300 font-bold text-xs hover:scale-105 transition flex items-center gap-2 cursor-pointer shadow-xs"
             >
               <Heart className="w-4 h-4 text-rose-600 fill-rose-600" />
               <span>{language === 'pb' ? 'ਆਰਤੀ ਅਰਪਣ ਤੇ ਪੁਸ਼ਪ ਵਰਖਾ' : language === 'en' ? 'Offer Aarti & Flower Shower' : 'आरती समर्पण एवं पुष्प वर्षा'}</span>
             </button>
-          )}
-
-          {onClose && (
-            <button
-              onClick={handleCloseSanctuary}
-              className="px-4 py-2.5 rounded-2xl border border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-300 font-bold text-xs hover:bg-stone-100 transition flex items-center gap-1.5 cursor-pointer shadow-xs"
-            >
-              <X className="w-4 h-4 text-stone-500" />
-              <span>{language === 'pb' ? 'ਬੰਦ ਕਰੋ' : language === 'en' ? 'Close' : 'बन्द करें'}</span>
-            </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );

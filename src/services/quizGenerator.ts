@@ -2065,20 +2065,187 @@ function buildPracticalApplicationQ(
   };
 }
 
+function buildSecondLineContrastQ(
+  sakhi: Sakhi,
+  language: Language,
+  archetype: ArchetypeKey,
+  coreAnswer: string
+): GeneratedQuizQuestion | null {
+  const pack = ARCHETYPE_PACKS[archetype];
+  const verse = sakhi.text?.[language] || sakhi.text?.hi || '';
+  const rawLines = verse
+    .split('\n')
+    .map((l) => cleanSentence(l))
+    .filter(Boolean);
+  if (rawLines.length < 2) return null;
+
+  const line1 = rawLines[0];
+  const line2 = rawLines[1];
+  const contemplation = cleanSentence(
+    ensureSatguruKabirSaheb(sakhi.contemplation?.[language] || sakhi.contemplation?.hi || '')
+  );
+  const contextNote = cleanSentence(
+    ensureSatguruKabirSaheb(sakhi.contextNote?.[language] || sakhi.contextNote?.hi || '')
+  );
+  const packCauseCorrect = cleanSentence((pack.causeOptions[language] || pack.causeOptions.hi)[0] || '');
+  const correctAns =
+    (contextNote && contextNote.length >= 20 && contextNote.toLowerCase() !== coreAnswer.toLowerCase()
+      ? distillCoreTeachingClause(contextNote, language, 108)
+      : '') ||
+    packCauseCorrect;
+
+  if (!correctAns || correctAns.length < 16) return null;
+
+  const wrongPool = [
+    ...(pack.causeOptions[language]?.slice(1) || []),
+    ...(pack.coreDistractors[language] || []),
+  ];
+  const distractors = selectDistinctDistractors(
+    (Number(sakhi.number) || 1) * 31 + line2.length,
+    [correctAns, coreAnswer],
+    wrongPool,
+    SYMBOLIC_DISTRACTOR_BANK[language] || SYMBOLIC_DISTRACTOR_BANK.hi,
+    3
+  );
+
+  const expl = contemplation || packCauseCorrect || correctAns;
+  const res = wrapOptionsWithFeedback([correctAns, ...distractors], 0, expl, language);
+  const question =
+    language === 'pb'
+      ? `ਸਾਖੀ #${sakhi.number} ਦੀ ਪਹਿਲੀ ਤੁਕ ("${line1}") ਤੋਂ ਬਾਅਦ ਦੂਜੀ ਤੁਕ ("${line2}") ਕੀ ਨਿਰਣਾਇਕ ਸੱਚ ਦਰਸਾਉਂਦੀ ਹੈ?`
+      : language === 'en'
+      ? `Following "${line1}" in Sakhi #${sakhi.number}, what decisive spiritual consequence does "${line2}" establish?`
+      : `साखी #${sakhi.number} की प्रथम पंक्ति ("${line1}") के बाद दूसरी पंक्ति ("${line2}") क्या निर्णायक परिणाम प्रकट करती है?`;
+
+  return {
+    id: `q-${sakhi.id || sakhi.number}-contrast`,
+    dimension: 'cause-effect',
+    angle: language === 'pb' ? 'ਕਾਰਨ ਤੇ ਨਤੀਜਾ' : language === 'en' ? 'Cause & Consequence' : 'कारण एवं परिणाम',
+    question,
+    options: res.options,
+    correctIndex: res.correctIndex,
+    explanation: res.explanation,
+  };
+}
+
+function buildArchetypeDimensionQ(
+  sakhi: Sakhi,
+  language: Language,
+  archetype: ArchetypeKey,
+  kind: 'scenario' | 'cause' | 'tattva',
+  excludeAnswers: string[]
+): GeneratedQuizQuestion | null {
+  const pack = ARCHETYPE_PACKS[archetype];
+  const category = sakhi.categoryTitle?.[language] || sakhi.categoryTitle?.hi || '';
+  const prefix =
+    language === 'pb'
+      ? `[ਸਾਖੀ #${sakhi.number} • ${category}] `
+      : language === 'en'
+      ? `[Sakhi #${sakhi.number} • ${category}] `
+      : `[साखी #${sakhi.number} • ${category}] `;
+
+  let rawQ = '';
+  let rawOpts: string[] = [];
+  let dim: GeneratedQuizQuestion['dimension'] = 'real-life-scenario';
+  let angle = '';
+
+  if (kind === 'scenario') {
+    rawQ = pack.scenarioQuestion[language] || pack.scenarioQuestion.hi;
+    rawOpts = pack.scenarioOptions[language] || pack.scenarioOptions.hi;
+    dim = 'real-life-scenario';
+    angle = language === 'pb' ? 'ਵਿਹਾਰਕ ਪਰਖ' : language === 'en' ? 'Daily Scenario' : 'दैनिक जीवन परिस्थिति';
+  } else if (kind === 'cause') {
+    rawQ = pack.causeQuestion[language] || pack.causeQuestion.hi;
+    rawOpts = pack.causeOptions[language] || pack.causeOptions.hi;
+    dim = 'cause-effect';
+    angle = language === 'pb' ? 'ਕਾਰਨ ਤੇ ਨਤੀਜਾ' : language === 'en' ? 'Cause & Effect' : 'कारण एवं परिणाम';
+  } else {
+    rawQ = pack.tattvaQuestion[language] || pack.tattvaQuestion.hi;
+    rawOpts = pack.tattvaOptions[language] || pack.tattvaOptions.hi;
+    dim = 'tattva-gyan';
+    angle = language === 'pb' ? 'ਤੱਤ-ਗਿਆਨ' : language === 'en' ? 'Tattva Philosophy' : 'कबीर तत्व-ज्ञान';
+  }
+
+  const correctAns = cleanSentence(rawOpts[0] || '');
+  if (!correctAns) return null;
+  if (excludeAnswers.some((ex) => ex && ex.toLowerCase() === correctAns.toLowerCase())) {
+    return null;
+  }
+
+  const distractors = selectDistinctDistractors(
+    (Number(sakhi.number) || 1) * 37 + kind.length * 7,
+    [correctAns, ...excludeAnswers],
+    rawOpts.slice(1),
+    SYMBOLIC_DISTRACTOR_BANK[language] || SYMBOLIC_DISTRACTOR_BANK.hi,
+    3
+  );
+  const res = wrapOptionsWithFeedback([correctAns, ...distractors], 0, correctAns, language);
+  return {
+    id: `q-${sakhi.id || sakhi.number}-${kind}`,
+    dimension: dim,
+    angle,
+    question: `${prefix}${rawQ}`,
+    options: res.options,
+    correctIndex: res.correctIndex,
+    explanation: res.explanation,
+  };
+}
+
+function buildDynamicCandidatePool(sakhi: Sakhi, language: Language): GeneratedQuizQuestion[] {
+  const archetype = classifySakhiArchetype(sakhi);
+  const q1 = buildVerseSpecificCoreQ(sakhi, language, archetype);
+  const coreText = q1.options[q1.correctIndex]?.text || '';
+  const qWord0 = buildWordSymbolQ(sakhi, language, 0);
+  const qWord1 = buildWordSymbolQ(sakhi, language, 1);
+  const qWord2 = buildWordSymbolQ(sakhi, language, 2);
+  const qPractical = buildPracticalApplicationQ(sakhi, language, archetype, coreText);
+  const qContrast = buildSecondLineContrastQ(sakhi, language, archetype, coreText);
+  const qCause = buildArchetypeDimensionQ(sakhi, language, archetype, 'cause', [coreText]);
+  const qTattva = buildArchetypeDimensionQ(sakhi, language, archetype, 'tattva', [coreText]);
+  const qScenario = buildArchetypeDimensionQ(sakhi, language, archetype, 'scenario', [coreText]);
+
+  const candidates = [
+    q1,
+    qWord0,
+    qPractical,
+    qContrast,
+    qTattva,
+    qWord1,
+    qCause,
+    qScenario,
+    qWord2,
+  ].filter((item): item is GeneratedQuizQuestion => Boolean(item));
+
+  const deduped: GeneratedQuizQuestion[] = [];
+  const seenPrompts = new Set<string>();
+  for (const item of candidates) {
+    const key = cleanSentence(item.question).toLowerCase();
+    if (!seenPrompts.has(key)) {
+      seenPrompts.add(key);
+      deduped.push(item);
+    }
+  }
+  return deduped;
+}
+
 /**
- * Generates 2 to 3 crisp, truly Sakhi-specific MCQs (with 4 shuffled options each
- * and a concise 1-line explanation) derived strictly from the active Sakhi's
- * verses, archaic keywords (wordMeanings), Ang theme, and Bhavarth.
+ * Generates 5 crisp, truly Sakhi-specific MCQs (with 4 freshly shuffled options A/B/C/D each
+ * and a concise 1-line explanation) derived from the active Sakhi's couplet, wordMeanings,
+ * Ang theme, and practical wisdom.
  */
 export function buildFiveDimensionQuiz(sakhi: Sakhi, language: Language): GeneratedQuizQuestion[] {
   const curated = CURATED_SAKHI_QUIZZES[sakhi.number];
-  if (curated && curated.length >= 3) {
-    const mapped: GeneratedQuizQuestion[] = curated.slice(0, 3).map((q: any, idx: number) => {
-      const dims: GeneratedQuizQuestion['dimension'][] = [
-        'core-message',
-        'symbolic-meaning',
-        'real-life-scenario',
-      ];
+  const dynamicPool = buildDynamicCandidatePool(sakhi, language);
+
+  if (curated && curated.length > 0) {
+    const dims: GeneratedQuizQuestion['dimension'][] = [
+      'core-message',
+      'symbolic-meaning',
+      'real-life-scenario',
+      'cause-effect',
+      'tattva-gyan',
+    ];
+    const mapped: GeneratedQuizQuestion[] = curated.slice(0, 5).map((q: any, idx: number) => {
       if (q.optionObjects && q.optionObjects[language]) {
         const opts: QuizOption[] = q.optionObjects[language].map((opt: QuizOption) => ({
           ...opt,
@@ -2091,7 +2258,7 @@ export function buildFiveDimensionQuiz(sakhi: Sakhi, language: Language): Genera
         return {
           id: q.id,
           dimension: dims[idx] || 'core-message',
-          angle: q.angle?.[language] || q.angle?.hi || dims[idx],
+          angle: q.angle?.[language] || q.angle?.hi || dims[idx] || 'core-message',
           question: q.question[language] || q.question.hi,
           options: opts,
           correctIndex: resolvedCorrectIdx,
@@ -2106,59 +2273,27 @@ export function buildFiveDimensionQuiz(sakhi: Sakhi, language: Language): Genera
       return {
         id: q.id,
         dimension: dims[idx] || 'core-message',
-        angle: q.angle?.[language] || q.angle?.hi || dims[idx],
+        angle: q.angle?.[language] || q.angle?.hi || dims[idx] || 'core-message',
         question: q.question[language] || q.question.hi,
         options: res.options,
         correctIndex: res.correctIndex,
         explanation: res.explanation,
       };
     });
-    return shuffleGeneratedQuiz(mapped);
-  }
 
-  const archetype = classifySakhiArchetype(sakhi);
-  const q1 = buildVerseSpecificCoreQ(sakhi, language, archetype);
-  const q2 = buildWordSymbolQ(sakhi, language, 0);
-  const coreText = q1.options[q1.correctIndex]?.text || '';
-  const q3Practical = buildPracticalApplicationQ(sakhi, language, archetype, coreText);
-  const q3Word = !q3Practical ? buildWordSymbolQ(sakhi, language, 1) : null;
-
-  const questions: GeneratedQuizQuestion[] = [q1];
-  if (q2) questions.push(q2);
-  if (q3Practical) {
-    questions.push(q3Practical);
-  } else if (q3Word) {
-    questions.push(q3Word);
-  } else if (!q2) {
-    // Fallback second question from contextNote if a Sakhi had neither wordMeanings nor distinct practical
-    const contextHint = cleanSentence(ensureSatguruKabirSaheb(sakhi.contextNote?.[language] || sakhi.contextNote?.hi || ''));
-    if (contextHint && contextHint.length >= 16) {
-      const pack = ARCHETYPE_PACKS[archetype];
-      const distractors = selectDistinctDistractors(
-        (Number(sakhi.number) || 1) * 23,
-        [contextHint, coreText],
-        pack.tattvaOptions[language]?.slice(1) || [],
-        SYMBOLIC_DISTRACTOR_BANK[language] || SYMBOLIC_DISTRACTOR_BANK.hi,
-        3
+    const combined = [...mapped];
+    for (const extra of dynamicPool) {
+      if (combined.length >= 5) break;
+      const dup = combined.some(
+        (existing) =>
+          existing.id === extra.id ||
+          cleanSentence(existing.question).toLowerCase() === cleanSentence(extra.question).toLowerCase()
       );
-      const res = wrapOptionsWithFeedback([contextHint, ...distractors], 0, contextHint, language);
-      questions.push({
-        id: `q-${sakhi.id || sakhi.number}-context`,
-        dimension: 'symbolic-meaning',
-        angle: language === 'pb' ? 'ਪ੍ਰਸੰਗ ਪਰਖ' : language === 'en' ? 'Context Insight' : 'संदर्भ बोध',
-        question:
-          language === 'pb'
-            ? `ਸਾਖੀ #${sakhi.number} ਕਿਸ ਅਧਿਆਤਮਿਕ ਪ੍ਰਸੰਗ ਨੂੰ ਸਪੱਸ਼ਟ ਕਰਦੀ ਹੈ?`
-            : language === 'en'
-            ? `Which spiritual context does Sakhi #${sakhi.number} illuminate?`
-            : `साखी #${sakhi.number} किस आध्यात्मिक संदर्भ को स्पष्ट करती है?`,
-        options: res.options,
-        correctIndex: res.correctIndex,
-        explanation: res.explanation,
-      });
+      if (!dup) combined.push(extra);
     }
+    return shuffleGeneratedQuiz(combined).slice(0, 5);
   }
 
-  return shuffleGeneratedQuiz(questions);
+  return shuffleGeneratedQuiz(dynamicPool).slice(0, 5);
 }
 

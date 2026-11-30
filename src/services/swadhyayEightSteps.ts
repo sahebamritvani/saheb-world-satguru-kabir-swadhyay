@@ -207,7 +207,11 @@ export function getEightStepSwadhyayData(sakhi: Sakhi, language: Language): Eigh
 
   const step4Satsang = {
     title: isHi ? '४. गहरा सत्संग एवं व्यवहारिक व्याख्या' : isPb ? '੪. ਗਹਿਰਾ ਸਤਿਸੰਗ ਤੇ ਵਿਵਹਾਰਕ ਵਿਆਖਿਆ' : '4. Deep Satsang & Practical Illustration',
-    subtitle: isHi ? `सतगुरु कबीर साहेब ने साखी #${sakhi.number} क्यों कही व जीवन दृष्टांत` : isPb ? `ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਨੇ ਸਾਖੀ #${sakhi.number} ਕਿਉਂ ਕਹੀ ਤੇ ਜੀਵਨ ਉਦਾਹਰਨ` : `Why Satguru Kabir Saheb Gave This Teaching & Everyday Example`,
+    subtitle: isHi
+      ? `साखी #${sakhi.number} • वास्तविक एवं गूढ़ भावार्थ • जीवन में उतारने योग्य प्रेरणा • आत्म-मंथन`
+      : isPb
+      ? `ਸਾਖੀ #${sakhi.number} • ਅਸਲ ਤੇ ਗੂੜ੍ਹ ਭਾਵਾਰਥ • ਜੀਵਨ ਵਿੱਚ ਉਤਾਰਨ ਯੋਗ ਪ੍ਰੇਰਣਾ • ਆਤਮ-ਮੰਥਨ`
+      : `Sakhi #${sakhi.number} • Deep Essence • Actionable Life Motivation • Self-Reflection`,
     bhavarth: step4Depth.whyTaught,
     deepSatsangGyan: step4Depth.satsangWithDrishtant,
     mindMayaAnalysis: step4Depth.mindMayaAnalysis,
@@ -286,10 +290,10 @@ export function getEightStepSwadhyayData(sakhi: Sakhi, language: Language): Eigh
       originalContemplation || angProfile.reflectionLens,
       angProfile.reflectionLens,
       isHi
-        ? `साखी #${sakhi.number} ('${categoryTitle}') के संदेश को आज मैं किस प्रकार आचरण में लाऊँगा?`
+        ? `साखी #${sakhi.number} ('${categoryTitle}') के संदेश को आज हम किस प्रकार आचरण में लाएँगे?`
         : isPb
-        ? `ਸਾਖੀ #${sakhi.number} ('${categoryTitle}') ਦੇ ਸੰਦੇਸ਼ ਨੂੰ ਮੈਂ ਅੱਜ ਆਪਣੇ ਵਿਹਾਰ ਵਿੱਚ ਕਿਵੇਂ ਉਤਾਰਾਂਗਾ?`
-        : `How will I translate Sakhi #${sakhi.number} (${categoryTitle}) into daily action today?`,
+        ? `ਸਾਖੀ #${sakhi.number} ('${categoryTitle}') ਦੇ ਸੰਦੇਸ਼ ਨੂੰ ਅਸੀਂ ਅੱਜ ਆਪਣੇ ਵਿਹਾਰ ਵਿੱਚ ਕਿਵੇਂ ਉਤਾਰਾਂਗੇ?`
+        : `How will we translate Sakhi #${sakhi.number} (${categoryTitle}) into daily action today?`,
     ].filter((q, idx, arr) => q && arr.indexOf(q) === idx),
     selfObservationGuide: isHi
       ? 'अपने उत्तर को साक्षी भाव से देखें।'
@@ -297,10 +301,10 @@ export function getEightStepSwadhyayData(sakhi: Sakhi, language: Language): Eigh
       ? 'ਆਪਣੇ ਉੱਤਰ ਨੂੰ ਸਾਖੀ-ਭਾਵ ਨਾਲ ਬਿਨਾਂ ਪੱਖਪਾਤ ਦੇ ਵੇਖੋ।'
       : 'Observe your answers with honest, witness clarity.',
     journalPrompt: isHi
-      ? 'मेरा आज का संकल्प:'
+      ? 'हमारा आज का संकल्प:'
       : isPb
-      ? 'ਮੇਰਾ ਅੱਜ ਦਾ ਸੰਕਲਪ:'
-      : 'My Resolution Today:',
+      ? 'ਸਾਡਾ ਅੱਜ ਦਾ ਸੰਕਲਪ:'
+      : 'Our Resolution Today:',
   };
 
   // 8. STEP 8: साधना सूत्र
