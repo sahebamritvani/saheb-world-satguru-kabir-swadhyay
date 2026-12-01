@@ -138,12 +138,12 @@ export const READING_MODES_LIST: ReadingMode[] = [
   {
     id: 'swadhyay',
     icon: '📚',
-    titleHi: '८. स्वाध्याय ८-चरण मर्म',
-    titlePb: '੮. ਸਵਾਧਿਆਇ ੮-ਚਰਣ ਮਨਨ',
-    titleEn: '8. Swadhyay 8-Step Study',
-    descHi: 'वाणी का क्रमबद्ध ८ चरणों में स्वाध्याय व मर्म चिंतन',
-    descPb: 'ਬਾਣੀ ਦਾ ਕ੍ਰਮਬੱਧ ੮ ਚਰਣਾਂ ਵਿਚ ਗੂੜ੍ਹ ਅਧਿਐਨ',
-    descEn: '8 structural contemplation steps for deep study',
+    titleHi: '८. स्वाध्याय ११-चरण मर्म (क्रमबद्ध आध्यात्मिक चिंतन)',
+    titlePb: '੮. ਸਵਾਧਿਆਇ ੧੧-ਚਰਣ ਮਨਨ (ਕ੍ਰਮਬੱਧ ਅਧਿਆਤਮਿਕ ਚਿੰਤਨ)',
+    titleEn: '8. Swadhyay 11-Step Deep Contemplation',
+    descHi: 'वाणी का क्रमबद्ध ११ पावन चरणों में पूर्ण आध्यात्मिक चिंतन व स्वाध्याय',
+    descPb: 'ਬਾਣੀ ਦਾ ਕ੍ਰਮਬੱਧ ੧੧ ਪਵਿੱਤਰ ਚਰਣਾਂ ਵਿਚ ਗੂੜ੍ਹ ਅਧਿਆਤਮਿਕ ਚਿੰਤਨ',
+    descEn: '11 profound spiritual stages for systematic deep contemplation',
     previewBg: 'bg-indigo-100/50 dark:bg-indigo-950/30',
     previewDotColor: 'bg-indigo-600'
   },

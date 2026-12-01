@@ -6,6 +6,9 @@
  */
 
 import { Language } from '../types';
+import { cleanTextForSpeech } from '../utils/textSanitizer';
+
+export { cleanTextForSpeech };
 
 export interface DhunSoundMix {
   swarmandal: number; // 0 to 100
@@ -823,6 +826,7 @@ class SpeechRecitationEngine {
 
     if (langCode === 'hi') {
       return (
+        voices.find(v => (v.lang === 'hi-IN' || v.lang === 'hi_IN') && (v.name.toLowerCase().includes('google') || v.name.toLowerCase().includes('swara') || v.name.toLowerCase().includes('hemant') || v.name.toLowerCase().includes('natural') || v.name.toLowerCase().includes('madhur'))) ||
         voices.find(v => v.lang === 'hi-IN' || v.lang === 'hi_IN') ||
         voices.find(v => v.lang.toLowerCase().startsWith('hi')) ||
         voices.find(v => v.name.toLowerCase().includes('hindi') || v.name.includes('हिन्दी')) ||
@@ -832,13 +836,16 @@ class SpeechRecitationEngine {
       return (
         voices.find(v => v.lang === 'pa-IN' || v.lang === 'pa_IN' || v.lang.toLowerCase().startsWith('pa')) ||
         voices.find(v => v.name.toLowerCase().includes('punjabi') || v.name.toLowerCase().includes('panjabi')) ||
+        voices.find(v => (v.lang === 'hi-IN' || v.lang === 'hi_IN') && (v.name.toLowerCase().includes('google') || v.name.toLowerCase().includes('swara') || v.name.toLowerCase().includes('hemant'))) ||
         voices.find(v => v.lang === 'hi-IN' || v.lang === 'hi_IN') ||
         voices.find(v => v.lang.toLowerCase().startsWith('hi')) ||
         voices.find(v => v.lang === 'en-IN')
       );
     } else {
       return (
-        voices.find(v => v.lang === 'en-IN') ||
+        voices.find(v => (v.lang === 'en-IN' || v.lang === 'en_IN') && (v.name.toLowerCase().includes('google') || v.name.toLowerCase().includes('prabhat') || v.name.toLowerCase().includes('neerja') || v.name.toLowerCase().includes('natural'))) ||
+        voices.find(v => v.lang === 'en-IN' || v.lang === 'en_IN') ||
+        voices.find(v => v.lang === 'en-GB') ||
         voices.find(v => v.lang === 'en-US') ||
         voices.find(v => v.lang.toLowerCase().startsWith('en'))
       );
@@ -846,26 +853,23 @@ class SpeechRecitationEngine {
   }
 
   /**
-   * Cleans special characters and breaks long text into bite-sized natural chunks
-   * so browsers never choke or stop midway through a sakhi or bhavarth.
+   * Cleans special characters, emojis, and symbols using cleanTextForSpeech,
+   * then breaks long text into bite-sized natural chunks so browsers never choke
+   * or stop midway through a sakhi or bhavarth.
    */
   private splitIntoSpeechChunks(rawText: string): string[] {
-    // 1. Unwrap parentheses contents: e.g. (गोविंद) -> गोविंद
-    let text = rawText.replace(/\(([^)]+)\)/g, ' $1 ');
-    // 2. Remove markdown/formatting artifacts
-    text = text.replace(/[*_~`#“"”'‘’]/g, ' ');
-    // 3. Normalize newlines, colons, and traditional punctuation markers
-    text = text.replace(/[:॥।|\n]/g, '।');
+    // 1. Sanitize text using sacred speech cleaner (strips emojis, handles dandas, normalizes sacred terms)
+    const sanitized = cleanTextForSpeech(rawText, this.activeLangCode);
 
-    // 4. Split by sentence terminators
-    const rawSentences = text.split(/[।\.?!;]+/);
+    // 2. Split by sentence terminators
+    const rawSentences = sanitized.split(/[.?!;\n]+/);
     const resultChunks: string[] = [];
 
     for (const sent of rawSentences) {
       const trimmed = sent.replace(/\s+/g, ' ').trim();
       if (!trimmed) continue;
 
-      // If a single sentence is still very long (> 100 chars), split by comma for smoother breathing
+      // If a single sentence is still long (> 100 chars), split by comma for smoother breathing
       if (trimmed.length > 100 && (trimmed.includes(',') || trimmed.includes('،'))) {
         const subParts = trimmed.split(/[,،]+/);
         for (const sub of subParts) {
@@ -904,7 +908,7 @@ class SpeechRecitationEngine {
     }
 
     let lang = 'hi-IN';
-    if (this.activeLangCode === 'en') lang = 'en-US';
+    if (this.activeLangCode === 'en') lang = 'en-IN';
     else if (this.activeLangCode === 'pb') lang = 'pa-IN';
 
     try {

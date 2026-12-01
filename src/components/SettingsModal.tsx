@@ -1083,7 +1083,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           role="tablist"
           aria-label="Unified Settings Tabs"
           style={{ backgroundColor: theme.bgSecondary, borderColor: theme.cardBorder }}
-          className="grid grid-cols-3 gap-1 p-1.5 border-b shrink-0"
+          className="grid grid-cols-3 gap-1 p-1 sm:p-1.5 border-b shrink-0"
         >
           {[
             {
@@ -1119,12 +1119,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   color: isTabActive ? theme.buttonPrimaryText : theme.sacredMaroon,
                   borderColor: isTabActive ? theme.accentGold : 'transparent',
                 }}
-                className={`py-2 px-1.5 sm:px-2.5 rounded-xl border text-[11px] sm:text-xs font-serif font-bold flex items-center justify-center gap-1 transition cursor-pointer min-w-0 ${
+                className={`py-2 px-1 sm:px-2 rounded-xl border text-[10.5px] sm:text-xs font-serif font-bold flex items-center justify-center gap-1 transition cursor-pointer min-w-0 ${
                   isTabActive ? 'shadow-sm' : 'hover:bg-black/5 dark:hover:bg-white/5 opacity-85'
                 }`}
               >
                 {tab.icon}
-                <span className="truncate">{tab.label}</span>
+                <span className="whitespace-nowrap leading-none text-center">{tab.label}</span>
               </button>
             );
           })}

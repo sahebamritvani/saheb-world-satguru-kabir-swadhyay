@@ -1166,3 +1166,60 @@ export function enforceCollectivePronouns(text: string, lang: 'hi' | 'pb' | 'en'
     .join('');
 }
 
+/**
+ * Dedicated sanitizer for Web Speech API / TTS engine:
+ * 1. Strips all Unicode emojis & decorative symbols so TTS never reads "गुलाब" or "हाथ जोड़ना".
+ * 2. Converts double/single dandas (॥, ।) into natural pauses (, or . ) without speaking symbol names.
+ * 3. Strips markdown asterisks, brackets, and labels.
+ * 4. Normalizes sacred spiritual pronunciation for Indian Hindi & Gurmukhi voices:
+ *    - सद्गुरु -> सतगुरु
+ *    - सतनाम -> सत्यनाम
+ *    - साहब -> साहेब
+ *    - सोऽहं / ओऽहं -> सोहं / ओहं (strips avagraha ऽ)
+ *    - बन्दिछोर / बन्दीछोर -> बंदीछोर
+ */
+export function cleanTextForSpeech(rawText: string, langCode: 'hi' | 'pb' | 'en' = 'hi'): string {
+  if (!rawText) return '';
+
+  let text = String(rawText);
+
+  // 1. Strip bracketed annotations like [साखी #1], (टेक), 【भावार्थ】
+  text = text.replace(/\[[^\]]*\]/g, ' ');
+  text = text.replace(/【[^】]*】/g, ' ');
+  text = text.replace(/\(([^)]+)\)/g, ' $1 ');
+
+  // 2. Strip Markdown formatting symbols
+  text = text.replace(/[*_~`#^@$%&=+<>{}]/g, ' ');
+
+  // 3. Strip all Unicode emojis and decorative symbols
+  text = text.replace(/[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1FA00}-\u{1FAFF}\u{FE00}-\u{FE0F}\u{1F000}-\u{1F02F}\u{1F0A0}-\u{1F0FF}]/gu, ' ');
+  text = text.replace(/[🌹🌸🌺🌷💐🌻🌼🌿🌾🍃🍂🍁✨⭐🌟💫🔥💥🙏🙌🤲👐👏🙇‍♂️🙇‍♀️📖📜🕯️🪔🪞💡💭🔔🎵🎶🎼🕊️🚩🔱🕉️☸️✝️☪️✡️☯️☸️✦✧•●■□▪▫▲▼◆◇★☆]/gu, ' ');
+
+  // 4. Convert single and double dandas into rhythmic pauses
+  text = text.replace(/॥+/g, '. ');
+  text = text.replace(/।+/g, ', ');
+  text = text.replace(/\|+/g, ', ');
+
+  // 5. Normalize sacred Hindi & spiritual pronunciation in spoken buffer
+  text = text
+    .replace(/सद्गुरु/g, 'सतगुरु')
+    .replace(/ਸਤਿਗੁਰੂ/g, 'ਸਤਗੁਰੂ')
+    .replace(/ਸਤਨਾਮ/g, 'ਸਤਯਨਾਮ')
+    .replace(/सतनाम/g, 'सत्यनाम')
+    .replace(/साहब/g, 'साहेब')
+    .replace(/ਸਾਹਬ/g, 'ਸਾਹੇਬ')
+    .replace(/सोऽहं/g, 'सोहं')
+    .replace(/ओऽहं/g, 'ओहं')
+    .replace(/ऽ/g, '')
+    .replace(/बन्दिछोर/g, 'बंदीछोर')
+    .replace(/बन्दीछोर/g, 'बंदीछोर')
+    .replace(/ਬੰਦਿਛੋਰ/g, 'ਬੰਦੀਛੋਰ');
+
+  // 6. Clean whitespace and newlines into natural spacing
+  text = text.replace(/\r?\n+/g, ', ');
+  text = text.replace(/\s+/g, ' ').trim();
+
+  return text;
+}
+
+
