@@ -105,6 +105,37 @@ function MainApp() {
     return initAutoUpdateListeners();
   }, []);
 
+  // Clear stale cached Swadhyay/Quiz template keys from localStorage on startup (never touches IndexedDB Admin Injector slots or user Diary/Haziri/Settings)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const cleanupVersionKey = 'sahebworld_swadhyay_cache_purged_v2';
+      if (localStorage.getItem(cleanupVersionKey) === 'true') return;
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key) continue;
+        const lower = key.toLowerCase();
+        // Strictly preserve IndexedDB (separate storage), admin slots, haziri, diary, bookmarks, vows, settings
+        if (lower.startsWith('saheb_slot_') || lower.startsWith('sahebworld_admin')) continue;
+        if (
+          lower.includes('swadhyay_cache') ||
+          lower.includes('swadhyay_template') ||
+          lower.includes('swadhyay_ai_') ||
+          lower.includes('quiz_cache')
+        ) {
+          keysToRemove.push(key);
+        }
+      }
+      keysToRemove.forEach((k) => {
+        try {
+          localStorage.removeItem(k);
+        } catch {}
+      });
+      localStorage.setItem(cleanupVersionKey, 'true');
+    } catch {}
+  }, []);
+
   // URL Routing Sync
   const getValidViewFromUrl = (): AppView => {
     if (typeof window === 'undefined') return 'daily';
@@ -259,6 +290,14 @@ function MainApp() {
 
   // Active sakhi for dedicated Swadhyay or Quiz
   const [activeSakhi, setActiveSakhi] = useState<Sakhi>(() => getStarterDailySakhi());
+
+  // Automatically sync activeSakhi & clear daily custom override when calendar date rolls past midnight
+  useEffect(() => {
+    if (fullSakhisMod && !customDailySakhi) {
+      const todaysSakhi = fullSakhisMod.getDailyPawanSakhi(dailyDate);
+      setActiveSakhi(todaysSakhi);
+    }
+  }, [dailyDate, fullSakhisMod, customDailySakhi]);
   const [showSplash, setShowSplash] = useState<boolean>(() => {
     if (typeof window === 'undefined') return true;
     try {

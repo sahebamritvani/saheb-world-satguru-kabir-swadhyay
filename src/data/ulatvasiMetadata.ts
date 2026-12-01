@@ -74,6 +74,13 @@ export interface UlatvasiQuestion {
       en: string;
     };
   };
+  practicalSadhana?: {
+    hi: string;
+    pb: string;
+    en: string;
+  };
+  isSlot6Edited?: boolean;
+  isSlot6Custom?: boolean;
   wisdomPoints: number;
 }
 

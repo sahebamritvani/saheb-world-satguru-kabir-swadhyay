@@ -10,7 +10,12 @@ import {
   buildMoolSakhiConnection,
 } from '../data/step8CrossReferenceVault';
 import { buildFiveDimensionQuiz, shuffleGeneratedQuiz, generateDistractorFeedback } from './quizGenerator';
-import { buildStep6EsotericContent, getAngSpiritualProfile } from './swadhyayContentEngine';
+import {
+  buildStep6EsotericContent,
+  getAngSpiritualProfile,
+  buildStep10DynamicMeditation,
+} from './swadhyayContentEngine';
+import { formatCoupletString, enforceCollectivePronouns } from '../utils/textSanitizer';
 
 export interface QuizOption {
   text: string;
@@ -216,7 +221,7 @@ export function normalizeElevenStepQuizQuestion(
       extractedTexts[rawCorrectIdx]?.feedback ||
       fallbackQuestion?.explanation ||
       (language === 'pb'
-        ? 'ਇਹ ਉੱਤਰ ਸਾਖੀ ਦੇ ਮੂਲ ਭਾਵ ਅਤੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਉਪਦੇਸ਼ ਨਾਲ ਸਹੀ ਮੇਲ ਖਾਂਦਾ ਹੈ।'
+        ? 'ਇਹ ਉੱਤਰ ਸਾਖੀ ਦੇ ਮੂਲ ਭਾਵ ਅਤੇ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਉਪਦੇਸ਼ ਨਾਲ ਸਹੀ ਮੇਲ ਖਾਂਦਾ ਹੈ।'
         : language === 'en'
         ? 'This answer directly aligns with the core spiritual message of this Sakhi.'
         : 'यह उत्तर इस साखी के मूल भाव और सतगुरु कबीर साहेब के पावन उपदेश के पूर्णतः अनुरूप है।')
@@ -305,20 +310,24 @@ function isDuplicateCouplet(candidateText: string, comparisonText: string): bool
   return overlap >= 4 || overlap / Math.min(stemsA.length, stemsB.size) >= 0.55;
 }
 
-function pickMeaningMatchedEntry(
+function scoreCrossRefVaultEntries(
   vault: CuratedCrossRefEntry[],
   sakhi: Sakhi,
   primaryThemes: string[],
   verseThemes: string[],
   verseBlob: string,
-  meaningBlob: string,
-  seedOffset: number,
-  excludeVersesHi: string[] = []
-): CuratedCrossRefEntry {
+  meaningBlob: string
+): Array<{ entry: CuratedCrossRefEntry; score: number }> {
   const activeVerseHi = sakhi.text?.hi || '';
   const primarySet = new Set(primaryThemes);
   const verseThemeSet = new Set(verseThemes);
   const sakhiTags = new Set(sakhi.themeTags || []);
+
+  const isSakhiNigura =
+    primarySet.has('nigura') ||
+    verseThemeSet.has('nigura') ||
+    sakhi.category === 'nigura-ko-ang' ||
+    /निगुरा|साकट|सूकर|कूकरा/.test(verseBlob);
 
   const isSakhiShabdOrTruth =
     sakhiTags.has('satya-khoj') ||
@@ -333,14 +342,8 @@ function pickMeaningMatchedEntry(
       sakhi.category === 'sweet-speech' ||
       /शीतल शब्द|कुटिल बचन|मधुर वाणी/.test(verseBlob));
 
-  const scored = vault
-    .filter((entry) => {
-      if (isDuplicateCouplet(entry.verse.hi, activeVerseHi)) return false;
-      for (const excluded of excludeVersesHi) {
-        if (excluded && isDuplicateCouplet(entry.verse.hi, excluded)) return false;
-      }
-      return true;
-    })
+  return vault
+    .filter((entry) => !isDuplicateCouplet(entry.verse.hi, activeVerseHi))
     .map((entry) => {
       let score = 0;
 
@@ -352,58 +355,49 @@ function pickMeaningMatchedEntry(
         }
       }
 
-      // 2. Prevent cross-contamination between Shabd/Truth verses and sweet-speech verses
+      // 2. Nigura vs Generic Guru-Praise Guard
+      const isEntryNigura =
+        entry.themes.includes('nigura') || entryTags.includes('nigura-saakat');
+      if (isSakhiNigura) {
+        if (isEntryNigura) {
+          score += 140;
+        } else if (entry.themes.includes('guru') && !entry.themes.includes('satsang-sadhu')) {
+          score -= 120; // Avoid generic Guru-praise verses when Sakhi warns about Saakat/Nigura obstinacy
+        }
+      }
+
+      // 3. Prevent cross-contamination between Shabd/Truth verses and sweet-speech verses
       const isEntrySpeech =
-        (entry.themeTags && entry.themeTags.includes('sheetal-vani')) ||
+        entryTags.includes('sheetal-vani') ||
         ((entry.id.includes('speech') || entry.themes.includes('mind-speech')) &&
           !entry.keywords.some((k) => /खोजी|सार शब्द|गहि|सबद/.test(k)));
 
       if (isSakhiShabdOrTruth && isEntrySpeech) {
-        score -= 250; // Heavily penalize sweet speech when the Sakhi is about Shabd / Truth
+        score -= 250;
       } else if (isSakhiSpeech && !isEntrySpeech && !entry.themes.includes('mind-speech')) {
         score -= 100;
       }
 
-      // 3. Keyword matches
+      // 4. Direct keyword matches against Sakhi text and meaning
       for (const kw of entry.keywords) {
         const kwLower = kw.toLowerCase();
-        if (verseBlob.includes(kwLower)) score += 35;
-        else if (meaningBlob.includes(kwLower)) score += 4;
+        if (verseBlob.includes(kwLower)) score += 38;
+        else if (meaningBlob.includes(kwLower)) score += 8;
       }
 
-      // 4. Broad Theme matches
+      // 5. Theme alignment matches
       for (const theme of entry.themes) {
-        if (verseThemeSet.has(theme)) score += 30;
-        if (primarySet.has(theme)) score += 14;
+        if (verseThemeSet.has(theme)) score += 32;
+        if (primarySet.has(theme)) score += 18;
       }
 
       return { entry, score };
     })
     .sort((a, b) => b.score - a.score);
-
-  if (scored.length === 0) {
-    return vault[0];
-  }
-
-  const maxScore = scored[0].score;
-  const topResonant = scored.filter((item) => item.score >= Math.max(1, maxScore - 6)).slice(0, 2);
-  const candidatePool = topResonant.length >= 1 ? topResonant : scored.slice(0, Math.min(2, scored.length));
-
-  const sakhiSeed =
-    (Number(sakhi.number) || 1) * 7 +
-    stableStringHash(`${sakhi.id || ''}-${activeVerseHi.slice(0, 24)}`) +
-    seedOffset;
-  const chosenIndex = Math.abs(sakhiSeed) % candidatePool.length;
-  return candidatePool[chosenIndex].entry;
 }
 
 function resolveScripturalCrossReferences(sakhi: Sakhi, language: Language): ElevenStepCrossReference[] {
   const sakhiVerseHi = sakhi.text?.hi || '';
-  const sakhiVerseActive =
-    (language === 'pb' ? sakhi.text?.pb : language === 'en' ? sakhi.text?.en : sakhi.text?.hi) ||
-    sakhiVerseHi;
-  const firstLine = sakhiVerseActive.split('\n')[0] || sakhiVerseActive;
-
   const verseBlob = [sakhi.text?.hi, sakhi.text?.pb, sakhi.text?.en, sakhi.categoryTitle?.hi]
     .filter(Boolean)
     .join(' ')
@@ -420,66 +414,60 @@ function resolveScripturalCrossReferences(sakhi: Sakhi, language: Language): Ele
 
   const { primaryThemes, verseThemes } = mapCategoryToThemes(sakhi.category || '', verseBlob);
 
-  const selectedSggs = pickMeaningMatchedEntry(
-    SGGS_CROSS_REF_VAULT,
+  const combinedVault: CuratedCrossRefEntry[] = [
+    ...SGGS_CROSS_REF_VAULT,
+    ...BIJAK_CROSS_REF_VAULT,
+    ...GRANTHAVALI_CROSS_REF_VAULT,
+    ...KABIR_SAGAR_CROSS_REF_VAULT,
+  ];
+
+  const ranked = scoreCrossRefVaultEntries(
+    combinedVault,
     sakhi,
     primaryThemes,
     verseThemes,
     verseBlob,
-    meaningBlob,
-    0
+    meaningBlob
   );
 
-  const selectedBijak = pickMeaningMatchedEntry(
-    BIJAK_CROSS_REF_VAULT,
-    sakhi,
-    primaryThemes,
-    verseThemes,
-    verseBlob,
-    meaningBlob,
-    3,
-    [selectedSggs.verse.hi]
-  );
+  const sakhiSeed =
+    (Number(sakhi.number) || 1) * 7 +
+    stableStringHash(`${sakhi.id || ''}-${sakhiVerseHi.slice(0, 24)}`);
 
-  const selectedGranthavali = pickMeaningMatchedEntry(
-    GRANTHAVALI_CROSS_REF_VAULT,
-    sakhi,
-    primaryThemes,
-    verseThemes,
-    verseBlob,
-    meaningBlob,
-    5,
-    [selectedSggs.verse.hi, selectedBijak.verse.hi]
-  );
+  // Pick 1st reference from top-scoring matches
+  const firstMax = ranked[0]?.score ?? 0;
+  const firstPool = ranked.filter((r) => r.score >= firstMax - 6).slice(0, 2);
+  const firstPick =
+    (firstPool.length > 0 ? firstPool[Math.abs(sakhiSeed) % firstPool.length] : ranked[0])?.entry ||
+    SGGS_CROSS_REF_VAULT[0];
 
-  const selectedKabirSagar = pickMeaningMatchedEntry(
-    KABIR_SAGAR_CROSS_REF_VAULT,
-    sakhi,
-    primaryThemes,
-    verseThemes,
-    verseBlob,
-    meaningBlob,
-    7,
-    [selectedSggs.verse.hi, selectedBijak.verse.hi, selectedGranthavali.verse.hi]
+  // Pick 2nd non-duplicate reference, preferring a distinct scripture tradition when comparably strong
+  const remaining = ranked.filter(
+    (r) => r.entry.id !== firstPick.id && !isDuplicateCouplet(r.entry.verse.hi, firstPick.verse.hi)
   );
+  const distinctTraditionBest = remaining.find(
+    (r) => r.entry.tradition !== firstPick.tradition && r.score >= Math.max(15, firstMax * 0.45)
+  );
+  const secondPick = (distinctTraditionBest || remaining[0])?.entry || BIJAK_CROSS_REF_VAULT[0];
 
-  const formatEntry = (entry: CuratedCrossRefEntry): ElevenStepCrossReference => {
+  const formatEntry = (entry: CuratedCrossRefEntry, idx: number): ElevenStepCrossReference => {
     const langKey: Language = language === 'pb' ? 'pb' : language === 'en' ? 'en' : 'hi';
     const bhavarthPrefix = language === 'pb' ? 'ਭਾਵਾਰਥ: ' : language === 'en' ? 'Meaning: ' : 'भावार्थ: ';
     return {
       source: entry.angOrSection[langKey] || entry.angOrSection.hi,
-      verse: entry.verse[langKey] || entry.verse.hi,
-      context: `${bhavarthPrefix}${entry.bhavarth[langKey] || entry.bhavarth.hi}`,
-      connection: buildMoolSakhiConnection(entry, sakhi.number || 1, firstLine, language),
+      verse: formatCoupletString(entry.verse[langKey] || entry.verse.hi, langKey),
+      context: enforceCollectivePronouns(
+        `${bhavarthPrefix}${entry.bhavarth[langKey] || entry.bhavarth.hi}`,
+        langKey
+      ),
+      connection: enforceCollectivePronouns(
+        buildMoolSakhiConnection(entry, sakhi, language, idx),
+        langKey
+      ),
     };
   };
 
-  return [
-    formatEntry(selectedSggs),
-    formatEntry(selectedBijak),
-    formatEntry(selectedGranthavali),
-    formatEntry(selectedKabirSagar),
-  ];
+  return [formatEntry(firstPick, 0), formatEntry(secondPick, 1)];
 }
 
 /**
@@ -525,10 +513,22 @@ export function getElevenStepSwadhyayData(sakhi: Sakhi, language: Language): Ele
     sakhi.text?.hi ||
     '';
   const categoryTitle = sakhi.categoryTitle?.[language] || sakhi.categoryTitle?.hi || '';
-  const contextNote = sakhi.contextNote?.[language] || sakhi.contextNote?.hi || '';
-  const practical = sakhi.practicalApplication?.[language] || sakhi.practicalApplication?.hi || '';
-  const contemplationPrompt = sakhi.contemplation?.[language] || sakhi.contemplation?.hi || '';
-  const samarpanPrayer = sakhi.samarpanPrayer?.[language] || sakhi.samarpanPrayer?.hi || '';
+  const contextNote = enforceCollectivePronouns(
+    sakhi.contextNote?.[language] || sakhi.contextNote?.hi || '',
+    language
+  );
+  const practical = enforceCollectivePronouns(
+    sakhi.practicalApplication?.[language] || sakhi.practicalApplication?.hi || '',
+    language
+  );
+  const contemplationPrompt = enforceCollectivePronouns(
+    sakhi.contemplation?.[language] || sakhi.contemplation?.hi || '',
+    language
+  );
+  const samarpanPrayer = enforceCollectivePronouns(
+    sakhi.samarpanPrayer?.[language] || sakhi.samarpanPrayer?.hi || '',
+    language
+  );
   const words = sakhi.wordMeanings?.[language] || sakhi.wordMeanings?.hi || [];
   const firstLine = sakhiVerse.split('\n')[0]?.trim() || sakhiVerse;
 
@@ -602,8 +602,11 @@ export function getElevenStepSwadhyayData(sakhi: Sakhi, language: Language): Ele
       ? [`1. ${keyPoint1}`, `2. ${keyPoint2}`, `3. ${keyPoint3}`, `4. ${keyPoint4}`]
       : [`१. ${keyPoint1}`, `२. ${keyPoint2}`, `३. ${keyPoint3}`, `४. ${keyPoint4}`];
 
-  // Step 8: Authentic Scriptural Cross-References from 4 Granths
+  // Step 8: 2 Authentic, Tightly Matched Scriptural Cross-References
   const crossRefs = resolveScripturalCrossReferences(sakhi, language);
+
+  // Step 10: Dynamic, Non-Repetitive Meditation Anchored in THIS Sakhi's Couplet & Imagery
+  const step10Meditation = buildStep10DynamicMeditation(sakhi, language);
 
   // Step 9: 3 Self-Reflection questions based directly on THIS Sakhi's Ang & moral
   const reflectionQuestions =
@@ -686,16 +689,16 @@ export function getElevenStepSwadhyayData(sakhi: Sakhi, language: Language): Ele
     step8_crossReferences: {
       title:
         language === 'pb'
-          ? '੮. ਸਮਾਨੰਤਰ ਗ੍ਰੰਥ ਪ੍ਰਮਾਣ (Parallel Vanis)'
+          ? '੮. ਪ੍ਰਮਾਣਿਕ ਸਮਾਨਾਂਤਰ ਬਾਣੀਆਂ'
           : language === 'en'
-          ? '8. Authentic Parallel Scripture Cross-References'
-          : '८. प्रामाणिक ग्रंथ समानांतर वाणियाँ (Step 8)',
+          ? '8. Authentic Parallel Scriptures'
+          : '८. प्रामाणिक ग्रंथ समानांतर वाणियाँ',
       subtitle:
         language === 'pb'
-          ? 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ, ਕਬੀਰ ਬੀਜਕ, ਗ੍ਰੰਥਾਵਲੀ ਤੇ ਕਬੀਰ ਸਾਗਰ ਤੋਂ ਸਮਾਨ-ਭਾਵੀ ਬਾਣੀ'
+          ? `ਅੱਜ ਦੀ ਸਾਖੀ #${sakhi.number} ਨਾਲ ਸਟੀਕ ਮੇਲ ਖਾਂਦੇ ੨ ਪ੍ਰਮਾਣਿਕ ਗ੍ਰੰਥ ਪ੍ਰਮਾਣ`
           : language === 'en'
-          ? 'Parallel Vanis from Sri Guru Granth Sahib Ji, Kabir Bijak, Granthavali & Kabir Sagar'
-          : 'श्री गुरु ग्रंथ साहिब जी, कबीर बीजक, कबीर ग्रंथावली व कबीर सागर से समभाव वाणी',
+          ? `2 tightly matched parallel verses illuminating Sakhi #${sakhi.number}`
+          : `आज की साखी #${sakhi.number} से सटीक मेल खाने वाले २ प्रामाणिक ग्रंथ प्रमाण`,
       references: crossRefs,
     },
     step9_contemplation: {
@@ -718,72 +721,16 @@ export function getElevenStepSwadhyayData(sakhi: Sakhi, language: Language): Ele
         language === 'pb'
           ? '੧੦. ਸੁਰਤ-ਸ਼ਬਦ ਧਿਆਨ ਯੋਗ (Meditation)'
           : language === 'en'
-          ? '10. Guided Meditation & Surat-Shabad Yoga'
+          ? '10. Guided Meditation & Surat-Shabd Yoga'
           : '१०. ध्यान एवं सूरत-शब्द योग (Guided Meditation)',
-      subtitle:
-        language === 'pb'
-          ? `ਸਾਖੀ #${sakhi.number} (${categoryTitle}) ਅਨੁਸਾਰ ੩-ਪੜਾਵੀ ਧਿਆਨ ਅਭਿਆਸ`
-          : language === 'en'
-          ? `3-stage contemplation visualization aligned with Sakhi #${sakhi.number}`
-          : `साखी #${sakhi.number} के केंद्रीय भाव के अनुरूप ३-चरणीय ध्यान-साधना`,
-      sadhanaMethodName:
-        language === 'pb'
-          ? `${categoryTitle} — ਸੁਰਤ-ਸ਼ਬਦ ਤੇ ਸਤਯਨਾਮ ਅਨੁਭੂਤੀ`
-          : language === 'en'
-          ? `${categoryTitle} — Surat-Shabd & Satyanaam Practice`
-          : `'${categoryTitle}' — सुरति-शब्द एवं सत्यनाम ध्यान`,
-      stages: [
-        {
-          stageNumber: 1,
-          title:
-            language === 'pb'
-              ? 'ਪੜਾਅ ੧: ਸਾਖੀ ਪਾਠ ਤੇ ਸਥਿਰਤਾ'
-              : language === 'en'
-              ? 'Stage 1: Anchoring the Ang Essence'
-              : 'प्रथम चरण: अंग-भाव स्मरण व स्थिर आसन',
-          instruction:
-            language === 'pb'
-              ? `ਅੱਖਾਂ ਬੰਦ ਕਰਕੇ ਸਰੀਰ ਨੂੰ ਢਿੱਲਾ ਛੱਡੋ ਅਤੇ '${categoryTitle}' ਦੇ ਮੁੱਖ ਭਾਵ — ${angProfile.angFocus} — ਵਿੱਚ ਸ਼ਾਂਤੀ ਨਾਲ ਟਿਕੋ।`
-              : language === 'en'
-              ? `Close your eyes gently, relax the body, and center awareness on '${categoryTitle}': ${angProfile.angFocus}.`
-              : `नेत्र बंद कर सुखासन में स्थिर हों और '${categoryTitle}' के केंद्रीय लक्ष्य — ${angProfile.angFocus} — में एकाग्र हों।`,
-        },
-        {
-          stageNumber: 2,
-          title:
-            language === 'pb'
-              ? 'ਪੜਾਅ ੨: ਭਾਵ-ਧਿਆਨ ਤੇ ਸੁਆਸ ਸਿਮਰਨ'
-              : language === 'en'
-              ? 'Stage 2: Theme Contemplation with Breath'
-              : 'द्वितीय चरण: प्रतीक-चिंतन व स्वांस सत्यनाम',
-          instruction:
-            language === 'pb'
-              ? `${angProfile.meditationAnchor}। ਹਰ ਆਉਂਦੇ-ਜਾਂਦੇ ਸੁਆਸ ਨਾਲ "${words[0]?.meaning || angProfile.angFocus}" ਨੂੰ ਹਿਰਦੇ ਵਿੱਚ ਉਤਾਰੋ।`
-              : language === 'en'
-              ? `${angProfile.meditationAnchor}. With each calm breath, imbibe "${practical || angProfile.practiceDirective}".`
-              : `${angProfile.meditationAnchor}। प्रत्येक श्वास में सत्यनाम का अनुभव करते हुए "${practical || angProfile.practiceDirective}" को अंतःकरण में धारण करें।`,
-        },
-        {
-          stageNumber: 3,
-          title:
-            language === 'pb'
-              ? 'ਪੜਾਅ ੩: ਨਿਰਵਿਕਲਪ ਸ਼ਾਂਤੀ ਤੇ ਸਮਰਪਣ'
-              : language === 'en'
-              ? 'Stage 3: Silent Inner Realization'
-              : 'तृतीय चरण: मौन अनुभूति व सतगुरु समर्पण',
-          instruction:
-            language === 'pb'
-              ? `ਸਭ ਸੰਦੇਹਾਂ ਨੂੰ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਚਰਨਾਂ ਵਿੱਚ ਸਮਰਪਿਤ ਕਰਕੇ '${categoryTitle}' ਦੀ ਨਿਰਮਲ ਸ਼ਾਂਤੀ ਵਿੱਚ ਟਿਕ ਜਾਓ।`
-              : language === 'en'
-              ? `Release all mental chatter at the feet of Satguru Kabir Saheb and abide in the luminous stillness of '${categoryTitle}'.`
-              : `समस्त विकार व संशय सतगुरु कबीर साहेब के चरणों में अर्पित कर '${categoryTitle}' के पावन सत्यनाम प्रकाश में विश्राम करें।`,
-        },
-      ],
+      subtitle: step10Meditation.subtitle,
+      sadhanaMethodName: step10Meditation.sadhanaMethodName,
+      stages: step10Meditation.stages,
     },
     step11_blessingCertificate: {
       title:
         language === 'pb'
-          ? '੧੧. ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਾ ਪਾਵਨ ਅਸੀਸ ਤੇ ਪ੍ਰਮਾਣ-ਪੱਤਰ'
+          ? '੧੧. ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਾ ਪਾਵਨ ਅਸੀਸ ਤੇ ਪ੍ਰਮਾਣ-ਪੱਤਰ'
           : language === 'en'
           ? '11. Satguru Kabir Saheb Blessing & Completion Certificate'
           : '११. सतगुरु कबीर साहेब का पावन आशीर्वाद एवं प्रमाण-पत्र',
@@ -859,7 +806,7 @@ export async function fetchAiElevenStepSwadhyay(params: {
 }): Promise<{ payload: SwadhyayAiResponsePayload; fromCache: boolean }> {
   const { sakhi, language, seekerName = 'श्रद्धालु साधक', isDailySakhi = false, attempt = 1, forceRefresh = false } =
     params;
-  const cacheKey = `${sakhi.id || sakhi.number}::${language}::${isDailySakhi ? 'daily' : 'std'}`;
+  const cacheKey = `${sakhi.id || sakhi.number}::${language}::${isDailySakhi ? 'daily' : 'std'}::v2`;
 
   if (!forceRefresh && aiSwadhyayCache.has(cacheKey)) {
     const cached = aiSwadhyayCache.get(cacheKey)!;
@@ -964,10 +911,23 @@ export function mergeAiIntoElevenStepData(
   ai: SwadhyayAiResponsePayload,
   language: Language
 ): ElevenStepSwadhyayData {
+  const hasBoilerplateConnection = (text: string) =>
+    /के मुख्य भाव के अनुरूप ही|जिससे आज के स्वाध्याय का गूढ़ मर्म और अधिक स्पष्ट होता है|ਮੂਲ ਸਾਖੀ #\d+ ਨਾਲ ਸਬੰਧ:.*ਦੇ ਮੁੱਖ ਭਾਵ ਵਾਂਗ ਹੀ/i.test(
+      text || ''
+    );
+
   const validCrossRefs =
     Array.isArray(ai.step8_crossReferences) && ai.step8_crossReferences.length >= 2
-      ? ai.step8_crossReferences.slice(0, 4)
-      : base.step8_crossReferences.references;
+      ? ai.step8_crossReferences.slice(0, 2).map((ref, idx) => ({
+          ...ref,
+          verse: formatCoupletString(ref.verse || '', language),
+          context: enforceCollectivePronouns(ref.context || '', language),
+          connection: hasBoilerplateConnection(ref.connection || '')
+            ? base.step8_crossReferences.references[idx]?.connection ||
+              enforceCollectivePronouns(ref.connection || '', language)
+            : enforceCollectivePronouns(ref.connection || '', language),
+        }))
+      : base.step8_crossReferences.references.slice(0, 2);
 
   const mappedAiQuestions =
     Array.isArray(ai.step5_quiz) && ai.step5_quiz.length > 0
@@ -995,7 +955,7 @@ export function mergeAiIntoElevenStepData(
   const validBullets =
     Array.isArray(ai.step7_keyLearning) && ai.step7_keyLearning.length >= 4
       ? ai.step7_keyLearning.slice(0, 4).map((pt, i) => {
-          const clean = pt.replace(/^\s*[\d१२३४੧੨੩੪]+[.)]?\s*/, '');
+          const clean = enforceCollectivePronouns(pt.replace(/^\s*[\d१२३४੧੨੩੪]+[.)]?\s*/, ''), language);
           const prefix = language === 'pb' ? ['੧.', '੨.', '੩.', '੪.'][i] : language === 'en' ? `${i + 1}.` : ['१.', '२.', '३.', '४.'][i];
           return `${prefix} ${clean}`;
         })
@@ -1003,7 +963,7 @@ export function mergeAiIntoElevenStepData(
 
   const validContemplation =
     Array.isArray(ai.step9_contemplation) && ai.step9_contemplation.length >= 3
-      ? ai.step9_contemplation.slice(0, 3)
+      ? ai.step9_contemplation.slice(0, 3).map((q) => enforceCollectivePronouns(q, language))
       : base.step9_contemplation.questions;
 
   const validStages =
@@ -1011,7 +971,7 @@ export function mergeAiIntoElevenStepData(
       ? ai.step10_audioIntegration.stages.slice(0, 3).map((s, idx) => ({
           stageNumber: s.stageNumber || idx + 1,
           title: s.title,
-          instruction: s.instruction,
+          instruction: enforceCollectivePronouns(s.instruction || '', language),
         }))
       : base.step10_audioIntegration.stages;
 
@@ -1029,7 +989,10 @@ export function mergeAiIntoElevenStepData(
     },
     step6_spiritualInsight: {
       ...base.step6_spiritualInsight,
-      mysticalCoding: ai.step6_spiritualInsight?.mysticalCoding || base.step6_spiritualInsight.mysticalCoding,
+      mysticalCoding: enforceCollectivePronouns(
+        ai.step6_spiritualInsight?.mysticalCoding || base.step6_spiritualInsight.mysticalCoding,
+        language
+      ),
     },
     step7_keyLearning: {
       ...base.step7_keyLearning,
@@ -1051,12 +1014,20 @@ export function mergeAiIntoElevenStepData(
     step11_blessingCertificate: {
       ...base.step11_blessingCertificate,
       blessingVerse: ai.step11_blessingCertificate?.blessingVerse || base.step11_blessingCertificate.blessingVerse,
-      guruVachan: ai.step11_blessingCertificate?.guruVachan || base.step11_blessingCertificate.guruVachan,
-      samarpanSankalp: ai.step11_blessingCertificate?.samarpanSankalp || base.step11_blessingCertificate.samarpanSankalp,
-      oneLineBlessing:
+      guruVachan: enforceCollectivePronouns(
+        ai.step11_blessingCertificate?.guruVachan || base.step11_blessingCertificate.guruVachan,
+        language
+      ),
+      samarpanSankalp: enforceCollectivePronouns(
+        ai.step11_blessingCertificate?.samarpanSankalp || base.step11_blessingCertificate.samarpanSankalp,
+        language
+      ),
+      oneLineBlessing: enforceCollectivePronouns(
         ai.step11_blessingCertificate?.oneLineBlessing ||
-        ai.certificateData?.oneLineBlessing ||
-        base.step11_blessingCertificate.oneLineBlessing,
+          ai.certificateData?.oneLineBlessing ||
+          base.step11_blessingCertificate.oneLineBlessing,
+        language
+      ),
     },
     certificateData: ai.certificateData || base.certificateData,
     isAiGenerated: true,

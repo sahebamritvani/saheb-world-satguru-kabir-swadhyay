@@ -22,6 +22,18 @@ import {
   preloadOfflineScriptureVault,
   searchOfflineScriptures,
 } from '../services/localScriptureAssistant';
+import { formatCoupletString } from '../utils/textSanitizer';
+
+function formatAssistantLines(lines: string[], lang: Language): string {
+  const sliced = (Array.isArray(lines) ? lines : []).slice(0, 4).filter(Boolean);
+  if (sliced.length === 0) return '';
+  if (sliced.length === 1) {
+    return formatCoupletString(sliced[0], lang);
+  }
+  return sliced
+    .map((line) => (/।[^।\n]+(?:॥|\|\|)/.test(line) ? formatCoupletString(line, lang) : line.trim()))
+    .join('\n');
+}
 
 interface SahebAssistantModalProps {
   isOpen: boolean;
@@ -418,7 +430,7 @@ export const SahebAssistantModal: React.FC<SahebAssistantModalProps> = ({
 
                 <div className="space-y-2.5">
                   {results.sakhis.map(({ sakhi }) => {
-                    const verseText = sakhi.text[language] || sakhi.text.hi;
+                    const verseText = formatCoupletString(sakhi.text[language] || sakhi.text.hi, language);
                     const bhavarthText = sakhi.bhavarth[language] || sakhi.bhavarth.hi;
                     return (
                       <div
@@ -548,7 +560,7 @@ export const SahebAssistantModal: React.FC<SahebAssistantModalProps> = ({
                           style={{ color: theme.sacredMaroon }}
                           className="text-xs sm:text-sm font-bold font-serif whitespace-pre-line leading-relaxed"
                         >
-                          {lines.slice(0, 4).join('\n')}
+                          {formatAssistantLines(lines, language)}
                         </p>
                         <p style={{ color: theme.textSecondary }} className="text-xs font-serif leading-relaxed">
                           {bhavarthText}
@@ -618,7 +630,7 @@ export const SahebAssistantModal: React.FC<SahebAssistantModalProps> = ({
                           style={{ color: theme.sacredMaroon }}
                           className="text-xs sm:text-sm font-bold font-serif whitespace-pre-line leading-relaxed"
                         >
-                          {lines.slice(0, 4).join('\n')}
+                          {formatAssistantLines(lines, language)}
                         </p>
                         {bhavarthText && (
                           <p style={{ color: theme.textSecondary }} className="text-xs font-serif leading-relaxed">

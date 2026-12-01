@@ -134,8 +134,8 @@ const MOTIVATIONAL_SAKHIS: Array<{
 }> = [
   {
     verse: {
-      hi: 'भांग तमाखू छोड़ि दे, सुरा पान को त्याग। कहे कबीर गुरु भक्ति कर, तो होवे बड़ भाग॥',
-      pb: 'ਭੰਗ ਤਮਾਖੂ ਛੋੜਿ ਦੇ, ਸੁਰਾ ਪਾਨ ਕੋ ਤਿਆਗ। ਕਹੇ ਕਬੀਰ ਗੁਰੂ ਭਗਤੀ ਕਰ, ਤੋ ਹੋਵੇ ਬੜ ਭਾਗ॥',
+      hi: 'भांग तमाखू छोड़ि दे, सुरा पान को त्याग।\nकहे कबीर गुरु भक्ति कर, तो होवे बड़ भाग॥',
+      pb: 'ਭੰਗ ਤਮਾਖੂ ਛੋੜਿ ਦੇ, ਸੁਰਾ ਪਾਨ ਕੋ ਤਿਆਗ।\nਕਹੇ ਕਬੀਰ ਗੁਰੂ ਭਗਤੀ ਕਰ, ਤੋ ਹੋਵੇ ਬੜ ਭਾਗ॥',
       en: 'Renounce intoxicants, tobacco, and liquor; Satguru Kabir Saheb proclaims, devote yourself to the Guru and awaken supreme fortune.',
     },
     meaning: {
@@ -146,8 +146,8 @@ const MOTIVATIONAL_SAKHIS: Array<{
   },
   {
     verse: {
-      hi: 'सांच बराबर तप नहीं, झूठ बराबर पाप। जाके हिरदै सांच है, ताके हिरदै आप॥',
-      pb: 'ਸਾਂਚ ਬਰਾਬਰ ਤਪ ਨਹੀਂ, ਝੂਠ ਬਰਾਬਰ ਪਾਪ। ਜਾਕੇ ਹਿਰਦੈ ਸਾਂਚ ਹੈ, ਤਾਕੇ ਹਿਰਦੈ ਆਪ॥',
+      hi: 'सांच बराबर तप नहीं, झूठ बराबर पाप।\nजाके हिरदै सांच है, ताके हिरदै आप॥',
+      pb: 'ਸਾਂਚ ਬਰਾਬਰ ਤਪ ਨਹੀਂ, ਝੂਠ ਬਰਾਬਰ ਪਾਪ।\nਜਾਕੇ ਹਿਰਦੈ ਸਾਂਚ ਹੈ, ਤਾਕੇ ਹਿਰਦੈ ਆਪ॥',
       en: 'No austerity equals truthfulness, and no stain equals falsehood; in the heart where truth dwells, the Divine Himself resides.',
     },
     meaning: {
@@ -158,8 +158,8 @@ const MOTIVATIONAL_SAKHIS: Array<{
   },
   {
     verse: {
-      hi: 'मांस भखैं और मद्य पियैं, ते नर जइहैं घोर। बिना दया अरु धर्म के, मिलै न साहेब ठौर॥',
-      pb: 'ਮਾਸ ਭਖੈਂ ਅਰੁ ਮਦ ਪੀਅੈਂ, ਤੇ ਨਰ ਜਇਹੈਂ ਘੋਰ। ਬਿਨਾ ਦਇਆ ਅਰੁ ਧਰਮ ਕੇ, ਮਿਲੈ ਨ ਸਾਹੇਬ ਠੌਰ॥',
+      hi: 'मांस भखैं और मद्य पियैं, ते नर जइहैं घोर।\nबिना दया अरु धर्म के, मिलै न साहेब ठौर॥',
+      pb: 'ਮਾਸ ਭਖੈਂ ਅਰੁ ਮਦ ਪੀਅੈਂ, ਤੇ ਨਰ ਜਇਹੈਂ ਘੋਰ।\nਬਿਨਾ ਦਇਆ ਅਰੁ ਧਰਮ ਕੇ, ਮਿਲੈ ਨ ਸਾਹੇਬ ਠੌਰ॥',
       en: 'Without compassion, kindness, and pure living, one loses spiritual shelter; Satvik discipline opens the door to grace.',
     },
     meaning: {

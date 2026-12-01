@@ -796,7 +796,7 @@ export async function generateCertificateCanvas(
   ctx.font = `600 ${dateFontSize}px ${sansFont}`;
   ctx.fillText(
     language === 'pb'
-      ? `ਮਿਤੀ: ${formattedDate}`
+      ? `ਤਿਧੀ : ${formattedDate}`
       : language === 'en'
       ? `Date: ${formattedDate}`
       : `दिनांक: ${formattedDate}`,

@@ -15,6 +15,7 @@ export interface HaziriState {
 }
 
 const STORAGE_HAZIRI_KEY = 'sahebworld_sadhana_haziri_data_v2';
+const STORAGE_HAZIRI_RESET_KEY = 'sahebworld_haziri_user_reset_v1';
 const HAZIRI_CHANGE_EVENT = 'sahebworld_haziri_updated';
 
 // Helper to get formatted date 'YYYY-MM-DD' in local timezone
@@ -36,9 +37,18 @@ const getYesterdayDateKey = (): string => {
   return `${year}-${month}-${day}`;
 };
 
+const isResetActive = (): boolean => {
+  try {
+    return localStorage.getItem(STORAGE_HAZIRI_RESET_KEY) === 'true';
+  } catch {
+    return false;
+  }
+};
+
 export const getHaziriState = (): HaziriState => {
   const todayKey = getTodayDateKey();
   const yesterdayKey = getYesterdayDateKey();
+  const hasReset = isResetActive();
 
   try {
     const raw = localStorage.getItem(STORAGE_HAZIRI_KEY);
@@ -46,12 +56,26 @@ export const getHaziriState = (): HaziriState => {
       const data = JSON.parse(raw);
       const history: HaziriRecord[] = Array.isArray(data.history) ? data.history : [];
       const isTodayMarked = history.some((h) => h.dateStr === todayKey);
-      
+      const bypassFloor = hasReset || Boolean(data.wasReset);
+
+      if (bypassFloor) {
+        let streak = typeof data.currentStreak === 'number' ? data.currentStreak : history.length;
+        if (!isTodayMarked && data.lastMarkedDate && data.lastMarkedDate !== yesterdayKey && data.lastMarkedDate !== todayKey) {
+          streak = 0;
+        }
+        return {
+          isTodayMarked,
+          currentStreak: Math.max(0, streak),
+          totalDays: Math.max(0, typeof data.totalDays === 'number' ? data.totalDays : history.length),
+          lastMarkedDate: data.lastMarkedDate || null,
+          history,
+        };
+      }
+
       let streak = typeof data.currentStreak === 'number' ? data.currentStreak : 12;
-      
-      // If last date was before yesterday and not today, reset streak to 1
+
+      // If last date was before yesterday and not today, keep gentle base
       if (!isTodayMarked && data.lastMarkedDate && data.lastMarkedDate !== yesterdayKey && data.lastMarkedDate !== todayKey) {
-        // keep streak active with minimum base of 12 for inspiring sadhana
         if (streak > 12) streak = 12;
       }
 
@@ -67,6 +91,16 @@ export const getHaziriState = (): HaziriState => {
     console.warn('Haziri storage read error:', e);
   }
 
+  if (hasReset) {
+    return {
+      isTodayMarked: false,
+      currentStreak: 0,
+      totalDays: 0,
+      lastMarkedDate: null,
+      history: [],
+    };
+  }
+
   return {
     isTodayMarked: false,
     currentStreak: 12,
@@ -79,6 +113,7 @@ export const getHaziriState = (): HaziriState => {
 export const markTodayHaziri = (): HaziriState => {
   const todayKey = getTodayDateKey();
   const currentState = getHaziriState();
+  const hasReset = isResetActive();
 
   const now = new Date();
   const timeFormatted = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -102,16 +137,99 @@ export const markTodayHaziri = (): HaziriState => {
     currentStreak: newStreak,
     totalDays: newTotal,
     lastMarkedDate: todayKey,
-    history: updatedHistory.slice(0, 60), // keep last 60 records
+    history: updatedHistory.slice(0, 60),
   };
 
   try {
-    localStorage.setItem(STORAGE_HAZIRI_KEY, JSON.stringify(newState));
+    localStorage.setItem(STORAGE_HAZIRI_KEY, JSON.stringify({ ...newState, wasReset: hasReset }));
   } catch (e) {
     console.warn('Failed to save haziri:', e);
   }
 
   window.dispatchEvent(new CustomEvent(HAZIRI_CHANGE_EVENT, { detail: newState }));
+  return newState;
+};
+
+const clearTodayNitnemCompletionFlags = () => {
+  const localKey = getTodayDateKey();
+  const isoKey = new Date().toISOString().slice(0, 10);
+  const keys = localKey === isoKey ? [localKey] : [localKey, isoKey];
+
+  keys.forEach((dateKey) => {
+    try {
+      const storageKey = `sahebworld_sadhana_progress_${dateKey}`;
+      const existingRaw = localStorage.getItem(storageKey);
+      if (existingRaw) {
+        const parsed = JSON.parse(existingRaw);
+        parsed.nitnemDone = false;
+        localStorage.setItem(storageKey, JSON.stringify(parsed));
+      }
+      localStorage.removeItem(`sahebworld_nitnem_haziri_done_${dateKey}`);
+      localStorage.removeItem(`sahebworld_nitnem_last_completed_${dateKey}`);
+    } catch {}
+  });
+};
+
+export const resetTodayHaziri = (): HaziriState => {
+  const todayKey = getTodayDateKey();
+  const currentState = getHaziriState();
+  const remainingHistory = currentState.history.filter((h) => h.dateStr !== todayKey);
+
+  const nextStreak = currentState.isTodayMarked
+    ? Math.max(0, currentState.currentStreak - 1)
+    : currentState.currentStreak;
+  const nextTotal = currentState.isTodayMarked
+    ? Math.max(0, currentState.totalDays - 1)
+    : currentState.totalDays;
+
+  const newState: HaziriState = {
+    isTodayMarked: false,
+    currentStreak: nextStreak,
+    totalDays: nextTotal,
+    lastMarkedDate: remainingHistory[0]?.dateStr || null,
+    history: remainingHistory,
+  };
+
+  try {
+    localStorage.setItem(STORAGE_HAZIRI_RESET_KEY, 'true');
+    localStorage.setItem(STORAGE_HAZIRI_KEY, JSON.stringify({ ...newState, wasReset: true }));
+    clearTodayNitnemCompletionFlags();
+  } catch (e) {
+    console.warn('Failed to reset today haziri:', e);
+  }
+
+  window.dispatchEvent(new CustomEvent(HAZIRI_CHANGE_EVENT, { detail: newState }));
+  window.dispatchEvent(
+    new CustomEvent(SADHANA_GOAL_EVENT, {
+      detail: { nitnemDone: false, haziri: newState, reset: 'today' },
+    })
+  );
+  return newState;
+};
+
+export const resetAllHaziri = (): HaziriState => {
+  const newState: HaziriState = {
+    isTodayMarked: false,
+    currentStreak: 0,
+    totalDays: 0,
+    lastMarkedDate: null,
+    history: [],
+  };
+
+  try {
+    localStorage.setItem(STORAGE_HAZIRI_RESET_KEY, 'true');
+    localStorage.setItem(STORAGE_HAZIRI_KEY, JSON.stringify({ ...newState, wasReset: true }));
+    clearTodayNitnemCompletionFlags();
+  } catch (e) {
+    console.warn('Failed to reset all haziri:', e);
+  }
+
+  window.dispatchEvent(new CustomEvent(HAZIRI_CHANGE_EVENT, { detail: newState }));
+  window.dispatchEvent(
+    new CustomEvent(SADHANA_GOAL_EVENT, {
+      detail: { nitnemDone: false, haziri: newState, reset: 'all' },
+    })
+  );
   return newState;
 };
 

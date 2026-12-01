@@ -222,10 +222,10 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
     sakhi.contemplation?.[language] ||
     sakhi.contemplation?.hi ||
     (language === 'pb'
-      ? `ਸਾਖੀ #${sakhi.number} (${activeThemeTitle}) ਦੀ ਸਿੱਖਿਆ ਅੱਜ ਮੇਰੇ ਵਿਚਾਰਾਂ, ਬੋਲ-ਬਾਣੀ ਅਤੇ ਰੋਜ਼ਾਨਾ ਵਿਵਹਾਰ ਨੂੰ ਕਿਵੇਂ ਨਿਖਾਰ ਸਕਦੀ ਹੈ?`
+      ? `ਸਾਖੀ #${sakhi.number} (${activeThemeTitle}) ਦੀ ਸਿੱਖਿਆ ਅੱਜ ਸਾਡੇ ਵਿਚਾਰਾਂ, ਬੋਲ-ਬਾਣੀ ਅਤੇ ਰੋਜ਼ਾਨਾ ਵਿਵਹਾਰ ਨੂੰ ਕਿਵੇਂ ਨਿਖਾਰ ਸਕਦੀ ਹੈ?`
       : language === 'en'
-      ? `How can the core teaching of Sakhi #${sakhi.number} (${activeThemeTitle}) shape my thoughts, speech, and actions today?`
-      : `साखी #${sakhi.number} (${activeThemeTitle}) का पावन संदेश आज मेरे विचारों, वाणी और दैनिक आचरण को किस प्रकार नई दिशा दे सकता है?`);
+      ? `How can the core teaching of Sakhi #${sakhi.number} (${activeThemeTitle}) shape our thoughts, speech, and actions today?`
+      : `साखी #${sakhi.number} (${activeThemeTitle}) का पावन संदेश आज हमारे विचारों, वाणी और दैनिक आचरण को किस प्रकार नई दिशा दे सकता है?`);
 
   const activePracticalStep =
     sakhi.practicalApplication?.[language] || sakhi.practicalApplication?.hi || '';
@@ -269,15 +269,15 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
     {
       label:
         language === 'pb'
-          ? `ਸਾਖੀ #${sakhi.number} ਤੋਂ ਮੇਰਾ ਮਨਨ`
+          ? `ਸਾਖੀ #${sakhi.number} ਤੋਂ ਸਾਡਾ ਮਨਨ`
           : language === 'en'
           ? `Sakhi #${sakhi.number} Life Insight`
           : `साखी #${sakhi.number} से जीवन-सीख`,
       insert:
         language === 'pb'
-          ? `ਸਾਖੀ #${sakhi.number} (${activeThemeTitle}) ਤੋਂ ਮੇਰੀ ਸਿੱਖਿਆ: `
+          ? `ਸਾਖੀ #${sakhi.number} (${activeThemeTitle}) ਤੋਂ ਸਾਡੀ ਸਿੱਖਿਆ: `
           : language === 'en'
-          ? `My takeaway from Sakhi #${sakhi.number} (${activeThemeTitle}): `
+          ? `Our takeaway from Sakhi #${sakhi.number} (${activeThemeTitle}): `
           : `साखी #${sakhi.number} (${activeThemeTitle}) से आज की सीख: `,
     },
   ];
@@ -1603,10 +1603,10 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
                       onChange={(e) => setKalReflectionText(e.target.value)}
                       placeholder={
                         language === 'pb'
-                          ? `ਸਾਖੀ #${sakhi.number} (${activeThemeTitle}) ਦੇ ਚਿੰਤਨ ਨਾਲ ਅੱਜ ਮੇਰੇ ਵਿਚਾਰਾਂ ਅਤੇ ਰੋਜ਼ਾਨਾ ਵਿਵਹਾਰ ਵਿੱਚ ਇਹ ਸਕਾਰਾਤਮਕ ਤਬਦੀਲੀ ਆਈ ਹੈ ਕਿ...`
+                          ? `ਸਾਖੀ #${sakhi.number} (${activeThemeTitle}) ਦੇ ਚਿੰਤਨ ਨਾਲ ਅੱਜ ਸਾਡੇ ਵਿਚਾਰਾਂ ਅਤੇ ਰੋਜ਼ਾਨਾ ਵਿਵਹਾਰ ਵਿੱਚ ਇਹ ਸਕਾਰਾਤਮਕ ਤਬਦੀਲੀ ਆਈ ਹੈ ਕਿ...`
                           : language === 'en'
-                          ? `Reflecting on Sakhi #${sakhi.number} (${activeThemeTitle}), today I want to bring this insight into my thoughts and daily conduct...`
-                          : `साखी #${sakhi.number} ('${activeThemeTitle}') के चिंतन से आज मेरे विचार, व्यवहार और दैनिक आचरण में यह पावन बोध जाग्रत हुआ है कि...`
+                          ? `Reflecting on Sakhi #${sakhi.number} (${activeThemeTitle}), today we want to bring this insight into our thoughts and daily conduct...`
+                          : `साखी #${sakhi.number} ('${activeThemeTitle}') के चिंतन से आज हमारे विचार, व्यवहार और दैनिक आचरण में यह पावन बोध जाग्रत हुआ है कि...`
                       }
                       style={{
                         backgroundColor: theme.cardBg,
@@ -2708,7 +2708,7 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
         onTriggerFlowerShower={onOpenBlessing}
       />
 
-      {/* Daily Sadhana 3-Question Quiz Modal */}
+      {/* Daily Sadhana 5-Question Quiz Modal */}
       <DailySadhanaQuizModal
         isOpen={showDailyQuizModal}
         onClose={() => setShowDailyQuizModal(false)}

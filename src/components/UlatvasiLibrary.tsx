@@ -39,17 +39,16 @@ import { ULATVASI_CORE_QUESTIONS, loadAllUlatvasiDatabase, UlatvasiQuestion } fr
 import { SacredLoader } from './SacredLoader';
 import { PaginationControls } from './PaginationControls';
 import { 
-  SACRED_ULATBAANSI_DESCRIPTIONS, 
-  devanagariToGurmukhi, 
   hindiToPunjabiWordConverter 
 } from '../services/transliteration';
 import { satyanaamAudio } from '../services/audioDhun';
 import { generateUniqueUlatvasiAnalysis } from '../services/ulatvasiEssenceEngine';
 import { getAppUrlSync } from '../utils/url';
+import { ADMIN_SLOTS_UPDATED_EVENT } from '../services/adminSlotInjectorStore';
 import {
-  ADMIN_SLOTS_UPDATED_EVENT,
-  getInjectedGranthChapters,
-} from '../services/adminSlotInjectorStore';
+  mergeUlatvasiWithSlot6Overrides,
+  ULATBANSI_INTRO_BLOCKS,
+} from '../services/ulatbansiSlot6Store';
 
 interface UlatvasiLibraryProps {
   language: Language;
@@ -162,87 +161,10 @@ export const UlatvasiLibrary: React.FC<UlatvasiLibraryProps> = ({
     };
   }, []);
 
-  const mergedUlatvasiList = useMemo(() => {
-    const injectedChapters = getInjectedGranthChapters('slot-6-ulatbaasi');
-    if (!injectedChapters || injectedChapters.length === 0) {
-      return ulatvasiList;
-    }
-
-    const injectedQuestions: UlatvasiQuestion[] = [];
-    let counter = 1;
-    for (const ch of injectedChapters) {
-      for (const v of ch.verses || []) {
-        const hiVerse = (v.lines?.hi || []).join('\n');
-        const pbVerse = (v.lines?.pb || []).join('\n') || hiVerse;
-        const enVerse = (v.lines?.en || []).join('\n') || hiVerse;
-        const hiBhav = v.bhavarth?.hi || ch.description?.hi || 'सत्यनाम एवं आत्म-ज्ञान का गूढ़ रहस्य।';
-        const pbBhav = v.bhavarth?.pb || ch.description?.pb || hiBhav;
-        const enBhav = v.bhavarth?.en || ch.description?.en || 'Esoteric spiritual revelation of Satyanaam.';
-        const hiTitle = (v.lines?.hi?.[0] || ch.title?.hi || `इंजेक्टेड उलटबांसी #${counter}`).slice(0, 64);
-        const pbTitle = (v.lines?.pb?.[0] || ch.title?.pb || hiTitle).slice(0, 64);
-        const enTitle = (v.lines?.en?.[0] || ch.title?.en || `Injected Ulatbaasi #${counter}`).slice(0, 64);
-
-        injectedQuestions.push({
-          id: v.id ? String(v.id) : `slot6-${ch.id}-${counter}`,
-          number: counter,
-          realm: 'kautuhal',
-          realmTitle: {
-            hi: ch.title?.hi || 'प्रशासक संकलन (स्लॉट #6)',
-            pb: ch.title?.pb || 'ਐਡਮਿਨ ਸੰਗ੍ਰਹਿ (ਸਲੌਟ #6)',
-            en: ch.title?.en || 'Admin Collection (Slot #6)',
-          },
-          title: {
-            hi: `${counter}. ${hiTitle}`,
-            pb: `${counter}. ${pbTitle}`,
-            en: `${counter}. ${enTitle}`,
-          },
-          verse: { hi: hiVerse, pb: pbVerse, en: enVerse },
-          literalParadox: { hi: hiBhav, pb: pbBhav, en: enBhav },
-          clueHint: {
-            hi: v.contemplation?.hi || hiBhav,
-            pb: v.contemplation?.pb || pbBhav,
-            en: v.contemplation?.en || enBhav,
-          },
-          symbols: [],
-          question: {
-            hi: 'इस पावन उलटबांसी पद का मुख्य आध्यात्मिक मर्म क्या है?',
-            pb: 'ਇਸ ਪਾਵਨ ਉਲਟਬਾਂਸੀ ਪਦ ਦਾ ਮੁੱਖ ਅਧਿਆਤਮਕ ਮਰਮ ਕੀ ਹੈ?',
-            en: 'What is the core spiritual essence of this Ulatbaasi verse?',
-          },
-          options: {
-            hi: [hiBhav, 'बाहरी भौतिक अर्थ', 'सांसारिक कल्पना', 'केवल शाब्दिक वर्णन'],
-            pb: [pbBhav, 'ਬਾਹਰੀ ਭੌਤਿਕ ਅਰਥ', 'ਸੰਸਾਰਕ ਕਲਪਨਾ', 'ਕੇਵਲ ਸ਼ਬਦੀ ਵਰਣਨ'],
-            en: [enBhav, 'Literal outer meaning', 'Worldly imagination', 'Mere poetic figure'],
-          },
-          correctIndex: 0,
-          mysticalUnveiling: {
-            headline: {
-              hi: ch.title?.hi || 'गूढ़ आध्यात्मिक बोध',
-              pb: ch.title?.pb || 'ਗੂੜ੍ਹ ਅਧਿਆਤਮਕ ਬੋਧ',
-              en: ch.title?.en || 'Esoteric Spiritual Insight',
-            },
-            deepMeaning: { hi: hiBhav, pb: pbBhav, en: enBhav },
-            kabirPhilosophy: {
-              hi: v.practicalApplication?.hi || 'सतगुरु के शब्द और सत्यनाम के अभ्यास से भ्रम मिटता है।',
-              pb: v.practicalApplication?.pb || 'ਸਤਿਗੁਰੂ ਦੇ ਸ਼ਬਦ ਅਤੇ ਸਤਯਨਾਮ ਦੇ ਅਭਿਆਸ ਨਾਲ ਭਰਮ ਮਿਟਦਾ ਹੈ।',
-              en: v.practicalApplication?.en || 'Illusion dissolves through the Satguru’s Shabd and Satyanaam.',
-            },
-            parakhiInsight: {
-              hi: v.samarpanPrayer?.hi || 'साहेब बंदगी — अंतर्मुखी साधना का पावन सूत्र।',
-              pb: v.samarpanPrayer?.pb || 'ਸਾਹੇਬ ਬੰਦਗੀ — ਅੰਤਰਮੁਖੀ ਸਾਧਨਾ ਦਾ ਪਾਵਨ ਸੂਤਰ।',
-              en: v.samarpanPrayer?.en || 'Saheb Bandagi — sacred key to inward contemplation.',
-            },
-          },
-          wisdomPoints: 100,
-        });
-        counter += 1;
-      }
-    }
-
-    if (injectedQuestions.length === 0) return ulatvasiList;
-    const injectedIds = new Set(injectedQuestions.map((q) => q.id));
-    return [...injectedQuestions, ...ulatvasiList.filter((q) => !injectedIds.has(q.id))];
-  }, [ulatvasiList, adminSlotsVersion]);
+  const mergedUlatvasiList = useMemo(
+    () => mergeUlatvasiWithSlot6Overrides(ulatvasiList),
+    [ulatvasiList, adminSlotsVersion]
+  );
 
   const filteredItems = useMemo(() => {
     return mergedUlatvasiList.filter(item => {
@@ -310,7 +232,13 @@ export const UlatvasiLibrary: React.FC<UlatvasiLibraryProps> = ({
           }`}
         >
           <BookOpen className="w-4 h-4" />
-          <span>{currentLang === 'hi' ? '📖 पावन उलटबांसी संग्रह (२५० पद)' : currentLang === 'pb' ? '📖 ਉਲਟਬਾਂਸੀ ਸੰਗ੍ਰਹਿ' : '📖 Sacred 250 Paradoxes'}</span>
+          <span>
+            {currentLang === 'hi'
+              ? `📖 पावन उलटबांसी संग्रह (${mergedUlatvasiList.length > 250 ? mergedUlatvasiList.length : '२५०'} पद)`
+              : currentLang === 'pb'
+              ? `📖 ਉਲਟਬਾਂਸੀ ਸੰਗ੍ਰਹਿ (${mergedUlatvasiList.length})`
+              : `📖 Sacred ${mergedUlatvasiList.length} Paradoxes`}
+          </span>
         </button>
         <button
           onClick={() => {
@@ -378,7 +306,7 @@ export const UlatvasiLibrary: React.FC<UlatvasiLibraryProps> = ({
                 </span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-black font-serif tracking-tight mt-1" style={{ color: theme.sacredMaroon }}>
-                {currentLang === 'hi' ? 'सतगुरु कबीर साहेब की उलटबांसियां' : currentLang === 'pb' ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀਆਂ ਉਲਟਬਾਂਸੀਆਂ' : "Satguru Kabir Saheb's Ulatbansian"}
+                {currentLang === 'hi' ? 'सतगुरु कबीर साहेब की उलटबांसियां' : currentLang === 'pb' ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀਆਂ ਉਲਟਬਾਂਸੀਆਂ' : "Satguru Kabir Saheb's Ulatbansian"}
               </h2>
             </div>
           </div>
@@ -422,12 +350,38 @@ export const UlatvasiLibrary: React.FC<UlatvasiLibraryProps> = ({
                   </span>
                 </div>
 
-                <p 
-                  style={{ color: theme.textPrimary }}
-                  className="whitespace-pre-line text-justify font-serif text-sm sm:text-base leading-relaxed"
-                >
-                  {SACRED_ULATBAANSI_DESCRIPTIONS[currentLang]}
-                </p>
+                <div className="grid grid-cols-1 gap-2.5">
+                  {ULATBANSI_INTRO_BLOCKS[currentLang].map((block, bIdx) => (
+                    <div
+                      key={block.id}
+                      style={{
+                        backgroundColor: theme.cardBg,
+                        borderColor: theme.cardBorder,
+                      }}
+                      className="p-3.5 sm:p-4 rounded-xl border space-y-1 shadow-2xs"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="w-5 h-5 rounded-md text-[11px] font-black flex items-center justify-center shrink-0 bg-amber-500/20 text-amber-800 dark:text-amber-200 border border-amber-500/35"
+                        >
+                          {bIdx + 1}
+                        </span>
+                        <h3
+                          style={{ color: theme.sacredMaroon }}
+                          className="text-xs sm:text-sm font-black font-serif"
+                        >
+                          {block.heading}
+                        </h3>
+                      </div>
+                      <p
+                        style={{ color: theme.textPrimary }}
+                        className="text-xs sm:text-sm font-serif leading-relaxed pl-7"
+                      >
+                        {block.body}
+                      </p>
+                    </div>
+                  ))}
+                </div>
 
                 <div className="pt-2 border-t border-dashed border-amber-500/20 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
                   <div className="flex items-center gap-1.5 text-amber-700 dark:text-amber-300">
@@ -596,7 +550,7 @@ export const UlatvasiLibrary: React.FC<UlatvasiLibraryProps> = ({
               <UlatvasiAccordionItem 
                 key={item.id} 
                 item={item} 
-                allItems={ulatvasiList}
+                allItems={mergedUlatvasiList}
                 language={currentLang} 
                 theme={theme} 
                 idx={(currentPage - 1) * ITEMS_PER_PAGE + idx} 
@@ -703,7 +657,7 @@ const UlatvasiAccordionItem: React.FC<UlatvasiAccordionItemProps> = ({
       category: 'chetavni-jagriti',
       categoryTitle: {
         hi: item.title.hi || 'सतगुरु कबीर साहेब की उलटबांसियां',
-        pb: item.title.pb || 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀਆਂ ਉਲਟਬਾਂਸੀਆਂ',
+        pb: item.title.pb || 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀਆਂ ਉਲਟਬਾਂਸੀਆਂ',
         en: item.title.en || 'Satguru Kabir Saheb - Sacred Ulatbaasi',
       },
       text: {
@@ -722,19 +676,19 @@ const UlatvasiAccordionItem: React.FC<UlatvasiAccordionItemProps> = ({
         en: item.symbols?.map((s: any) => ({ word: s.symbol, meaning: s.meaning?.en || s.meaning?.hi || '' })) || [],
       },
       contemplation: {
-        hi: item.clueHint.hi || 'इस उलटबांसी के गूढ़ संकेत को समझकर मन को अंतर्मुखी करें।',
+        hi: item.clueHint.hi || 'हम इस उलटबांसी के गूढ़ संकेत को समझकर मन को अंतर्मुखी करें।',
         pb: item.clueHint.pb || hindiToPunjabiWordConverter(item.clueHint.hi),
-        en: item.clueHint.en || 'Contemplate this mystical paradox to still the mind.',
+        en: item.clueHint.en || 'Let us contemplate this mystical paradox to still the mind.',
       },
-      practicalApplication: {
-        hi: 'संसार के भ्रम और अहंकार को त्यागकर घट के भीतर सत्यनाम के अमर प्रकाश का अनुभव करें।',
-        pb: 'ਹਉਮੈ ਨੂੰ ਮਿਟਾ ਕੇ ਅੰਦਰਲੇ ਸੱਚੇ ਨਾਮ ਦਾ ਅਨੁਭਵ ਕਰੋ।',
-        en: 'Relinquish outer sensory illusion and experience the unstruck light within.',
+      practicalApplication: item.practicalSadhana || {
+        hi: item.mysticalUnveiling?.kabirPhilosophy?.hi || 'संसार के भ्रम और अहंकार को त्यागकर हम घट के भीतर सत्यनाम के अमर प्रकाश का अनुभव करें।',
+        pb: item.mysticalUnveiling?.kabirPhilosophy?.pb || 'ਹਉਮੈ ਨੂੰ ਮਿਟਾ ਕੇ ਅਸੀਂ ਅੰਦਰਲੇ ਸੱਚੇ ਸਤਯਨਾਮ ਦਾ ਅਨੁਭਵ ਕਰੀਏ।',
+        en: item.mysticalUnveiling?.kabirPhilosophy?.en || 'Let us relinquish outer sensory illusion and experience the unstruck light within.',
       },
       samarpanPrayer: {
-        hi: 'हे सतगुरु कबीर साहेब! आपकी गूढ़ वाणी का अलौकिक प्रकाश मेरे घट में जाग्रत हो।',
-        pb: 'ਹੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ! ਤੁਹਾਡੀ ਪਾਵਨ ਬਾਣੀ ਦਾ ਚਾਨਣ ਮੇਰੇ ਹਿਰਦੇ ਵਿੱਚ ਹੋਵੇ।',
-        en: 'O Satguru Kabir Saheb! May the sublime light of your Word shine within my being.',
+        hi: 'हे सतगुरु कबीर साहेब! आपकी गूढ़ वाणी का अलौकिक प्रकाश हमारे घट में जाग्रत हो।',
+        pb: 'ਹੇ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ! ਤੁਹਾਡੀ ਪਾਵਨ ਬਾਣੀ ਦਾ ਚਾਨਣ ਸਾਡੇ ਹਿਰਦੇ ਵਿੱਚ ਹੋਵੇ।',
+        en: 'O Satguru Kabir Saheb! May the sublime light of your Word shine within our being.',
       },
       quiz: [],
     };
@@ -784,8 +738,40 @@ const UlatvasiAccordionItem: React.FC<UlatvasiAccordionItemProps> = ({
     };
   }, []);
 
+  useEffect(() => {
+    setAnalysis(null);
+  }, [
+    item.verse.hi,
+    item.literalParadox.hi,
+    item.mysticalUnveiling.deepMeaning.hi,
+    item.practicalSadhana?.hi,
+    language,
+  ]);
+
   const triggerAnalysis = async () => {
     if (analysis || isAnalyzing) return;
+    const curatedSadhana =
+      item.practicalSadhana?.[language] || item.practicalSadhana?.hi;
+
+    if ((item.isSlot6Edited || item.isSlot6Custom) && curatedSadhana) {
+      const generated = generateUniqueUlatvasiAnalysis({
+        id: item.id,
+        title: displayTitle,
+        verse: displayVerse,
+        literalParadox: displayLiteral,
+        clueHint: displaySpiritual,
+        deepMeaning: displayDeepMeaning,
+        language,
+      });
+      setAnalysis({
+        ...generated,
+        outerParadoxDeconstruction: displayLiteral || generated.outerParadoxDeconstruction,
+        esotericReversalAnalysis: displayDeepMeaning || generated.esotericReversalAnalysis,
+        practicalSadhanaGuidance: curatedSadhana,
+      });
+      return;
+    }
+
     setIsAnalyzing(true);
     try {
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
@@ -808,7 +794,11 @@ const UlatvasiAccordionItem: React.FC<UlatvasiAccordionItemProps> = ({
       if (response.ok) {
         const data = await response.json();
         if (data.analysis) {
-          setAnalysis(data.analysis);
+          setAnalysis(
+            curatedSadhana
+              ? { ...data.analysis, practicalSadhanaGuidance: curatedSadhana }
+              : data.analysis
+          );
         } else {
           throw new Error('Invalid analysis object');
         }
@@ -826,7 +816,11 @@ const UlatvasiAccordionItem: React.FC<UlatvasiAccordionItemProps> = ({
         deepMeaning: displayDeepMeaning,
         language
       });
-      setAnalysis(result);
+      setAnalysis(
+        curatedSadhana
+          ? { ...result, practicalSadhanaGuidance: curatedSadhana }
+          : result
+      );
     } finally {
       setIsAnalyzing(false);
     }
@@ -1188,7 +1182,7 @@ const UlatvasiAccordionItem: React.FC<UlatvasiAccordionItemProps> = ({
                     {language === 'hi' 
                       ? 'सतगुरु कबीर वाणी का गूढ़ आध्यात्मिक रहस्य विश्लेषित किया जा रहा है...' 
                       : language === 'pb' 
-                      ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਬਾਣੀ ਦਾ ਗੂੜ੍ਹ ਅਧਿਆਤਮਕ ਰਹੱਸ ਵਿਸ਼ਲੇਸ਼ਿਤ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ...' 
+                      ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਬਾਣੀ ਦਾ ਗੂੜ੍ਹ ਅਧਿਆਤਮਕ ਰਹੱਸ ਵਿਸ਼ਲੇਸ਼ਿਤ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ...' 
                       : 'Decoding mystical reversal essence...'}
                   </p>
                 </div>
@@ -1315,10 +1309,29 @@ const UlatvasiAccordionItem: React.FC<UlatvasiAccordionItemProps> = ({
                   <p className="leading-relaxed opacity-95 text-xs sm:text-sm font-serif italic" style={{ color: theme.textPrimary }}>
                     "{item.mysticalUnveiling.deepMeaning[language as keyof typeof item.mysticalUnveiling.deepMeaning] || item.mysticalUnveiling.deepMeaning.hi}"
                   </p>
-                  {item.mysticalUnveiling.kabirPhilosophy && (
+                  {(item.practicalSadhana || item.mysticalUnveiling.kabirPhilosophy) && (
                     <div className="pt-2 border-t border-amber-500/20 text-[11px] opacity-85 font-serif space-y-0.5">
-                      <strong className="text-amber-700 dark:text-amber-300">संतमत दर्शन (Kabir Philosophy):</strong> 
-                      <p className="opacity-90">{item.mysticalUnveiling.kabirPhilosophy[language as keyof typeof item.mysticalUnveiling.kabirPhilosophy] || item.mysticalUnveiling.kabirPhilosophy.hi}</p>
+                      <strong className="text-amber-700 dark:text-amber-300">
+                        {item.practicalSadhana
+                          ? language === 'hi'
+                            ? '३. साधक हेतु व्यावहारिक साधना सूत्र:'
+                            : language === 'pb'
+                            ? '੩. ਸਾਧਕ ਲਈ ਵਿਵਹਾਰਕ ਸਾਧਨਾ ਸੂਤਰ:'
+                            : '3. Practical Sadhana Guidance:'
+                          : language === 'hi'
+                          ? 'संतमत दर्शन (Kabir Philosophy):'
+                          : language === 'pb'
+                          ? 'ਸੰਤਮਤ ਦਰਸ਼ਨ:'
+                          : 'Kabir Philosophy:'}
+                      </strong>
+                      <p className="opacity-90">
+                        {item.practicalSadhana?.[language] ||
+                          item.mysticalUnveiling.kabirPhilosophy?.[
+                            language as keyof typeof item.mysticalUnveiling.kabirPhilosophy
+                          ] ||
+                          item.practicalSadhana?.hi ||
+                          item.mysticalUnveiling.kabirPhilosophy?.hi}
+                      </p>
                     </div>
                   )}
                 </motion.div>
@@ -1402,7 +1415,7 @@ const UlatvasiAccordionItem: React.FC<UlatvasiAccordionItemProps> = ({
                           className="p-3 rounded-xl border text-left space-y-1 hover:border-amber-500 transition cursor-pointer group shadow-2xs hover:scale-[1.02]"
                         >
                           <div className="flex items-center justify-between text-[10px] font-bold text-amber-600">
-                            <span>पद् #{sim.number || sim.id}</span>
+                            <span>{language === 'pb' ? 'ਪਦ' : language === 'en' ? 'Verse' : 'पद'} #{sim.number || sim.id}</span>
                             <ChevronRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                           </div>
                           <p className="font-serif font-bold text-xs line-clamp-1" style={{ color: theme.sacredMaroon }}>

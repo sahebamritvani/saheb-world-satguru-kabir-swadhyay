@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Sakhi, Language, SACRED_BRANDING } from '../types';
 import { EightStepSwadhyayData } from '../services/swadhyayEightSteps';
 import { ElevenStepSwadhyayData, normalizeElevenStepQuizQuestion } from '../services/swadhyayElevenSteps';
@@ -25,6 +25,9 @@ import {
   Scroll,
   Layers,
   Shuffle,
+  Play,
+  Pause,
+  Timer,
 } from 'lucide-react';
 import { SmartGlossaryText } from './SmartGlossaryText';
 import { sacredHaptics } from '../services/haptics';
@@ -71,6 +74,26 @@ export const ZenElevenStepsViewer: React.FC<ZenElevenStepsViewerProps> = ({
   const [unlockedRahasya, setUnlockedRahasya] = useState(true);
   const [dhyanTimerSeconds, setDhyanTimerSeconds] = useState<number>(180);
   const [isDhyanActive, setIsDhyanActive] = useState(false);
+
+  useEffect(() => {
+    setIsDhyanActive(false);
+    setDhyanTimerSeconds(180);
+  }, [sakhi.id, sakhi.number]);
+
+  useEffect(() => {
+    if (!isDhyanActive) return;
+    const interval = window.setInterval(() => {
+      setDhyanTimerSeconds((prev) => {
+        if (prev <= 1) {
+          setIsDhyanActive(false);
+          sacredHaptics.celebration();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [isDhyanActive]);
 
   const { fontFamily, fontStyle, setFontStyle } = useAppTheme();
   const activeFontClass = fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif';
@@ -728,36 +751,44 @@ export const ZenElevenStepsViewer: React.FC<ZenElevenStepsViewerProps> = ({
             </div>
 
             <div className="space-y-4">
-              {elevenStepData.step8_crossReferences.references.map((ref, idx) => (
-                <div
-                  key={idx}
-                  style={{ backgroundColor: rc.bg, borderColor: rc.border }}
-                  className="p-4 rounded-2xl border space-y-2 shadow-2xs"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-amber-800 dark:text-amber-300">
-                    <span className="flex items-center gap-1.5">
-                      <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-[10px] font-mono">
-                        {idx + 1} / {elevenStepData.step8_crossReferences.references.length}
+              {elevenStepData.step8_crossReferences.references.slice(0, 2).map((ref, idx, arr) => {
+                const cleanContext = ref.context.replace(/^(भावार्थ|ਭਾਵਾਰਥ|Meaning)\s*:\s*/i, '').trim();
+                return (
+                  <div
+                    key={idx}
+                    style={{ backgroundColor: rc.bg, borderColor: rc.border }}
+                    className="p-4 rounded-2xl border space-y-2.5 shadow-2xs"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-amber-800 dark:text-amber-300">
+                      <span className="flex items-center gap-1.5">
+                        <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-[10px] font-mono">
+                          {idx + 1} / {arr.length}
+                        </span>
+                        <span>📖 {ref.source}</span>
                       </span>
-                      <span>📖 {ref.source}</span>
-                    </span>
-                    <span className="opacity-70">{ref.context}</span>
+                    </div>
+                    <div className={`p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs sm:text-sm ${activeFontClass} italic text-stone-800 dark:text-stone-200 whitespace-pre-line`} style={activeFontStyle}>
+                      {formatCoupletString(ref.verse, language)}
+                    </div>
+                    <p className="text-xs text-stone-700 dark:text-stone-300 leading-relaxed">
+                      <strong className="text-amber-900 dark:text-amber-200">
+                        {language === 'pb' ? 'ਭਾਵਾਰਥ: ' : language === 'en' ? 'Meaning: ' : 'प्रमाण भावार्थ: '}
+                      </strong>
+                      {cleanContext}
+                    </p>
+                    <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed pt-1.5 border-t border-amber-500/15">
+                      <strong className="text-amber-900 dark:text-amber-200">
+                        {language === 'pb'
+                          ? 'ਸਾਖੀ ਨਾਲ ਸਾਂਝ: '
+                          : language === 'en'
+                          ? 'Direct Link: '
+                          : 'आज की साखी से सामंजस्य: '}
+                      </strong>
+                      {ref.connection}
+                    </p>
                   </div>
-                  <blockquote className={`p-3 rounded-xl bg-amber-500/10 border-l-4 border-amber-600 text-xs sm:text-sm ${activeFontClass} italic text-stone-800 dark:text-stone-200 whitespace-pre-line`} style={activeFontStyle}>
-                    "{ref.verse}"
-                  </blockquote>
-                  <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
-                    <strong className="text-amber-900 dark:text-amber-200">
-                      {language === 'pb'
-                        ? 'ਰੂਹਾਨੀ ਸਾਂਝ: '
-                        : language === 'en'
-                        ? 'Spiritual Connection: '
-                        : 'आध्यात्मिक सामंजस्य: '}
-                    </strong>
-                    {ref.connection}
-                  </p>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             <div className="flex justify-between items-center pt-2">
@@ -816,10 +847,10 @@ export const ZenElevenStepsViewer: React.FC<ZenElevenStepsViewerProps> = ({
                   onChange={(e) => setReflectionText(e.target.value)}
                   placeholder={
                     language === 'pb'
-                      ? 'ਸਤਿਗੁਰੂ ਦੀ ਇਸ ਸਾਖੀ ਤੋਂ ਮੇਰੇ ਜੀਵਨ ਵਿੱਚ ਕੀ ਬੋਧ ਪ੍ਰਗਟ ਹੋਇਆ...'
+                      ? 'ਸਤਗੁਰੂ ਦੀ ਇਸ ਸਾਖੀ ਤੋਂ ਸਾਡੇ ਜੀਵਨ ਵਿੱਚ ਕੀ ਬੋਧ ਪ੍ਰਗਟ ਹੋਇਆ...'
                       : language === 'en'
-                      ? 'What insight did this sacred Sakhi awaken in my life today...'
-                      : 'सतगुरु की इस साखी से मेरे जीवन में क्या बोध प्रकट हुआ...'
+                      ? 'What insight did this sacred Sakhi awaken in our life today...'
+                      : 'सतगुरु की इस साखी से हमारे जीवन में क्या बोध प्रकट हुआ...'
                   }
                   rows={3}
                   style={activeFontStyle}
@@ -891,6 +922,45 @@ export const ZenElevenStepsViewer: React.FC<ZenElevenStepsViewerProps> = ({
                 {elevenStepData.step10_audioIntegration.subtitle}
               </p>
 
+              {/* Guided 3-Min Meditation Timer */}
+              <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl border border-amber-500/35 bg-white/70 dark:bg-black/30 shadow-2xs">
+                <Timer className="w-4 h-4 text-amber-700 dark:text-amber-300" />
+                <span className="font-mono text-sm font-black text-amber-950 dark:text-amber-100 min-w-[3.2rem]">
+                  {String(Math.floor(dhyanTimerSeconds / 60)).padStart(2, '0')}:
+                  {String(dhyanTimerSeconds % 60).padStart(2, '0')}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sacredHaptics.lightTap();
+                    if (dhyanTimerSeconds === 0) setDhyanTimerSeconds(180);
+                    setIsDhyanActive((prev) => !prev);
+                  }}
+                  style={{ backgroundColor: rc.accent, color: '#FFFFFF' }}
+                  className="px-3 py-1 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer hover:opacity-90 transition"
+                >
+                  {isDhyanActive ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                  <span>
+                    {isDhyanActive
+                      ? language === 'pb' ? 'ਰੋਕੋ' : language === 'en' ? 'Pause' : 'रोकें'
+                      : dhyanTimerSeconds === 0
+                      ? language === 'pb' ? 'ਦੁਬਾਰਾ' : language === 'en' ? 'Restart' : 'पुनः'
+                      : language === 'pb' ? 'ਧਿਆਨ ਸ਼ੁਰੂ' : language === 'en' ? 'Meditate' : 'ध्यान शुरू'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsDhyanActive(false);
+                    setDhyanTimerSeconds(180);
+                  }}
+                  title={language === 'pb' ? 'ਰੀਸੈੱਟ' : language === 'en' ? 'Reset' : 'रीसेट'}
+                  className="p-1 rounded-lg hover:bg-amber-500/20 text-amber-900 dark:text-amber-200 cursor-pointer transition"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
               <div className="space-y-2 text-left pt-2">
                 {elevenStepData.step10_audioIntegration.stages.map((stg) => (
                   <div
@@ -900,7 +970,7 @@ export const ZenElevenStepsViewer: React.FC<ZenElevenStepsViewerProps> = ({
                     <span className="font-bold text-amber-800 dark:text-amber-300">
                       {language === 'pb' ? 'ਚਰਣ' : language === 'en' ? 'Stage' : 'चरण'} {stg.stageNumber}: {stg.title}
                     </span>
-                    <p className="text-stone-600 dark:text-stone-400">{stg.instruction}</p>
+                    <p className="text-stone-600 dark:text-stone-400 leading-relaxed">{stg.instruction}</p>
                   </div>
                 ))}
               </div>

@@ -81,7 +81,7 @@ export const SacredAshrams: React.FC<SacredAshramsProps> = ({
       share: 'शेयर करें',
       innerTitle: 'आध्यात्मिक एवं गूढ़ स्थान (Inner Residence)',
       innerDesc: 'सतगुरु कबीर साहेब की अमर वाणी के अनुसार, सतगुरु जी का असली स्थान बाहर किसी भौतिक स्थान पर सीमित नहीं है, बल्कि हर साधक के घट (हृदय) के भीतर शब्द रूप में विद्यमान है:',
-      innerVerse: '"तेरा साईं तुझ में, ज्यों पोहुप में बास। कस्तूरी का हिरन ज्यों, फिर-फिर ढूँढत घास॥"',
+      innerVerse: '"तेरा साईं तुझ में, ज्यों पोहुप में बास।\nकस्तूरी का हिरन ज्यों, फिर-फिर ढूँढत घास॥"',
       innerAmarlok: 'घट का अमरलोक:',
       innerAmarlokDesc: 'सुरत-शब्द योग साधना के द्वारा जब ध्यान (सुरत) शरीर और मन के पार अमरलोक/सतलोक में स्थिर होता है, तब सतगुरु जी का प्रत्यक्ष अनहद प्रकाश व अनाहत नाद घट में ही अनुभव होता है।',
       saadhnaSutra: '🌸 साधना सूत्र',
@@ -102,7 +102,7 @@ export const SacredAshrams: React.FC<SacredAshramsProps> = ({
       share: 'ਸਾਂਝਾ ਕਰੋ',
       innerTitle: 'ਆਤਮਿਕ ਤੇ ਗੂੜ੍ਹ ਸਥਾਨ (Inner Residence)',
       innerDesc: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਅਮਰ ਬਾਣੀ ਅਨੁਸਾਰ, ਸਤਗੁਰੂ ਜੀ ਦਾ ਅਸਲੀ ਸਥਾਨ ਬਾਹਰ ਕਿਸੇ ਭੌਤਿਕ ਸਥਾਨ ਤੇ ਸੀਮਿਤ ਨਹੀਂ ਹੈ, ਸਗੋਂ ਹਰ ਸਾਧਕ ਦੇ ਹਿਰਦੇ (ਘਟ) ਦੇ ਅੰਦਰ ਸ਼ਬਦ ਰੂਪ ਵਿੱਚ ਮੌਜੂਦ ਹੈ:',
-      innerVerse: '"ਤੇਰਾ ਸਾਈਂ ਤੁਝ ਮੇਂ, ਜਿਉਂ ਪੋਹੁਪ ਮੇਂ ਬਾਸ। ਕਸਤੂਰੀ ਕਾ ਹਿਰਨ ਜਿਉਂ, ਫਿਰ-ਫਿਰ ਢੂੰਢਤ ਘਾਸ॥"',
+      innerVerse: '"ਤੇਰਾ ਸਾਈਂ ਤੁਝ ਮੇਂ, ਜਿਉਂ ਪੋਹੁਪ ਮੇਂ ਬਾਸ।\nਕਸਤੂਰੀ ਕਾ ਹਿਰਨ ਜਿਉਂ, ਫਿਰ-ਫਿਰ ਢੂੰਢਤ ਘਾਸ॥"',
       innerAmarlok: 'ਘਟ ਦਾ ਅਮਰਲੋਕ:',
       innerAmarlokDesc: 'ਸੁਰਤ-ਸ਼ਬਦ ਯੋਗ ਸਾਧਨਾ ਰਾਹੀਂ ਜਦੋਂ ਧਿਆਨ (ਸੁਰਤ) ਸਰੀਰ ਤੇ ਮਨ ਦੇ ਪਾਰ ਅਮਰਲੋਕ ਵਿੱਚ ਸਥਿਰ ਹੁੰਦਾ ਹੈ, ਤਾਂ ਸਤਗੁਰੂ ਜੀ ਦਾ ਪ੍ਰਤੱਖ ਪ੍ਰਕਾਸ਼ ਹਿਰਦੇ ਵਿੱਚ ਹੀ ਅਨੁਭਵ ਹੁੰਦਾ ਹੈ।',
       saadhnaSutra: '🌸 ਸਾਧਨਾ ਸੂਤਰ',
@@ -322,7 +322,7 @@ export const SacredAshrams: React.FC<SacredAshramsProps> = ({
                 </p>
                 <div className="py-6 px-4 bg-amber-500/10 rounded-2xl border-y-2 border-amber-500/30 relative">
                   <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-white dark:bg-zinc-800 px-3 py-0.5 rounded-full text-[10px] font-black text-amber-800 dark:text-amber-300 border border-amber-500/30">अमर वाणी</span>
-                  <p className="text-lg sm:text-xl font-black font-serif italic text-amber-900 dark:text-amber-200 leading-snug">
+                  <p className="text-lg sm:text-xl font-black font-serif italic whitespace-pre-line text-amber-900 dark:text-amber-200 leading-snug">
                     {t.innerVerse}
                   </p>
                 </div>

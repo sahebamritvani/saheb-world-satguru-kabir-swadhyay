@@ -990,7 +990,7 @@ export const GLOSSARY_DB: KoshaEntry[] = [
       en: 'The spiritually awakened soul gifted with supreme discernment, picking the pearls of divine Truth while untouched by mundane delusions.'
     },
     exampleSakhi: {
-      text: 'ਹੰਸਾ ਸਰਵਰ ਛੋਡਿ ਕੈ, ਕਹੂੰ ਨ ਜਾਸੀ ਧਾਇ । ਮੁਕਤਾਹਲ ਮੁਕਤਾ ਚੁਗੈ, ਪੇਟ ਭਰੇ ਮਨ ਭਾਇ ॥',
+      text: 'ਹੰਸਾ ਸਰਵਰ ਛੋਡਿ ਕੈ, ਕਹੂੰ ਨ ਜਾਸੀ ਧਾਇ ।\nਮੁਕਤਾਹਲ ਮੁਕਤਾ ਚੁਗੈ, ਪੇਟ ਭਰੇ ਮਨ ਭਾਇ ॥',
       source: 'ਸਾਖੀ ਸੰਗ੍ਰਹਿ · ਹੰਸ ਕੋ ਅੰਗ'
     }
   },
@@ -1013,7 +1013,7 @@ export const GLOSSARY_DB: KoshaEntry[] = [
       en: 'A metaphor for the religious hypocrite who affects serene external piety while harboring deceit, greed, and lust within.'
     },
     exampleSakhi: {
-      text: 'ਕਬੀਰ ਬਗੁਲਾ ਏਕ ਪਗ, ਧਰੇ ਬੈਠਾ ਧਿਆਨ । ਕਬਹੂੰ ਨ ਹੰਸ ਸਮਾਨ ਹੋਇ, ਮਨ ਮੇਂ ਮੀਨ ਗੁਮਾਨ ॥',
+      text: 'ਕਬੀਰ ਬਗੁਲਾ ਏਕ ਪਗ, ਧਰੇ ਬੈਠਾ ਧਿਆਨ ।\nਕਬਹੂੰ ਨ ਹੰਸ ਸਮਾਨ ਹੋਇ, ਮਨ ਮੇਂ ਮੀਨ ਗੁਮਾਨ ॥',
       source: 'ਸਾਖੀ ਸੰਗ੍ਰਹਿ · ਭੇਖ ਕੋ ਅੰਗ'
     }
   },
@@ -1036,7 +1036,7 @@ export const GLOSSARY_DB: KoshaEntry[] = [
       en: 'A metaphor for human ignorance: wandering the outer world seeking the Divine who secretly dwells within the seeker\'s own heart.'
     },
     exampleSakhi: {
-      text: 'ਕਸਤੂਰੀ ਕੁੰਡਲਿ ਬਸੈ, ਮ੍ਰਿਗ ਢੂੰਢੈ ਬਨ ਮਾਹਿ । ਐਸੇ ਘਟ ਘਟ ਰਾਮ ਹੈ, ਦੁਨੀਆ ਦੇਖੈ ਨਾਹਿ ॥',
+      text: 'ਕਸਤੂਰੀ ਕੁੰਡਲਿ ਬਸੈ, ਮ੍ਰਿਗ ਢੂੰਢੈ ਬਨ ਮਾਹਿ ।\nਐਸੇ ਘਟ ਘਟ ਰਾਮ ਹੈ, ਦੁਨੀਆ ਦੇਖੈ ਨਾਹਿ ॥',
       source: 'ਸਾਖੀ ਸੰਗ੍ਰਹਿ · ਕਸਤੂਰੀ ਮ੍ਰਿਗ ਕੋ ਅੰਗ'
     }
   },
@@ -1059,7 +1059,7 @@ export const GLOSSARY_DB: KoshaEntry[] = [
       en: 'The foundational holy scripture of Satguru Kabir Saheb that discloses the encrypted spiritual treasure of liberation and inner realization.'
     },
     exampleSakhi: {
-      text: 'ਬੀਜਕ ਬਿਤ ਬਤਾਵਈ, ਜੋ ਧਨ ਗੁਪਤਾ ਹੋਇ । ਸਬਦ ਬਤਾਵੈ ਜੀਵ ਕੋ, ਬੂਝੈ ਬਿਰਲਾ ਕੋਇ ॥',
+      text: 'ਬੀਜਕ ਬਿਤ ਬਤਾਵਈ, ਜੋ ਧਨ ਗੁਪਤਾ ਹੋਇ ।\nਸਬਦ ਬਤਾਵੈ ਜੀਵ ਕੋ, ਬੂਝੈ ਬਿਰਲਾ ਕੋਇ ॥',
       source: 'ਕਬੀਰ ਬੀਜਕ · ਸਾਖੀ ੧'
     }
   },
@@ -1105,7 +1105,7 @@ export const GLOSSARY_DB: KoshaEntry[] = [
       en: 'The cosmic entity of time and karma that binds embodied souls within the mortal cycle until liberated by the True Word.'
     },
     exampleSakhi: {
-      text: 'ਕਾਲ ਪਾਯ ਜਗ ਉਪਜੈ, ਕਾਲ ਪਾਯ ਬਿਨਸਾਇ । ਕਬੀਰ ਸੋਈ ਨਿਬਹੈ, ਜੋ ਸਬਦ ਸਮਾਇ ॥',
+      text: 'ਕਾਲ ਪਾਯ ਜਗ ਉਪਜੈ, ਕਾਲ ਪਾਯ ਬਿਨਸਾਇ ।\nਕਬੀਰ ਸੋਈ ਨਿਬਹੈ, ਜੋ ਸਬਦ ਸਮਾਇ ॥',
       source: 'ਸਾਖੀ ਸੰਗ੍ਰਹਿ · ਕਾਲ ਕੋ ਅੰਗ'
     }
   },
@@ -1128,7 +1128,7 @@ export const GLOSSARY_DB: KoshaEntry[] = [
       en: 'Mystical paradoxical allegories (e.g. "A tree rooted in the sky") that shock linear logic to awaken the inward eye toward spiritual reversal.'
     },
     exampleSakhi: {
-      text: 'ਕਬੀਰਾ ਖੜਾ ਬਜ਼ਾਰ ਮੇਂ, ਮਾਂਗੈ ਸਬਕੀ ਖੈਰ । ਨਾ ਕਾਹੂ ਸੇ ਦੋਸਤੀ, ਨਾ ਕਾਹੂ ਸੇ ਬੈਰ ॥',
+      text: 'ਕਬੀਰਾ ਖੜਾ ਬਜ਼ਾਰ ਮੇਂ, ਮਾਂਗੈ ਸਬਕੀ ਖੈਰ ।\nਨਾ ਕਾਹੂ ਸੇ ਦੋਸਤੀ, ਨਾ ਕਾਹੂ ਸੇ ਬੈਰ ॥',
       source: 'ਸਾਖੀ ਸੰਗ੍ਰਹਿ · ਉਲਟਬਾਂਸੀ'
     }
   },
@@ -1151,7 +1151,7 @@ export const GLOSSARY_DB: KoshaEntry[] = [
       en: 'The effortless communion of the soul with the Divine in the midst of daily living, without extreme mortification or artificial pretense.'
     },
     exampleSakhi: {
-      text: 'ਸਾਧੋ, ਸਹਜ ਸਮਾਧਿ ਭਲੀ । ਸਾਂਈਂ ਸੋ ਮਿਲਨ ਕੀ ਰੀਤਿ ਨਿਰਾਲੀ ॥',
+      text: 'ਸਾਧੋ, ਸਹਜ ਸਮਾਧਿ ਭਲੀ ।\nਸਾਂਈਂ ਸੋ ਮਿਲਨ ਕੀ ਰੀਤਿ ਨਿਰਾਲੀ ॥',
       source: 'ਕਬੀਰ ਪਦਾਵਲੀ'
     }
   },

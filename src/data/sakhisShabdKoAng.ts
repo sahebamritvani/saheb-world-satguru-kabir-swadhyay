@@ -823,7 +823,7 @@ export const SAKHIS_SHABD_KO_ANG: Sakhi[] = [
     },
     text: {
       hi: 'सीखे सुनै विचार ले, ताहि शब्द सुख देय।\nबिना समझै शब्द गहै, कछु न लाहा लेय॥',
-      pb: devanagariToGurmukhi('सीखे सुनै विचार ले, ताहि शब्द सुख देय। बिना समझै शब्द गहै, कछु न लाहा लेय॥'),
+      pb: devanagariToGurmukhi('सीखे सुनै विचार ले, ताहि शब्द सुख देय।\nबिना समझै शब्द गहै, कछु न लाहा लेय॥'),
       en: 'Sikhe sunai vichar le, tahi shabd sukh dey. Bina samajhai shabd gahai, kachhu na laha ley..'
     },
     transliteration: 'Sikhe sunai vichar le, tahi shabd sukh dey. Bina samajhai shabd gahai, kachhu na laha ley.',

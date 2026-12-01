@@ -50,7 +50,7 @@ import { translations, getVerseTypeLabel } from '../data/translations';
 import { useAppTheme, FONT_STYLE_OPTIONS } from '../theme/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { hindiToPunjabiWordConverter } from '../services/transliteration';
-import { MASTER_GRANTH_CATALOG, loadMasterGranth, loadMasterGranthChapter, clearMasterGranthCaches } from '../data/granths/masterGranthIndex';
+import { MASTER_GRANTH_CATALOG, SAKHI_SANGRAH_ANG_METADATA, loadMasterGranth, loadMasterGranthChapter, clearMasterGranthCaches } from '../data/granths/masterGranthIndex';
 import { MasterGranth, GranthChapter, GranthVerse } from '../data/granths/granthTypes';
 import { ADMIN_SLOTS_UPDATED_EVENT } from '../services/adminSlotInjectorStore';
 import { SacredLoader } from './SacredLoader';
@@ -157,6 +157,8 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<string>('all');
   const [acceptedSankalps, setAcceptedSankalps] = useState<Record<string | number, boolean>>({});
   const [showCompletionModal, setShowCompletionModal] = useState<boolean>(false);
+  const [showSakhiOverview, setShowSakhiOverview] = useState<boolean>(true);
+  const [sakhiAngSearchQuery, setSakhiAngSearchQuery] = useState<string>('');
 
   useEffect(() => {
     if (initialGranthId) {
@@ -1741,6 +1743,113 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                 </button>
               )}
             </div>
+                    )}
+
+          {/* Sakhi Sangrah Scripture Overview & 60 Angas Directory */}
+          {selectedGranthSlug === 'sakhi-sangrah' && (
+            <div className="pt-4 border-t border-dashed space-y-4" style={{ borderColor: themeStyle.border }}>
+              <div 
+                onClick={() => setShowSakhiOverview(!showSakhiOverview)}
+                className="flex items-center justify-between cursor-pointer p-3 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 transition"
+              >
+                <div className="flex items-center gap-2">
+                  <BookOpen className="w-5 h-5 text-amber-700" />
+                  <span className="font-serif font-black text-sm sm:text-base text-amber-900 dark:text-amber-200">
+                    {language === 'pb' ? '📚 ਗ੍ਰੰਥ ਪਰਿਚਯ ਅਤੇ ੬੦ ਅੰਗ ਸੂਚੀ (Scripture Overview & 60 Angas)' : language === 'en' ? '📚 Scripture Overview & 60 Angas Directory' : '📚 ग्रंथ परिचय एवं ६० अंग सूची (Scripture Overview & 60 Angas)'}
+                  </span>
+                </div>
+                <span className="text-xs font-bold font-serif px-2.5 py-1 rounded-lg bg-amber-600 text-white">
+                  {showSakhiOverview ? (language === 'pb' ? 'ਛੁਪਾਓ (Hide)' : language === 'en' ? 'Hide' : 'संक्षेप में छुपाएं') : (language === 'pb' ? 'ਵੇਖੋ (Show)' : language === 'en' ? 'View Directory' : '६० अंग सूची देखें')}
+                </span>
+              </div>
+
+              {showSakhiOverview && (
+                <div className="space-y-4 animate-fadeIn">
+                  {/* 1. Sub-Block: पावन ग्रंथ परिचय */}
+                  <div className="p-4 rounded-xl border bg-amber-500/5 space-y-2" style={{ borderColor: themeStyle.border }}>
+                    <h4 className="font-serif font-black text-sm sm:text-base text-amber-800 dark:text-amber-300 flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 text-amber-600" />
+                      <span>{language === 'pb' ? '੧. ਪਾਵਨ ਗ੍ਰੰਥ ਪਰਿਚਯ' : language === 'en' ? '1. Sacred Granth Introduction' : '१. पावन ग्रंथ परिचय'}</span>
+                    </h4>
+                    <p className="text-xs sm:text-sm leading-relaxed font-serif opacity-90">
+                      {language === 'pb'
+                        ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਾ ਸਾਖੀ ਸੰਗ੍ਰਹਿ ੬੦ ਪਾਵਨ ਅੰਗਾਂ ਵਿੱਚ ਵੰਡਿਆ ਹੋਇਆ ਸਭ ਤੋਂ ਵੱਡਾ ਤੇ ਪ੍ਰਮਾਣਿਕ ਆਤਮਿਕ ਗ੍ਰੰਥ ਹੈ। ਇਸ ਵਿੱਚ ਅਸੀਂ ਗੁਰੂ ਭਗਤੀ, ਸਤਯ, ਸੰਤੋਖ, ਵਿਵੇਕ ਅਤੇ ਕਾਲ-ਮਾਇਆ ਤੋਂ ਮੁਕਤੀ ਦੇ ਅਨਮੋਲ ਪ੍ਰਵਚਨ ਪੜ੍ਹਦੇ ਤੇ ਵਿਚਾਰਦੇ ਹਾਂ।'
+                        : language === 'en'
+                        ? 'Satguru Kabir Sakhi Sangrah is the most authoritative spiritual anthology spanning 60 sacred Angas. Through these divine couplets, we explore the eternal principles of Guru Bhakti, Truth, Contentment, Discrimination, and liberation from Illusion.'
+                        : 'सतगुरु कबीर साहेब का साखी संग्रह ६० पावन अंगों में विभाजित सबसे बड़ा व प्रामाणिक आध्यात्मिक ग्रंथ है। इन पावन पदों व दोहों के माध्यम से हम गुरु भक्ति, सत्य, संतोष, विवेक और काल-माया से मुक्ति के गूढ़ रहस्यों का अध्ययन करते हैं।'}
+                    </p>
+                  </div>
+
+                  {/* 2. Sub-Block: ६० अंग सूची & Search */}
+                  <div className="p-4 rounded-xl border bg-white/50 dark:bg-zinc-900/50 space-y-3" style={{ borderColor: themeStyle.border }}>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <h4 className="font-serif font-black text-sm sm:text-base text-amber-800 dark:text-amber-300 flex items-center gap-2">
+                        <Scroll className="w-4 h-4 text-amber-600" />
+                        <span>{language === 'pb' ? '੨. ੬੦ ਪਾਵਨ ਅੰਗਾਂ ਦੀ ਖੋਜ ਸੂਚੀ' : language === 'en' ? '2. Searchable 60 Angas Directory' : '२. ६० पावन अंगों की खोज सूची'}</span>
+                      </h4>
+                      <div className="relative w-full sm:w-64">
+                        <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 opacity-50" />
+                        <input
+                          type="text"
+                          value={sakhiAngSearchQuery}
+                          onChange={(e) => setSakhiAngSearchQuery(e.target.value)}
+                          placeholder={language === 'pb' ? 'ਅੰਗ ਖੋਜੋ / Search Anga...' : language === 'en' ? 'Search Anga...' : 'अंग खोजें / Search Anga...'}
+                          className="w-full pl-9 pr-3 py-1.5 rounded-lg border text-xs font-serif focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white dark:bg-zinc-800"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto p-1 custom-scrollbar">
+                      {SAKHI_SANGRAH_ANG_METADATA.filter(ang => {
+                        if (!sakhiAngSearchQuery.trim()) return true;
+                        const q = sakhiAngSearchQuery.toLowerCase();
+                        return ang.title.hi.toLowerCase().includes(q) || ang.title.pb.toLowerCase().includes(q) || ang.title.en.toLowerCase().includes(q) || ang.id.toLowerCase().includes(q);
+                      }).map((ang, idx) => {
+                        const isSelectedAng = selectedChapterId === ang.id;
+                        return (
+                          <button
+                            key={ang.id}
+                            onClick={() => {
+                              sacredHaptics.lightTap();
+                              setSelectedChapterId(ang.id);
+                              setActiveVerseIndex(0);
+                            }}
+                            style={{
+                              backgroundColor: isSelectedAng ? theme.stepActiveBg : themeStyle.highlight,
+                              borderColor: isSelectedAng ? theme.accentGold : themeStyle.border,
+                            }}
+                            className={`p-2.5 rounded-xl border text-left transition hover:border-amber-600 flex items-center justify-between gap-2 cursor-pointer ${
+                              isSelectedAng ? 'ring-2 ring-amber-500 shadow-sm' : ''
+                            }`}
+                          >
+                            <div className="truncate">
+                              <span className="font-mono font-bold text-[0.6875rem] text-amber-700 mr-1.5">#{idx + 1}</span>
+                              <span className="font-serif font-bold text-xs truncate">{ang.title[language] || ang.title.hi}</span>
+                            </div>
+                            <ChevronRight size={13} className="text-amber-600 shrink-0" />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* 3. Sub-Block: स्वाध्याय निर्देश */}
+                  <div className="p-4 rounded-xl border bg-amber-500/5 space-y-1.5" style={{ borderColor: themeStyle.border }}>
+                    <h4 className="font-serif font-black text-sm text-amber-800 dark:text-amber-300 flex items-center gap-2">
+                      <Target className="w-4 h-4 text-amber-600" />
+                      <span>{language === 'pb' ? '੩. ਰੂਹਾਨੀ ਸਵਾਧਿਆਏ ਨਿਰਦੇਸ਼' : language === 'en' ? '3. Spiritual Swadhyay Guidelines' : '३. आध्यात्मिक स्वाध्याय निर्देश'}</span>
+                    </h4>
+                    <p className="text-xs leading-relaxed font-serif opacity-85">
+                      {language === 'pb'
+                        ? 'ਹਰ ਰੋਜ਼ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਅੰਗ ਦਾ ਪਾਠ ਕਰੋ ਅਤੇ ਉਸ ਵਿੱਚੋਂ ਇੱਕ ਪਾਵਨ ਸਾਖੀ ਨੂੰ ਚੁਣ ਕੇ ਉਸਦਾ ੫-ਚਰਣੀ ਵਿਸ਼ਲੇਸ਼ਣ ਅਤੇ ਨਿੱਜੀ ਚਿੰਤਨ ਸਾਡੀ ਆਤਮਿਕ ਡਾਇਰੀ ਵਿੱਚ ਦਰਜ ਕਰੋ।'
+                        : language === 'en'
+                        ? 'Recite at least one Ang daily, select a core verse for deep 5-stage contemplation, and record personal reflections in your spiritual diary.'
+                        : 'नित्य प्रति कम से कम एक अंग का स्वाध्याय करें, किसी पावन साखी का चयन कर ५-चरणीय व्याख्या का मनन करें तथा अपनी आत्मकेंद्रित डायरी में अपने विचार दर्ज करें।'}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
           )}
 
           {/* Bijak Specific Quick Categories */}
@@ -2113,22 +2222,28 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
               <span className="text-[0.6875rem]">{language === 'pb' ? 'ਉੱਨਤ ਸਾਧਨ' : language === 'en' ? 'Reading Suite' : 'उन्नत साधन'}</span>
             </button>
 
-            {/* Quick Link to Nitnem Gutka Saheb */}
+            {/* Quick Link to Nitnem Gutka Saheb or Sakhi Sangrah */}
             <button
               type="button"
               onClick={() => {
                 sacredHaptics.lightTap();
-                if (onSelectView) {
+                if (selectedGranthSlug === 'sakhi-sangrah') {
+                  setSelectedChapterId('ang-1');
+                } else if (onSelectView) {
                   onSelectView('nitnem-gutka');
                 } else {
                   setSelectedGranthSlug('nitnem-gutka');
                 }
               }}
               className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 text-white font-bold text-xs flex items-center gap-1.5 transition shadow-xs hover:scale-105 active:scale-95 cursor-pointer shrink-0"
-              title={language === 'pb' ? 'ਨਿਤਨੇਮ ਗੁਟਕਾ ਸਾਹੇਬ' : language === 'en' ? 'Satguru Kabir Saheb Nitnem Gutka Saheb' : 'सतगुरु कबीर साहेब नितनेम गुटका साहेब'}
+              title={selectedGranthSlug === 'sakhi-sangrah' ? 'सतगुरु कबीर साखी संग्रह' : (language === 'pb' ? 'ਨਿਤਨੇਮ ਗੁਟਕਾ ਸਾਹੇਬ' : language === 'en' ? 'Satguru Kabir Saheb Nitnem Gutka Saheb' : 'सतगुरु कबीर साहेब नितनेम गुटका साहेब')}
             >
               <span>🌹</span>
-              <span className="text-[0.6875rem] whitespace-nowrap">{language === 'pb' ? 'ਨਿਤਨੇਮ ਗੁਟਕਾ' : language === 'en' ? 'Nitnem Gutka' : 'नितनेम गुटका साहेब'}</span>
+              <span className="text-[0.6875rem] whitespace-nowrap">
+                {selectedGranthSlug === 'sakhi-sangrah'
+                  ? (language === 'pb' ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਖੀ ਸੰਗ੍ਰਹਿ' : language === 'en' ? 'Kabir Sakhi Sangrah' : 'सतगुरु कबीर साखी संग्रह')
+                  : (language === 'pb' ? 'ਨਿਤਨੇਮ ਗੁਟਕਾ' : language === 'en' ? 'Nitnem Gutka' : 'नितनेम गुटका साहेब')}
+              </span>
             </button>
           </div>
         </div>

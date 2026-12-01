@@ -1,4 +1,4 @@
-import { Language } from '../types';
+import { Language, Sakhi } from '../types';
 
 export interface CuratedCrossRefEntry {
   id: string;
@@ -111,6 +111,60 @@ export const SGGS_CROSS_REF_VAULT: CuratedCrossRefEntry[] = [
       hi: 'गुरु-आज्ञा के पालन तथा निगुरा जीवन से बचने की आवश्यकता',
       pb: 'ਗੁਰੂ-ਆਗਿਆ ਦੀ ਪਾਲਣਾ ਅਤੇ ਨਿਗੁਰੇ ਜੀਵਨ ਤੋਂ ਬਚਣ ਦੀ ਲੋੜ',
       en: 'the necessity of Guru-discipline and avoiding a guide-less life'
+    }
+  },
+  {
+    id: 'sggs-nigura-1372',
+    tradition: 'sggs',
+    angOrSection: {
+      hi: 'श्री गुरु ग्रंथ साहिब जी • सलोक भगत कबीर जी (अंग १३७२, सलोक १४३)',
+      pb: 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ • ਸਲੋਕ ਭਗਤ ਕਬੀਰ ਜੀ (ਅੰਗ ੧੩੭੨, ਸਲੋਕ ੧੪੩)',
+      en: 'Sri Guru Granth Sahib Ji • Salok Bhagat Kabir Ji (Ang 1372, Salok 143)'
+    },
+    themes: ['nigura', 'satsang-sadhu'],
+    themeTags: ['nigura-saakat'],
+    keywords: ['साकट', 'सूकर', 'कूकरा', 'निगुरा', 'टेक', 'हठ', 'अभक्त', 'परमोधिये', 'नाम', 'saakat', 'nigura', 'stubborn'],
+    verse: {
+      hi: 'कबीर साकतु ते सूकरु भला, राखै आछा गाउ।\nउहु साकतु बपुरा मरि गइआ, कोइ न लेइओ नाउ॥',
+      pb: 'ਕਬੀਰ ਸਾਕਤੁ ਤੇ ਸੂਕਰੁ ਭਲਾ, ਰਾਖੈ ਆਛਾ ਗਾਉ।\nਉਹੁ ਸਾਕਤੁ ਬਪੁਰਾ ਮਰਿ ਗਇਆ, ਕੋਇ ਨ ਲੇਇਓ ਨਾਉ॥',
+      en: 'Kabir: even a pig is better than a Guru-less Saakat, for at least it keeps the village clean;\nWhen the wretched Saakat departs this world without devotion, no one remembers him with reverence.'
+    },
+    bhavarth: {
+      hi: 'सत्यनाम व सतगुरु से विमुख (साकट/निगुरा) व्यक्ति केवल अपनी हठ और भोग-वृत्ति में जीता है; उसके विपरीत सतगुरु-शरण हमें परोपकारी, विनम्र और सार्थक जीवन प्रदान करती है।',
+      pb: 'ਸਤਯਨਾਮ ਅਤੇ ਸਤਗੁਰੂ ਤੋਂ ਬੇਮੁਖ (ਸਾਕਤ/ਨਿਗੁਰਾ) ਮਨੁੱਖ ਕੇਵਲ ਆਪਣੇ ਹੱਠ ਤੇ ਵਿਕਾਰਾਂ ਵਿੱਚ ਰੁੱਝਿਆ ਰਹਿੰਦਾ ਹੈ; ਸਤਗੁਰੂ ਦੀ ਸ਼ਰਨ ਹੀ ਸਾਡੇ ਜੀਵਨ ਨੂੰ ਸਾਰਥਕ ਬਣਾਉਂਦੀ ਹੈ।',
+      en: 'A person who stubbornly rejects Satguru and Satyanaam remains trapped in base impulses, whereas Satguru-guidance gives life dignity, humility, and lasting purpose.'
+    },
+    themeEssence: {
+      hi: 'साकट (निगुरा) वृत्ति की हठधर्मिता और सतगुरु-विमुख जीवन की व्यर्थता',
+      pb: 'ਸਾਕਤ (ਨਿਗੁਰਾ) ਬਿਰਤੀ ਦੀ ਹੱਠਧਰਮੀ ਅਤੇ ਸਤਗੁਰੂ-ਬੇਮੁਖ ਜੀਵਨ ਦੀ ਵਿਅਰਥਤਾ',
+      en: 'the stubbornness of a Guru-less Saakat outlook and the futility of rejecting Satguru wisdom'
+    }
+  },
+  {
+    id: 'sggs-nigura-1371',
+    tradition: 'sggs',
+    angOrSection: {
+      hi: 'श्री गुरु ग्रंथ साहिब जी • सलोक भगत कबीर जी (अंग १३७१, सलोक १३१)',
+      pb: 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ • ਸਲੋਕ ਭਗਤ ਕਬੀਰ ਜੀ (ਅੰਗ ੧੩੭੧, ਸਲੋਕ ੧੩੧)',
+      en: 'Sri Guru Granth Sahib Ji • Salok Bhagat Kabir Ji (Ang 1371, Salok 131)'
+    },
+    themes: ['nigura', 'satsang-sadhu'],
+    themeTags: ['nigura-saakat'],
+    keywords: ['साकत', 'निगुरा', 'कुसंग', 'दाग', 'टेक', 'अभक्त', 'सत्संग', 'saakat', 'nigura', 'stain'],
+    verse: {
+      hi: 'कबीर साकत संगु न कीजीऐ, दूरहि जइऐ भागि।\nबासनु कारो परसीऐ, तउ कछु लागै दागु॥',
+      pb: 'ਕਬੀਰ ਸਾਕਤ ਸੰਗੁ ਨ ਕੀਜੀਐ, ਦੂਰਹਿ ਜਈਐ ਭਾਗਿ।\nਬਾਸਨੁ ਕਾਰੋ ਪਰਸੀਐ, ਤਉ ਕਛੁ ਲਾਗੈ ਦਾਗੁ॥',
+      en: 'Kabir: never keep the company of a Guru-less Saakat—turn away from afar;\nJust as touching a soot-covered pot leaves a dark smudge on the hands.'
+    },
+    bhavarth: {
+      hi: 'निगुरा या साकट वृत्ति की संगति करने से हमारे चित्त पर भी कालिख और अहंकार का दाग लग जाता है; अतः हमें सजग रहकर सज्जनों और सतगुरु-वाणी का आश्रय लेना चाहिए।',
+      pb: 'ਨਿਗੁਰੀ ਜਾਂ ਸਾਕਤ ਬਿਰਤੀ ਦੀ ਸੰਗਤ ਕਰਨ ਨਾਲ ਸਾਡੇ ਮਨ ਉੱਤੇ ਵੀ ਵਿਕਾਰਾਂ ਦਾ ਦਾਗ਼ ਲੱਗ ਜਾਂਦਾ ਹੈ; ਇਸ ਲਈ ਸਾਨੂੰ ਸਦਾ ਸਤਿਸੰਗ ਤੇ ਸਤਗੁਰੂ-ਬਾਣੀ ਦਾ ਆਸਰਾ ਲੈਣਾ ਚਾਹੀਦਾ ਹੈ।',
+      en: 'Associating with hardened Guru-less cynicism stains our inner clarity like touching soot; mindful seekers protect their hearts through Satsang and Satguru guidance.'
+    },
+    themeEssence: {
+      hi: 'साकट वृत्ति के कुप्रभाव से सावधानी और निर्मल सत्संग का संरक्षण',
+      pb: 'ਸਾਕਤ ਬਿਰਤੀ ਦੇ ਕੁਪ੍ਰਭਾਵ ਤੋਂ ਸਾਵਧਾਨੀ ਅਤੇ ਨਿਰਮਲ ਸਤਿਸੰਗ ਦੀ ਰੱਖਿਆ',
+      en: 'guarding inner purity from cynical Guru-less tendencies through uplifting Satsang'
     }
   },
 
@@ -1024,6 +1078,33 @@ export const BIJAK_CROSS_REF_VAULT: CuratedCrossRefEntry[] = [
       en: 'the Satguru’s tender inner support alongside firm character refinement'
     }
   },
+  {
+    id: 'bijak-nigura-1',
+    tradition: 'bijak',
+    angOrSection: {
+      hi: 'कबीर बीजक • निगुरा एवं कुसंग चेतावनी अंग',
+      pb: 'ਕਬੀਰ ਬੀਜਕ • ਨਿਗੁਰਾ ਤੇ ਕੁਸੰਗ ਚੇਤਾਵਨੀ ਅੰਗ',
+      en: 'Kabir Bijak • Warning on Guru-less Obstinacy & Association'
+    },
+    themes: ['nigura', 'satsang-sadhu'],
+    themeTags: ['nigura-saakat'],
+    keywords: ['साकट', 'निगुरा', 'टेक', 'संगति', 'परमोधिये', 'सूकर', 'कूकरा', 'लोहा', 'saakat', 'nigura', 'stubborn'],
+    verse: {
+      hi: 'साकट सँग न कीजिये, लोहा जल न तिराय।\nकदली सीप भुअंग मुख, एक बूँद तिहुँ भाय॥',
+      pb: 'ਸਾਕਤ ਸੰਗ ਨ ਕੀਜੀਐ, ਲੋਹਾ ਜਲ ਨ ਤਿਰਾਇ।\nਕਦਲੀ ਸੀਪ ਭੁਅੰਗ ਮੁਖ, ਏਕ ਬੂੰਦ ਤਿਹੁੰ ਭਾਇ॥',
+      en: 'Do not walk in the company of a Guru-less Saakat, just as heavy iron cannot float on water;\nOne single raindrop turns into camphor in plantain, pearl in an oyster, and venom in a serpent’s mouth.'
+    },
+    bhavarth: {
+      hi: 'जैसे एक ही स्वाति-बूँद पात्र के स्वभाव के अनुसार अमृत या विष बन जाती है, वैसे ही हठी साकट (निगुरा) मन उपदेश सुनकर भी अपनी कुटेव नहीं छोड़ता, जबकि साधु-हृदय उसे ग्रहण कर निखर जाता है।',
+      pb: 'ਜਿਵੇਂ ਇੱਕੋ ਬੂੰਦ ਭਾਂਡੇ ਦੇ ਸੁਭਾਅ ਮੁਤਾਬਕ ਮੋਤੀ ਜਾਂ ਜ਼ਹਿਰ ਬਣਦੀ ਹੈ, ਤਿਵੇਂ ਹੀ ਹੱਠੀ ਨਿਗੁਰਾ ਮਨ ਉਪਦੇਸ਼ ਸੁਣ ਕੇ ਵੀ ਆਪਣੀ ਟੇਕ ਨਹੀਂ ਛੱਡਦਾ, ਪਰ ਸਾਧੂ-ਹਿਰਦਾ ਸੁਧਰ ਜਾਂਦਾ ਹੈ।',
+      en: 'Just as the same raindrop becomes a pearl or poison according to the vessel, an obstinate Guru-less mindset resists repeated counsel whereas a receptive heart transforms.'
+    },
+    themeEssence: {
+      hi: 'साकट (निगुरा) की अपरिवर्तनीय हठ और पात्रता के अनुसार उपदेश-ग्रहण',
+      pb: 'ਸਾਕਤ (ਨਿਗੁਰਾ) ਦੀ ਅੜੀਅਲ ਟੇਕ ਅਤੇ ਪਾਤਰਤਾ ਅਨੁਸਾਰ ਉਪਦੇਸ਼ ਗ੍ਰਹਿਣ',
+      en: 'how stubborn Guru-less conditioning resists counsel while receptive hearts transform'
+    }
+  },
 
   // --- 2. NAAM SUMIRAN ---
   {
@@ -1912,6 +1993,33 @@ export const GRANTHAVALI_CROSS_REF_VAULT: CuratedCrossRefEntry[] = [
     }
   },
   {
+    id: 'grantha-nigura-1',
+    tradition: 'granthavali',
+    angOrSection: {
+      hi: 'कबीर ग्रंथावली • निगुरा व गुरु-विमुखता को अंग',
+      pb: 'ਕਬੀਰ ਗ੍ਰੰਥਾਵਲੀ • ਨਿਗੁਰਾ ਤੇ ਗੁਰੂ-ਬੇਮੁਖਤਾ ਕੋ ਅੰਗ',
+      en: 'Kabir Granthavali • Nigura Ko Ang'
+    },
+    themes: ['nigura', 'guru'],
+    themeTags: ['nigura-saakat'],
+    keywords: ['निगुरा', 'साकट', 'गुर बिन', 'टेक', 'निष्फल', 'दान', 'माला', 'परमोधिये', 'nigura', 'saakat', 'fruitless'],
+    verse: {
+      hi: 'गुर बिन माला फेरते, गुर बिन देते दान।\nगुर बिन सब निष्फल गया, पूछौ वेद पुरान॥',
+      pb: 'ਗੁਰ ਬਿਨ ਮਾਲਾ ਫੇਰਤੇ, ਗੁਰ ਬਿਨ ਦੇਤੇ ਦਾਨ।\nਗੁਰ ਬਿਨ ਸਭ ਨਿਸ਼ਫਲ ਗਇਆ, ਪੂਛੌ ਵੇਦ ਪੁਰਾਨ॥',
+      en: 'Turning prayer beads without a Guru and giving charity without inner guidance;\nAll outward rituals remain fruitless without the Satguru’s awakening wisdom.'
+    },
+    bhavarth: {
+      hi: 'बिना सतगुरु की युक्ति और आत्म-बोध के किए गए बाहरी कर्मकांड अहंकार की ही पुष्टि करते हैं; इसलिए हमें निगुरापन और हठ त्यागकर सच्चे ज्ञान-आचरण में लगना चाहिए।',
+      pb: 'ਸਤਗੁਰੂ ਦੀ ਜੁਗਤ ਅਤੇ ਆਤਮ-ਬੋਧ ਤੋਂ ਬਿਨਾਂ ਕੀਤੇ ਬਾਹਰੀ ਕਰਮ ਹੰਕਾਰ ਨੂੰ ਹੀ ਵਧਾਉਂਦੇ ਹਨ; ਇਸ ਲਈ ਸਾਨੂੰ ਨਿਗੁਰਾਪਣ ਤੇ ਹੱਠ ਛੱਡ ਕੇ ਸੱਚੇ ਗਿਆਨ ਨਾਲ ਜੁੜਨਾ ਚਾਹੀਦਾ ਹੈ।',
+      en: 'Outward rituals performed without Satguru insight only reinforce stubborn ego; real spiritual growth requires dropping pride and embracing awakened guidance.'
+    },
+    themeEssence: {
+      hi: 'बिना गुरु-युक्ति के निगुरा आचरण की निस्सारता और विनम्र शरणागति',
+      pb: 'ਗੁਰੂ-ਜੁਗਤ ਤੋਂ ਬਿਨਾਂ ਨਿਗੁਰੇ ਆਚਰਨ ਦੀ ਨਿਸਾਰਤਾ ਅਤੇ ਨਿਮਰ ਸ਼ਰਣਾਗਤੀ',
+      en: 'the emptiness of Guru-less pride and the blessing of humble spiritual guidance'
+    }
+  },
+  {
     id: 'grantha-guru-3',
     tradition: 'granthavali',
     angOrSection: {
@@ -2424,7 +2532,11 @@ export function mapCategoryToThemes(
   const cat = (category || '').toLowerCase();
   const primary = new Set<string>();
 
-  if (cat.includes('guru') || cat.includes('nigura') || cat.includes('shishya') || cat.includes('satguru')) primary.add('guru');
+  if (cat.includes('nigura') || cat.includes('saakat') || cat.includes('निगुरा') || cat.includes('साकट')) {
+    primary.add('nigura');
+  } else if (cat.includes('guru') || cat.includes('shishya') || cat.includes('satguru')) {
+    primary.add('guru');
+  }
   if (cat.includes('naam') || cat.includes('satnam') || cat.includes('sumiran') || cat.includes('swas') || cat.includes('सिमरन') || cat.includes('सत्यनाम')) primary.add('naam');
   if (cat.includes('chetavani') || cat.includes('chetavni') || cat.includes('kaal') || cat.includes('nashwar') || cat.includes('samay') || cat.includes('manav') || cat.includes('manushya')) primary.add('chetavani');
   if (cat.includes('maya') || cat.includes('trishna') || cat.includes('kaam') || cat.includes('krodh') || cat.includes('lobh') || cat.includes('moh') || cat.includes('mad') || cat.includes('swaarath') || cat.includes('sansar') || cat.includes('vyasan')) primary.add('maya');
@@ -2439,7 +2551,8 @@ export function mapCategoryToThemes(
   // Detect strong thematic signals directly inside the Sakhi couplet text itself (never polluted by boilerplate)
   const verse = verseTextBlob.toLowerCase();
   const vThemes = new Set<string>();
-  if (/सतगुरु|सतिगुर|गुर\b|गुरु|निगुरा|चेला|guru|satguru/.test(verse)) vThemes.add('guru');
+  if (/निगुरा|साकट|सूकर|कूकरा|टेक|परमोधिये|nigura|saakat/.test(verse)) vThemes.add('nigura');
+  if (/सतगुरु|सतिगुर|गुर\b|गुरु|चेला|guru|satguru/.test(verse)) vThemes.add('guru');
   if (/सुमिरन|सिमरन|सुमिर|सिमरि|सत्यनाम|निज नाम|श्वास|स्वांस|simran|naam/.test(verse)) vThemes.add('naam');
   if (/माटी|कुम्हार|काया|देही|हाड़|हड्डी|चिता|काल\b|मरण|मृत्यु|रैन|नींद|बुलबुला|मानुस|जनम|जन्म|clay|mortal|bones/.test(verse)) vThemes.add('chetavani');
   if (/माया|ठगिनी|तृष्णा|लालच|लोभ|काम\b|क्रोध|मोह|विषय|इंद्री|कंचन|दाम\b|maya|greed|lust/.test(verse)) vThemes.add('maya');
@@ -2482,39 +2595,75 @@ export function stableStringHash(str: string): number {
 }
 
 /**
- * Builds the active-language connection explanation tying the parallel verse back to the Mool Sakhi
+ * Builds an active-language, Sakhi-anchored connection explaining the exact thematic match
+ * without repeating any static boilerplate across cards or Sakhis.
  */
 export function buildMoolSakhiConnection(
   entry: CuratedCrossRefEntry,
-  sakhiNumber: number,
-  sakhiFirstLine: string,
-  language: Language
+  sakhi: Sakhi,
+  language: Language,
+  variantIdx: number = 0
 ): string {
-  const snippet = sakhiFirstLine.replace(/[।॥,.;:'"\n\r]+/g, ' ').trim().slice(0, 72);
-  let traditionName = '';
-  if (entry.tradition === 'sggs') {
-    traditionName =
-      language === 'pb'
+  const sakhiNum = sakhi.number || 1;
+  const angTitle = sakhi.categoryTitle?.[language] || sakhi.categoryTitle?.hi || '';
+  const words = sakhi.wordMeanings?.[language] || sakhi.wordMeanings?.hi || [];
+  const chosenWord = words[variantIdx % Math.max(1, words.length)] || words[0];
+  const bhavarthText = (sakhi.bhavarth?.[language] || sakhi.bhavarth?.hi || '').trim();
+  const bhavarthSentence = bhavarthText.split(/[।.!?]/)[0]?.trim() || '';
+  const practicalSentence = (sakhi.practicalApplication?.[language] || sakhi.practicalApplication?.hi || '')
+    .split(/[।.!?]/)[0]
+    ?.trim() || '';
+
+  const traditionName =
+    entry.tradition === 'sggs'
+      ? language === 'pb'
         ? 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ'
         : language === 'en'
         ? 'Sri Guru Granth Sahib Ji'
-        : 'श्री गुरु ग्रंथ साहिब जी';
-  } else if (entry.tradition === 'bijak') {
-    traditionName =
-      language === 'pb' ? 'ਕਬੀਰ ਬੀਜਕ' : language === 'en' ? 'Kabir Bijak' : 'कबीर बीजक';
-  } else if (entry.tradition === 'granthavali') {
-    traditionName =
-      language === 'pb' ? 'ਕਬੀਰ ਗ੍ਰੰਥਾਵਲੀ' : language === 'en' ? 'Kabir Granthavali' : 'कबीर ग्रंथावली';
-  } else {
-    traditionName =
-      language === 'pb' ? 'ਕਬੀਰ ਸਾਗਰ' : language === 'en' ? 'Kabir Sagar' : 'कबीर सागर';
-  }
+        : 'श्री गुरु ग्रंथ साहिब जी'
+      : entry.tradition === 'bijak'
+      ? language === 'pb'
+        ? 'ਕਬੀਰ ਬੀਜਕ'
+        : language === 'en'
+        ? 'Kabir Bijak'
+        : 'कबीर बीजक'
+      : entry.tradition === 'granthavali'
+      ? language === 'pb'
+        ? 'ਕਬੀਰ ਗ੍ਰੰਥਾਵਲੀ'
+        : language === 'en'
+        ? 'Kabir Granthavali'
+        : 'कबीर ग्रंथावली'
+      : language === 'pb'
+      ? 'ਕਬੀਰ ਸਾਗਰ'
+      : language === 'en'
+      ? 'Kabir Sagar'
+      : 'कबीर सागर';
 
   if (language === 'pb') {
-    return `ਮੂਲ ਸਾਖੀ #${sakhiNumber} ਨਾਲ ਸਬੰਧ: "${snippet}..." ਦੇ ਮੁੱਖ ਭਾਵ ਵਾਂਗ ਹੀ ${traditionName} ਦੀ ਇਹ ਬਾਣੀ ਵੀ ${entry.themeEssence.pb} ਉੱਤੇ ਜ਼ੋਰ ਦਿੰਦੀ ਹੈ, ਜਿਸ ਨਾਲ ਅੱਜ ਦੇ ਸਵਾਧਿਆਇ ਦਾ ਮੂਲ ਸੱਚ ਹੋਰ ਸਪੱਸ਼ਟ ਹੁੰਦਾ ਹੈ।`;
+    if (variantIdx % 2 === 0 && chosenWord) {
+      return `ਸਾਖੀ #${sakhiNum} (${angTitle}) ਵਿੱਚ "${chosenWord.word}" (${chosenWord.meaning}) ਦਾ ਜੋ ਮਰਮ ਦੱਸਿਆ ਗਿਆ ਹੈ, ${traditionName} ਦਾ ਇਹ ਪ੍ਰਮਾਣ ਵੀ ${entry.themeEssence.pb} ਰਾਹੀਂ ਸਾਡਾ ਉਹੀ ਮਾਰਗਦਰਸ਼ਨ ਕਰਦਾ ਹੈ।`;
+    }
+    const coreLine = practicalSentence || bhavarthSentence;
+    return coreLine
+      ? `${traditionName} ਦੀ ਇਹ ਬਾਣੀ ${entry.themeEssence.pb} ਨੂੰ ਉਜਾਗਰ ਕਰਦੀ ਹੈ, ਜੋ ਸਾਖੀ #${sakhiNum} ਦੇ ਅਮਲੀ ਸੰਦੇਸ਼—"${coreLine}"—ਨੂੰ ਸਾਡੇ ਜੀਵਨ ਵਿੱਚ ਪੱਕਾ ਕਰਦੀ ਹੈ।`
+      : `ਸਾਖੀ #${sakhiNum} (${angTitle}) ਅਤੇ ${traditionName} ਦਾ ਇਹ ਪਾਵਨ ਸਲੋਕ ਇਕੱਠੇ ਹੋ ਕੇ ਸਾਨੂੰ ${entry.themeEssence.pb} ਦਾ ਸਪੱਸ਼ਟ ਬੋਧ ਦਿੰਦੇ ਹਨ।`;
   }
+
   if (language === 'en') {
-    return `Connection to Mool Sakhi #${sakhiNumber}: Paralleling "${snippet}...", this passage from ${traditionName} reinforces ${entry.themeEssence.en}, illuminating the core message of today's study.`;
+    if (variantIdx % 2 === 0 && chosenWord) {
+      return `In Sakhi #${sakhiNum} (${angTitle}), the insight behind "${chosenWord.word}" (${chosenWord.meaning}) directly mirrors this ${traditionName} passage highlighting ${entry.themeEssence.en}.`;
+    }
+    const coreLine = practicalSentence || bhavarthSentence;
+    return coreLine
+      ? `This ${traditionName} verse focuses on ${entry.themeEssence.en}, directly reinforcing Sakhi #${sakhiNum}'s call: "${coreLine}".`
+      : `Both Sakhi #${sakhiNum} (${angTitle}) and this ${traditionName} verse illuminate ${entry.themeEssence.en} for our daily conduct.`;
   }
-  return `मूल साखी #${sakhiNumber} से संबंध: "${snippet}..." के मुख्य भाव के अनुरूप ही ${traditionName} की यह पावन वाणी ${entry.themeEssence.hi} को पुष्ट करती है, जिससे आज के स्वाध्याय का गूढ़ मर्म और अधिक स्पष्ट होता है।`;
+
+  if (variantIdx % 2 === 0 && chosenWord) {
+    return `आज की साखी #${sakhiNum} (${angTitle}) में "${chosenWord.word}" (${chosenWord.meaning}) के माध्यम से जो संकेत दिया गया है, ${traditionName} का यह प्रमाण भी ठीक उसी भाव—${entry.themeEssence.hi}—में हमें सचेत करता है।`;
+  }
+  const coreLine = practicalSentence || bhavarthSentence;
+  return coreLine
+    ? `${traditionName} की यह वाणी ${entry.themeEssence.hi} को प्रत्यक्ष करती है, जिससे साखी #${sakhiNum} का यह व्यावहारिक संदेश—"${coreLine}"—हमारे आचरण में और स्पष्ट होता है।`
+    : `साखी #${sakhiNum} (${angTitle}) और ${traditionName} का यह वचन—दोनों हमें ${entry.themeEssence.hi} के प्रति सजग रहने की शिक्षा देते हैं।`;
 }

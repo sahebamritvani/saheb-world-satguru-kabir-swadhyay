@@ -61,21 +61,21 @@ const DISCIPLINE_ITEMS: DisciplineItem[] = [
   {
     id: 'niyam-satya',
     title: {
-      pb: '੧. ਸਤਿ ਸੰਭਾਸ਼ਣ (ਸੱਚ ਬੋਲਣਾ)',
-      hi: '१. सत्य संभाषण (सत्य बोलना)',
+      pb: '੧. ਸਤਿ (Truthfulness)',
+      hi: '१. सत्य (Truthfulness)',
       en: '1. Truthfulness (Satya)'
     },
     subtitle: {
-      pb: 'ਕੋਈ ਝੂਠ, ਧੋਖਾ ਜਾਂ ਪਖੰਡ ਨਾ ਕਰਨਾ। ਸਦਾ ਨਿਰਛਲ ਸੱਚੇ ਵਚਨ ਬੋਲਣਾ।',
-      hi: 'झूठ, छल और पाखंड से विमुख रहकर सत्य और निष्कपट वाणी बोलना।',
-      en: 'Refrain from falsehood and deceit; speak with purity and integrity.'
+      pb: 'ਮਨ, ਬੋਲ ਅਤੇ ਕਰਮ ਵਿੱਚ ਪੂਰਨ ਸੱਚਾਈ ਤੇ ਇਮਾਨਦਾਰੀ ਰੱਖਣਾ।',
+      hi: 'मन, वचन और कर्म में पूर्ण सत्यता एवं ईमानदारी।',
+      en: 'Complete truthfulness and honesty in mind, speech, and deed.'
     },
     category: 'core',
     sakhiRef: {
       text: {
-        pb: 'ਸਾਂਚ ਬਰਾਬਰ ਤਪ ਨਹੀਂ, ਝੂਠ ਬਰਾਬਰ ਪਾਪ । ਜਾਕੇ ਹਿਰਦੈ ਸਾਂਚ ਹੈ, ਤਾਕੇ ਹਿਰਦੈ ਆਪ ॥',
-        hi: 'सांच बराबर तप नहीं, झूठ बराबर पाप । जाके हिरदै सांच है, ताके हिरदै आप ॥',
-        en: 'No penance equals truth, no sin equals falsehood. In whose heart truth resides, the Divine Himself abides.'
+        pb: 'ਸਾਂਚ ਬਰਾਬਰ ਤਪ ਨਹੀਂ, ਝੂਠ ਬਰਾਬਰ ਪਾਪ ।\nਜਾਕੇ ਹਿਰਦੈ ਸਾਂਚ ਹੈ, ਤਾਕੇ ਹਿਰਦੈ ਆਪ ॥',
+        hi: 'सांच बराबर तप नहीं, झूठ बराबर पाप ।\nजाके हिरदै सांच है, ताके हिरदै आप ॥',
+        en: 'No penance equals truth, no sin equals falsehood.\nIn whose heart truth resides, the Divine Himself abides.'
       },
       source: {
         hi: 'साखी संग्रह · सांच को अंग',
@@ -85,23 +85,23 @@ const DISCIPLINE_ITEMS: DisciplineItem[] = [
     }
   },
   {
-    id: 'niyam-ahimsa',
+    id: 'niyam-daya',
     title: {
-      pb: '੨. ਜੀਵ ਦਇਆ ਤੇ ਅਹਿੰਸਾ',
-      hi: '२. जीव दया एवं अहिंसा',
-      en: '2. Compassion & Ahimsa'
+      pb: '੨. ਦਇਆ (Compassion & Ahimsa)',
+      hi: '२. दया (Compassion & Ahimsa)',
+      en: '2. Compassion & Ahimsa (Daya)'
     },
     subtitle: {
-      pb: 'ਕਿਸੇ ਵੀ ਜੀਵ ਦੀ ਹੱਤਿਆ ਜਾਂ ਪੀੜਾ ਦਾ ਕਾਰਨ ਨਾ ਬਣਨਾ। ਸ਼ੁੱਧ ਸ਼ਾਕਾਹਾਰੀ ਰਹਿਣੀ।',
-      hi: 'किसी भी मूक प्राणी को कष्ट न देना। पूर्ण सात्विक एवं शाकाहारी जीवन।',
-      en: 'Harbor no cruelty toward any sentient being; observe pure vegetarian lifestyle.'
+      pb: 'ਸਮੂਹ ਜੀਵਾਂ ਪ੍ਰਤੀ ਕਰੁਣਾ ਅਤੇ ਸਾਤਵਿਕ ਅਹਿੰਸਾ ਦਾ ਪਾਲਣ ਕਰਨਾ।',
+      hi: 'समस्त जीवों के प्रति करुणा और सात्विक अहिंसा।',
+      en: 'Kindness toward all living beings and pure non-violence.'
     },
     category: 'core',
     sakhiRef: {
       text: {
-        pb: 'ਦਯਾ ਕੌਨ ਪਰ ਕੀਜੀਏ, ਕਾ ਪਰ ਕੀਜੈ ਘਾਤ । ਸਭ ਘਟ ਮੇਂ ਸਾਂਈਂ ਬਸੈ, ਕਛੁ ਨਹਿਂ ਦੂਜੀ ਬਾਤ ॥',
-        hi: 'दया कौन पर कीजिए, का पर कीजै घात । सब घट में सांईं बसै, कछु नहिं दूजी बात ॥',
-        en: 'Upon whom shall mercy be shown, whom should one harm? In every vessel dwells the Lord, speak no other word.'
+        pb: 'ਦਯਾ ਕੌਨ ਪਰ ਕੀਜੀਏ, ਕਾ ਪਰ ਕੀਜੈ ਘਾਤ ।\nਸਭ ਘਟ ਮੇਂ ਸਾਂਈਂ ਬਸੈ, ਕਛੁ ਨਹਿਂ ਦੂਜੀ ਬਾਤ ॥',
+        hi: 'दया कौन पर कीजिए, का पर कीजै घात ।\nसब घट में सांईं बसै, कछु नहिं दूजी बात ॥',
+        en: 'Upon whom shall mercy be shown, whom should one harm?\nIn every vessel dwells the Lord, speak no other word.'
       },
       source: {
         hi: 'साखी संग्रह · दया को अंग',
@@ -111,23 +111,23 @@ const DISCIPLINE_ITEMS: DisciplineItem[] = [
     }
   },
   {
-    id: 'niyam-simran',
+    id: 'niyam-sumiran',
     title: {
-      pb: '੩. ਨਾਮ-ਸਿਮਰਨ ਤੇ ਨਿਤਨੇਮ',
-      hi: '३. नाम-सुमिरन एवं नित्यनेम',
-      en: '3. Satyanaam Simran'
+      pb: '੩. ਸਿਮਰਨ (Satyanaam Remembrance)',
+      hi: '३. सुमिरन (Satyanaam Remembrance)',
+      en: '3. Satyanaam Remembrance (Sumiran)'
     },
     subtitle: {
-      pb: 'ਰੋਜ਼ਾਨਾ ਸਤਯਨਾਮ ਦਾ ਜਾਪ (ਘੱਟੋ-ਘੱਟ ੧੫ ਮਿੰਟ ਜਾਂ ੧ ਮਾਲਾ) ਅਤੇ ਨਿਤਨੇਮ ਪਾਠ।',
-      hi: 'प्रतिदिन सत्यनाम का ध्यान (न्यूनतम १५ मिनट या १ माला) तथा नित्यनेम।',
-      en: 'Daily meditation on Satya-Naam (minimum 15 mins) and devotional remembrance.'
+      pb: 'ਸਵੇਰੇ-ਸ਼ਾਮ ਅਤੇ ਹਰ ਸੁਆਸ ਵਿੱਚ ਇੱਕ ‘ਸਤਯਨਾਮ’ ਦਾ ਜਪ ਤੇ ਸਿਮਰਨ।',
+      hi: 'प्रातः-सायं और श्वासों में एक ‘सत्यनाम’ का जप।',
+      en: 'Remembrance of the one sacred ‘Satyanaam’ morning, evening, and in every breath.'
     },
     category: 'core',
     sakhiRef: {
       text: {
-        pb: 'ਸੁਮਿਰਨ ਕੀ ਸੁਧਿ ਯੌਂ ਕਰੋ, ਜੈਸੇ ਨਾਦ ਕੁਰੰਗ । ਕਹਿ ਕਬੀਰ ਬਿਸਰੈ ਨਹੀ, ਤਨ ਛੂਟੈ ਤਿਹਿ ਸੰਗ ॥',
-        hi: 'सुमिरन की सुधि यौं करो, जैसे नाद कुरंग । कहि कबीर बिसरै नही, तन छूटै तिहि संग ॥',
-        en: 'Remember the Divine as the deer entranced by sweet sound; says Kabir, never forget Him even when life departs.'
+        pb: 'ਸੁਮਿਰਨ ਕੀ ਸੁਧਿ ਯੌਂ ਕਰੋ, ਜੈਸੇ ਨਾਦ ਕੁਰੰਗ ।\nਕਹਿ ਕਬੀਰ ਬਿਸਰੈ ਨਹੀ, ਤਨ ਛੂਟੈ ਤਿਹਿ ਸੰਗ ॥',
+        hi: 'सुमिरन की सुधि यौं करो, जैसे नाद कुरंग ।\nकहि कबीर बिसरै नही, तन छूटै तिहि संग ॥',
+        en: 'Remember Truth as the deer entranced by sweet melody;\nNever let it slip away even when the body departs.'
       },
       source: {
         hi: 'साखी संग्रह · सुमिरन को अंग',
@@ -137,49 +137,49 @@ const DISCIPLINE_ITEMS: DisciplineItem[] = [
     }
   },
   {
-    id: 'niyam-santokh',
+    id: 'niyam-santosh',
     title: {
-      pb: '੪. ਸੰਤੋਖ ਤੇ ਪਰ-ਤਿਆਗ',
-      hi: '४. संतोष एवं सदाचार',
-      en: '4. Contentment & Virtue'
+      pb: '੪. ਸੰਤੋਖ (Contentment)',
+      hi: '४. संतोष (Contentment)',
+      en: '4. Contentment (Santosh)'
     },
     subtitle: {
-      pb: 'ਪਰ-ਧਨ ਅਤੇ ਪਰ-ਨਾਰੀ/ਪਰ-ਪੁਰਸ਼ ਦਾ ਤਿਆਗ। ਨੇਕ ਕਿਰਤ ਅਤੇ ਸ਼ੁਕਰਾਨਾ।',
-      hi: 'पराया धन और पराई दृष्टि का त्याग। ईमानदारी की आजीविका और संतोष।',
-      en: 'Purity of desire, absence of covetousness; contentment with honest earnings.'
+      pb: 'ਤ੍ਰਿਸ਼ਨਾ ਦਾ ਤਿਆਗ ਕਰਕੇ ਪ੍ਰਾਪਤ ਵਿੱਚ ਸੰਤੋਖ ਤੇ ਸਮਭਾਵ ਰੱਖਣਾ।',
+      hi: 'तृष्णा का त्याग कर प्राप्त में संतोष व समभाव रखना।',
+      en: 'Letting go of restless craving and abiding in grateful contentment.'
     },
     category: 'core',
     sakhiRef: {
       text: {
-        pb: 'ਗੋਧਨ ਗਜਧਨ ਬਾਜਧਨ, ਔਰ ਰਤਨ ਧਨ ਖਾਨ । ਜਬ ਆਵੈ ਸੰਤੋਸ਼ ਧਨ, ਸਭ ਧਨ ਧੂਰੀ ਸਮਾਨ ॥',
-        hi: 'गोधन गजधन बाजधन, और रतन धन खान । जब आवै संतोष धन, सब धन धूरी समान ॥',
-        en: 'Cattle-wealth, elephant-wealth, horse-wealth, and mines of gems; when contentment-wealth arrives, all wealth turns to dust.'
+        pb: 'ਗੋਧਨ ਗਜਧਨ ਬਾਜਧਨ, ਔਰ ਰਤਨ ਧਨ ਖਾਨ ।\nਜਬ ਆਵੈ ਸੰਤੋਸ਼ ਧਨ, ਸਭ ਧਨ ਧੂਰੀ ਸਮਾਨ ॥',
+        hi: 'गोधन गजधन बाजधन, और रतन धन खान ।\nजब आवै संतोष धन, सब धन धूरी समान ॥',
+        en: 'Wealth of cattle, horses, and mines of gems;\nWhen the treasure of contentment arrives, all wealth seems like dust.'
       },
       source: {
-        hi: 'साखी संग्रह · संतोख को अंग',
+        hi: 'साखी संग्रह · संतोष को अंग',
         pb: 'ਸਾਖੀ ਸੰਗ੍ਰਹਿ · ਸੰਤੋਖ ਕੋ ਅੰਗ',
-        en: 'Sakhi Sangrah · Santokh Ko Ang'
+        en: 'Sakhi Sangrah · Santosh Ko Ang'
       }
     }
   },
   {
-    id: 'niyam-seva',
+    id: 'niyam-guru-seva',
     title: {
-      pb: '੫. ਗੁਰੂ-ਸੇਵਾ, ਸਾਧੂ-ਸੰਗਤ ਤੇ ਨਿਮਰਤਾ',
-      hi: '५. गुरु सेवा, साधु संगति एवं नम्रता',
-      en: '5. Seva, Satsang & Humility'
+      pb: '੫. ਗੁਰੂ ਸੇਵਾ ਤੇ ਸਤਿਸੰਗ (Guru Seva & Satsang)',
+      hi: '५. गुरु सेवा व सत्संग (Guru Seva & Satsang)',
+      en: '5. Guru Seva & Satsang'
     },
     subtitle: {
-      pb: 'ਸਤਿਗੁਰੂ ਦੇ ਸਨਮੁਖ ਸੀਸ ਨਿਵਾਉਣਾ, ਸੰਤਾਂ ਦਾ ਆਦਰ ਅਤੇ ਅਹੰਕਾਰ ਦਾ ਤਿਆਗ।',
-      hi: 'सतगुरु के प्रति पूर्ण समर्पण, संतों का आदर एवं अहंकार का शमन।',
-      en: 'Reverence to Satguru, holy company (Satsang), and dismantling the false ego.'
+      pb: 'ਸਤਿਗੁਰੂ ਬਚਨਾਂ ਦਾ ਅਭਿਆਸ, ਨਿਮਰਤਾ ਤੇ ਸਾਧੂ-ਸੰਗਤ ਨਾਲ ਜੁੜਨਾ।',
+      hi: 'सतगुरु वचनों का अभ्यास, विनम्रता एवं साधु-संगति।',
+      en: 'Practicing the Satguru’s teachings, humility, and uplifting holy company.'
     },
     category: 'core',
     sakhiRef: {
       text: {
-        pb: 'ਕਬੀਰ ਸੰਗਤਿ ਸਾਧ ਕੀ, ਬੇਗਿ ਨ ਕੀਜੈ ਹਾਨਿ । ਨਿਰਮਲ ਤੂਕ ਨਿਵਾਸ ਹੈ, ਪਾਵੈ ਪਦ ਨਿਰਬਾਨ ॥',
-        hi: 'कबीर संगति साध की, बेगि न कीजै हानि । निर्मल तूक निवास है, पावै पद निरबान ॥',
-        en: 'Kabir, never turn away from the company of saints; it is a sacred abode that grants the state of Nirvana.'
+        pb: 'ਕਬੀਰ ਸੰਗਤਿ ਸਾਧ ਕੀ, ਬੇਗਿ ਨ ਕੀਜੈ ਹਾਨਿ ।\nਨਿਰਮਲ ਤੂਕ ਨਿਵਾਸ ਹੈ, ਪਾਵੈ ਪਦ ਨਿਰਬਾਨ ॥',
+        hi: 'कबीर संगति साध की, बेगि न कीजै हानि ।\nनिर्मल तूक निवास है, पावै पद निरबान ॥',
+        en: 'Never forfeit the noble company of saints;\nIt is an immaculate refuge that leads to eternal peace.'
       },
       source: {
         hi: 'साखी संग्रह · साधु संगति को अंग',
@@ -187,94 +187,14 @@ const DISCIPLINE_ITEMS: DisciplineItem[] = [
         en: 'Sakhi Sangrah · Sadhu Sangati Ko Ang'
       }
     }
-  },
-  {
-    id: 'niyam-amritvela',
-    title: {
-      pb: '੬. ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਜਾਗਰਣ',
-      hi: '६. अमृत वेला जागरण',
-      en: '6. Early Morning Awakening'
-    },
-    subtitle: {
-      pb: 'ਸੂਰਜ ਚੜ੍ਹਨ ਤੋਂ ਪਹਿਲਾਂ ਜਾਗ ਕੇ ਪਵਿੱਤਰ ਮਨ ਨਾਲ ਸਤਿਗੁਰੂ ਨੂੰ ਯਾਦ ਕਰਨਾ।',
-      hi: 'सूर्योदय से पूर्व जागकर शांत मन से सतगुरु का ध्यान व सुमिरन।',
-      en: 'Awakening before dawn in serenity for quiet reflection.'
-    },
-    category: 'daily',
-    sakhiRef: {
-      text: {
-        pb: 'ਰਾਤਿ ਗਵਾਈ ਸੋਇ ਕਰਿ, ਦਿਵਸੁ ਗਵਾਇਆ ਖਾਇ । ਹੀਰੇ ਜੈਸਾ ਜਨਮੁ ਹੈ, ਕਉਡੀ ਬਦਲੇ ਜਾਇ ॥',
-        hi: 'राति गवाई सोइ करि, दिवसु गवाया खाइ । हीरे जैसा जनमु है, कौडी बदले जाइ ॥',
-        en: 'Night is spent in sleep, day in consumption; this diamond-like birth is being traded for a worthless shell.'
-      },
-      source: {
-        hi: 'साखी संग्रह · चेतावनी को अंग',
-        pb: 'ਸਾਖੀ ਸੰਗ੍ਰਹਿ · ਚੇਤਾਵਨੀ ਕੋ ਅੰਗ',
-        en: 'Sakhi Sangrah · Chetawani Ko Ang'
-      }
-    }
-  },
-  {
-    id: 'niyam-kshama',
-    title: {
-      pb: '੭. ਖਿਮਾ ਤੇ ਸ਼ਾਂਤੀ',
-      hi: '७. क्षमा एवं शांति',
-      en: '7. Forgiveness & Peace'
-    },
-    subtitle: {
-      pb: 'ਦਿਲ ਵਿੱਚ ਕਿਸੇ ਲਈ ਵੀ ਵੈਰ-ਵਿਰੋਧ ਜਾਂ ਬਦਲੇ ਦੀ ਭਾਵਨਾ ਨਾ ਰੱਖਣਾ।',
-      hi: 'हृदय में किसी के प्रति द्वेष या बदले की भावना न रखना; क्षमादान।',
-      en: 'Clearing the heart of resentment and holding no grudges.'
-    },
-    category: 'mind',
-    sakhiRef: {
-      text: {
-        pb: 'ਜਹਾਂ ਦਇਆ ਤਹਾਂ ਧਰਮ ਹੈ, ਜਹਾਂ ਲੋਭ ਤਹਾਂ ਪਾਪ । ਜਹਾਂ ਕ੍ਰੋਧ ਤਹਾਂ ਕਾਲ ਹੈ, ਜਹਾਂ ਖਿਮਾ ਤਹਾਂ ਆਪ ॥',
-        hi: 'जहां दया तहां धर्म है, जहां लोभ तहां पाप । जहां क्रोध तहां काल है, जहां क्षमा तहां आप ॥',
-        en: 'Where compassion resides, righteousness abides; where greed, sin; where anger, death; where forgiveness, God Himself dwells.'
-      },
-      source: {
-        hi: 'साखी संग्रह · क्षमा को अंग',
-        pb: 'ਸਾਖੀ ਸੰਗ੍ਰਹਿ · ਖਿਮਾ ਕੋ ਅੰਗ',
-        en: 'Sakhi Sangrah · Kshama Ko Ang'
-      }
-    }
-  },
-  {
-    id: 'niyam-swadhyay',
-    title: {
-      pb: '੮. ਦੈਨਿਕ ਬਾਣੀ ਸਵਾਧਿਆਏ',
-      hi: '८. दैनिक वाणी स्वाध्याय',
-      en: '8. Daily Sacred Reading'
-    },
-    subtitle: {
-      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਘੱਟੋ-ਘੱਟ ਇਕ ਸਾਖੀ ਜਾਂ ਸ਼ਬਦ ਦਾ ਅਰਥ ਸਮੇਤ ਪਾਠ ਕਰਨਾ।',
-      hi: 'सतगुरु कबीर साहेब की कम से कम एक साखी या पद का अर्थ सहित पठन।',
-      en: 'Reading at least one sacred Sakhi or verse daily with reflection.'
-    },
-    category: 'daily',
-    sakhiRef: {
-      text: {
-        pb: 'ਪੋਥੀ ਪੜ੍ਹਿ ਪੜ੍ਹਿ ਜਗ ਮੁਆ, ਪੰਡਿਤ ਭਯਾ ਨ ਕੋਇ । ਢਾਈ ਆਖਰ ਪ੍ਰੇਮ ਕਾ, ਪੜ੍ਹੈ ਸੋ ਪੰਡਿਤ ਹੋਇ ॥',
-        hi: 'पोथी पढ़ि पढ़ि जग मुआ, पंडित भया न कोय । ढाई आखर प्रेम का, पढ़े सो पंडित होय ॥',
-        en: 'Reading countless scriptures without devotion makes none a sage; one who lives divine love is the true scholar.'
-      },
-      source: {
-        hi: 'साखी संग्रह · साधु को अंग',
-        pb: 'ਸਾਖੀ ਸੰਗ੍ਰਹਿ · ਸਾਧੂ ਕੋ ਅੰਗ',
-        en: 'Sakhi Sangrah · Sadhu Ko Ang'
-      }
-    }
   }
 ];
 
 export const SpiritualDiscipline: React.FC<SpiritualDisciplineProps> = ({
   language,
-  onClose,
   onOpenBlessing,
-  onSelectLanguage
 }) => {
-  const { theme } = useAppTheme();
+  const { theme, isDarkMode } = useAppTheme();
   
   // Date State (Defaults to Today YYYY-MM-DD)
   const getTodayStr = () => new Date().toISOString().split('T')[0];
@@ -284,6 +204,7 @@ export const SpiritualDiscipline: React.FC<SpiritualDisciplineProps> = ({
   const [completedMap, setCompletedMap] = useState<Record<string, boolean>>({});
   const [streakDays, setStreakDays] = useState<number>(1);
   const [bestStreak, setBestStreak] = useState<number>(3);
+  const [sankalpConfirmed, setSankalpConfirmed] = useState<boolean>(false);
 
   // Load records for selected date
   useEffect(() => {
@@ -418,51 +339,16 @@ export const SpiritualDiscipline: React.FC<SpiritualDisciplineProps> = ({
           </div>
 
           <div className="flex flex-col items-end gap-3 shrink-0">
-
-
-            {/* Right Action Area: In-page Quick Language Switcher & Streak Indicator */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              {/* Quick Language Switcher Control */}
-              <div 
-                className="flex items-center rounded-2xl p-1 border shadow-2xs"
-                style={{ backgroundColor: theme.cardBg, borderColor: theme.accentGold }}
-              >
-              {(['hi', 'pb', 'en'] as Language[]).map((lng) => {
-                const isSelected = language === lng;
-                const label = lng === 'hi' ? 'हिंदी' : lng === 'pb' ? 'ਪੰਜਾਬੀ' : 'EN';
-                return (
-                  <button
-                    key={lng}
-                    id={`vows-lang-${lng}`}
-                    onClick={() => {
-                      if (onSelectLanguage) onSelectLanguage(lng);
-                      if (typeof window !== 'undefined') {
-                        window.dispatchEvent(new CustomEvent('sahebworld_lang_change', { detail: lng }));
-                      }
-                    }}
-                    style={{
-                      backgroundColor: isSelected ? theme.buttonPrimaryBg : 'transparent',
-                      color: isSelected ? theme.buttonPrimaryText : theme.textSecondary,
-                    }}
-                    className="px-2.5 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer hover:opacity-90"
-                    title={lng === 'hi' ? 'हिंदी' : lng === 'pb' ? 'ਪੰਜਾਬੀ' : 'English'}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
-
             {/* Streak Indicator */}
-            <div style={{ backgroundColor: theme.stepActiveBg, borderColor: theme.accentGold }} className="flex items-center gap-3 p-2.5 sm:p-3 rounded-2xl border shadow-xs shrink-0 backdrop-blur-md">
-              <div className="w-9 h-9 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-600">
+            <div style={{ backgroundColor: isDarkMode ? '#292018' : '#FFFDF9', borderColor: theme.accentGold }} className="flex items-center gap-3 p-2.5 sm:p-3 rounded-2xl border shadow-xs shrink-0 backdrop-blur-md">
+              <div className="w-9 h-9 rounded-xl bg-amber-500/15 flex items-center justify-center text-amber-600">
                 <Flame className="w-5 h-5 animate-pulse fill-amber-500" />
               </div>
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: theme.textSecondary }}>
+                <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: isDarkMode ? '#E7D7C1' : '#6B4423' }}>
                   {language === 'pb' ? 'ਸਾਧਨਾ ਸਟ੍ਰੀਕ' : language === 'en' ? 'Streak' : 'साधना स्ट्रीक'}
                 </div>
-                <div className="text-sm sm:text-base font-black font-serif" style={{ color: theme.textPrimary }}>
+                <div className="text-sm sm:text-base font-black font-serif" style={{ color: isDarkMode ? '#FEF3C7' : '#5C1616' }}>
                   {streakDays} {language === 'pb' ? 'ਦਿਨ ਨਿਰੰਤਰ' : language === 'en' ? 'Days' : 'दिन निरंतर'}
                 </div>
               </div>
@@ -470,7 +356,6 @@ export const SpiritualDiscipline: React.FC<SpiritualDisciplineProps> = ({
           </div>
         </div>
       </div>
-    </div>
 
       {/* Date Navigator & Completion Bar */}
       <div 
@@ -528,71 +413,96 @@ export const SpiritualDiscipline: React.FC<SpiritualDisciplineProps> = ({
         </div>
       </div>
 
-      {/* Discipline Checklist Items */}
+      {/* Discipline Checklist Items (5 Panchamrit Rules) */}
       <div className="space-y-3">
-        {DISCIPLINE_ITEMS.map((item, index) => {
+        {DISCIPLINE_ITEMS.map((item) => {
           const isChecked = !!completedMap[item.id];
           return (
-            <motion.div
+            <div
               key={item.id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.04 }}
+              role="button"
+              tabIndex={0}
               onClick={() => handleToggleItem(item.id)}
-              style={{
-                backgroundColor: isChecked ? theme.stepActiveBg : theme.cardBg,
-                borderColor: isChecked ? theme.accentGold : theme.cardBorder,
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleToggleItem(item.id);
+                }
               }}
-              className="p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer flex items-start gap-3.5 select-none backdrop-blur-md hover:border-amber-400 shadow-2xs"
+              style={{
+                backgroundColor: isDarkMode
+                  ? (isChecked ? '#2B2014' : '#1E1710')
+                  : (isChecked ? '#FDF8EE' : '#FFFDF9'),
+                borderColor: isChecked ? '#D97706' : (isDarkMode ? '#4A3A28' : '#E7D5B8'),
+              }}
+              className="p-4 sm:p-5 rounded-2xl border-2 transition-all cursor-pointer flex items-start gap-3.5 select-none hover:border-amber-500 shadow-sm"
             >
-              <button 
-                type="button"
-                className="mt-0.5 shrink-0 transition-transform active:scale-90"
-              >
+              <span className="mt-0.5 shrink-0 transition-transform">
                 {isChecked ? (
-                  <CheckCircle2 className="w-5 h-5 text-amber-700 dark:text-amber-400 fill-amber-500/15" />
+                  <CheckCircle2 className="w-6 h-6 text-amber-700 dark:text-amber-400 fill-amber-500/15" />
                 ) : (
-                  <Circle className="w-5 h-5 text-stone-400 hover:text-amber-600" />
+                  <Circle className="w-6 h-6 text-amber-700/60 dark:text-amber-400/60 hover:text-amber-600" />
                 )}
-              </button>
+              </span>
 
-              <div className="space-y-1 flex-1">
-                <div className="flex items-center justify-between">
-                  <h3 
-                    style={{ color: isChecked ? theme.sacredMaroon : theme.textPrimary }}
-                    className={`text-sm sm:text-base font-bold font-serif ${
-                      isChecked ? 'line-through opacity-85' : ''
+              <div className="space-y-1.5 flex-1 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3
+                    style={{
+                      color: isDarkMode ? '#FDE68A' : '#5C1616',
+                    }}
+                    className={`text-sm sm:text-base font-black font-serif ${
+                      isChecked ? 'line-through opacity-80' : ''
                     }`}
                   >
                     {item.title[language]}
                   </h3>
-                  {item.category === 'core' && (
-                    <span style={{ color: theme.sacredMaroon }} className="text-[10px] font-bold uppercase tracking-wider">
-                      {language === 'pb' ? 'ਮੂਲ ਪੰਚਾਮ੍ਰਿਤ' : language === 'en' ? 'Core Niyam' : 'मूल पंचामृत'}
-                    </span>
-                  )}
+                  <span
+                    style={{
+                      color: isDarkMode ? '#FBBF24' : '#78350F',
+                      backgroundColor: isDarkMode ? 'rgba(245, 158, 11, 0.15)' : '#FEF3C7',
+                    }}
+                    className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md"
+                  >
+                    {language === 'pb' ? 'ਮੂਲ ਪੰਚਾਮ੍ਰਿਤ' : language === 'en' ? 'Panchamrit Rule' : 'मूल पंचामृत'}
+                  </span>
                 </div>
 
-                <p style={{ color: theme.textSecondary }} className="text-xs leading-relaxed font-medium">
+                <p
+                  style={{ color: isDarkMode ? '#E5DDD3' : '#3E2723' }}
+                  className="text-xs sm:text-sm leading-relaxed font-medium"
+                >
                   {item.subtitle[language]}
                 </p>
 
                 {item.sakhiRef && (
-                  <div className="pt-1.5 text-[11px] text-amber-900 dark:text-amber-300/90 font-serif italic border-t border-amber-200/40 mt-2">
-                    "{typeof item.sakhiRef.text === 'string' ? item.sakhiRef.text : (item.sakhiRef.text[language] || item.sakhiRef.text.hi)}" <span className="not-italic text-stone-500 font-sans text-[10px]">· {typeof item.sakhiRef.source === 'string' ? item.sakhiRef.source : (item.sakhiRef.source[language] || item.sakhiRef.source.hi)}</span>
+                  <div
+                    style={{
+                      color: isDarkMode ? '#FCD34D' : '#6B1D1D',
+                      borderColor: isDarkMode ? 'rgba(245, 158, 11, 0.2)' : 'rgba(180, 120, 40, 0.25)',
+                    }}
+                    className="pt-2 text-xs font-serif italic border-t mt-2 whitespace-pre-line leading-relaxed"
+                  >
+                    "{typeof item.sakhiRef.text === 'string' ? item.sakhiRef.text : (item.sakhiRef.text[language] || item.sakhiRef.text.hi)}"
+                    <div
+                      style={{ color: isDarkMode ? '#A8A29E' : '#78716C' }}
+                      className="not-italic font-sans text-[10px] mt-1 font-semibold"
+                    >
+                      · {typeof item.sakhiRef.source === 'string' ? item.sakhiRef.source : (item.sakhiRef.source[language] || item.sakhiRef.source.hi)}
+                    </div>
                   </div>
                 )}
               </div>
-            </motion.div>
+            </div>
           );
         })}
       </div>
 
       {/* Daily Sankalp Box */}
       <div 
-        className="p-5 rounded-3xl border text-center space-y-3 shadow-xs backdrop-blur-md"
+        className="p-5 sm:p-6 rounded-3xl border-2 text-center space-y-3 shadow-xs backdrop-blur-md"
         style={{ 
-          backgroundColor: theme.stepActiveBg, 
+          backgroundColor: isDarkMode ? '#241B12' : '#FDF8EE', 
           borderColor: theme.accentGold 
         }}
       >
@@ -600,19 +510,37 @@ export const SpiritualDiscipline: React.FC<SpiritualDisciplineProps> = ({
           {language === 'hi' ? '।। सतगुरु कबीर साहेब पावन संकल्प ।।' : language === 'pb' ? '।। ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਾਵਨ ਸੰਕਲਪ ।।' : '।। Satguru Kabir Saheb Sacred Vow ।।'}
         </span>
         <p 
-          style={{ color: theme.sacredMaroon }}
+          style={{ color: isDarkMode ? '#FDE68A' : '#5C1616' }}
           className="text-base sm:text-lg font-bold font-serif leading-relaxed max-w-xl mx-auto"
         >
           {language === 'pb'
-            ? 'ਹੇ ਸਤਿਗੁਰੂ! ਮੇਰੀ ਰਸਨਾ \'ਤੇ ਸਦਾ ਸਤਿ ਹੋਵੇ, ਹਿਰਦੇ ਵਿੱਚ ਦਇਆ ਹੋਵੇ, ਹੱਥਾਂ ਨਾਲ ਨਿਰਸੁਆਰਥ ਸੇਵਾ ਹੋਵੇ, ਅਤੇ ਮਨ ਵਿੱਚ ਸਦਾ ਆਪ ਜੀ ਦੇ ਸਤਯਨਾਮ ਦਾ ਵਾਸ ਹੋਵੇ।'
+            ? 'ਹੇ ਸਤਿਗੁਰੂ! ਸਾਡੀ ਰਸਨਾ \'ਤੇ ਸਦਾ ਸਤਿ ਹੋਵੇ, ਹਿਰਦੇ ਵਿੱਚ ਦਇਆ ਹੋਵੇ, ਹੱਥਾਂ ਨਾਲ ਨਿਰਸੁਆਰਥ ਸੇਵਾ ਹੋਵੇ, ਅਤੇ ਮਨ ਵਿੱਚ ਸਦਾ ਆਪ ਜੀ ਦੇ ਸਤਯਨਾਮ ਦਾ ਵਾਸ ਹੋਵੇ।'
             : language === 'en'
-            ? 'O Satguru! May truth dwell on my tongue, compassion in my heart, selfless service in my hands, and Thy holy Name in my mind.'
-            : 'हे सतगुरु! मेरी रसना पर सदा सत्य का वास हो, हृदय में जीव दया हो, हाथों से निष्काम सेवा हो और मन में आपके सत्यनाम का अखंड सुमिरन हो।'}
+            ? 'O Satguru! May truth dwell on our tongue, compassion in our heart, selfless service in our hands, and Thy holy Satyanaam in our mind.'
+            : 'हे सतगुरु! हमारी रसना पर सदा सत्य का वास हो, हृदय में जीव दया हो, हाथों से निष्काम सेवा हो और मन में आपके सत्यनाम का अखंड सुमिरन हो।'}
         </p>
+
+        {sankalpConfirmed && (
+          <div className="p-3 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-900 dark:text-emerald-200 text-xs sm:text-sm font-serif font-bold animate-fadeIn">
+            {language === 'pb'
+              ? '🌹 ਪਾਵਨ ਸੰਕਲਪ ਸਤਿਗੁਰੂ ਚਰਨਾਂ ਵਿੱਚ ਸਮਰਪਿਤ ਹੋਇਆ — ।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।। 🙏'
+              : language === 'en'
+              ? '🌹 Sacred Panchamrit Vow consecrated at Satguru’s lotus feet — ।। Saheb Bandagi Saheb ।। 🙏'
+              : '🌹 पावन संकल्प सतगुरु चरणों में समर्पित हुआ — ।। साहेब बंदगी साहेब ।। 🙏'}
+          </div>
+        )}
+
         <div className="pt-2">
           <button
+            type="button"
             onClick={() => {
               sacredHaptics.successVibration();
+              setSankalpConfirmed(true);
+              if (typeof window !== 'undefined') {
+                try {
+                  localStorage.setItem(`saheb_panchamrit_sankalp_${selectedDate}`, 'true');
+                } catch {}
+              }
               if (onOpenBlessing) {
                 onOpenBlessing(
                   language === 'pb' ? 'ਸੰਕਲਪ ਸਮਰਪਣ ਪ੍ਰਵਾਨ' : language === 'en' ? 'Sacred Vow Consecrated' : 'संकल्प समर्पण स्वीकार',
@@ -621,7 +549,7 @@ export const SpiritualDiscipline: React.FC<SpiritualDisciplineProps> = ({
               }
             }}
             style={{ backgroundColor: theme.buttonPrimaryBg, color: theme.buttonPrimaryText }}
-            className="px-5 py-2.5 rounded-xl text-xs font-bold font-serif hover:scale-105 active:scale-95 transition shadow-sm cursor-pointer"
+            className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold font-serif hover:scale-105 active:scale-95 transition shadow-sm cursor-pointer"
           >
             {language === 'pb' ? 'ਸੰਕਲਪ ਦੁਹਰਾਓ ਤੇ ਅਰਪਿਤ ਕਰੋ' : language === 'en' ? 'Reaffirm Sacred Vow' : 'संकल्प दोहराएं एवं समर्पित करें'}
           </button>

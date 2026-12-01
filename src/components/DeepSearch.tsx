@@ -22,6 +22,8 @@ import { useVoiceInput } from '../services/speechRecognition';
 import { db, auth } from '../lib/firebase';
 import { formatCoupletString } from '../utils/textSanitizer';
 import { collection, addDoc, query, getDocs, orderBy, limit, serverTimestamp, doc } from 'firebase/firestore';
+import { ADMIN_SLOTS_UPDATED_EVENT } from '../services/adminSlotInjectorStore';
+import { mergeUlatvasiWithSlot6Overrides } from '../services/ulatbansiSlot6Store';
 
 interface DeepSearchProps {
   language: Language;
@@ -46,19 +48,31 @@ export const DeepSearch: React.FC<DeepSearchProps> = ({
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [selectedTheme, setSelectedTheme] = useState<string>('all');
   const [selectedGranth, setSelectedGranth] = useState<string>('all');
-  const [ulatvasiItems, setUlatvasiItems] = useState<UlatvasiQuestion[]>(ULATVASI_CORE_QUESTIONS);
+  const [baseUlatvasiItems, setBaseUlatvasiItems] = useState<UlatvasiQuestion[]>(ULATVASI_CORE_QUESTIONS);
+  const [slot6Ver, setSlot6Ver] = useState(0);
+
+  useEffect(() => {
+    const onUpdate = () => setSlot6Ver((v) => v + 1);
+    window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, onUpdate);
+    return () => window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, onUpdate);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
     loadAllUlatvasiDatabase()
       .then((all) => {
-        if (!cancelled && all.length > 0) setUlatvasiItems(all);
+        if (!cancelled && all.length > 0) setBaseUlatvasiItems(all);
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
   }, []);
+
+  const ulatvasiItems = useMemo(
+    () => mergeUlatvasiWithSlot6Overrides(baseUlatvasiItems),
+    [baseUlatvasiItems, slot6Ver]
+  );
 
   const [searchHistory, setSearchHistory] = useState<string[]>(() => {
     try {

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   BookOpen,
   Volume2,
@@ -26,7 +26,9 @@ import { useLanguage } from '../context/LanguageContext';
 import { useAppTheme } from '../theme/ThemeContext';
 import {
   SGGS_KABIR_STATS,
-  SGGS_KABIR_RAAGS,
+  SGGS_GRANTH_PARICHAY_CARDS,
+  SGGS_21_CHAPTERS,
+  resolveVerseChapterNumber,
   SggsKabirVerse
 } from '../data/sggsKabirMetadata';
 import { sacredHaptics } from '../services/haptics';
@@ -45,6 +47,9 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
 
   const [activeTab, setActiveTab] = useState<'all' | 'salok' | 'shabad' | 'bavan-akhari' | 'dialogue' | 'raags' | 'history'>('all');
   const [selectedRaag, setSelectedRaag] = useState<string>('all');
+  const [selectedChapterNum, setSelectedChapterNum] = useState<number | 'all'>('all');
+  const [isOverviewExpanded, setIsOverviewExpanded] = useState<boolean>(true);
+  const [openIntroCardId, setOpenIntroCardId] = useState<string | null>(SGGS_GRANTH_PARICHAY_CARDS[0]?.id ?? null);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [scriptMode, setScriptMode] = useState<'pb' | 'hi' | 'en' | 'tri'>('tri');
   const [expandedVerseId, setExpandedVerseId] = useState<string | null>('sggs-shabad-aval-allah');
@@ -67,6 +72,8 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
   const [historyChapter, setHistoryChapter] = useState<0 | 1 | 2 | 3>(0);
   const [shlokJumpNumber, setShlokJumpNumber] = useState<string>('');
   const [shlokJumpError, setShlokJumpError] = useState<string | null>(null);
+
+  const verseListRef = useRef<HTMLDivElement>(null);
 
   const PAGE_SIZE = 25;
   const [baseVerses, setBaseVerses] = useState<SggsKabirVerse[]>([]);
@@ -132,6 +139,7 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
       setShlokJumpNumber('');
       setActiveTab('salok');
       setSelectedRaag('all');
+      setSelectedChapterNum('all');
       setSearchQuery('');
       if (salokIdx >= 0) {
         setCurrentPage(Math.floor(salokIdx / PAGE_SIZE) + 1);
@@ -168,7 +176,7 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
 
   const handleCopy = (verse: SggsKabirVerse) => {
     sacredHaptics.lightTap();
-    const textToCopy = `ੴ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ - ਭਗਤ ਕਬੀਰ ਜੀ ਦੀ ਪਾਵਨ ਬਾਣੀ\n\n${verse.moolGurmukhi.join('\n')}\n\n[ਦੇਵਨਾਗਰੀ]:\n${verse.moolDevanagari.join('\n')}\n\n[ਭਾਵਾਰਥ]: ${verse.bhavarth[language] || verse.bhavarth.hi}\n\n[ਪ੍ਰਮਾਣ]: ${verse.sggsReference}\n— ਸਾਹੇਬ ਵਰਲਡ (Saheb World)`;
+    const textToCopy = `ੴ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ - ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਪਾਵਨ ਬਾਣੀ\n\n${verse.moolGurmukhi.join('\n')}\n\n[देवनागरी]:\n${verse.moolDevanagari.join('\n')}\n\n[भावार्थ]: ${verse.bhavarth[language] || verse.bhavarth.hi}\n\n[प्रमाण]: ${verse.sggsReference}\n— साहेब वर्ल्ड (Saheb World)`;
     navigator.clipboard.writeText(textToCopy);
     setCopiedVerseId(verse.id);
     setTimeout(() => setCopiedVerseId(null), 2500);
@@ -199,11 +207,50 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
     });
   };
 
+  const chapterCounts = useMemo(() => {
+    const counts: Record<number, number> = {};
+    for (let i = 1; i <= 21; i++) counts[i] = 0;
+    versesCollection.forEach((v) => {
+      const ch = resolveVerseChapterNumber(v);
+      if (ch && ch >= 1 && ch <= 21) {
+        counts[ch] = (counts[ch] || 0) + 1;
+      }
+    });
+    return counts;
+  }, [versesCollection]);
+
+  const activeChapterMeta = useMemo(() => {
+    if (selectedChapterNum === 'all') return null;
+    return SGGS_21_CHAPTERS.find((c) => c.number === selectedChapterNum) || null;
+  }, [selectedChapterNum]);
+
+  const handleSelectChapter = (chapterNum: number | 'all') => {
+    sacredHaptics.lightTap();
+    setSelectedChapterNum(chapterNum);
+    setSelectedRaag('all');
+    setSearchQuery('');
+    setActiveTab('all');
+    setCurrentPage(1);
+    if (chapterNum !== 'all') {
+      const firstVerseInCh = versesCollection.find((v) => resolveVerseChapterNumber(v) === chapterNum);
+      if (firstVerseInCh) {
+        setExpandedVerseId(firstVerseInCh.id);
+      }
+    }
+    window.setTimeout(() => {
+      verseListRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  };
+
   const filteredVerses = useMemo(() => {
     const matched = versesCollection.filter(v => {
       // Tab filter
       if (activeTab !== 'all' && activeTab !== 'raags' && activeTab !== 'history') {
         if (v.category !== activeTab) return false;
+      }
+      // 21 Ragas & Chapters filter
+      if (selectedChapterNum !== 'all') {
+        if (resolveVerseChapterNumber(v) !== selectedChapterNum) return false;
       }
       // Raag filter
       if (selectedRaag !== 'all' && v.raag && !v.raag.includes(selectedRaag)) {
@@ -249,11 +296,11 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
       if (a.ang !== b.ang) return a.ang - b.ang;
       return a.id.localeCompare(b.id);
     });
-  }, [versesCollection, activeTab, selectedRaag, searchQuery]);
+  }, [versesCollection, activeTab, selectedChapterNum, selectedRaag, searchQuery]);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [activeTab, selectedRaag, searchQuery]);
+  }, [activeTab, selectedChapterNum, selectedRaag, searchQuery]);
 
   const totalPages = Math.max(1, Math.ceil(filteredVerses.length / PAGE_SIZE));
 
@@ -265,7 +312,7 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
   const handleSggsPageChange = (page: number) => {
     sacredHaptics.lightTap();
     setCurrentPage(page);
-    window.scrollTo({ top: 180, behavior: 'smooth' });
+    verseListRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
@@ -355,8 +402,252 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
         </div>
       </div>
 
+      {/* Collapsible "ग्रंथ परिचय एवं राग/अध्याय सूची (Scripture Overview & Ragas Directory)" */}
+      <div
+        style={{ backgroundColor: theme.cardBg, borderColor: theme.cardBorder }}
+        className="rounded-3xl border shadow-sm overflow-hidden"
+      >
+        <button
+          type="button"
+          onClick={() => {
+            sacredHaptics.lightTap();
+            setIsOverviewExpanded((prev) => !prev);
+          }}
+          className="w-full px-5 py-4 flex items-center justify-between gap-3 text-left transition hover:bg-amber-500/5 cursor-pointer"
+          aria-expanded={isOverviewExpanded}
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-2xl bg-[#8B2500] text-white flex items-center justify-center shrink-0 shadow-xs">
+              <Layers className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <h2
+                className="font-serif font-black text-base sm:text-lg truncate"
+                style={{ color: theme.sacredMaroon }}
+              >
+                {language === 'pb'
+                  ? 'ਗ੍ਰੰਥ ਪਰਿਚਯ ਤੇ ੨੧ ਰਾਗ / ਅਧਿਆਇ ਸੂਚੀ'
+                  : language === 'en'
+                  ? 'Scripture Overview & All 21 Ragas / Chapters Directory'
+                  : 'ग्रंथ परिचय एवं २१ राग / अध्याय सूची'}
+              </h2>
+              <p className="text-xs font-serif opacity-75 truncate">
+                {language === 'pb'
+                  ? 'ਪਵਿੱਤਰ ਗ੍ਰੰਥ ਪਰਿਚਯ, ਸਤਯਨਾਮ ਤੱਤ-ਗਿਆਨ ਤੇ ਅੰਗ ੯੧–੧੩੭੭ ਤੱਕ ਦੇ ਸਾਰੇ ੨੧ ਭਾਗ'
+                  : language === 'en'
+                  ? 'Sacred Scripture Overview, Core Satyanaam Philosophy & All 21 Sections (Ang 91–1377)'
+                  : 'पावन ग्रंथ परिचय, मुख्य तत्वज्ञान तथा अंग ९१ से १३७७ तक के सभी २१ राग व अध्याय'}
+              </p>
+            </div>
+          </div>
+          <span className="px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs font-serif font-bold text-[#8B2500] dark:text-amber-300 flex items-center gap-1 shrink-0">
+            <span>
+              {isOverviewExpanded
+                ? language === 'pb'
+                  ? 'ਸੰਖੇਪ'
+                  : language === 'en'
+                  ? 'Collapse'
+                  : 'बंद करें'
+                : language === 'pb'
+                ? 'ਖੋਲ੍ਹੋ'
+                : language === 'en'
+                ? 'Explore'
+                : 'खोलें'}
+            </span>
+            {isOverviewExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          </span>
+        </button>
+
+        {isOverviewExpanded && (
+          <div className="px-4 sm:px-6 pb-6 pt-2 space-y-6 border-t border-amber-500/15">
+            {/* 4 Collapsible "ग्रंथ परिचय" Accordion Cards */}
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <h3
+                  className="text-xs sm:text-sm font-black font-serif flex items-center gap-1.5"
+                  style={{ color: theme.sacredMaroon }}
+                >
+                  <BookOpen className="w-4 h-4 text-amber-700 dark:text-amber-400" />
+                  <span>
+                    {language === 'pb'
+                      ? 'ਗ੍ਰੰਥ ਪਰਿਚਯ (ਮੁੱਖ ਨੁਕਤੇ)'
+                      : language === 'en'
+                      ? 'Granth Parichay — Scripture Overview'
+                      : 'ग्रंथ परिचय — मुख्य बिंदु'}
+                  </span>
+                </h3>
+                <span className="text-[11px] font-serif opacity-70">
+                  {language === 'pb'
+                    ? 'ਕਿਸੇ ਵੀ ਕਾਰਡ ਨੂੰ ਖੋਲ੍ਹਣ ਲਈ ਟੈਪ ਕਰੋ'
+                    : language === 'en'
+                    ? 'Tap any card to expand'
+                    : 'विवरण देखने हेतु किसी भी कार्ड पर टैप करें'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                {SGGS_GRANTH_PARICHAY_CARDS.map((card) => {
+                  const isCardOpen = openIntroCardId === card.id;
+                  return (
+                    <div
+                      key={card.id}
+                      style={{
+                        backgroundColor: isCardOpen ? theme.bgSecondary : 'transparent',
+                        borderColor: isCardOpen ? theme.accentGold : theme.cardBorder,
+                      }}
+                      className="rounded-2xl border transition-all overflow-hidden"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sacredHaptics.lightTap();
+                          setOpenIntroCardId((prev) => (prev === card.id ? null : card.id));
+                        }}
+                        className="w-full p-3.5 flex items-center justify-between gap-2 text-left cursor-pointer"
+                        aria-expanded={isCardOpen}
+                      >
+                        <div className="min-w-0 space-y-1">
+                          <h4
+                            className="font-serif font-black text-xs sm:text-sm"
+                            style={{ color: theme.sacredMaroon }}
+                          >
+                            {card.title[language] || card.title.hi}
+                          </h4>
+                          <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold font-serif bg-amber-500/15 text-amber-900 dark:text-amber-300 border border-amber-500/25">
+                            {card.badge[language] || card.badge.hi}
+                          </span>
+                        </div>
+                        {isCardOpen ? (
+                          <ChevronUp className="w-4 h-4 text-[#8B2500] dark:text-amber-300 shrink-0" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4 opacity-60 shrink-0" />
+                        )}
+                      </button>
+
+                      {isCardOpen && (
+                        <div className="px-3.5 pb-3.5 pt-1 border-t border-amber-500/15 text-xs sm:text-sm font-serif leading-relaxed opacity-90">
+                          {card.body[language] || card.body.hi}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Interactive 21 Ragas & Chapters Directory (#1 to #21) */}
+            <div className="space-y-3 pt-2 border-t border-amber-500/15">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <h3
+                  className="text-xs sm:text-sm font-black font-serif flex items-center gap-1.5"
+                  style={{ color: theme.sacredMaroon }}
+                >
+                  <Music className="w-4 h-4 text-amber-700 dark:text-amber-400" />
+                  <span>
+                    {language === 'pb'
+                      ? '੨੧ ਰਾਗ ਤੇ ਅਧਿਆਇ ਸੂਚੀ (#1–#21) — ਪਾਠ ਖੋਲ੍ਹਣ ਲਈ ਟੈਪ ਕਰੋ'
+                      : language === 'en'
+                      ? 'All 21 Ragas & Chapters Directory (#1–#21) — Tap to Open Reader'
+                      : '२१ राग एवं अध्याय सूची (#1–#21) — वाणी पढ़ने हेतु चुनें'}
+                  </span>
+                </h3>
+                {selectedChapterNum !== 'all' && (
+                  <button
+                    type="button"
+                    onClick={() => handleSelectChapter('all')}
+                    className="px-3 py-1 rounded-xl bg-[#8B2500] text-white text-xs font-serif font-bold flex items-center gap-1 cursor-pointer shadow-xs"
+                  >
+                    <span>
+                      {language === 'pb'
+                        ? 'ਸਾਰੇ ੨੧ ਅਧਿਆਇ ਵੇਖੋ'
+                        : language === 'en'
+                        ? 'Show All 21 Sections'
+                        : 'सभी २१ अध्याय देखें'}
+                    </span>
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                {SGGS_21_CHAPTERS.map((ch) => {
+                  const isSelected = selectedChapterNum === ch.number;
+                  const count = chapterCounts[ch.number] || 0;
+                  return (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      onClick={() => handleSelectChapter(ch.number)}
+                      style={{
+                        backgroundColor: isSelected ? '#8B2500' : theme.bgSecondary,
+                        borderColor: isSelected ? '#8B2500' : theme.cardBorder,
+                        color: isSelected ? '#FFFFFF' : theme.textPrimary,
+                      }}
+                      className="p-3.5 rounded-2xl border text-left transition-all cursor-pointer hover:border-amber-600/60 flex flex-col justify-between gap-2 group"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-start gap-2.5 min-w-0">
+                          <span
+                            className={`w-7 h-7 rounded-xl font-mono font-black text-xs flex items-center justify-center shrink-0 ${
+                              isSelected
+                                ? 'bg-white/20 text-white'
+                                : 'bg-[#8B2500] text-white'
+                            }`}
+                          >
+                            {ch.number}
+                          </span>
+                          <div className="min-w-0">
+                            <h4 className="font-serif font-black text-xs sm:text-sm leading-snug">
+                              {ch.title[language] || ch.title.hi}
+                            </h4>
+                            <span
+                              className={`text-[10px] font-mono font-bold block mt-0.5 ${
+                                isSelected ? 'text-amber-200' : 'text-amber-700 dark:text-amber-400'
+                              }`}
+                            >
+                              {ch.angRange[language] || ch.angRange.hi}
+                            </span>
+                          </div>
+                        </div>
+
+                        <span
+                          className={`px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold shrink-0 ${
+                            isSelected
+                              ? 'bg-white/20 text-white'
+                              : count > 0
+                              ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30'
+                              : 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/20'
+                          }`}
+                        >
+                          {count > 0
+                            ? `${count}`
+                            : language === 'pb'
+                            ? 'ਤਿਆਰ'
+                            : language === 'en'
+                            ? 'Ready'
+                            : 'तैयार'}
+                        </span>
+                      </div>
+
+                      <p
+                        className={`text-[11px] font-serif leading-relaxed line-clamp-2 ${
+                          isSelected ? 'text-amber-50/95' : 'opacity-80'
+                        }`}
+                      >
+                        {ch.shortDesc[language] || ch.shortDesc.hi}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* Script Selector & Search Tool Strip */}
       <div
+        ref={verseListRef}
         style={{ backgroundColor: theme.cardBg }}
         className="rounded-2xl p-3.5 shadow-sm space-y-3"
       >
@@ -460,7 +751,7 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
             { id: 'shabad', label: language === 'pb' ? '🎶 ਰਾਗ ਸ਼ਬਦ' : language === 'en' ? '🎶 Raag Shabads' : '🎶 राग शब्द' },
             { id: 'bavan-akhari', label: language === 'pb' ? '🔤 ਬਾਵਨ ਅਖਰੀ' : language === 'en' ? '🔤 Bavan Akhree' : '🔤 बावन अखरी' },
             { id: 'dialogue', label: language === 'pb' ? '👑 ਗੁਰੂ ਸਹਿਬਾਨ ਸੰਵਾਦ' : language === 'en' ? '👑 Guru Dialogue' : '👑 गुरु साहिबान संवाद' },
-            { id: 'raags', label: language === 'pb' ? '🎼 ੧੭ ਰਾਗ ਸੂਚੀ' : language === 'en' ? '🎼 17 Raags Index' : '🎼 १७ राग सूची' },
+            { id: 'raags', label: language === 'pb' ? '🎼 ੨੧ ਰਾਗ ਤੇ ਅਧਿਆਇ' : language === 'en' ? '🎼 21 Ragas & Chapters' : '🎼 २१ राग व अध्याय' },
             { id: 'history', label: language === 'pb' ? '🏛️ ਪਾਵਨ ਇਤਿਹਾਸ' : language === 'en' ? '🏛️ Sacred History' : '🏛️ पावन इतिहास' },
           ].map((tab) => (
             <button
@@ -479,58 +770,58 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
         </div>
       </div>
 
-      {/* VIEW 1: 17 RAAGS OVERVIEW */}
+      {/* VIEW 1: ALL 21 RAGAS & CHAPTERS OVERVIEW */}
       {activeTab === 'raags' && (
         <div className="space-y-4">
           <div
             style={{ backgroundColor: theme.cardBg }}
             className="rounded-3xl p-5 sm:p-6 shadow-sm space-y-4 backdrop-blur-md"
           >
-            <div className="flex items-center justify-between border-b pb-3 border-amber-500/20">
+            <div className="flex items-center justify-between border-b pb-3 border-amber-500/20 flex-wrap gap-2">
               <div className="flex items-center gap-2">
                 <Music className="w-5 h-5 text-amber-600" />
                 <h3 className="font-serif font-black text-base sm:text-lg" style={{ color: theme.sacredMaroon }}>
                   {language === 'pb'
-                    ? 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਦੇ ੧੭ ਰਾਗਾਂ ਵਿੱਚ ਕਬੀਰ ਬਾਣੀ'
+                    ? 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਦੇ ੨੧ ਰਾਗ ਤੇ ਅਧਿਆਇ ਵਿੱਚ ਸਤਿਗੁਰੂ ਕਬੀਰ ਬਾਣੀ'
                     : language === 'en'
-                    ? 'Kabir Bani Across 17 Raags in Sri Guru Granth Sahib Ji'
-                    : 'श्री गुरु ग्रंथ साहिब जी के १७ रागों में कबीर वाणी'}
+                    ? 'Kabir Bani Across All 21 Ragas & Chapters in Sri Guru Granth Sahib Ji'
+                    : 'श्री गुरु ग्रंथ साहिब जी के २१ रागों एवं अध्यायों में कबीर वाणी'}
                 </h3>
               </div>
               <span className="text-xs font-mono font-bold text-amber-700 dark:text-amber-300 bg-amber-500/10 px-2.5 py-1 rounded-full">
-                {language === 'pb' ? 'ਕੁੱਲ ੨੨੭ ਸ਼ਬਦ' : language === 'en' ? 'Total 227 Shabads' : 'कुल २२७ शब्द'}
+                {language === 'pb' ? 'ਕੁੱਲ ੨੧ ਭਾਗ · ਅੰਗ ੯੧–੧੩੭੭' : language === 'en' ? '21 Sections · Ang 91–1377' : '२१ अध्याय · अंग ९१–१३७७'}
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-              {SGGS_KABIR_RAAGS.map((r, idx) => (
-                <div
-                  key={idx}
-                  onClick={() => {
-                    sacredHaptics.lightTap();
-                    setSelectedRaag(r.namePb);
-                    setActiveTab('all');
-                  }}
-                  className="p-3.5 rounded-2xl border border-amber-500/15 hover:border-amber-500 bg-amber-500/5 hover:bg-amber-500/10 transition-all cursor-pointer flex items-center justify-between group"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="w-7 h-7 rounded-xl bg-[#8B2500] text-white font-mono font-bold text-xs flex items-center justify-center">
-                      {idx + 1}
-                    </span>
-                    <div>
-                      <h4 className="font-serif font-black text-sm text-gray-800 dark:text-gray-100 group-hover:text-amber-700 transition">
-                        {language === 'pb' ? `ਰਾਗੁ ${r.namePb}` : language === 'en' ? `Raag ${r.nameEn}` : `राग ${r.nameHi}`}
-                      </h4>
-                      <span className="text-[10px] text-gray-500 block font-mono">
-                        {language === 'pb' ? `ਅੰਗ ${r.angStart} ਤੋਂ` : language === 'en' ? `From Ang ${r.angStart}` : `अंग ${r.angStart} से`}
+              {SGGS_21_CHAPTERS.map((ch) => {
+                const count = chapterCounts[ch.number] || 0;
+                return (
+                  <button
+                    key={ch.id}
+                    type="button"
+                    onClick={() => handleSelectChapter(ch.number)}
+                    className="p-3.5 rounded-2xl border border-amber-500/20 hover:border-amber-600 bg-amber-500/5 hover:bg-amber-500/10 transition-all cursor-pointer flex items-center justify-between gap-2 text-left group"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="w-7 h-7 rounded-xl bg-[#8B2500] text-white font-mono font-bold text-xs flex items-center justify-center shrink-0">
+                        {ch.number}
                       </span>
+                      <div className="min-w-0">
+                        <h4 className="font-serif font-black text-sm text-gray-800 dark:text-gray-100 group-hover:text-amber-700 transition truncate">
+                          {ch.title[language] || ch.title.hi}
+                        </h4>
+                        <span className="text-[10px] text-gray-500 block font-mono">
+                          {ch.angRange[language] || ch.angRange.hi}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                  <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-900 dark:text-amber-200">
-                    {r.count} {language === 'pb' ? 'ਸ਼ਬਦ' : language === 'en' ? 'Shabads' : 'पद'}
-                  </span>
-                </div>
-              ))}
+                    <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-900 dark:text-amber-200 shrink-0">
+                      {count > 0 ? count : '0'}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -602,7 +893,7 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
                   </span>
                   <h4 className="font-serif font-black text-base sm:text-lg text-amber-800 dark:text-amber-300">
                     {language === 'pb' 
-                      ? 'ਸਲੋਕ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ (ਜੀਵਨ ਪਰਿਚੈ)' 
+                      ? 'ਸਲੋਕ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ (ਜੀਵਨ ਪਰਿਚੈ)' 
                       : language === 'en'
                       ? 'Salok Satguru Kabir Saheb (Sacred Life Introduction)'
                       : 'सलोक सतगुरु कबीर साहेब (जीवन परिचय)'}
@@ -612,13 +903,13 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
                 <div className="space-y-4 text-justify leading-relaxed font-serif">
                   {language === 'pb' ? (
                     <>
-                      <p>ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਭਾਰਤ ਦੇ ਪ੍ਰਸਿੱਧ ਸੰਤਾਂ ਤੇ ਭਗਤਾਂ ਵਿਚੋਂ ਇਕ ਹੋਏ ਹਨ। ਆਪ ਜੀ ਦਾ ਪ੍ਰਕਾਸ਼ ਜੇਠ ਸੁਦੀ ੧੫ ਸੰਮਤ ੧੪੫੫ ਨੂੰ ਬਨਾਰਸ ਦੇ ਪਾਵਨ ਲਹਰਤਾਰਾ ਸਰੋਵਰ ਵਿਖੇ ਕਮਲ ਦੇ ਫੁੱਲ ਉੱਤੇ ਹੋਇਆ। ਇਥੋਂ ਇਸ ਨਵ-ਜੰਮੇ ਬਾਲਕ ਨੂੰ ਨੀਰੂ ਤੇ ਨੀਮਾ ਜੀ ਨੇ ਚੁੱਕ ਕੇ ਆਪਣੇ ਘਰ ਲੈ ਆਂਦਾ ਅਤੇ ਆਪਣੇ ਪੁੱਤਰ ਸਮਾਨ ਹੀ ਦੇਖਭਾਲ ਕਰ ਕੇ ਪਾਲਿਆ।</p>
-                      <p>ਉਪਰੰਤ ਸਮੇਂ ਅਨੁਸਾਰ ਆਪ ਜੀ ਦਾ ਨਾਮ ਕਬੀਰ ਰਖਿਆ ਗਿਆ। ਪਰ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਾ ਸੁਭਾਵਕ ਹੀ ਝੁਕਾਉ ਸਤਿ, ਨਾਮ-ਸਿਮਰਨ ਅਤੇ ਆਤਮ-ਗਿਆਨ ਵੱਲ ਸੀ। ਜਦ ਜਵਾਨ ਹੋਏ ਤਾਂ ਇਹਨਾਂ ਦਾ ਵਿਆਹ ਮਾਤਾ ਲੋਈ ਜੀ ਨਾਲ ਹੋਇਆ, ਜਿਨ੍ਹਾਂ ਤੋਂ ਪੁੱਤਰ ਕਮਾਲ ਅਤੇ ਪੁੱਤਰੀ ਕਮਾਲੀ ਹੋਏ।</p>
-                      <p>ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਨੇ ਬਨਾਰਸ ਵਿੱਚ ਸੁਆਮੀ ਰਾਮਾਨੰਦ ਜੀ ਤੋਂ ਗੁਰ-ਦੀਖਿਆ ਤੇ ਨਾਮ ਉਪਦੇਸ਼ ਲਿਆ। ਉਸ ਸਮੇਂ ਕਾਸ਼ੀ ਵਿਦਵਾਨਾਂ ਦਾ ਕੇਂਦਰ ਹੋਣ ਕਰਕੇ ਆਪ ਜੀ ਨੇ ਸਭ ਮਤ-ਮਤਾਂਤਰਾਂ ਦੇ ਪਾਖੰਡ ਤੇ ਕਰਮਕਾਂਡ ਦਾ ਖੰਡਨ ਕਰਕੇ ਸੱਚਾ ਗਿਆਨ ਮਾਰਗ ਦਰਸਾਇਆ।</p>
-                      <p>ਬਾਦਸ਼ਾਹ ਸਿਕੰਦਰ ਲੋਧੀ ਜਦ ਸੰਮਤ ੧੫੪੭ ਵਿਚ ਬਨਾਰਸ ਆਇਆ ਤਾਂ ਈਰਖਾਵਾਦੀ ਲੋਕਾਂ ਨੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਨੂੰ ਬਹੁਤ ਕਸ਼ਟ ਪਹੁੰਚਾਇਆ, ਜਿਸ ਦਾ ਵਰਣਨ ਆਪ ਜੀ ਨੇ ਆਪਣੇ ਸ਼ਬਦ “ਭੁਜਾ ਬਾਂਧਿ ਭਿਲਾ ਕਰਿ ਡਾਰਿਓ॥” (ਰਾਗ ਗੋਂਡ) ਦੁਆਰਾ ਕੀਤਾ ਹੈ।</p>
-                      <p>ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਨੇ ਆਪਣੇ ਅੰਤਲੇ ਦਿਨ ਮਗਹਰ (ਜ਼ਿਲ੍ਹਾ ਸੰਤ ਕਬੀਰ ਨਗਰ) ਜਾ ਕੇ ਬਤੀਤ ਕੀਤੇ ਅਤੇ ਸੰਮਤ ੧੫੭੫ ਵਿਚ ਅੰਤਿਰਧਿਆਨ ਹੋਏ, ਜਿੱਥੇ ਕੇਵਲ ਸੁਗੰਧਿਤ ਪੁਸ਼ਪ ਪ੍ਰਾਪਤ ਹੋਏ।</p>
-                      <p>ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਦਾ ਪ੍ਰਮਾਣਿਕ ਸੰਗ੍ਰਹਿ ‘ਬੀਜਕ’ ਦੇ ਰੂਪ ਵਿਚ ਧਰਮਦਾਸ ਜੀ ਨੇ ਸੰਮਤ ੧੫੨੧ ਵਿਚ ਸੰਕਲਿਤ ਕੀਤਾ।</p>
-                      <p>ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਹੁਤ ਸਾਰੀ ਬਾਣੀ ਸ਼ਬਦਾਂ ਤੇ ਸਲੋਕਾਂ ਵਿਚ ਉਚਾਰਨ ਕੀਤੀ ਹੋਈ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਵਿਚ ਦਰਜ ਹੈ, ਜਿਨ੍ਹਾਂ ਦੀ ਕੁੱਲ ਗਿਣਤੀ ੫੩੪ ਤੋਂ ਵੱਧ ਹੈ। ਆਪ ਜੀ ਦੇ ੨੪੩ ਪਾਵਨ ਸਲੋਕ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਦੇ ਅੰਗ ੧੩੬੪ ਤੋਂ ਆਰੰਭ ਹੁੰਦੇ ਹਨ।</p>
+                      <p>ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਭਾਰਤ ਦੇ ਪ੍ਰਸਿੱਧ ਸੰਤਾਂ ਤੇ ਭਗਤਾਂ ਵਿਚੋਂ ਇਕ ਹੋਏ ਹਨ। ਆਪ ਜੀ ਦਾ ਪ੍ਰਕਾਸ਼ ਜੇਠ ਸੁਦੀ ੧੫ ਸੰਮਤ ੧੪੫੫ ਨੂੰ ਬਨਾਰਸ ਦੇ ਪਾਵਨ ਲਹਰਤਾਰਾ ਸਰੋਵਰ ਵਿਖੇ ਕਮਲ ਦੇ ਫੁੱਲ ਉੱਤੇ ਹੋਇਆ। ਇਥੋਂ ਇਸ ਨਵ-ਜੰਮੇ ਬਾਲਕ ਨੂੰ ਨੀਰੂ ਤੇ ਨੀਮਾ ਜੀ ਨੇ ਚੁੱਕ ਕੇ ਆਪਣੇ ਘਰ ਲੈ ਆਂਦਾ ਅਤੇ ਆਪਣੇ ਪੁੱਤਰ ਸਮਾਨ ਹੀ ਦੇਖਭਾਲ ਕਰ ਕੇ ਪਾਲਿਆ।</p>
+                      <p>ਉਪਰੰਤ ਸਮੇਂ ਅਨੁਸਾਰ ਆਪ ਜੀ ਦਾ ਨਾਮ ਕਬੀਰ ਰਖਿਆ ਗਿਆ। ਪਰ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਾ ਸੁਭਾਵਕ ਹੀ ਝੁਕਾਉ ਸਤਿ, ਨਾਮ-ਸਿਮਰਨ ਅਤੇ ਆਤਮ-ਗਿਆਨ ਵੱਲ ਸੀ। ਜਦ ਜਵਾਨ ਹੋਏ ਤਾਂ ਇਹਨਾਂ ਦਾ ਵਿਆਹ ਮਾਤਾ ਲੋਈ ਜੀ ਨਾਲ ਹੋਇਆ, ਜਿਨ੍ਹਾਂ ਤੋਂ ਪੁੱਤਰ ਕਮਾਲ ਅਤੇ ਪੁੱਤਰੀ ਕਮਾਲੀ ਹੋਏ।</p>
+                      <p>ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਨੇ ਬਨਾਰਸ ਵਿੱਚ ਸੁਆਮੀ ਰਾਮਾਨੰਦ ਜੀ ਤੋਂ ਗੁਰ-ਦੀਖਿਆ ਤੇ ਨਾਮ ਉਪਦੇਸ਼ ਲਿਆ। ਉਸ ਸਮੇਂ ਕਾਸ਼ੀ ਵਿਦਵਾਨਾਂ ਦਾ ਕੇਂਦਰ ਹੋਣ ਕਰਕੇ ਆਪ ਜੀ ਨੇ ਸਭ ਮਤ-ਮਤਾਂਤਰਾਂ ਦੇ ਪਾਖੰਡ ਤੇ ਕਰਮਕਾਂਡ ਦਾ ਖੰਡਨ ਕਰਕੇ ਸੱਚਾ ਗਿਆਨ ਮਾਰਗ ਦਰਸਾਇਆ।</p>
+                      <p>ਬਾਦਸ਼ਾਹ ਸਿਕੰਦਰ ਲੋਧੀ ਜਦ ਸੰਮਤ ੧੫੪੭ ਵਿਚ ਬਨਾਰਸ ਆਇਆ ਤਾਂ ਈਰਖਾਵਾਦੀ ਲੋਕਾਂ ਨੇ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਨੂੰ ਬਹੁਤ ਕਸ਼ਟ ਪਹੁੰਚਾਇਆ, ਜਿਸ ਦਾ ਵਰਣਨ ਆਪ ਜੀ ਨੇ ਆਪਣੇ ਸ਼ਬਦ “ਭੁਜਾ ਬਾਂਧਿ ਭਿਲਾ ਕਰਿ ਡਾਰਿਓ॥” (ਰਾਗ ਗੋਂਡ) ਦੁਆਰਾ ਕੀਤਾ ਹੈ।</p>
+                      <p>ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਨੇ ਆਪਣੇ ਅੰਤਲੇ ਦਿਨ ਮਗਹਰ (ਜ਼ਿਲ੍ਹਾ ਸੰਤ ਕਬੀਰ ਨਗਰ) ਜਾ ਕੇ ਬਤੀਤ ਕੀਤੇ ਅਤੇ ਸੰਮਤ ੧੫੭੫ ਵਿਚ ਅੰਤਿਰਧਿਆਨ ਹੋਏ, ਜਿੱਥੇ ਕੇਵਲ ਸੁਗੰਧਿਤ ਪੁਸ਼ਪ ਪ੍ਰਾਪਤ ਹੋਏ।</p>
+                      <p>ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਦਾ ਪ੍ਰਮਾਣਿਕ ਸੰਗ੍ਰਹਿ ‘ਬੀਜਕ’ ਦੇ ਰੂਪ ਵਿਚ ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਜੀ ਨੇ ਸੰਮਤ ੧੫੨੧ ਵਿਚ ਸੰਕਲਿਤ ਕੀਤਾ।</p>
+                      <p>ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਹੁਤ ਸਾਰੀ ਬਾਣੀ ਸ਼ਬਦਾਂ ਤੇ ਸਲੋਕਾਂ ਵਿਚ ਉਚਾਰਨ ਕੀਤੀ ਹੋਈ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਵਿਚ ਦਰਜ ਹੈ, ਜਿਨ੍ਹਾਂ ਦੀ ਕੁੱਲ ਗਿਣਤੀ ੫੩੪ ਤੋਂ ਵੱਧ ਹੈ। ਆਪ ਜੀ ਦੇ ੨੪੩ ਪਾਵਨ ਸਲੋਕ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਦੇ ਅੰਗ ੧੩੬੪ ਤੋਂ ਆਰੰਭ ਹੁੰਦੇ ਹਨ।</p>
                     </>
                   ) : language === 'en' ? (
                     <>
@@ -677,7 +968,7 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
 
                   <div className="p-5 rounded-2xl bg-amber-500/5 border border-amber-500/20 italic font-serif leading-relaxed" style={{ color: theme.textPrimary }}>
                     {language === 'pb'
-                      ? '“ਪੰਚਮ ਪਾਤਸ਼ਾਹ ਸ੍ਰੀ ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਨੇ ਜਦੋਂ ਵੱਖ-ਵੱਖ ਧਰਮੀ ਪੁਰਸ਼ਾਂ, ਸੰਤਾਂ ਅਤੇ ਭਗਤਾਂ ਦੀ ਬਾਣੀ ਨੂੰ ਇਸ ਵਿੱਚ ਸ਼ਾਮਲ ਕਰਨ ਦਾ ਵਿਚਾਰ ਕੀਤਾ, ਤਾਂ ਉਨ੍ਹਾਂ ਨੇ ਦੇਖਿਆ ਕਿ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਪਰਮਾਤਮਾ ਦੇ ਨਿਰਗੁਣ ਰੂਪ, ਜ਼ਾਤ-ਪਾਤ ਦੇ ਖੰਡਨ, ਬਾਹਰੀ ਅਡੰਬਰਾਂ ਦੇ ਕਰੜੇ ਵਿਰੋਧ ਅਤੇ ਕੇਵਲ ਸੱਚੇ ਧਰਮ (ਸਤਯਨਾਮ ਸਿਮਰਨ) \'ਤੇ ਅਧਾਰਿਤ ਹੈ। ਇਹ ਵਿਚਾਰਧਾਰਾ ਗੁਰਮਤਿ (ਸਿੱਖ ਦਰਸ਼ਨ) ਦੇ ਬਿਲਕੁਲ ਅਨੁਕੂਲ ਸੀ।”'
+                      ? '“ਪੰਚਮ ਪਾਤਸ਼ਾਹ ਸ੍ਰੀ ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ ਨੇ ਜਦੋਂ ਵੱਖ-ਵੱਖ ਧਰਮੀ ਪੁਰਸ਼ਾਂ, ਸੰਤਾਂ ਅਤੇ ਭਗਤਾਂ ਦੀ ਬਾਣੀ ਨੂੰ ਇਸ ਵਿੱਚ ਸ਼ਾਮਲ ਕਰਨ ਦਾ ਵਿਚਾਰ ਕੀਤਾ, ਤਾਂ ਉਨ੍ਹਾਂ ਨੇ ਦੇਖਿਆ ਕਿ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਪਰਮਾਤਮਾ ਦੇ ਨਿਰਗੁਣ ਰੂਪ, ਜ਼ਾਤ-ਪਾਤ ਦੇ ਖੰਡਨ, ਬਾਹਰੀ ਅਡੰਬਰਾਂ ਦੇ ਕਰੜੇ ਵਿਰੋਧ ਅਤੇ ਕੇਵਲ ਸੱਚੇ ਧਰਮ (ਸਤਯਨਾਮ ਸਿਮਰਨ) \'ਤੇ ਅਧਾਰਿਤ ਹੈ। ਇਹ ਵਿਚਾਰਧਾਰਾ ਗੁਰਮਤਿ (ਸਿੱਖ ਦਰਸ਼ਨ) ਦੇ ਬਿਲਕੁਲ ਅਨੁਕੂਲ ਸੀ।”'
                       : language === 'en'
                       ? '“When Guru Arjan Dev Ji included the sacred hymns of illuminated Bhagats and saints, he recognized that Satguru Kabir Saheb’s Bani is wholly rooted in the Formless Divine (Nirguna), the dismantling of caste and hollow ritualism, and pure devotion through Satyanaam remembrance—perfectly aligned with Gurmat philosophy.”'
                       : '“पंचम पातशाह श्री गुरु अर्जन देव जी ने जब धर्मी पुरुषों, संतों और भगतों की वाणी को इसमें शामिल करने का विचार किया, तब उन्होंने देखा कि सतगुरु कबीर साहेब की वाणी परमात्मा के निरगुण रूप, जात-पात के खंडन, बाह्य आडंबरों के विरोध और केवल सच्चा धरम (सत्यनाम स्मरण) पर आधारित है। यह विचारधारा गुरु मत (सिख दर्शन) के बिल्कुल अनुरूप थी।”'}
@@ -685,7 +976,7 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
 
                   <p>
                     {language === 'pb'
-                      ? 'ਇਸੇ ਕਰਕੇ, ਸ੍ਰੀ ਆਦਿ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਵਿੱਚ ਸ਼ਾਮਲ ਕੀਤੇ ਗਏ ਸਾਰੇ ੧੫ ਭਗਤਾਂ ਵਿੱਚੋਂ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਨੂੰ ਸਭ ਤੋਂ ਉੱਚਾ, ਆਦਰਯੋਗ ਅਤੇ ਵਿਸ਼ਿਸ਼ਟ ਸਥਾਨ ਦਿੱਤਾ ਗਿਆ। ਇਹ ਸੰਗਮ ਦਰਸਾਉਂਦਾ ਹੈ ਕਿ ਸੱਚੀ ਅਧਿਆਤਮਿਕਤਾ ਕਿਸੇ ਖ਼ਾਸ ਵਰਗ ਜਾਂ ਫ਼ਿਰਕੇ ਤੱਕ ਸੀਮਿਤ ਨਹੀਂ ਹੈ, ਬਲਕਿ ਇਹ ਸਰਬ-ਸਾਂਝੀ ਹੈ।'
+                      ? 'ਇਸੇ ਕਰਕੇ, ਸ੍ਰੀ ਆਦਿ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਵਿੱਚ ਸ਼ਾਮਲ ਕੀਤੇ ਗਏ ਸਾਰੇ ੧੫ ਭਗਤਾਂ ਵਿੱਚੋਂ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਨੂੰ ਸਭ ਤੋਂ ਉੱਚਾ, ਆਦਰਯੋਗ ਅਤੇ ਵਿਸ਼ਿਸ਼ਟ ਸਥਾਨ ਦਿੱਤਾ ਗਿਆ। ਇਹ ਸੰਗਮ ਦਰਸਾਉਂਦਾ ਹੈ ਕਿ ਸੱਚੀ ਅਧਿਆਤਮਿਕਤਾ ਕਿਸੇ ਖ਼ਾਸ ਵਰਗ ਜਾਂ ਫ਼ਿਰਕੇ ਤੱਕ ਸੀਮਿਤ ਨਹੀਂ ਹੈ, ਬਲਕਿ ਇਹ ਸਰਬ-ਸਾਂਝੀ ਹੈ।'
                       : language === 'en'
                       ? 'For this reason, among all 15 Bhagats enshrined in Sri Guru Granth Sahib Ji, Satguru Kabir Saheb’s Bani occupies the most expansive and revered place—testifying that Universal Truth transcends geography, creed, and social boundaries.'
                       : 'इसीलिए, सभी १५ भक्तों में से सतगुरु कबीर साहेब की वाणी को गुरु ग्रंथ साहिब जी में सबसे ऊंचा और विशिष्ट स्थान दिया गया। यह दिव्य समागम इस बात का प्रत्यक्ष प्रमाण है कि सत्य केवल एक है और वह किसी भौगोलिक सीमा या जाति के बंधन में नहीं बंधा है।'}
@@ -693,7 +984,7 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
                 </div>
 
                 {/* Aesthetic Quote Block */}
-                <div className="p-4 rounded-xl bg-gradient-to-r from-amber-600/10 to-orange-600/10 border-l-4 border-amber-500 space-y-1">
+                <div className="p-4 rounded-2xl bg-gradient-to-r from-amber-600/10 to-orange-600/10 border border-amber-500/35 space-y-1">
                   <span className="text-[10px] uppercase tracking-widest text-amber-600 dark:text-amber-400 font-extrabold block">
                     {language === 'pb' ? 'ਗੁਰੂ ਸ਼ਬਦ ਮਰਯਾਦਾ' : language === 'en' ? 'Sacred Scriptural Reverence' : 'गुरु शब्द मर्यादा'}
                   </span>
@@ -726,7 +1017,7 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
 
                 <p>
                   {language === 'pb'
-                    ? 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਵਿੱਚ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਸਭ ਤੋਂ ਵੱਧ ਸੰਖਿਆ ਵਿੱਚ ਦਰਜ ਹੈ। ਸਮੂਹ ਭਗਤਾਂ ਵਿੱਚੋਂ ਉਨ੍ਹਾਂ ਦਾ ਯੋਗਦਾਨ ਸਭ ਤੋਂ ਵੱਡਾ ਅਤੇ ਵਿਸ਼ਾਲ ਹੈ:'
+                    ? 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਵਿੱਚ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਸਭ ਤੋਂ ਵੱਧ ਸੰਖਿਆ ਵਿੱਚ ਦਰਜ ਹੈ। ਸਮੂਹ ਭਗਤਾਂ ਵਿੱਚੋਂ ਉਨ੍ਹਾਂ ਦਾ ਯੋਗਦਾਨ ਸਭ ਤੋਂ ਵੱਡਾ ਅਤੇ ਵਿਸ਼ਾਲ ਹੈ:'
                     : language === 'en'
                     ? 'Satguru Kabir Saheb’s sacred compositions form the largest single Bhagat contribution in Sri Guru Granth Sahib Ji:'
                     : 'श्री गुरु ग्रंथ साहिब जी में सतगुरु कबीर साहेब की वाणी सबसे ज्यादा संख्या में दर्ज है। उनका योगदान किसी भी अन्य भक्त से कहीं अधिक है:'}
@@ -768,7 +1059,7 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
                   </h5>
                   <p className="leading-relaxed text-xs sm:text-sm">
                     {language === 'pb'
-                      ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਦੀ ਇੱਕ ਸਭ ਤੋਂ ਵੱਡੀ ਵਿਸ਼ੇਸ਼ਤਾ ਇਹ ਹੈ ਕਿ ਇਸ ਵਿੱਚ \'ਬਾਵਨ ਅੱਖਰੀ\' (ਅੰਗ ੩੪੦) ਅਤੇ \'ਥਿਤੀ\' (ਅੰਗ ੩੪੩) ਵਰਗੀਆਂ ਵਿਸ਼ਾਲ ਰਚਨਾਵਾਂ ਵੀ ਦਰਜ ਹਨ। ਇਹ ਰਚਨਾਵਾਂ ਆਤਮ-ਗਿਆਨ, ਅੱਖਰ-ਭੇਦ, ਅਤੇ ਬ੍ਰਹਮ ਵਿਚਾਰ ਨੂੰ ਬਹੁਤ ਹੀ ਸਰਲ ਪਰ ਗੂੜ੍ਹ ਸ਼ਬਦਾਂ ਵਿੱਚ ਸਮਝਾਉਂਦੀਆਂ ਹਨ।'
+                      ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਦੀ ਇੱਕ ਸਭ ਤੋਂ ਵੱਡੀ ਵਿਸ਼ੇਸ਼ਤਾ ਇਹ ਹੈ ਕਿ ਇਸ ਵਿੱਚ \'ਬਾਵਨ ਅੱਖਰੀ\' (ਅੰਗ ੩੪੦) ਅਤੇ \'ਥਿਤੀ\' (ਅੰਗ ੩੪੩) ਵਰਗੀਆਂ ਵਿਸ਼ਾਲ ਰਚਨਾਵਾਂ ਵੀ ਦਰਜ ਹਨ। ਇਹ ਰਚਨਾਵਾਂ ਆਤਮ-ਗਿਆਨ, ਅੱਖਰ-ਭੇਦ, ਅਤੇ ਬ੍ਰਹਮ ਵਿਚਾਰ ਨੂੰ ਬਹੁਤ ਹੀ ਸਰਲ ਪਰ ਗੂੜ੍ਹ ਸ਼ਬਦਾਂ ਵਿੱਚ ਸਮਝਾਉਂਦੀਆਂ ਹਨ।'
                       : language === 'en'
                       ? 'A unique hallmark of Satguru Kabir Saheb’s Bani in Guru Granth Sahib Ji is the inclusion of extended philosophical works such as ‘Bavan Akhree’ (52 Letters Acrostic, Ang 340) and ‘Thiti’ (Lunar Days, Ang 343), illuminating Self-knowledge and impermanence.'
                       : 'सतगुरु कबीर साहेब की वाणी की एक सबसे बड़ी विशेषता यह है कि इसमें \'बावन अखरी\' और \'थिती\' जैसी बड़ी रचनाएं भी दर्ज हैं, जो आत्म-ज्ञान, संसार की अनित्यता और अक्षर-भेद को अत्यंत गहराई से समझाती हैं।'}
@@ -795,7 +1086,7 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
 
                 <p className="leading-relaxed">
                   {language === 'pb'
-                    ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਨੂੰ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਦੇ ਵੱਖ-ਵੱਖ \'ਅੰਗਾਂ\' (ਪੰਨਿਆਂ) \'ਤੇ ਉਨ੍ਹਾਂ ਦੀ ਰਾਗ-ਵਿਵਸਥਾ ਅਨੁਸਾਰ ਸੰਕਲਿਤ ਕੀਤਾ ਗਿਆ ਹੈ। ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਕੁੱਲ ੧੭ ਮੁੱਖ ਰਾਗਾਂ ਵਿੱਚ ਦਰਜ ਹੈ:'
+                    ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਨੂੰ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਦੇ ਵੱਖ-ਵੱਖ \'ਅੰਗਾਂ\' (ਪੰਨਿਆਂ) \'ਤੇ ਉਨ੍ਹਾਂ ਦੀ ਰਾਗ-ਵਿਵਸਥਾ ਅਨੁਸਾਰ ਸੰਕਲਿਤ ਕੀਤਾ ਗਿਆ ਹੈ। ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਕੁੱਲ ੧੭ ਮੁੱਖ ਰਾਗਾਂ ਵਿੱਚ ਦਰਜ ਹੈ:'
                     : language === 'en'
                     ? 'Satguru Kabir Saheb’s sacred verses are systematically arranged across Sri Guru Granth Sahib Ji according to 17 classical musical Raags:'
                     : 'सतगुरु कबीर साहेब की वाणी को श्री गुरु ग्रंथ साहिब जी के विभिन्न \'अंगों\' (पृष्ठों) पर उनकी राग-व्यवस्था के अनुसार दर्ज किया गया है। सतगुरु कबीर साहेब की वाणी कुल १७ मुख्य रागों में निबद्ध है:'}
@@ -861,7 +1152,7 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
                   </div>
                   <p className="text-xs sm:text-sm leading-relaxed">
                     {language === 'pb'
-                      ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਸਾਰੇ ਸਲੋਕਾਂ ਦਾ ਸੰਗ੍ਰਹਿ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਦੇ ਆਖ਼ਰੀ ਭਾਗ ਵਿੱਚ ਅੰਗ ੧੩੬੪ ਤੋਂ ਲੈ ਕੇ ਅੰਗ ੧੩੭੭ ਤੱਕ ਬੜੀ ਹੀ ਸ਼ਰਧਾ ਅਤੇ ਮਰਯਾਦਾ ਨਾਲ ਦਰਜ ਕੀਤਾ ਗਿਆ ਹੈ। ਇਹ ਸਲੋਕ ਅਧਿਆਤਮਿਕ ਰਸ ਅਤੇ ਬ੍ਰਹਮ-ਵਿਚਾਰ ਦੇ ਅਮੁੱਲ ਰਤਨ ਹਨ।'
+                      ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਸਾਰੇ ਸਲੋਕਾਂ ਦਾ ਸੰਗ੍ਰਹਿ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਦੇ ਆਖ਼ਰੀ ਭਾਗ ਵਿੱਚ ਅੰਗ ੧੩੬੪ ਤੋਂ ਲੈ ਕੇ ਅੰਗ ੧੩੭੭ ਤੱਕ ਬੜੀ ਹੀ ਸ਼ਰਧਾ ਅਤੇ ਮਰਯਾਦਾ ਨਾਲ ਦਰਜ ਕੀਤਾ ਗਿਆ ਹੈ। ਇਹ ਸਲੋਕ ਅਧਿਆਤਮਿਕ ਰਸ ਅਤੇ ਬ੍ਰਹਮ-ਵਿਚਾਰ ਦੇ ਅਮੁੱਲ ਰਤਨ ਹਨ।'
                       : language === 'en'
                       ? 'The revered collection of Satguru Kabir Saheb’s Saloks is enshrined near the conclusion of Sri Guru Granth Sahib Ji from Ang 1364 to Ang 1377. These couplets are priceless spiritual gems of awakening, Sahaj Samadhi, and Naam-remembrance.'
                       : 'सतगुरु कबीर साहेब के पवित्र सलोकों का दिव्य संग्रह पवित्र ग्रंथ के अंतिम भाग में अंग १३६४ से अंग १३७७ तक बड़ी ही श्रद्धा एवं मर्यादा के साथ दर्ज किया गया है। ये सलोक सीधे जीवन-परिवर्तन, सहज समाधि और नाम-स्मरण के अनमोल मोती हैं।'}
@@ -877,7 +1168,46 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
       {/* VIEW 3: VERSES CARDS DISPLAY WITH 5-STEP INTEGRATION */}
       {activeTab !== 'raags' && activeTab !== 'history' && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between text-xs font-serif text-gray-500 px-1">
+          {/* Active Chapter Banner when a specific #1–#21 Raga/Chapter is selected */}
+          {activeChapterMeta && (
+            <div
+              style={{ backgroundColor: theme.bgSecondary, borderColor: theme.accentGold }}
+              className="rounded-2xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            >
+              <div className="space-y-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="px-2.5 py-0.5 rounded-lg bg-[#8B2500] text-white font-mono font-bold text-xs">
+                    #{activeChapterMeta.number}
+                  </span>
+                  <h3 className="font-serif font-black text-sm sm:text-base" style={{ color: theme.sacredMaroon }}>
+                    {activeChapterMeta.title[language] || activeChapterMeta.title.hi}
+                  </h3>
+                  <span className="text-xs font-mono font-bold text-amber-800 dark:text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-md">
+                    {activeChapterMeta.angRange[language] || activeChapterMeta.angRange.hi}
+                  </span>
+                </div>
+                <p className="text-xs font-serif opacity-85">
+                  {activeChapterMeta.shortDesc[language] || activeChapterMeta.shortDesc.hi}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleSelectChapter('all')}
+                className="px-3 py-1.5 rounded-xl border border-amber-600/40 bg-white/80 dark:bg-zinc-900 text-xs font-serif font-bold text-[#8B2500] dark:text-amber-300 flex items-center gap-1 shrink-0 cursor-pointer self-start sm:self-center"
+              >
+                <span>
+                  {language === 'pb'
+                    ? 'ਸਾਰੇ ੨੧ ਅਧਿਆਇ'
+                    : language === 'en'
+                    ? 'All 21 Sections'
+                    : 'सभी २१ अध्याय'}
+                </span>
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+
+          <div className="flex items-center justify-between text-xs font-serif text-gray-500 px-1 flex-wrap gap-2">
             <span>
               {language === 'pb'
                 ? `ਕੁੱਲ ${filteredVerses.length} ਪਾਵਨ ਬਾਣੀ ਅੰਸ਼ ਉਪਲਬਧ`
@@ -902,22 +1232,50 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
           ) : filteredVerses.length === 0 ? (
             <div
               style={{ backgroundColor: theme.cardBg, borderColor: theme.accentGold }}
-              className="rounded-3xl p-10 text-center space-y-4 border-2 border-dashed bg-gradient-to-br from-amber-500/5 to-amber-600/10"
+              className="rounded-3xl p-8 sm:p-10 text-center space-y-4 border-2 border-dashed bg-gradient-to-br from-amber-500/5 to-amber-600/10"
             >
               <div className="w-16 h-16 mx-auto rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-700">
                 <Sparkles className="w-8 h-8 animate-pulse" />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-2 max-w-xl mx-auto">
                 <h3 className="font-serif font-black text-lg text-amber-900 dark:text-amber-200">
-                  {language === 'pb' ? '।। ਸਤਯਨਾਮ ।।' : language === 'en' ? '।। Satyanaam ।।' : '।। सत्यनाम ।।'}
-                </h3>
-                <p className="font-serif font-bold text-sm sm:text-base text-stone-800 dark:text-stone-300 max-w-lg mx-auto leading-relaxed">
                   {language === 'pb'
-                    ? 'ਇੱਥੇ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਦੀ ਪਾਵਨ ਮੂਲਬਾਣੀ ਜਲਦ ਹੀ ਸੁਸੱਜਿਤ ਕੀਤੀ ਜਾਵੇਗੀ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੀ ਮੂਲਬਾਣੀ ਪ੍ਰਦਾਨ ਕਰੋ।'
+                    ? '।। ਸਤਯਨਾਮ ।।'
                     : language === 'en'
-                    ? 'The sacred original verses of Satguru Kabir Saheb from Sri Guru Granth Sahib Ji will be loaded here shortly. Please provide your original text.'
-                    : 'यहाँ श्री गुरु ग्रंथ साहिब जी में सतगुरु कबीर साहेब की पावन मूलवाणी शीघ्र ही सुसज्जित की जाएगी। कृपा करके अपनी मूलवाणी प्रदान करें।'}
+                    ? '।। Satyanaam ।।'
+                    : '।। सत्यनाम ।।'}
+                </h3>
+                {activeChapterMeta && (
+                  <p className="font-serif font-black text-sm sm:text-base" style={{ color: theme.sacredMaroon }}>
+                    #{activeChapterMeta.number}. {activeChapterMeta.title[language] || activeChapterMeta.title.hi} ({activeChapterMeta.angRange[language] || activeChapterMeta.angRange.hi})
+                  </p>
+                )}
+                <p className="font-serif font-bold text-sm text-stone-800 dark:text-stone-300 leading-relaxed">
+                  {activeChapterMeta
+                    ? language === 'pb'
+                      ? `ਇਸ ਅਧਿਆਇ (${activeChapterMeta.title.pb}) ਦੀ ਪਾਵਨ ਮੂਲਬਾਣੀ ਤੇ ੫ ਚਰਨ ਵਿਆਖਿਆ ਅਸੀਂ ਪ੍ਰਸ਼ਾਸਕ ਡੇਟਾ ਇੰਜੈਕਟਰ (SGGS #${activeChapterMeta.number}) ਰਾਹੀਂ ਇੱਥੇ ਜੋੜ ਸਕਦੇ ਹਾਂ।`
+                      : language === 'en'
+                      ? `Sacred Moolvani (Gurmukhi, Devanagari, Roman) and 5-Step commentary for ${activeChapterMeta.title.en} (${activeChapterMeta.angRange.en}) can be added through Admin Injector slot SGGS #${activeChapterMeta.number}.`
+                      : `इस पावन अध्याय (${activeChapterMeta.title.hi}) की ३-इन-१ मूलवाणी एवं ५ चरण व्याख्या हम प्रशासक डेटा इंजेक्टर (स्लॉट SGGS #${activeChapterMeta.number}) से यहाँ सहज रूप से जोड़ सकते हैं।`
+                    : language === 'pb'
+                    ? 'ਇੱਥੇ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਦੀ ਪਾਵਨ ਮੂਲਬਾਣੀ ਜਲਦ ਹੀ ਸੁਸੱਜਿਤ ਕੀਤੀ ਜਾਵੇਗੀ।'
+                    : language === 'en'
+                    ? 'Sacred verses of Satguru Kabir Saheb from Sri Guru Granth Sahib Ji will appear here.'
+                    : 'यहाँ श्री गुरु ग्रंथ साहिब जी में सतगुरु कबीर साहेब की पावन मूलवाणी एवं व्याख्या उपलब्ध होगी।'}
                 </p>
+                {activeChapterMeta && (
+                  <button
+                    type="button"
+                    onClick={() => handleSelectChapter('all')}
+                    className="mt-2 px-4 py-2 rounded-xl bg-[#8B2500] text-white text-xs font-serif font-bold cursor-pointer hover:opacity-95"
+                  >
+                    {language === 'pb'
+                      ? 'ਸਾਰੇ ਉਪਲਬਧ ਸਲੋਕ ਤੇ ਸ਼ਬਦ ਵੇਖੋ'
+                      : language === 'en'
+                      ? 'Browse All Available Saloks & Shabads'
+                      : 'सभी उपलब्ध सलोक व शब्द देखें'}
+                  </button>
+                )}
               </div>
             </div>
           ) : (
@@ -1221,7 +1579,7 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
                       {currentStep === 4 && (
                         <div className="p-4 rounded-2xl bg-purple-500/5 border border-purple-500/15 space-y-2">
                           <span className="text-xs font-black text-purple-800 dark:text-purple-300 font-serif block">
-                            🙏 {language === 'pb' ? 'ਸਤਿਗੁਰੂ ਅੱਗੇ ਸਮਰਪਣ ਅਰਦਾਸ:' : language === 'en' ? 'Devotional Prayer & Surrender:' : 'सतगुरु के चरणों में समर्पण एवं प्रार्थना:'}
+                            🙏 {language === 'pb' ? 'ਸਤਗੁਰੂ ਅੱਗੇ ਸਮਰਪਣ ਅਰਦਾਸ:' : language === 'en' ? 'Devotional Prayer & Surrender:' : 'सतगुरु के चरणों में समर्पण एवं प्रार्थना:'}
                           </span>
                           <p className="text-xs sm:text-sm font-serif leading-relaxed italic text-purple-950 dark:text-purple-200">
                             "{verse.samarpan[language] || verse.samarpan.hi}"

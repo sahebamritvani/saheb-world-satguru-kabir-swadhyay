@@ -84,9 +84,9 @@ const INITIAL_SAKHIS: Sakhi[] = [
     },
     transliteration: 'Guru Govinda do-u khade, kake lagu paye. Balihari Guru aapne, Govind diyo bataye.',
     bhavarth: {
-      hi: 'सतगुरु कबीर साहेब फरमाते हैं कि जब मेरे समक्ष गुरु और ईश्वर (गोविंद) दोनों साक्षात प्रकट खड़े हों, तो मेरे मन में संशय हुआ कि पहले किसके चरण स्पर्श करूँ? तब विवेक जागा कि मैं अपने सतगुरु पर न्योछावर हूँ, क्योंकि यदि सतगुरु कृपा न करते, तो मुझे ईश्वर की पहचान और उनका बोध कभी प्राप्त न होता। अतः गुरु का स्थान सर्वोपरि है।',
-      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਫ਼ਰਮਾਉਂਦੇ ਹਨ ਕਿ ਜੇਕਰ ਮੇਰੇ ਸਨਮੁੱਖ ਗੁਰੂ ਅਤੇ ਪ੍ਰਮਾਤਮਾ (ਗੋਵਿੰਦ) ਦੋਵੇਂ ਖੜ੍ਹੇ ਹੋਣ, ਤਾਂ ਮੈਂ ਪਹਿਲਾਂ ਕਿਸ ਦੇ ਚਰਨ ਛੋਹਾਂ? ਅੰਤ ਵਿੱਚ ਮੈਂ ਆਪਣੇ ਸਤਿਗੁਰੂ ਅੱਗੇ ਸਿਰ ਝੁਕਾਉਂਦਾ ਹਾਂ, ਕਿਉਂਕਿ ਸਤਿਗੁਰੂ ਜੀ ਦੀ ਬਖਸ਼ਿਸ਼ ਸਦਕਾ ਹੀ ਮੈਨੂੰ ਪ੍ਰਮਾਤਮਾ ਦਾ ਗਿਆਨ ਅਤੇ ਦਰਸ਼ਨ ਨਸੀਬ ਹੋਇਆ ਹੈ।',
-      en: 'Satguru Kabir Saheb reveals: If both the Satguru and the Supreme Lord stand before me, at whose feet should I bow first? I surrender wholeheartedly unto my Satguru, for without the grace and light of the Guru, I would never have recognized the Divine.',
+      hi: 'सतगुरु कबीर साहेब फरमाते हैं कि जब साधक के समक्ष गुरु और ईश्वर (गोविंद) दोनों साक्षात प्रकट खड़े हों, तो मन में संशय उठता है कि पहले किसके चरण स्पर्श करें? तब विवेक जागता है कि हम अपने सतगुरु पर बलिहारी जाते हैं, क्योंकि यदि सतगुरु कृपा न करते, तो हमें ईश्वर की पहचान और उनका बोध कभी प्राप्त न होता। अतः गुरु का स्थान सर्वोपरि है।',
+      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਫ਼ਰਮਾਉਂਦੇ ਹਨ ਕਿ ਜੇਕਰ ਸਾਧਕ ਦੇ ਸਨਮੁੱਖ ਗੁਰੂ ਅਤੇ ਪ੍ਰਮਾਤਮਾ (ਗੋਵਿੰਦ) ਦੋਵੇਂ ਖੜ੍ਹੇ ਹੋਣ, ਤਾਂ ਪਹਿਲਾਂ ਕਿਸ ਦੇ ਚਰਨ ਛੂਹੀਏ? ਅੰਤ ਵਿੱਚ ਅਸੀਂ ਆਪਣੇ ਸਤਿਗੁਰੂ ਅੱਗੇ ਸਿਰ ਝੁਕਾਉਂਦੇ ਹਾਂ, ਕਿਉਂਕਿ ਸਤਿਗੁਰੂ ਜੀ ਦੀ ਬਖਸ਼ਿਸ਼ ਸਦਕਾ ਹੀ ਸਾਨੂੰ ਪ੍ਰਮਾਤਮਾ ਦਾ ਗਿਆਨ ਅਤੇ ਦਰਸ਼ਨ ਨਸੀਬ ਹੁੰਦਾ ਹੈ।',
+      en: 'Satguru Kabir Saheb reveals: If both the Satguru and the Supreme Lord stand before a seeker, at whose feet should we bow first? We surrender wholeheartedly unto our Satguru, for without the grace and light of the Guru, we would never recognize the Divine.',
     },
     wordMeanings: {
       hi: [
@@ -118,19 +118,19 @@ const INITIAL_SAKHIS: Sakhi[] = [
       ],
     },
     contemplation: {
-      hi: 'क्या मेरे जीवन में गुरु के ज्ञान और विवेक को सांसारिक इच्छाओं व अहंकार से ऊपर सर्वोच्च स्थान प्राप्त है?',
-      pb: 'ਕੀ ਮੇਰੇ ਜੀਵਨ ਵਿੱਚ ਗੁਰੂ ਜੀ ਦੇ ਗਿਆਨ ਤੇ ਸਿੱਖਿਆਵਾਂ ਨੂੰ ਮੇਰੇ ਹੰਕਾਰ ਨਾਲੋਂ ਉੱਚਾ ਦਰਜਾ ਹਾਸਿਲ ਹੈ?',
-      en: 'In my daily journey, do I truly honor divine guidance and wisdom above my own ego and personal attachments?',
+      hi: 'क्या हमारे जीवन में सतगुरु के ज्ञान और विवेक को सांसारिक इच्छाओं व अहंकार से ऊपर सर्वोच्च स्थान प्राप्त है?',
+      pb: 'ਕੀ ਸਾਡੇ ਜੀਵਨ ਵਿੱਚ ਸਤਿਗੁਰੂ ਜੀ ਦੇ ਗਿਆਨ ਤੇ ਸਿੱਖਿਆਵਾਂ ਨੂੰ ਹੰਕਾਰ ਨਾਲੋਂ ਉੱਚਾ ਦਰਜਾ ਹਾਸਿਲ ਹੈ?',
+      en: 'In our daily journey, do we truly honor divine guidance and wisdom above our own ego and personal attachments?',
     },
     practicalApplication: {
-      hi: 'आज के दिन जो भी शुभ या आध्यात्मिक मार्गदर्शन आपके सतगुरु अथवा श्रेष्ठ संतों से मिला है, उस पर संशय छोड़कर पूर्ण निष्ठा से आचरण करें और मार्गदर्शक के प्रति कृतज्ञता व्यक्त करें।',
+      hi: 'आज के दिन जो भी शुभ या आध्यात्मिक मार्गदर्शन हमें अपने सतगुरु अथवा श्रेष्ठ संतों से मिला है, उस पर संशय छोड़कर पूर्ण निष्ठा से आचरण करें और मार्गदर्शक के प्रति कृतज्ञता व्यक्त करें।',
       pb: 'ਅੱਜ ਦੇ ਦਿਨ ਗੁਰੂ ਜੀ ਦੀ ਕਿਸੇ ਵੀ ਇੱਕ ਪਾਵਨ ਸਿੱਖਿਆ ਨੂੰ ਆਪਣੇ ਮਨ, ਬੋਲ ਅਤੇ ਰੋਜ਼ਾਨਾ ਵਿਹਾਰ ਵਿੱਚ ਸੱਚੇ ਦਿਲੋਂ ਅਮਲ ਵਿੱਚ ਲਿਆਓ।',
-      en: 'Today, practice profound gratitude toward your teachers and spiritual guides, choosing humble understanding over intellectual pride.',
+      en: 'Today, practice profound gratitude toward our teachers and spiritual guides, choosing humble understanding over intellectual pride.',
     },
     samarpanPrayer: {
-      hi: 'हे सतगुरु कबीर साहेब! आपके पावन वचनों से ही मुझे सत्यनाम का मर्म मिला है। मेरे भीतर का अज्ञान और अहंकार शांत हो, और मेरा हृदय सदा आपके चरणों में समर्पित रहे। साहेब बंदगी साहेब!',
-      pb: 'ਹੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ! ਆਪ ਜੀ ਦੀ ਮਿਹਰ ਨਾਲ ਹੀ ਸਤਯਨਾਮ ਦਾ ਰਸ ਮਿਲਿਆ ਹੈ। ਮੇਰੇ ਅੰਦਰਲਾ ਹੰਕਾਰ ਮਿਟੇ ਤੇ ਮੇਰਾ ਚਿੱਤ ਸਦਾ ਆਪ ਜੀ ਦੇ ਚਰਨਾਂ ਨਾਲ ਜੁੜਿਆ ਰਹੇ। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ!',
-      en: 'O Satguru Kabir Saheb! Through your divine grace alone, the nectar of Satyanaam is revealed. Dissolve my inner ego, and grant me steady shelter in pure awareness. Saheb Bandagi Saheb!',
+      hi: 'हे सतगुरु कबीर साहेब! आपके पावन वचनों से ही हमें सत्यनाम का मर्म मिला है। हमारे भीतर का अज्ञान और अहंकार शांत हो, और हमारा हृदय सदा आपके चरणों में समर्पित रहे। साहेब बंदगी साहेब!',
+      pb: 'ਹੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ! ਆਪ ਜੀ ਦੀ ਮਿਹਰ ਨਾਲ ਹੀ ਸਾਨੂੰ ਸਤਯਨਾਮ ਦਾ ਰਸ ਮਿਲਿਆ ਹੈ। ਸਾਡੇ ਅੰਦਰਲਾ ਹੰਕਾਰ ਮਿਟੇ ਤੇ ਸਾਡਾ ਚਿੱਤ ਸਦਾ ਆਪ ਜੀ ਦੇ ਚਰਨਾਂ ਨਾਲ ਜੁੜਿਆ ਰਹੇ। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ!',
+      en: 'O Satguru Kabir Saheb! Through your divine grace alone, the nectar of Satyanaam is revealed to us. Dissolve our inner ego, and grant us steady shelter in pure awareness. Saheb Bandagi Saheb!',
     },
     contextNote: {
       hi: 'यह साखी सतगुरु कबीर साहेब की गुरु-महिमा का मूल आधार है, जो साधन और साध्य के बीच गुरु की अनिवार्यता सिद्ध करती है।',
@@ -281,9 +281,9 @@ const INITIAL_SAKHIS: Sakhi[] = [
       ],
     },
     contemplation: {
-      hi: 'क्या मेरा ज्ञान केवल तर्क-वितर्क और शब्दों का संग्रह है, अथवा मेरे हृदय में सभी जीवों के प्रति निस्वार्थ प्रेम और करुणा का संचार हुआ है?',
-      pb: 'ਕੀ ਮੇਰਾ ਗਿਆਨ ਕੇਵਲ ਬਹਿਸਾਂ ਤੇ ਕਿਤਾਬਾਂ ਤੱਕ ਸੀਮਤ ਹੈ ਜਾਂ ਮੇਰੇ ਹਿਰਦੇ ਵਿੱਚ ਹਰ ਇੱਕ ਲਈ ਪ੍ਰੇਮ ਤੇ ਦਇਆ ਹੈ?',
-      en: 'Is my knowledge merely intellectual debate and memorized words, or has it transformed into genuine compassion, humility, and unconditional love?',
+      hi: 'क्या हमारा ज्ञान केवल तर्क-वितर्क और शब्दों का संग्रह है, अथवा हमारे हृदय में सभी जीवों के प्रति निस्वार्थ प्रेम और करुणा का संचार हुआ है?',
+      pb: 'ਕੀ ਸਾਡਾ ਗਿਆਨ ਕੇਵਲ ਬਹਿਸਾਂ ਤੇ ਕਿਤਾਬਾਂ ਤੱਕ ਸੀਮਤ ਹੈ ਜਾਂ ਸਾਡੇ ਹਿਰਦੇ ਵਿੱਚ ਹਰ ਇੱਕ ਲਈ ਪ੍ਰੇਮ ਤੇ ਦਇਆ ਹੈ?',
+      en: 'Is our knowledge merely intellectual debate and memorized words, or has it transformed into genuine compassion, humility, and unconditional love?',
     },
     practicalApplication: {
       hi: 'आज किसी से विवाद करने या अपना बौद्धिक ज्ञान थोपने के स्थान पर, प्रेमपूर्वक उसकी बात सुनें और मधुर वाणी से सबकी सेवा करें।',
@@ -291,9 +291,9 @@ const INITIAL_SAKHIS: Sakhi[] = [
       en: 'Refrain today from winning intellectual arguments; instead, offer active kindness, non-judgmental listening, and warm forgiveness.',
     },
     samarpanPrayer: {
-      hi: 'सतगुरु साहेब! मुझे अहंकारयुक्त शब्दों का पाण्डित्य नहीं चाहिए। मेरे हृदय में अपने पावन प्रेम और सत्यनाम की निर्मल ज्योति प्रज्वलित कर दीजिए। साहेब बंदगी साहेब!',
-      pb: 'ਸਤਿਗੁਰੂ ਜੀ! ਮੈਨੂੰ ਹਉਮੈ ਵਾਲੀ ਵਿਦਵਤਾ ਨਹੀਂ ਚਾਹੀਦੀ, ਮੇਰੇ ਹਿਰਦੇ ਵਿੱਚ ਆਪਣਾ ਨਿਰਮਲ ਪ੍ਰੇਮ ਭਰ ਦਿਓ। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ!',
-      en: 'Satguru Saheb! Spare me from intellectual arrogance. Ignite within my heart the pure, radiant flame of divine love and Satyanaam. Saheb Bandagi Saheb!',
+      hi: 'सतगुरु साहेब! हमें अहंकारयुक्त शब्दों का पाण्डित्य नहीं चाहिए। हमारे हृदय में अपने पावन प्रेम और सत्यनाम की निर्मल ज्योति प्रज्वलित कर दीजिए। साहेब बंदगी साहेब!',
+      pb: 'ਸਤਿਗੁਰੂ ਜੀ! ਸਾਨੂੰ ਹਉਮੈ ਵਾਲੀ ਵਿਦਵਤਾ ਨਹੀਂ ਚਾਹੀਦੀ, ਸਾਡੇ ਹਿਰਦੇ ਵਿੱਚ ਆਪਣਾ ਨਿਰਮਲ ਪ੍ਰੇਮ ਭਰ ਦਿਓ। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ!',
+      en: 'Satguru Saheb! Spare us from intellectual arrogance. Ignite within our hearts the pure, radiant flame of divine love and Satyanaam. Saheb Bandagi Saheb!',
     },
     contextNote: {
       hi: 'सतगुरु कबीर साहेब ने विद्वता के आडंबर पर चोट करते हुए प्रेम-भक्ति को अध्यात्म का प्राण माना है।',
@@ -444,9 +444,9 @@ const INITIAL_SAKHIS: Sakhi[] = [
       ],
     },
     contemplation: {
-      hi: 'क्या मैं अपने इस अस्थायी शरीर, रूप-रंग और धन-दौलत का व्यर्थ अहंकार कर रहा हूँ, जो एक दिन राख और मिट्टी में मिल जाना है?',
-      pb: 'ਕੀ ਮੈਂ ਆਪਣੇ ਇਸ ਕੱਚੇ ਸਰੀਰ ਅਤੇ ਧਨ-ਦੌਲਤ ਦਾ ਝੂਠਾ ਹੰਕਾਰ ਕਰ ਰਿਹਾ ਹਾਂ ਜੋ ਆਖ਼ਰ ਮਿੱਟੀ ਹੀ ਹੋ ਜਾਣਾ ਹੈ?',
-      en: 'Am I harboring arrogance over physical beauty, temporary health, or material possessions that must inevitably return to dust?',
+      hi: 'क्या हम अपने इस अस्थायी शरीर, रूप-रंग और धन-दौलत का व्यर्थ अहंकार कर रहे हैं, जो एक दिन राख और मिट्टी में मिल जाना है?',
+      pb: 'ਕੀ ਅਸੀਂ ਆਪਣੇ ਇਸ ਕੱਚੇ ਸਰੀਰ ਅਤੇ ਧਨ-ਦੌਲਤ ਦਾ ਝੂਠਾ ਹੰਕਾਰ ਕਰ ਰਹੇ ਹਾਂ ਜੋ ਆਖ਼ਰ ਮਿੱਟੀ ਹੀ ਹੋ ਜਾਣਾ ਹੈ?',
+      en: 'Are we harboring arrogance over physical beauty, temporary health, or material possessions that must inevitably return to dust?',
     },
     practicalApplication: {
       hi: 'आज अपने व्यवहार में विनम्रता लाएं। किसी भी कमजोर या दीन व्यक्ति को तुच्छ न समझें और यह स्मरण रखें कि सभी का मूल तत्व एक ही है।',
@@ -454,9 +454,9 @@ const INITIAL_SAKHIS: Sakhi[] = [
       en: 'Cultivate radical humility today. Treat every human being with gentle respect, remembering our shared mortal frailty and divine origin.',
     },
     samarpanPrayer: {
-      hi: 'हे अविनाशी सतगुरु कबीर साहेब! इस नश्वर काया के मोह और अहंकार से मेरी रक्षा कीजिए। मुझे सत्यनाम रूपी अविनाशी धन प्रदान कीजिए जो कभी नष्ट न हो। साहेब बंदगी साहेब!',
-      pb: 'ਹੇ ਅਬਿਨਾਸੀ ਸਤਿਗੁਰੂ ਜੀ! ਮੈਨੂੰ ਇਸ ਨਾਸ਼ਵਾਨ ਸਰੀਰ ਦੇ ਝੂਠੇ ਮੋਹ ਤੋਂ ਬਚਾਓ ਅਤੇ ਸਤਯਨਾਮ ਦਾ ਅਮਰ ਧਨ ਬਖਸ਼ੋ। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ!',
-      en: 'O Immortal Satguru Kabir Saheb! Protect my consciousness from the trance of physical vanity. Bless me with the imperishable treasure of Satyanaam. Saheb Bandagi Saheb!',
+      hi: 'हे अविनाशी सतगुरु कबीर साहेब! इस नश्वर काया के मोह और अहंकार से हमारी रक्षा कीजिए। हमें सत्यनाम रूपी अविनाशी धन प्रदान कीजिए जो कभी नष्ट न हो। साहेब बंदगी साहेब!',
+      pb: 'ਹੇ ਅਬਿਨਾਸੀ ਸਤਿਗੁਰੂ ਜੀ! ਸਾਨੂੰ ਇਸ ਨਾਸ਼ਵਾਨ ਸਰੀਰ ਦੇ ਝੂਠੇ ਮੋਹ ਤੋਂ ਬਚਾਓ ਅਤੇ ਸਤਯਨਾਮ ਦਾ ਅਮਰ ਧਨ ਬਖਸ਼ੋ। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ!',
+      en: 'O Immortal Satguru Kabir Saheb! Protect our consciousness from the trance of physical vanity. Bless us with the imperishable treasure of Satyanaam. Saheb Bandagi Saheb!',
     },
     contextNote: {
       hi: 'यह चेतावनी अंग की कालजयी साखी है, जो मनुष्य को जीवन की क्षणभंगुरता का यथार्थ स्मरण कराती है।',
@@ -607,9 +607,9 @@ const INITIAL_SAKHIS: Sakhi[] = [
       ],
     },
     contemplation: {
-      hi: 'क्या मेरी साधना केवल बाह्य अनुष्ठान और दिखावा है, अथवा मेरे विचार और वासनाएं भीतर से रूपांतरित हो रही हैं?',
-      pb: 'ਕੀ ਮੇਰੀ ਭਗਤੀ ਕੇਵਲ ਵਿਖਾਵਾ ਹੈ ਜਾਂ ਮੇਰੇ ਮਨ ਦੇ ਅੰਦਰ ਸ਼ਾਂਤੀ ਤੇ ਸੁਧਾਰ ਆਇਆ ਹੈ?',
-      en: 'Is my spiritual practice merely an outward display of ritual, or is my inner mind truly becoming pure, silent, and anchored in Truth?',
+      hi: 'क्या हमारी साधना केवल बाह्य अनुष्ठान और दिखावा है, अथवा हमारे विचार और वासनाएं भीतर से रूपांतरित हो रही हैं?',
+      pb: 'ਕੀ ਸਾਡੀ ਭਗਤੀ ਕੇਵਲ ਵਿਖਾਵਾ ਹੈ ਜਾਂ ਸਾਡੇ ਮਨ ਦੇ ਅੰਦਰ ਸ਼ਾਂਤੀ ਤੇ ਸੁਧਾਰ ਆਇਆ ਹੈ?',
+      en: 'Is our spiritual practice merely an outward display of ritual, or are our inner minds truly becoming pure, silent, and anchored in Truth?',
     },
     practicalApplication: {
       hi: 'आज जब भी मन में क्रोध, ईर्ष्या या चिंता उठे, तुरंत हाथ के काम रोककर गहरी श्वास लें और भीतर "सत्यनाम" का मानसिक स्मरण करें।',
@@ -617,9 +617,9 @@ const INITIAL_SAKHIS: Sakhi[] = [
       en: 'Whenever irritation or anxiety arises today, pause immediately, breathe gently, and mentally align with the sacred stillness of Satyanaam.',
     },
     samarpanPrayer: {
-      hi: 'हे परम दयालु सतगुरु! मेरे चंचल मन को अपने पावन सत्यनाम में स्थिर कर दीजिए। मुझे बाह्य आडंबर से मुक्त कर अंतरंग भक्ति का वरदान दीजिए। साहेब बंदगी साहेब!',
-      pb: 'ਹੇ ਦਿਆਲੂ ਸਤਿਗੁਰੂ ਜੀ! ਮੇਰੇ ਚੰਚਲ ਮਨ ਨੂੰ ਆਪਣੇ ਸਤਯਨਾਮ ਵਿੱਚ ਟਿਕਾ ਦਿਓ ਅਤੇ ਅੰਦਰੂਨੀ ਭਗਤੀ ਬਖਸ਼ੋ। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ!',
-      en: 'O Merciful Satguru! Steady my flickering attention within the serenity of Satyanaam. Free me from outward pretension and grant me inward devotion. Saheb Bandagi Saheb!',
+      hi: 'हे परम दयालु सतगुरु! हमारे चंचल मन को अपने पावन सत्यनाम में स्थिर कर दीजिए। हमें बाह्य आडंबर से मुक्त कर अंतरंग भक्ति का वरदान दीजिए। साहेब बंदगी साहेब!',
+      pb: 'ਹੇ ਦਿਆਲੂ ਸਤਿਗੁਰੂ ਜੀ! ਸਾਡੇ ਚੰਚਲ ਮਨ ਨੂੰ ਆਪਣੇ ਸਤਯਨਾਮ ਵਿੱਚ ਟਿਕਾ ਦਿਓ ਅਤੇ ਅੰਦਰੂਨੀ ਭਗਤੀ ਬਖਸ਼ੋ। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ!',
+      en: 'O Merciful Satguru! Steady our flickering attention within the serenity of Satyanaam. Free us from outward pretension and grant us inward devotion. Saheb Bandagi Saheb!',
     },
     contextNote: {
       hi: 'कबीर सागर में आंतरिक अजपा-जाप और सत्यनाम सुमिरन की इस विधि को मोक्ष का सीधा सोपान बताया गया है।',
@@ -767,9 +767,9 @@ const INITIAL_SAKHIS: Sakhi[] = [
       ],
     },
     contemplation: {
-      hi: 'क्या मेरे वचन, विचार और कर्म एक समान सच्चे हैं, अथवा मैं अपने लाभ के लिए असत्य और छल का सहारा लेता हूँ?',
-      pb: 'ਕੀ ਮੇਰੇ ਬੋਲਾਂ ਅਤੇ ਕੰਮਾਂ ਵਿੱਚ ਸੱਚਾਈ ਹੈ ਜਾਂ ਮੈਂ ਸੁਆਰਥ ਲਈ ਝੂਠ ਬੋਲਦਾ ਹਾਂ?',
-      en: 'Are my thoughts, speech, and deeds harmoniously aligned with Truth, or do I compromise with deceit for personal convenience?',
+      hi: 'क्या हमारे वचन, विचार और कर्म एक समान सच्चे हैं, अथवा हम अपने लाभ के लिए असत्य और छल का सहारा लेते हैं?',
+      pb: 'ਕੀ ਸਾਡੇ ਬੋਲਾਂ ਅਤੇ ਕੰਮਾਂ ਵਿੱਚ ਸੱਚਾਈ ਹੈ ਜਾਂ ਅਸੀਂ ਸੁਆਰਥ ਲਈ ਝੂਠ ਬੋਲਦੇ ਹਾਂ?',
+      en: 'Are our thoughts, speech, and deeds harmoniously aligned with Truth, or do we compromise with deceit for personal convenience?',
     },
     practicalApplication: {
       hi: 'आज प्रत्येक परिस्थिति में सत्य का ही पक्ष लें। चाहे कैसी भी कठिन स्थिति हो, छल-कपट से दूर रहकर सरलता व निष्कपटता बनाए रखें।',
@@ -777,9 +777,9 @@ const INITIAL_SAKHIS: Sakhi[] = [
       en: 'Stand firmly for truthfulness today. Speak straightforwardly with love, rejecting deceit, manipulation, or false flattery.',
     },
     samarpanPrayer: {
-      hi: 'हे सत्यस्वरुप सतगुरु कबीर साहेब! मेरे मन, वचन और कर्म में सत्य का वास हो। असत्य और प्रपंच से मेरी रक्षा कीजिए और अपने पावन सत्यनाम में मेरा वास बनाए रखिए। साहेब बंदगी साहेब!',
-      pb: 'ਹੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ! ਮੇਰੇ ਮਨ ਵਿੱਚ ਸਦਾ ਸੱਚ ਦਾ ਵਾਸ ਹੋਵੇ ਅਤੇ ਮੈਨੂੰ ਝੂਠ ਤੋਂ ਬਚਾ ਕੇ ਆਪਣੇ ਸਤਯਨਾਮ ਨਾਲ ਜੋੜੀ ਰੱਖੋ। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ!',
-      en: 'O Truth-Embodied Satguru Kabir Saheb! May my thoughts, speech, and deeds dwell forever in Truth. Guard me against all falsehood, and anchor me in Satyanaam. Saheb Bandagi Saheb!',
+      hi: 'हे सत्यस्वरुप सतगुरु कबीर साहेब! हमारे मन, वचन और कर्म में सत्य का वास हो। असत्य और प्रपंच से हमारी रक्षा कीजिए और अपने पावन सत्यनाम में हमारा वास बनाए रखिए। साहेब बंदगी साहेब!',
+      pb: 'ਹੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ! ਸਾਡੇ ਮਨ ਵਿੱਚ ਸਦਾ ਸੱਚ ਦਾ ਵਾਸ ਹੋਵੇ ਅਤੇ ਸਾਨੂੰ ਝੂਠ ਤੋਂ ਬਚਾ ਕੇ ਆਪਣੇ ਸਤਯਨਾਮ ਨਾਲ ਜੋੜੀ ਰੱਖੋ। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ!',
+      en: 'O Truth-Embodied Satguru Kabir Saheb! May our thoughts, speech, and deeds dwell forever in Truth. Guard us against all falsehood, and anchor us in Satyanaam. Saheb Bandagi Saheb!',
     },
     contextNote: {
       hi: 'बीजक का यह आधारभूत सूत्र आध्यात्मिक जीवन में सत्य के पालन को ब्रह्म-साक्षात्कार का द्वार घोषित करता है।',
@@ -935,19 +935,19 @@ const INITIAL_SAKHIS: Sakhi[] = [
       ],
     },
     contemplation: {
-      hi: 'क्या मेरा आध्यात्मिक जुड़ाव केवल बाहरी रस्मों तक सीमित है, या मैं सतगुरु के वचनों और ज्ञान में पूरी तरह डूब रहा हूँ?',
-      pb: 'ਕੀ ਮੇਰਾ ਨਾਤਾ ਕੇਵਲ ਰਸਮੀ ਹੈ ਜਾਂ ਮੈਂ ਗੁਰੂ ਜੀ ਦੀ ਸਿੱਖਿਆ ਵਿੱਚ ਪੂਰੀ ਤਰ੍ਹਾਂ ਰੰਗਿਆ ਹੋਇਆ ਹਾਂ?',
-      en: 'Is my spiritual dedication merely external and superficial, or am I diving headlong into the ocean of the Master’s wisdom?',
+      hi: 'क्या हमारा आध्यात्मिक जुड़ाव केवल बाहरी रस्मों तक सीमित है, या हम सतगुरु के वचनों और ज्ञान में पूरी तरह डूब रहे हैं?',
+      pb: 'ਕੀ ਸਾਡਾ ਨਾਤਾ ਕੇਵਲ ਰਸਮੀ ਹੈ ਜਾਂ ਅਸੀਂ ਗੁਰੂ ਜੀ ਦੀ ਸਿੱਖਿਆ ਵਿੱਚ ਪੂਰੀ ਤਰ੍ਹਾਂ ਰੰਗੇ ਹੋਏ ਹਾਂ?',
+      en: 'Is our spiritual dedication merely external and superficial, or are we diving headlong into the ocean of the Master’s wisdom?',
     },
     practicalApplication: {
       hi: 'आज के दिन सतगुरु के किसी एक गूढ़ उपदेश पर गहरा चिंतन करें और दिखावटी भक्ति के स्थान पर आंतरिक समर्पण का अभ्यास करें।',
       pb: 'ਅੱਜ ਦੇ ਦਿਨ ਦਿਖਾਵੇ ਦੀ ਥਾਂ ਅੰਤਰਮੁਖੀ ਸਮਰਪਣ ਅਤੇ ਸੱਚੇ ਅਭਿਆਸ ਤੇ ਧਿਆਨ ਕੇਂਦਰਿਤ ਕਰੋ।',
-      en: 'Today, move past mere outer rituals and immerse yourself in sincere inner contemplation and genuine remembrance.',
+      en: 'Today, move past mere outer rituals and immerse ourselves in sincere inner contemplation and genuine remembrance.',
     },
     samarpanPrayer: {
-      hi: 'हे सतगुरु! मेरी अल्प मति और दिखावे की प्यास को दूर करके मुझे अपने कृपा-जल की वर्षा में पूर्णतः सराबोर कर दीजिए। साहेब बंदगी साहेब!',
-      pb: 'ਹੇ ਸਤਿਗੁਰੂ ਜੀ! ਮੈਨੂੰ ਆਪਣੇ ਗਿਆਨ ਦੀ ਪਾਵਨ ਵਰਖਾ ਵਿੱਚ ਪੂਰਨ ਤੌਰ ਤੇ ਭਿਓਂ ਦਿਓ। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ!',
-      en: 'O Satguru! Quench the deep thirst of my wandering soul by drowning me in the celestial rain of Your divine awareness. Saheb Bandagi Saheb!',
+      hi: 'हे सतगुरु! हमारी अल्प मति और दिखावे की प्यास को दूर करके हमें अपने कृपा-जल की वर्षा में पूर्णतः सराबोर कर दीजिए। साहेब बंदगी साहेब!',
+      pb: 'ਹੇ ਸਤਿਗੁਰੂ ਜੀ! ਸਾਨੂੰ ਆਪਣੇ ਗਿਆਨ ਦੀ ਪਾਵਨ ਵਰਖਾ ਵਿੱਚ ਪੂਰਨ ਤੌਰ ਤੇ ਭਿਓਂ ਦਿਓ। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ!',
+      en: 'O Satguru! Quench the deep thirst of our wandering souls by drowning us in the celestial rain of Your divine awareness. Saheb Bandagi Saheb!',
     },
     contextNote: {
       hi: 'यह साखी गुरु-महिमा अंग की अत्यंत प्रसिद्ध साखी है, जो स्पष्ट करती है कि सतगुरु के प्रति जैसी निष्ठा होगी, वैसा ही फल प्राप्त होगा।',
@@ -1037,19 +1037,19 @@ const INITIAL_SAKHIS: Sakhi[] = [
       ],
     },
     contemplation: {
-      hi: 'क्या मैं सृष्टि के इस विराट स्वरूप को समझकर मूल (जड़) की खोज में लगा हूँ या केवल पत्तों (संसार) में ही उलझा हूँ?',
-      pb: 'ਕੀ ਮੈਂ ਸ੍ਰਿਸ਼ਟੀ ਦੇ ਇਸ ਵਿਰਾਟ ਰੂਪ ਨੂੰ ਸਮਝ ਕੇ ਜੜ੍ਹ (ਮੂਲ) ਦੀ ਭਾਲ ਕਰ ਰਿਹਾ ਹਾਂ ਜਾਂ ਸਿਰਫ ਪੱਤਿਆਂ (ਸੰਸਾਰ) ਵਿੱਚ ਹੀ ਉਲਝਿਆ ਹੋਇਆ ਹਾਂ?',
-      en: 'Am I seeking the Root (the Eternal Source) or am I lost in the temporary leaves of wordly existence?',
+      hi: 'क्या हम सृष्टि के इस विराट स्वरूप को समझकर मूल (जड़) की खोज में लगे हैं या केवल पत्तों (संसार) में ही उलझे हैं?',
+      pb: 'ਕੀ ਅਸੀਂ ਸ੍ਰਿਸ਼ਟੀ ਦੇ ਇਸ ਵਿਰਾਟ ਰੂਪ ਨੂੰ ਸਮਝ ਕੇ ਜੜ੍ਹ (ਮੂਲ) ਦੀ ਭਾਲ ਕਰ ਰਹੇ ਹਾਂ ਜਾਂ ਸਿਰਫ ਪੱਤਿਆਂ (ਸੰਸਾਰ) ਵਿੱਚ ਹੀ ਉਲਝੇ ਹੋਏ ਹਾਂ?',
+      en: 'Are we seeking the Root (the Eternal Source) or are we lost in the temporary leaves of worldly existence?',
     },
     practicalApplication: {
       hi: 'आज के दिन संसार की नश्वरता को याद रखते हुए अपने ध्यान को उस मूल सत्य (सत्यनाम) की ओर ले जाएं जो सदा स्थिर रहता है।',
       pb: 'ਅੱਜ ਦੇ ਦਿਨ ਸੰਸਾਰ ਦੀ ਨਾਸ਼ਮਾਨਤਾ ਨੂੰ ਯਾਦ ਰੱਖਦੇ ਹੋਏ ਆਪਣਾ ਧਿਆਨ ਉਸ ਮੂਲ ਸੱਚ ਵੱਲ ਲਗਾਓ ਜੋ ਸਦਾ ਸਥਿਰ ਰਹਿੰਦਾ ਹੈ।',
-      en: 'Reflect on the temporary nature of things today and direct your awareness toward the Eternal Truth that remains unchanged.',
+      en: 'Reflect on the temporary nature of things today and direct our awareness toward the Eternal Truth that remains unchanged.',
     },
     samarpanPrayer: {
-      hi: 'हे साहेब! मुझे संसार के मोह-जाल से निकालकर अपनी पावन शरण में लें। साहेब बंदगी साहेब!',
-      pb: 'ਹੇ ਸਾਹੇਬ ਜੀ! ਮੈਨੂੰ ਸੰਸਾਰ ਦੇ ਮੋਹ-ਜਾਲ ਵਿਚੋਂ ਕੱਢ ਕੇ ਆਪਣੀ ਪਾਵਨ ਸ਼ਰਨ ਵਿੱਚ ਰੱਖੋ। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ!',
-      en: 'O Saheb! Lead me from the web of illusion into Your sacred sanctuary. Saheb Bandagi Saheb!',
+      hi: 'हे साहेब! हमें संसार के मोह-जाल से निकालकर अपनी पावन शरण में लें। साहेब बंदगी साहेब!',
+      pb: 'ਹੇ ਸਾਹੇਬ ਜੀ! ਸਾਨੂੰ ਸੰਸਾਰ ਦੇ ਮੋਹ-ਜਾਲ ਵਿਚੋਂ ਕੱਢ ਕੇ ਆਪਣੀ ਪਾਵਨ ਸ਼ਰਨ ਵਿੱਚ ਰੱਖੋ। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ!',
+      en: 'O Saheb! Lead us from the web of illusion into Your sacred sanctuary. Saheb Bandagi Saheb!',
     },
     contextNote: {
       hi: 'यह साखी कबीर सागर के "बोध सागर" अंग से ली गई है, जो ब्रह्मांड की उत्पत्ति और संरचना का गूढ़ ज्ञान देती है।',
@@ -1120,19 +1120,19 @@ const INITIAL_SAKHIS: Sakhi[] = [
       ],
     },
     contemplation: {
-      hi: 'क्या मैं संसार की मिठास और आकर्षण में फंसकर अपने असली लक्ष्य को तो नहीं भूल रहा?',
-      pb: 'ਕੀ ਮੈਂ ਸੰਸਾਰ ਦੇ ਆਕਰਸ਼ਣ ਵਿੱਚ ਫਸ ਕੇ ਆਪਣੇ ਅਸਲ ਮਕਸਦ ਨੂੰ ਤਾਂ ਨਹੀਂ ਭੁੱਲ ਰਿਹਾ?',
-      en: 'Am I getting trapped by the sweet illusions of the world and forgetting my ultimate spiritual purpose?',
+      hi: 'क्या हम संसार की मिठास और आकर्षण में फंसकर अपने असली लक्ष्य को तो नहीं भूल रहे?',
+      pb: 'ਕੀ ਅਸੀਂ ਸੰਸਾਰ ਦੇ ਆਕਰਸ਼ਣ ਵਿੱਚ ਫਸ ਕੇ ਆਪਣੇ ਅਸਲ ਮਕਸਦ ਨੂੰ ਤਾਂ ਨਹੀਂ ਭੁੱਲ ਰਹੇ?',
+      en: 'Are we getting trapped by the sweet illusions of the world and forgetting our ultimate spiritual purpose?',
     },
     practicalApplication: {
-      hi: 'आज सतर्क रहें कि कहीं कोई स्वार्थ या बाहरी आकर्षण आपको सत्य के मार्ग से विचलित न कर दे।',
-      pb: 'ਅੱਜ ਸੁਚੇਤ ਰਹੋ ਕਿ ਕੋਈ ਸੁਆਰਥ ਜਾਂ ਬਾਹਰੀ ਖਿੱਚ ਤੁਹਾਨੂੰ ਸੱਚ ਦੇ ਮਾਰਗ ਤੋਂ ਭਟਕਾ ਨਾ ਦੇਵੇ।',
-      en: 'Be vigilant today and ensure that fleeting desires or worldly attractions do not steer you away from the path of Integrity.',
+      hi: 'आज सतर्क रहें कि कहीं कोई स्वार्थ या बाहरी आकर्षण हमें सत्य के मार्ग से विचलित न कर दे।',
+      pb: 'ਅੱਜ ਸੁਚੇਤ ਰਹੋ ਕਿ ਕੋਈ ਸੁਆਰਥ ਜਾਂ ਬਾਹਰੀ ਖਿੱਚ ਸਾਨੂੰ ਸੱਚ ਦੇ ਮਾਰਗ ਤੋਂ ਭਟਕਾ ਨਾ ਦੇਵੇ।',
+      en: 'Be vigilant today and ensure that fleeting desires or worldly attractions do not steer us away from the path of Integrity.',
     },
     samarpanPrayer: {
-      hi: 'साहेब! मुझे माया के इस प्रपंच से बचाएं और विवेक प्रदान करें। साहेब बंदगी साहेब!',
-      pb: 'ਸਾਹੇਬ ਜੀ! ਮੈਨੂੰ ਮਾਇਆ ਦੇ ਇਸ ਜਾਲ ਤੋਂ ਬਚਾਓ ਅਤੇ ਵਿਵੇਕ ਬਖਸ਼ੋ। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ!',
-      en: 'O Saheb! Protect me from the web of Maya and grant me the wisdom of discrimination. Saheb Bandagi Saheb!',
+      hi: 'साहेब! हमें माया के इस प्रपंच से बचाएं और विवेक प्रदान करें। साहेब बंदगी साहेब!',
+      pb: 'ਸਾਹੇਬ ਜੀ! ਸਾਨੂੰ ਮਾਇਆ ਦੇ ਇਸ ਜਾਲ ਤੋਂ ਬਚਾਓ ਅਤੇ ਵਿਵੇਕ ਬਖਸ਼ੋ। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ!',
+      en: 'O Saheb! Protect us from the web of Maya and grant us the wisdom of discrimination. Saheb Bandagi Saheb!',
     },
     contextNote: {
       hi: 'यह प्रसिद्ध पद बीजक के "शब्द" भाग से लिया गया है, जिसमें सतगुरु कबीर साहेब ने माया के प्रलोभनकारी स्वरूप का वर्णन किया है।',
@@ -1247,15 +1247,45 @@ export const SACRED_SAKHIS: Sakhi[] = RAW_SAKHIS.filter((s) => {
 }).map(s => sanitizeSakhi(s));
 
 /**
- * Returns the Daily Pawan Sakhi based on the current date, guaranteeing deterministic daily rotation at 12:00 AM local time.
+ * Interleaves Sakhis across all distinct Ang categories so consecutive days rotate
+ * through different Angs automatically as well as different Sakhis.
+ */
+const ANG_INTERLEAVED_DAILY_POOL: Sakhi[] = (() => {
+  const buckets = new Map<string, Sakhi[]>();
+  for (const s of SACRED_SAKHIS) {
+    const key = s.category || s.categoryTitle?.hi || 'general';
+    const arr = buckets.get(key);
+    if (arr) arr.push(s);
+    else buckets.set(key, [s]);
+  }
+  const bucketLists = Array.from(buckets.values());
+  const interleaved: Sakhi[] = [];
+  let round = 0;
+  let added = true;
+  while (added) {
+    added = false;
+    for (const list of bucketLists) {
+      if (round < list.length) {
+        interleaved.push(list[round]);
+        added = true;
+      }
+    }
+    round++;
+  }
+  return interleaved.length > 0 ? interleaved : SACRED_SAKHIS;
+})();
+
+/**
+ * Returns the Daily Pawan Sakhi based on the current date, guaranteeing deterministic daily rotation at 12:00 AM local time
+ * across both Sakhi and Ang categories.
  */
 export function getDailyPawanSakhi(date: Date = new Date()): Sakhi {
   // Epoch day calculation based on local date (changes precisely at 12:00 AM local midnight)
   const localEpochDay = Math.floor(
     (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())) / (1000 * 60 * 60 * 24)
   );
-  const index = Math.abs(localEpochDay) % SACRED_SAKHIS.length;
-  return SACRED_SAKHIS[index];
+  const index = Math.abs(localEpochDay) % ANG_INTERLEAVED_DAILY_POOL.length;
+  return ANG_INTERLEAVED_DAILY_POOL[index];
 }
 
 /**

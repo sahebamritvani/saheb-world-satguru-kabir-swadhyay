@@ -1,26 +1,23 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { motion } from 'motion/react';
 import { 
   Compass, 
   Sparkles, 
   Heart, 
-  Share2, 
   Copy, 
   Check, 
   BookmarkPlus, 
   RotateCcw, 
   Flame,
-  ArrowRight,
   Sun,
-  ShieldCheck,
-  HelpCircle,
-  Eye,
   Feather
 } from 'lucide-react';
 import { Language } from '../types';
 import { useAppTheme } from '../theme/ThemeContext';
 import { sacredHaptics } from '../services/haptics';
 import { UnifiedDohaCard } from './UnifiedDohaCard';
+import { ADMIN_SLOTS_UPDATED_EVENT, getInjectedGranthChapters } from '../services/adminSlotInjectorStore';
+import { formatCoupletString, ensureSatguruKabirSaheb } from '../utils/textSanitizer';
 
 interface DivineGuidanceProps {
   language: Language;
@@ -45,6 +42,7 @@ interface GuidanceEntry {
   sakhiText: {
     pb: string;
     hi: string;
+    en?: string;
   };
   source: string;
   meaning: {
@@ -141,9 +139,9 @@ const SACRED_GUIDANCE_DB: GuidanceEntry[] = [
       en: 'Bow in sincere humility to someone today and offer all praise to the lotus feet of the Satguru.'
     },
     seedMantra: {
-      pb: 'ਮੈਂ ਕੁਝ ਨਹੀਂ, ਜੋ ਕੁਝ ਹੈ ਸਤਿਗੁਰੂ ਦੀ ਕਿਰਪਾ ਹੈ।',
-      hi: 'मैं कुछ नहीं, सब कुछ सतगुरु की कृपा है।',
-      en: 'I am nothing; all is the grace of the Satguru.'
+      pb: 'ਅਸੀਂ ਕੁਝ ਨਹੀਂ, ਜੋ ਕੁਝ ਹੈ ਸਤਿਗੁਰੂ ਦੀ ਕਿਰਪਾ ਹੈ।',
+      hi: 'हम कुछ नहीं, सब कुछ सतगुरु की कृपा है।',
+      en: 'We are nothing; all is the grace of the Satguru.'
     }
   },
   {
@@ -316,9 +314,9 @@ const SACRED_GUIDANCE_DB: GuidanceEntry[] = [
     },
     source: 'ਸਾਖੀ ਸੰਗ੍ਰਹਿ · ਗੁਰੂਦੇਵ ਕੋ ਅੰਗ',
     meaning: {
-      pb: 'ਜੇਕਰ ਮੇਰੇ ਸਾਹਮਣੇ ਗੁਰੂ ਅਤੇ ਭਗਵਾਨ ਦੋਵੇਂ ਖੜ੍ਹੇ ਹੋਣ, ਤਾਂ ਮੈਂ ਪਹਿਲਾਂ ਕਿਸ ਦੇ ਚਰਨ ਛੂਹਾਂਗਾ? ਮੈਂ ਆਪਣੇ ਸਤਿਗੁਰੂ ਉੱਤੇ ਬਲਿਹਾਰ ਜਾਂਦਾ ਹਾਂ ਜਿਨ੍ਹਾਂ ਨੇ ਮੈਨੂੰ ਗੋਵਿੰਦ (ਪਰਮਾਤਮਾ) ਦਾ ਭੇਤ ਦੱਸਿਆ।',
-      hi: 'यदि गुरु और परमात्मा दोनों सम्मुख खड़े हों, तो मैं पहले किसके चरण स्पर्श करूं? मैं अपने गुरु पर बलिहारी जाता हूं, जिन्होंने मुझे परमात्मा का मार्ग दिखाया।',
-      en: 'If the Guru and the Divine both stood before me, whose feet would I touch first? All glory to the Satguru who opened the door to the Supreme Truth.'
+      pb: 'ਜੇਕਰ ਸਾਡੇ ਸਾਹਮਣੇ ਗੁਰੂ ਅਤੇ ਭਗਵਾਨ ਦੋਵੇਂ ਖੜ੍ਹੇ ਹੋਣ, ਤਾਂ ਅਸੀਂ ਪਹਿਲਾਂ ਕਿਸ ਦੇ ਚਰਨ ਛੂਹੀਏ? ਅਸੀਂ ਆਪਣੇ ਸਤਿਗੁਰੂ ਉੱਤੇ ਬਲਿਹਾਰ ਜਾਂਦੇ ਹਾਂ ਜਿਨ੍ਹਾਂ ਨੇ ਸਾਨੂੰ ਗੋਵਿੰਦ (ਪਰਮਾਤਮਾ) ਦਾ ਭੇਤ ਦੱਸਿਆ।',
+      hi: 'यदि हमारे समक्ष सतगुरु और परमात्मा दोनों खड़े हों, तो हम पहले किसके चरण स्पर्श करें? हम अपने सतगुरु पर बलिहारी जाते हैं, जिन्होंने हमें परमात्मा का मार्ग दिखाया।',
+      en: 'If both Satguru and the Divine stand before us, whose feet shall we touch first? All glory to the Satguru who opened the door to the Supreme Truth.'
     },
     divineDirection: {
       pb: 'ਸਤਿਗੁਰੂ ਦਾ ਆਦੇਸ਼: ਸਤਿਗੁਰੂ ਹੀ ਸੰਸਾਰ-ਸਮੁੰਦਰ ਤੋਂ ਪਾਰ ਲੰਘਾਉਣ ਵਾਲਾ ਮਲਾਹ ਹੈ। ਗੁਰੂ-ਸ਼ਬਦ \'ਤੇ ਦ੍ਰਿੜ੍ਹ ਭਰੋਸਾ ਰੱਖੋ, ਸਾਰੇ ਭਰਮ ਮਿਟ ਜਾਣਗੇ।',
@@ -414,6 +412,66 @@ export const DivineGuidance: React.FC<DivineGuidanceProps> = ({
   const [isMeditating, setIsMeditating] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
   const [savedToDiary, setSavedToDiary] = useState<boolean>(false);
+  const [slotVersion, setSlotVersion] = useState<number>(0);
+
+  useEffect(() => {
+    const handler = () => setSlotVersion((v) => v + 1);
+    window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, handler);
+    return () => window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, handler);
+  }, []);
+
+  const combinedGuidancePool: GuidanceEntry[] = useMemo(() => {
+    const injectedChapters = getInjectedGranthChapters('slot-29-divine-guidance') || [];
+    const customEntries: GuidanceEntry[] = [];
+    injectedChapters.forEach((ch, cIdx) => {
+      ch.verses.forEach((v, vIdx) => {
+        const rawHi = v.lines.hi.join('\n');
+        const rawPb = v.lines.pb.join('\n') || rawHi;
+        const rawEn = v.lines.en.join('\n') || rawHi;
+        if (!rawHi.trim()) return;
+        customEntries.push({
+          id: `custom-slot29-${cIdx}-${vIdx}`,
+          category: {
+            hi: ch.title.hi || 'सतगुरु विशेष आदेश',
+            pb: ch.title.pb || ch.title.hi || 'ਸਤਿਗੁਰੂ ਵਿਸ਼ੇਸ਼ ਆਦੇਸ਼',
+            en: ch.title.en || ch.title.hi || 'Special Guidance',
+          },
+          dilemma: {
+            hi: ch.subtitle?.hi || ch.description?.hi || 'आध्यात्मिक मार्गदर्शन व शांति की कामना',
+            pb: ch.subtitle?.pb || ch.description?.pb || 'ਰੂਹਾਨੀ ਮਾਰਗਦਰਸ਼ਨ ਤੇ ਸ਼ਾਂਤੀ ਦੀ ਖੋਜ',
+            en: ch.subtitle?.en || ch.description?.en || 'Seeking spiritual clarity and peace',
+          },
+          sakhiText: {
+            hi: formatCoupletString(rawHi, 'hi'),
+            pb: formatCoupletString(rawPb, 'pb'),
+            en: formatCoupletString(rawEn, 'en'),
+          },
+          source: ch.title.hi || 'पावन वाणी',
+          meaning: {
+            hi: ensureSatguruKabirSaheb(v.bhavarth?.hi || ch.description?.hi || 'सतगुरु की वाणी से अंतरंग शांति और विवेक प्राप्त होता है।'),
+            pb: ensureSatguruKabirSaheb(v.bhavarth?.pb || v.bhavarth?.hi || 'ਸਤਿਗੁਰੂ ਦੀ ਬਾਣੀ ਨਾਲ ਅੰਦਰੂਨੀ ਸ਼ਾਂਤੀ ਤੇ ਵਿਵੇਕ ਮਿਲਦਾ ਹੈ।'),
+            en: ensureSatguruKabirSaheb(v.bhavarth?.en || v.englishTranslation || v.bhavarth?.hi || 'The Satguru’s Word awakens clarity and inner peace.'),
+          },
+          divineDirection: {
+            hi: ensureSatguruKabirSaheb(v.practicalApplication?.hi || ch.description?.hi || 'सतगुरु के वचनों को जीवन में उतारकर सत्यनाम का सुमिरन करें।'),
+            pb: ensureSatguruKabirSaheb(v.practicalApplication?.pb || 'ਸਤਿਗੁਰੂ ਦੇ ਬਚਨਾਂ ਨੂੰ ਜੀਵਨ ਵਿੱਚ ਅਪਣਾ ਕੇ ਸਤਯਨਾਮ ਦਾ ਸਿਮਰਨ ਕਰੋ।'),
+            en: ensureSatguruKabirSaheb(v.practicalApplication?.en || 'Practice calm remembrance of Satyanaam and walk with humility.'),
+          },
+          practicalAction: {
+            hi: 'शांत भाव से श्वास में सत्यनाम का स्मरण करते हुए आज विनम्र आचरण अपनाएं।',
+            pb: 'ਸ਼ਾਂਤ ਮਨ ਨਾਲ ਸੁਆਸਾਂ ਵਿੱਚ ਸਤਯਨਾਮ ਦਾ ਸਿਮਰਨ ਕਰਦਿਆਂ ਅੱਜ ਨਿਮਰ ਵਿਹਾਰ ਰੱਖੋ।',
+            en: 'Practice silent remembrance of Satyanaam and gentle conduct today.',
+          },
+          seedMantra: {
+            hi: 'सत्यनाम का आश्रय ही परम शांति है।',
+            pb: 'ਸਤਯਨਾਮ ਦਾ ਸਹਾਰਾ ਹੀ ਪਰਮ ਸ਼ਾਂਤੀ ਹੈ।',
+            en: 'Shelter in Satyanaam is supreme peace.',
+          },
+        });
+      });
+    });
+    return [...SACRED_GUIDANCE_DB, ...customEntries];
+  }, [slotVersion]);
 
   const handleSeekGuidance = (entry?: GuidanceEntry) => {
     sacredHaptics.mediumTap();
@@ -428,9 +486,10 @@ export const DivineGuidance: React.FC<DivineGuidanceProps> = ({
         setActiveGuidance(entry);
       } else {
         const pool = selectedCategory === 'all' 
-          ? SACRED_GUIDANCE_DB 
-          : SACRED_GUIDANCE_DB.filter(item => item.id === selectedCategory);
-        const randomItem = pool[Math.floor(Math.random() * pool.length)] || SACRED_GUIDANCE_DB[0];
+          ? combinedGuidancePool 
+          : combinedGuidancePool.filter(item => item.id === selectedCategory);
+        const targetPool = pool.length > 0 ? pool : combinedGuidancePool;
+        const randomItem = targetPool[Math.floor(Math.random() * targetPool.length)] || combinedGuidancePool[0];
         setActiveGuidance(randomItem);
       }
       setIsMeditating(false);
@@ -447,7 +506,11 @@ export const DivineGuidance: React.FC<DivineGuidanceProps> = ({
   const handleCopy = () => {
     if (!activeGuidance) return;
     const formattedSrc = formatSakhiSource(activeGuidance.source, language);
-    const text = `।। ${language === 'hi' ? 'सतगुरु दिव्य आदेश' : language === 'pb' ? 'ਸਤਿਗੁਰੂ ਦਿਵਯ ਆਦੇਸ਼' : 'Satguru Divine Guidance'} ।।\n\n${activeGuidance.sakhiText[language === 'pb' ? 'pb' : 'hi']}\n\n[${language === 'hi' ? 'स्रोत' : language === 'pb' ? 'ਸ੍ਰੋਤ' : 'Source'}: ${formattedSrc}]\n\n${language === 'hi' ? 'अर्थ' : language === 'pb' ? 'ਅਰਥ' : 'Meaning'}: ${activeGuidance.meaning[language]}\n\n${language === 'hi' ? 'सतगुरु आदेश' : language === 'pb' ? 'ਸਤਿਗੁਰੂ ਆਦੇਸ਼' : 'Divine Direction'}: ${activeGuidance.divineDirection[language]}\n\n${language === 'hi' ? 'जीवन अमल' : language === 'pb' ? 'ਜੀਵਨ ਅਮਲ' : 'Practice'}: ${activeGuidance.practicalAction[language]}\n\n${language === 'hi' ? 'मंत्र' : language === 'pb' ? 'ਮੰਤਰ' : 'Mantra'}: ${activeGuidance.seedMantra[language]}\n\n।। ${language === 'hi' ? 'साहेब बंदगी साहेब' : language === 'pb' ? 'ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ' : 'Saheb Bandagi Saheb'} ।।`;
+    const couplet = formatCoupletString(
+      language === 'pb' ? activeGuidance.sakhiText.pb : language === 'en' ? (activeGuidance.sakhiText.en || activeGuidance.sakhiText.hi) : activeGuidance.sakhiText.hi,
+      language
+    );
+    const text = `।। ${language === 'hi' ? 'सतगुरु दिव्य आदेश' : language === 'pb' ? 'ਸਤਿਗੁਰੂ ਦਿਵਯ ਆਦੇਸ਼' : 'Satguru Divine Guidance'} ।।\n\n${couplet}\n\n[${language === 'hi' ? 'स्रोत' : language === 'pb' ? 'ਸ੍ਰੋਤ' : 'Source'}: ${formattedSrc}]\n\n${language === 'hi' ? 'अर्थ' : language === 'pb' ? 'ਅਰਥ' : 'Meaning'}: ${activeGuidance.meaning[language]}\n\n${language === 'hi' ? 'सतगुरु आदेश' : language === 'pb' ? 'ਸਤਿਗੁਰੂ ਆਦੇਸ਼' : 'Divine Direction'}: ${activeGuidance.divineDirection[language]}\n\n${language === 'hi' ? 'जीवन अमल' : language === 'pb' ? 'ਜੀਵਨ ਅਮਲ' : 'Practice'}: ${activeGuidance.practicalAction[language]}\n\n${language === 'hi' ? 'मंत्र' : language === 'pb' ? 'ਮੰਤਰ' : 'Mantra'}: ${activeGuidance.seedMantra[language]}\n\n।। ${language === 'hi' ? 'साहेब बंदगी साहेब' : language === 'pb' ? 'ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ' : 'Saheb Bandagi Saheb'} ।।`;
     navigator.clipboard.writeText(text);
     setCopied(true);
     sacredHaptics.lightTap();
@@ -456,7 +519,16 @@ export const DivineGuidance: React.FC<DivineGuidanceProps> = ({
 
   const handleSaveDiary = () => {
     if (!activeGuidance || !onSaveToDiary) return;
-    const notes = `[ਦਿਵਯ ਮਾਰਗਦਰਸ਼ਨ: ${activeGuidance.category[language]}]\n\n${activeGuidance.sakhiText.hi}\n\nਸਤਿਗੁਰੂ ਆਦੇਸ਼: ${activeGuidance.divineDirection[language]}\nਅਮਲ: ${activeGuidance.practicalAction[language]}`;
+    const couplet = formatCoupletString(
+      language === 'pb' ? activeGuidance.sakhiText.pb : language === 'en' ? (activeGuidance.sakhiText.en || activeGuidance.sakhiText.hi) : activeGuidance.sakhiText.hi,
+      language
+    );
+    const notes =
+      language === 'pb'
+        ? `[ਦਿਵਯ ਮਾਰਗਦਰਸ਼ਨ: ${activeGuidance.category.pb}]\n\n${couplet}\n\nਸਤਿਗੁਰੂ ਆਦੇਸ਼: ${activeGuidance.divineDirection.pb}\nਅਮਲ: ${activeGuidance.practicalAction.pb}`
+        : language === 'en'
+        ? `[Divine Guidance: ${activeGuidance.category.en}]\n\n${couplet}\n\nSatguru Direction: ${activeGuidance.divineDirection.en}\nPractice: ${activeGuidance.practicalAction.en}`
+        : `[दिव्य मार्गदर्शन: ${activeGuidance.category.hi}]\n\n${couplet}\n\nसतगुरु आदेश: ${activeGuidance.divineDirection.hi}\nजीवन अमल: ${activeGuidance.practicalAction.hi}`;
     onSaveToDiary(notes);
     setSavedToDiary(true);
     sacredHaptics.successVibration();
@@ -639,9 +711,9 @@ export const DivineGuidance: React.FC<DivineGuidanceProps> = ({
             badgeLabel={activeGuidance.category}
             source={formatSakhiSource(activeGuidance.source, language)}
             text={{
-              hi: activeGuidance.sakhiText.hi,
-              pb: activeGuidance.sakhiText.pb,
-              en: activeGuidance.sakhiText.hi,
+              hi: formatCoupletString(activeGuidance.sakhiText.hi, 'hi'),
+              pb: formatCoupletString(activeGuidance.sakhiText.pb, 'pb'),
+              en: formatCoupletString(activeGuidance.sakhiText.en || activeGuidance.sakhiText.hi, 'en'),
             }}
             meaning={activeGuidance.meaning}
             language={language}

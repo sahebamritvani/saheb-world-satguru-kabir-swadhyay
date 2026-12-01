@@ -99,11 +99,11 @@ const DEV_TO_GUR_MAP: Record<string, string> = {
 const WORD_TRANSLATIONS: Record<string, string> = {
   'सत्यनाम': 'ਸਤਯਨਾਮ',
   'सतनाम': 'ਸਤਯਨਾਮ',
-  'सद्गुरु': 'ਸਤਿਗੁਰੂ',
-  'सतगुरु': 'ਸਤਿਗੁਰੂ',
+  'सद्गुरु': 'ਸਤਗੁਰੂ',
+  'सतगुरु': 'ਸਤਗੁਰੂ',
   'कबीर': 'ਕਬੀਰ',
   'साहेब': 'ਸਾਹੇਬ',
-  'साहिब': 'ਸਾਹਿਬ',
+  'साहिब': 'ਸਾਹੇਬ',
   'उलटबांसियां': 'ਉਲਟਬਾਂਸੀਆਂ',
   'उलटबांसी': 'ਉਲਟਬਾਂਸੀ',
   'उलटबांसियों': 'ਉਲਟਬਾਂਸੀਆਂ',
@@ -241,12 +241,21 @@ export function hindiToPunjabiWordConverter(hindiText: string): string {
  * in Hindi, Punjabi (Gurmukhi), and English.
  */
 export const SACRED_ULATBAANSI_DESCRIPTIONS = {
-  hi: `।। सत्यनाम ।।
-सतगुरु कबीर साहेब की उलटबांसियां (Ulatbansian) उनकी वो अद्भुत और रहस्यमयी रचनाएं हैं जो दिखने में बिल्कुल असंभव या उल्टी प्रतीत होती हैं, लेकिन उनका आध्यात्मिक और दार्शनिक अर्थ बहुत गहरा होता है। सतगुरु कबीर साहेब ने लोक-मानस को झकझोरने और आंतरिक योग-साधना को समझाने के लिए इस विशिष्ट शैली का प्रयोग किया था। सतगुरु कबीर साहेब ने इन पहेलियों के माध्यम से संसार को सत्य, योग और अंतर्मुखी भक्ति का मार्ग दिखाया है। सतगुरु कबीर साहेब की इन उलटबांसियों में अंतर्मुखी साधना का पूरा मार्ग छिपा है। यहाँ कबीर साहेब की कुछ बेहद प्रसिद्ध, अनूठे और अत्यंत रहस्यमयी उलटबांसियाँ (Ulatbansian) उनके आध्यात्मिक अर्थ के साथ सरल अर्थों में दी गई हैं, जो साधक को भीतर झांकने पर मजबूर कर देती हैं। सतगुरु कबीर की उलटबांसी अत्यंत गूढ़, विस्मयकारी और आध्यात्मिक रस से भरी उलटबांसियां (Ulatbansian) उनके वास्तविक यौगिक अर्थ और एक गहरी चेतना का बोध कराती हैं।`,
+  hi: `पावन ग्रंथ परिचय: 'उलटबांसी' सतगुरु कबीर साहेब की वे अद्भुत और रहस्यमयी वाणियाँ हैं, जो सामान्य सांसारिक दृष्टि से उलटी या असंभव प्रतीत होती हैं, किंतु उनके भीतर गहरा आध्यात्मिक और यौगिक सत्य छिपा होता है।
 
-  pb: `।। ਸਤਯਨਾਮ ।।
-ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀਆਂ ਉਲਟਬਾਂਸੀਆਂ (Ulatbansian) ਉਨ੍ਹਾਂ ਦੀਆਂ ਉਹ ਅਦਭੁਤ ਅਤੇ ਰਹੱਸਮਈ ਰਚਨਾਵਾਂ ਹਨ ਜੋ ਦਿਖਣ ਵਿੱਚ ਬਿਲਕੁਲ ਅਸੰਭਵ ਜਾਂ ਉਲਟੀਆਂ ਪ੍ਰਤੀਤ ਹੁੰਦੀਆਂ ਹਨ, ਪਰ ਉਨ੍ਹਾਂ ਦਾ ਅਧਿਆਤਮਕ ਅਤੇ ਦਾਰਸ਼ਨਿਕ ਅਰਥ ਬਹੁਤ ਡੂੰਘਾ ਹੁੰਦਾ ਹੈ। ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਨੇ ਲੋਕ-ਮਾਨਸ ਨੂੰ ਝੰਜੋੜਨ ਅਤੇ ਅੰਦਰੂਨੀ ਯੋਗ-ਸਾਧਨਾ ਨੂੰ ਸਮਝਾਉਣ ਲਈ ਇਸ ਵਿਲੱਖਣ ਸ਼ੈਲੀ ਦੀ ਵਰਤੋਂ ਕੀਤੀ ਸੀ। ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਨੇ ਇਨ੍ਹਾਂ ਬੁਝਾਰਤਾਂ ਦੇ ਜ਼ਰੀਏ ਸੰਸਾਰ ਨੂੰ ਸੱਚ, ਯੋਗ ਅਤੇ ਅੰਤਰਮੁਖੀ ਭਗਤੀ ਦਾ ਮਾਰਗ ਦਿਖਾਇਆ ਹੈ। ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀਆਂ ਇਨ੍ਹਾਂ ਉਲਟਬਾਂਸੀਆਂ ਵਿੱਚ ਅੰਤਰਮੁਖੀ ਸਾਧਨਾ ਦਾ ਪੂਰਾ ਮਾਰਗ ਛੁਪਿਆ ਹੋਇਆ ਹੈ। ਇੱਥੇ ਕਬੀਰ ਸਾਹੇਬ ਦੀਆਂ ਕੁਝ ਬਹੁਤ ਪ੍ਰਸਿੱਧ, ਅਨੋਖੀਆਂ ਅਤੇ ਬਹੁਤ ਹੀ ਰਹੱਸਮਈ ਉਲਟਬਾਂਸੀਆਂ (Ulatbansian) ਉਨ੍ਹਾਂ ਦੇ ਅਧਿਆਤਮਕ ਅਰਥ ਦੇ ਨਾਲ ਸਰਲ ਅਰਥਾਂ ਵਿੱਚ ਦਿੱਤੀਆਂ ਗਈਆਂ ਹਨ, ਜੋ ਸਾਧਕ ਨੂੰ ਅੰਦਰ ਝਾਕਣ ਲਈ ਮਜ਼ਬੂਰ ਕਰ ਦਿੰਦੀਆਂ ਹਨ। ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਉਲਟਬਾਂਸੀ ਬਹੁਤ ਗੂੜ੍ਹ, ਹੈਰਾਨੀਜਨਕ ਅਤੇ ਅਧਿਆਤਮਕ ਰਸ ਨਾਲ ਭਰੀਆਂ ਉਲਟਬਾਂਸੀਆਂ (Ulatbansian) ਉਨ੍ਹਾਂ ਦੇ ਅਸਲੀ ਯੌਗਿਕ ਅਰਥ ਅਤੇ ਇੱਕ ਡੂੰਘੀ ਚੇਤਨਾ ਦਾ ਬੋਧ ਕਰਵਾਉਂਦੀਆਂ ਹਨ।`,
+गूढ़ उद्देश्य (एक सत्यनाम): बाहरी जगत की ओर बहती हुई मन और इंद्रियों की धारा को उलटकर (अंतर्मुखी बनाकर) सीधे अपने भीतर स्थित एक 'सत्यनाम' से जोड़ना ही उलटबांसी का वास्तविक रहस्य है।
 
-  en: `।। Satyanaam ।।
-Satguru Kabir Saheb's Ulatbansian (Esoteric Inversion Riddles) are his astonishing and mystical creations that appear completely impossible or inverted on the surface, but carry profound spiritual and philosophical truths. Satguru Kabir Saheb utilized this unique literary and yogic style to shake humanity awake and illuminate inner spiritual practices. Through these sacred enigmas, he revealed the path of Truth, Yoga, and internalized devotion. In these paradoxes lies the complete roadmap of inner contemplation. Here, Kabir Saheb's most celebrated, unique, and deeply esoteric Ulatbansian are presented in clear terms alongside their spiritual significance, compelling seekers to gaze within. These profound paradoxes awaken seekers to their authentic yogic essence and elevated supreme consciousness.`
+पठन विधि: प्रत्येक उलटबांसी के साथ उसका बाह्य उल्टा दृश्य (प्रतीक-अर्थ) और अंतर्मुखी आध्यात्मिक भावार्थ दिया गया है, ताकि हर जिज्ञासु साधक इस गूढ़ ज्ञान को सहजता से समझकर ध्यान में उतर सके।`,
+
+  pb: `ਪਾਵਨ ਗ੍ਰੰਥ ਪਰਿਚਯ: 'ਉਲਟਬਾਂਸੀ' ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀਆਂ ਉਹ ਅਦਭੁਤ ਅਤੇ ਰਹੱਸਮਈ ਬਾਣੀਆਂ ਹਨ, ਜੋ ਆਮ ਸੰਸਾਰਕ ਦ੍ਰਿਸ਼ਟੀ ਤੋਂ ਉਲਟ ਜਾਂ ਅਸੰਭਵ ਪ੍ਰਤੀਤ ਹੁੰਦੀਆਂ ਹਨ, ਪਰ ਉਹਨਾਂ ਦੇ ਅੰਦਰ ਡੂੰਘਾ ਆਤਮਿਕ ਸੱਚ ਲੁਕਿਆ ਹੁੰਦਾ ਹੈ।
+
+ਗੂੜ੍ਹ ਉਦੇਸ਼ (ਇੱਕ ਸਤਯਨਾਮ): ਬਾਹਰੀ ਜਗਤ ਵੱਲ ਵਹਿੰਦੀ ਮਨ ਅਤੇ ਇੰਦਰੀਆਂ ਦੀ ਧਾਰਾ ਨੂੰ ਉਲਟਾ ਕੇ (ਅੰਤਰਮੁਖੀ ਬਣਾ ਕੇ) ਸਿੱਧਾ ਆਪਣੇ ਅੰਦਰ ਵਸਦੇ ਇੱਕ 'ਸਤਯਨਾਮ' ਨਾਲ ਜੋੜਨਾ ਹੀ ਉਲਟਬਾਂਸੀ ਦਾ ਅਸਲ ਭੇਦ ਹੈ।
+
+ਪੜ੍ਹਨ ਵਿਧੀ: ਹਰ ਉਲਟਬਾਂਸੀ ਦੇ ਨਾਲ ਉਸਦਾ ਬਾਹਰੀ ਪ੍ਰਤੀਕ-ਅਰਥ ਅਤੇ ਅੰਤਰਮੁਖੀ ਆਤਮਿਕ ਭਾਵਅਰਥ ਦਿੱਤਾ ਗਿਆ ਹੈ, ਤਾਂ ਜੋ ਹਰ ਜਗਿਆਸੂ ਸਾਧਕ ਇਸ ਗੂੜ੍ਹ ਗਿਆਨ ਨੂੰ ਸਹਿਜਤਾ ਨਾਲ ਸਮਝ ਸਕੇ।`,
+
+  en: `Sacred Scripture Overview: 'Ulatbansi' (upside-down mystic verses) are the wondrous, enigmatic compositions of Satguru Kabir Saheb that appear paradoxical to outward worldly eyes, yet conceal profound spiritual and yogic truth within.
+
+Mystic Purpose (One Satyanaam): Reversing the outward flow of the mind and senses—turning awareness inward to unite directly with the single eternal 'Satyanaam' within—is the true secret of Ulatbansi.
+
+Method of Study: Every Ulatbansi verse is accompanied by its outward symbolic imagery and inward spiritual essence, enabling every seeker to grasp this deep wisdom effortlessly.`
 };

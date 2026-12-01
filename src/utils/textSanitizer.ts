@@ -1015,8 +1015,21 @@ export function harmonizeSakhiWordMeanings(rawMeanings?: {
 export function sanitizeSakhi<T extends { 
   text: { hi: string; pb: string; en: string }; 
   bhavarth?: { hi: string; pb: string; en: string };
+  contemplation?: { hi: string; pb: string; en: string };
+  practicalApplication?: { hi: string; pb: string; en: string };
+  samarpanPrayer?: { hi: string; pb: string; en: string };
+  contextNote?: { hi: string; pb: string; en: string };
   wordMeanings?: { hi?: { word: string; meaning: string }[]; pb?: { word: string; meaning: string }[]; en?: { word: string; meaning: string }[] };
 }>(sakhi: T): T {
+  const normalizeProseTriple = (triple?: { hi: string; pb: string; en: string }) =>
+    triple
+      ? {
+          hi: enforceCollectivePronouns(autoCorrectSacredText(triple.hi), 'hi'),
+          pb: enforceCollectivePronouns(autoCorrectSacredText(triple.pb), 'pb'),
+          en: enforceCollectivePronouns(triple.en, 'en'),
+        }
+      : undefined;
+
   return {
     ...sakhi,
     text: {
@@ -1025,10 +1038,14 @@ export function sanitizeSakhi<T extends {
       en: formatCoupletString(sakhi.text.en),
     },
     bhavarth: sakhi.bhavarth ? {
-      hi: enrichBhavarthWithNihAkshar(autoCorrectSacredText(sakhi.bhavarth.hi), 'hi'),
-      pb: enrichBhavarthWithNihAkshar(autoCorrectSacredText(sakhi.bhavarth.pb), 'pb'),
-      en: enrichBhavarthWithNihAkshar(autoCorrectSacredText(sakhi.bhavarth.en), 'en'),
+      hi: enforceCollectivePronouns(enrichBhavarthWithNihAkshar(autoCorrectSacredText(sakhi.bhavarth.hi), 'hi'), 'hi'),
+      pb: enforceCollectivePronouns(enrichBhavarthWithNihAkshar(autoCorrectSacredText(sakhi.bhavarth.pb), 'pb'), 'pb'),
+      en: enforceCollectivePronouns(enrichBhavarthWithNihAkshar(autoCorrectSacredText(sakhi.bhavarth.en), 'en'), 'en'),
     } : undefined,
+    contemplation: normalizeProseTriple(sakhi.contemplation),
+    practicalApplication: normalizeProseTriple(sakhi.practicalApplication),
+    samarpanPrayer: normalizeProseTriple(sakhi.samarpanPrayer),
+    contextNote: normalizeProseTriple(sakhi.contextNote),
     wordMeanings: sakhi.wordMeanings ? harmonizeSakhiWordMeanings(sakhi.wordMeanings) : undefined,
   };
 }
@@ -1051,3 +1068,101 @@ export function enrichBhavarthWithNihAkshar(text: string, lang: 'hi' | 'pb' | 'e
   // Return natural text without adding mechanical suffix line
   return enriched;
 }
+
+/**
+ * Normalizes prose commentary, reflections, prayers, and quiz explanations to humble
+ * collective Sant-Vani pronouns ("हम / हमें / हमारी / हमारा", "ਅਸੀਂ / ਸਾਨੂੰ / ਸਾਡਾ", "we / us / our")
+ * while strictly preserving anything inside quotation marks (e.g., original couplet quotes or `"मैं-पन"`).
+ * NEVER call this function on raw sacred couplet texts (`sakhi.text`).
+ */
+export function enforceCollectivePronouns(text: string, lang: 'hi' | 'pb' | 'en' = 'hi'): string {
+  if (!text) return '';
+
+  // Split by quoted segments so verbatim verse quotes or philosophical terms like "मैं" stay untouched
+  const parts = text.split(/("[^"]*"|'[^']*'|“[^”]*”|‘[^’]*’)/g);
+
+  const transformSegment = (seg: string): string => {
+    if (!seg) return seg;
+    if (lang === 'hi') {
+      let s = seg
+        .replace(/(?<![\u0900-\u097F])मेरा(?![\u0900-\u097F])/g, 'हमारा')
+        .replace(/(?<![\u0900-\u097F])मेरी(?![\u0900-\u097F])/g, 'हमारी')
+        .replace(/(?<![\u0900-\u097F])मेरे(?![\u0900-\u097F])/g, 'हमारे')
+        .replace(/(?<![\u0900-\u097F])मुझे(?![\u0900-\u097F])/g, 'हमें')
+        .replace(/(?<![\u0900-\u097F])मुझको(?![\u0900-\u097F])/g, 'हमें')
+        .replace(/(?<![\u0900-\u097F])मुझमें(?![\u0900-\u097F])/g, 'हममें')
+        .replace(/(?<![\u0900-\u097F])मुझसे(?![\u0900-\u097F])/g, 'हमसे')
+        .replace(/(?<![\u0900-\u097F])मुझ(?![\u0900-\u097F])/g, 'हम');
+
+      if (/(?<![\u0900-\u097F])मैं(?![\u0900-\u097F\-])/.test(s)) {
+        s = s
+          .replace(/(?<![\u0900-\u097F])मैं(?![\u0900-\u097F\-])/g, 'हम')
+          .replace(/ता हूँ/g, 'ते हैं')
+          .replace(/ती हूँ/g, 'ते हैं')
+          .replace(/रहा हूँ/g, 'रहे हैं')
+          .replace(/रही हूँ/g, 'रहे हैं')
+          .replace(/गया हूँ/g, 'गए हैं')
+          .replace(/गई हूँ/g, 'गए हैं')
+          .replace(/या हूँ/g, 'ए हैं')
+          .replace(/आ हूँ/g, 'ए हैं')
+          .replace(/ई हूँ/g, 'ए हैं')
+          .replace(/(?<![\u0900-\u097F])हूँ(?![\u0900-\u097F])/g, 'हैं')
+          .replace(/रहा है/g, 'रहे हैं')
+          .replace(/सकूँ/g, 'सकें')
+          .replace(/करूँ/g, 'करें')
+          .replace(/पाऊँ/g, 'पाएं')
+          .replace(/जाऊँ/g, 'जाएं')
+          .replace(/रहूँ/g, 'रहें')
+          .replace(/बनूँ/g, 'बनें')
+          .replace(/चाहूँ/g, 'चाहें');
+      }
+      return s;
+    }
+
+    if (lang === 'pb') {
+      let s = seg
+        .replace(/(?<![\u0A00-\u0A7F])ਮੇਰਾ(?![\u0A00-\u0A7F])/g, 'ਸਾਡਾ')
+        .replace(/(?<![\u0A00-\u0A7F])ਮੇਰੀ(?![\u0A00-\u0A7F])/g, 'ਸਾਡੀ')
+        .replace(/(?<![\u0A00-\u0A7F])ਮੇਰੇ(?![\u0A00-\u0A7F])/g, 'ਸਾਡੇ')
+        .replace(/(?<![\u0A00-\u0A7F])ਮੈਨੂੰ(?![\u0A00-\u0A7F])/g, 'ਸਾਨੂੰ')
+        .replace(/(?<![\u0A00-\u0A7F])ਮੈਥੋਂ(?![\u0A00-\u0A7F])/g, 'ਸਾਡੇ ਤੋਂ');
+
+      if (/(?<![\u0A00-\u0A7F])ਮੈਂ(?![\u0A00-\u0A7F\-])/.test(s)) {
+        s = s
+          .replace(/(?<![\u0A00-\u0A7F])ਮੈਂ(?![\u0A00-\u0A7F\-])/g, 'ਅਸੀਂ')
+          .replace(/ਰਿਹਾ ਹਾਂ/g, 'ਰਹੇ ਹਾਂ')
+          .replace(/ਰਹੀ ਹਾਂ/g, 'ਰਹੇ ਹਾਂ')
+          .replace(/ਦਾ ਹਾਂ/g, 'ਦੇ ਹਾਂ')
+          .replace(/ਦੀ ਹਾਂ/g, 'ਦੇ ਹਾਂ');
+      }
+      return s;
+    }
+
+    // English prose normalization
+    return seg
+      .replace(/\bMy\b/g, 'Our')
+      .replace(/\bmy\b/g, 'our')
+      .replace(/\bMine\b/g, 'Ours')
+      .replace(/\bmine\b/g, 'ours')
+      .replace(/\bMyself\b/g, 'Ourselves')
+      .replace(/\bmyself\b/g, 'ourselves')
+      .replace(/\bMe\b/g, 'Us')
+      .replace(/\bme\b/g, 'us')
+      .replace(/\bI am\b/g, 'We are')
+      .replace(/\bAm I\b/g, 'Are we')
+      .replace(/\bam I\b/g, 'are we')
+      .replace(/\bI'm\b/g, "We're")
+      .replace(/\bI have\b/g, 'We have')
+      .replace(/\bDo I\b/g, 'Do we')
+      .replace(/\bdo I\b/g, 'do we')
+      .replace(/\bI\b(?=\s+[a-z])/g, (m, offset, str) => {
+        const before = str.slice(0, offset).trim();
+        return !before || /[.!?:\n]$/.test(before) ? 'We' : 'we';
+      });
+  };
+
+  return parts
+    .map((part, idx) => (idx % 2 === 1 ? part : transformSegment(part)))
+    .join('');
+}
+

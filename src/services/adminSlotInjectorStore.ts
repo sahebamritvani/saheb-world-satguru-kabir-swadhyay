@@ -1,8 +1,20 @@
 import { GranthChapter, GranthVerse, LocalizedText } from '../data/granths/granthTypes';
 import { AppView, NitnemSection, NitnemVersePair, Sakhi } from '../types';
-import { SggsKabirVerse } from '../data/sggsKabirMetadata';
+import {
+  SggsKabirVerse,
+  SggsSectionSlotId,
+  SGGS_21_CHAPTERS,
+  resolveVerseChapterNumber,
+} from '../data/sggsKabirMetadata';
 import { devanagariToGurmukhi } from './transliteration';
-import { sanitizeSacredText, sanitizeEnglishSacredText } from '../utils/textSanitizer';
+import {
+  sanitizeSacredText,
+  sanitizeEnglishSacredText,
+  autoCorrectSacredText,
+  enforceCollectivePronouns,
+  gurmukhiToDevanagari,
+  devanagariToRoman,
+} from '../utils/textSanitizer';
 import { db } from '../lib/firebase';
 import { doc, setDoc, onSnapshot, deleteField, collection, deleteDoc } from 'firebase/firestore';
 
@@ -261,6 +273,7 @@ const IDB_STORE = 'granth_slots';
 
 export type AdminSlotCategoryId =
   | 'scriptures-darshan'
+  | 'sggs-chapters'
   | 'sadhana-dhun'
   | 'wisdom-quizzes'
   | 'exploration-tools'
@@ -284,6 +297,19 @@ export const ADMIN_SLOT_CATEGORIES: AdminSlotCategoryMeta[] = [
       hi: '१. पावन ग्रन्थालय, पाठ एवं दर्शन',
       pb: '੧. ਪਾਵਨ ਗ੍ਰੰਥਾਵਲੀ, ਪਾਠ ਤੇ ਦਰਸ਼ਨ',
       en: '1. Holy Scriptures, Paths & Darshan',
+    },
+  },
+  {
+    id: 'sggs-chapters',
+    shortTitle: {
+      hi: 'SGGS २१ राग/अध्याय',
+      pb: 'SGGS ੨੧ ਰਾਗ/ਅਧਿਆਇ',
+      en: 'SGGS 21 Ragas',
+    },
+    title: {
+      hi: '१B. श्री गुरु ग्रंथ साहिब कबीर वाणी (२१ राग एवं अध्याय #1–#21)',
+      pb: '੧B. ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਕਬੀਰ ਬਾਣੀ (੨੧ ਰਾਗ ਤੇ ਅਧਿਆਇ #1–#21)',
+      en: '1B. Sri Guru Granth Sahib Kabir Bani (All 21 Ragas & Chapters)',
     },
   },
   {
@@ -350,6 +376,7 @@ export type AdminGranthSlotId =
   | 'slot-6-ulatbaasi'
   | 'slot-7-shabdawali'
   | 'slot-8-sggs'
+  | SggsSectionSlotId
   | 'slot-9-kar-nainon'
   | 'slot-10-santo-shabdai'
   | 'slot-11-satyanaam-sutra'
@@ -1490,6 +1517,38 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
       en: 'Data privacy terms, offline storage notice & contact details',
     },
   },
+
+  // =========================================================================
+  // CATEGORY 1B: Sri Guru Granth Sahib Kabir Bani — All 21 Ragas & Chapters
+  // =========================================================================
+  ...SGGS_21_CHAPTERS.map((ch): AdminGranthSlotDefinition => ({
+    id: ch.slotId,
+    slotNumber: 100 + ch.number,
+    category: 'sggs-chapters',
+    label: `SGGS #${ch.number}: ${ch.title.hi} (${ch.angRange.hi})`,
+    title: {
+      hi: `SGGS #${ch.number}: ${ch.title.hi} (${ch.angRange.hi})`,
+      pb: `SGGS #${ch.number}: ${ch.title.pb} (${ch.angRange.pb})`,
+      en: `SGGS #${ch.number}: ${ch.title.en} (${ch.angRange.en})`,
+    },
+    targetSlug: 'sggs-kabir-bani',
+    targetViews: ['sggs-kabir-bani'],
+    nativeReaderHandled: true,
+    description: {
+      hi:
+        ch.number === 21
+          ? `${ch.shortDesc.hi} (सभी २४३ अंतर्निहित सलोक १००% सुरक्षित हैं — यहाँ नई प्रविष्टियाँ जोड़ी जा सकती हैं।)`
+          : `${ch.shortDesc.hi} — 🌐 3-in-1 मूलवाणी (गुरमुखी, देवनागरी, रोमन) एवं ५ चरण व्याख्या सहित।`,
+      pb:
+        ch.number === 21
+          ? `${ch.shortDesc.pb} (ਸਾਰੇ ੨੪੩ ਮੂਲ ਸਲੋਕ ੧੦੦% ਸੁਰੱਖਿਅਤ ਹਨ — ਇੱਥੇ ਨਵੀਆਂ ਪ੍ਰਵਿਸ਼ਟੀਆਂ ਜੋੜੀਆਂ ਜਾ ਸਕਦੀਆਂ ਹਨ।)`
+          : `${ch.shortDesc.pb} — 🌐 3-in-1 ਮੂਲਬਾਣੀ ਤੇ ੫ ਚਰਣ ਵਿਆਖਿਆ ਸਮੇਤ।`,
+      en:
+        ch.number === 21
+          ? `${ch.shortDesc.en} (All 243 built-in Saloks are 100% preserved — add supplemental entries here.)`
+          : `${ch.shortDesc.en} — Includes 3-in-1 Moolvani & 5-Stage commentary.`,
+    },
+  })),
 ];
 
 export const ADMIN_APP_CARD_SLOTS = ADMIN_GRANTH_SLOTS;
@@ -1931,6 +1990,114 @@ export function getSampleJsonForSlot(slotId: AdminGranthSlotId): string {
   const slot = ADMIN_GRANTH_SLOTS.find((s) => s.id === slotId);
   if (slot?.sampleJson) return slot.sampleJson;
 
+  if (slotId.startsWith('slot-sggs-') || slotId === 'slot-8-sggs') {
+    const chNum = slotId.startsWith('slot-sggs-') ? Number(slotId.replace('slot-sggs-', '')) : 1;
+    const chMeta = SGGS_21_CHAPTERS.find((c) => c.number === chNum) || SGGS_21_CHAPTERS[0];
+    return JSON.stringify(
+      [
+        {
+          ang: chMeta.angStart,
+          title: {
+            hi: `${chMeta.title.hi} • पावन शब्द १`,
+            pb: `${chMeta.title.pb} • ਪਾਵਨ ਸ਼ਬਦ ੧`,
+            en: `${chMeta.title.en} • Sacred Shabad 1`,
+          },
+          moolGurmukhi: [
+            'ਸਤਿਗੁਰੁ ਖੋਜਹੁ ਮਨ ਮੇਰੇ ॥',
+            'ਸਚੁ ਨਾਮੁ ਵਸੈ ਹਿਰਦੇ ਤੇਰੇ ॥',
+          ],
+          moolDevanagari: [
+            'सतगुरु खोजहु मन मेरे ॥',
+            'सच नामु वसै हिरदे तेरे ॥',
+          ],
+          moolRoman: [
+            'Satguru khojahu man mere ||',
+            'Sach naamu vasai hirde tere ||',
+          ],
+          shabdarth: [
+            {
+              word: 'सतगुरु / ਸਤਿਗੁਰੁ',
+              meaning: {
+                hi: 'सत्य का बोध कराने वाले समर्थ सतगुरु साहेब',
+                pb: 'ਸੱਚ ਦਾ ਬੋਧ ਕਰਾਉਣ ਵਾਲੇ ਸਮਰੱਥ ਸਤਿਗੁਰੂ ਸਾਹੇਬ',
+                en: 'The Enlightened Master revealing Eternal Truth',
+              },
+            },
+            {
+              word: 'सत्यनाम / ਸਚੁ ਨਾਮੁ',
+              meaning: {
+                hi: 'निह-अक्षर अविनाशी सत्यनाम',
+                pb: 'ਨਿਹਿ-ਅਕਸ਼ਰ ਅਵਿਨਾਸ਼ੀ ਸਤਯਨਾਮ',
+                en: 'The Imperishable One Satyanaam',
+              },
+            },
+          ],
+          bhavarth: {
+            hi: 'सतगुरु कबीर साहेब फरमाते हैं कि हमें अपने अंतर्मन में सतगुरु के सत्य ज्ञान को खोजना चाहिए, जिससे हृदय में अविनाशी सत्यनाम सदा के लिए विराजमान हो जाए।',
+            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਫ਼ਰਮਾਉਂਦੇ ਹਨ ਕਿ ਸਾਨੂੰ ਆਪਣੇ ਹਿਰਦੇ ਵਿੱਚ ਸਤਿਗੁਰੂ ਦੇ ਸੱਚੇ ਗਿਆਨ ਨੂੰ ਖੋਜਣਾ ਚਾਹੀਦਾ ਹੈ, ਜਿਸ ਨਾਲ ਅਵਿਨਾਸ਼ੀ ਸਤਯਨਾਮ ਸਦਾ ਲਈ ਵਸ ਜਾਵੇ।',
+            en: 'Satguru Kabir Saheb reveals that we should seek the true wisdom of the Satguru within our own hearts so the imperishable Satyanaam abides forever.',
+          },
+          chintan: {
+            hi: 'क्या हम बाहरी भटकाव छोड़कर अपने अंतःकरण में सत्यनाम का सुमिरन कर रहे हैं?',
+            pb: 'ਕੀ ਅਸੀਂ ਬਾਹਰੀ ਭਟਕਣਾ ਛੱਡ ਕੇ ਆਪਣੇ ਹਿਰਦੇ ਵਿੱਚ ਸਤਯਨਾਮ ਦਾ ਸਿਮਰਨ ਕਰ ਰਹੇ ਹਾਂ?',
+            en: 'Are we turning inward beyond outward distractions to remember Satyanaam?',
+          },
+          acharana: {
+            hi: 'आज हम अपनी वाणी में विनम्रता रखें और दिन भर सत्यनाम स्मरण के साथ अपने कर्तव्य निभाएं।',
+            pb: 'ਅੱਜ ਅਸੀਂ ਆਪਣੀ ਬਾਣੀ ਵਿੱਚ ਨਿਮਰਤਾ ਰੱਖੀਏ ਅਤੇ ਸਤਯਨਾਮ ਸਿਮਰਨ ਨਾਲ ਆਪਣੇ ਫ਼ਰਜ਼ ਨਿਭਾਈਏ।',
+            en: 'Let us speak with humility today and carry out our duties in steady remembrance of Satyanaam.',
+          },
+          samarpan: {
+            hi: 'हे सतगुरु कबीर साहेब! हमारे हृदय में सदा सत्यनाम की पावन ज्योति प्रज्वलित रखें।',
+            pb: 'ਹੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ! ਸਾਡੇ ਹਿਰਦੇ ਵਿੱਚ ਸਦਾ ਸਤਯਨਾਮ ਦੀ ਪਾਵਨ ਜੋਤਿ ਜਗਦੀ ਰੱਖੋ।',
+            en: 'O Satguru Kabir Saheb! Keep the sacred light of Satyanaam glowing within our hearts.',
+          },
+        },
+      ],
+      null,
+      2
+    );
+  }
+
+  if (slotId === 'slot-6-ulatbaasi') {
+    return JSON.stringify(
+      [
+        {
+          id: 'ub-251',
+          number: 251,
+          realm: 'kautuhal',
+          title: {
+            hi: '251. उलटे कुएँ में अनहद बाजा',
+            pb: '251. ਉਲਟੇ ਖੂਹ ਵਿੱਚ ਅਨਹਦ ਵਾਜਾ',
+            en: '251. Unstruck Melody in the Inverted Well',
+          },
+          verse: {
+            hi: 'गगन मंडल में ऊँधा कुआँ, तहाँ अमृत का बासा।\nसगुरा होइ सो भरि भरि पीवै, निगुरा जाय पियासा॥',
+            pb: 'ਗਗਨ ਮੰਡਲ ਮੇਂ ਊਂਧਾ ਕੂਆ, ਤਹਾਂ ਅੰਮ੍ਰਿਤ ਕਾ ਬਾਸਾ।\nਸਗੁਰਾ ਹੋਇ ਸੋ ਭਰਿ ਭਰਿ ਪੀਵੈ, ਨਿਗੁਰਾ ਜਾਯ ਪਿਆਸਾ॥',
+            en: 'Gagan mandal mein oondha kuaan, tahaan amrit ka baasa |\nSagura hoi so bhari bhari peevai, nigura jaay piyaasa ||',
+          },
+          outwardImagery: {
+            hi: 'आकाश में उल्टा कुआँ लटका होना और उसमें पानी भरा होना बाहरी जगत में असंभव प्रतीत होता है।',
+            pb: 'ਅਕਾਸ਼ ਵਿੱਚ ਉਲਟਾ ਖੂਹ ਲਟਕਿਆ ਹੋਣਾ ਬਾਹਰੀ ਦੁਨੀਆ ਵਿੱਚ ਅਸੰਭਵ ਜਾਪਦਾ ਹੈ।',
+            en: 'An inverted well suspended in the sky brimming with water appears impossible outwardly.',
+          },
+          inwardEssence: {
+            hi: 'मनुष्य के मस्तक के ऊपर सहस्रदल कमल ही गगन मंडल का उल्टा कुआँ है। जब हम मन और इंद्रियों को अंतर्मुखी करते हैं, तो हमें एक सत्यनाम के अमृत का अनुभव होता है।',
+            pb: 'ਮਨੁੱਖ ਦੇ ਮਸਤਕ ਉੱਤੇ ਸਹਸ੍ਰਦਲ ਕਮਲ ਹੀ ਗਗਨ ਮੰਡਲ ਦਾ ਉਲਟਾ ਖੂਹ ਹੈ। ਜਦੋਂ ਅਸੀਂ ਅੰਤਰਮੁਖੀ ਹੁੰਦੇ ਹਾਂ, ਸਾਨੂੰ ਇੱਕ ਸਤਯਨਾਮ ਦਾ ਅੰਮ੍ਰਿਤ ਪ੍ਰਾਪਤ ਹੁੰਦਾ ਹੈ।',
+            en: 'The crown center is the inverted sky-well; when we turn awareness inward, we drink the nectar of the One Satyanaam.',
+          },
+          practicalSadhana: {
+            hi: 'हम प्रतिदिन प्रभात व संध्या में शांत बैठकर अपनी सुरति को भृकुटि से ऊपर एकाग्र करें और श्वास-श्वास में सत्यनाम का सुमिरन करें।',
+            pb: 'ਅਸੀਂ ਰੋਜ਼ਾਨਾ ਸ਼ਾਂਤ ਬੈਠ ਕੇ ਆਪਣੀ ਸੁਰਤ ਨੂੰ ਭ੍ਰਿਕੁਟੀ ਤੋਂ ਉੱਪਰ ਇਕਾਗਰ ਕਰੀਏ ਅਤੇ ਸਤਯਨਾਮ ਦਾ ਸਿਮਰਨ ਕਰੀਏ।',
+            en: 'Let us sit quietly daily, focus awareness at the inner crown, and abide in steady remembrance of Satyanaam.',
+          },
+        },
+      ],
+      null,
+      2
+    );
+  }
+
   if (slotId === 'slot-1-nitnem') {
     return JSON.stringify(
       [
@@ -2016,10 +2183,45 @@ export function getSampleJsonForSlot(slotId: AdminGranthSlotId): string {
   );
 }
 
+function syncPromiseWithTimeout(promise: Promise<unknown>, timeoutMs = 2500): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    promise.catch(() => {});
+    return Promise.resolve(false);
+  }
+  return new Promise<boolean>((resolve) => {
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        resolve(false);
+      }
+    }, timeoutMs);
+    promise
+      .then(() => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          resolve(true);
+        }
+      })
+      .catch(() => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          resolve(false);
+        }
+      });
+  });
+}
+
+function isPerDocOnlySlot(slotId: AdminGranthSlotId): boolean {
+  return slotId.startsWith('slot-sggs-');
+}
+
 export async function injectSlotJson(
   slotId: AdminGranthSlotId,
   rawJson: string
-): Promise<{ ok: boolean; errorHi?: string; errorEn?: string; itemCount?: number }> {
+): Promise<{ ok: boolean; errorHi?: string; errorEn?: string; itemCount?: number; offlineSaved?: boolean }> {
   const validation = validateAdminSlotJson(rawJson);
   if (!validation.valid) {
     return {
@@ -2054,25 +2256,6 @@ export async function injectSlotJson(
 
   await idbPutSlot(slotId, envelope);
 
-  try {
-    const slotDocRef = doc(db, 'saheb_world_public_data', slotId);
-    await setDoc(slotDocRef, {
-      rawJson: envelope.rawJson,
-      updatedAt: envelope.updatedAt,
-      itemCount: envelope.itemCount,
-      slotId,
-    });
-  } catch (err) {
-    console.warn('Firestore per-slot write notice:', err);
-  }
-
-  try {
-    const slotsDocRef = doc(db, 'saheb_world_public_data', 'slots');
-    await setDoc(slotsDocRef, { [slotId]: envelope, updatedAt: Date.now() }, { merge: true });
-  } catch (err) {
-    console.warn('Firestore consolidated slots write notice:', err);
-  }
-
   if (typeof window !== 'undefined') {
     window.dispatchEvent(
       new CustomEvent(ADMIN_SLOTS_UPDATED_EVENT, {
@@ -2084,7 +2267,29 @@ export async function injectSlotJson(
     }
   }
 
-  return { ok: true, itemCount: envelope.itemCount };
+  const cloudWritePromise = (async () => {
+    const slotDocRef = doc(db, 'saheb_world_public_data', slotId);
+    await setDoc(slotDocRef, {
+      rawJson: envelope.rawJson,
+      updatedAt: envelope.updatedAt,
+      itemCount: envelope.itemCount,
+      slotId,
+    });
+    // Per-doc-only slots (e.g. slot-sggs-1..21) are synced via collection listener
+    // to keep the consolidated `slots` doc strictly within the <= 70 keys security rule.
+    if (!isPerDocOnlySlot(slotId)) {
+      const slotsDocRef = doc(db, 'saheb_world_public_data', 'slots');
+      await setDoc(slotsDocRef, { [slotId]: envelope, updatedAt: Date.now() }, { merge: true });
+    }
+  })().catch((err) => {
+    console.warn('Firestore slot write notice (queued offline or timed out):', err);
+    throw err;
+  });
+
+  const syncedInTime = await syncPromiseWithTimeout(cloudWritePromise, 2500);
+  const offlineSaved = !syncedInTime || (typeof navigator !== 'undefined' && !navigator.onLine);
+
+  return { ok: true, itemCount: envelope.itemCount, offlineSaved };
 }
 
 export async function purgeSingleInjectedSlot(slotId: AdminGranthSlotId): Promise<void> {
@@ -2096,15 +2301,6 @@ export async function purgeSingleInjectedSlot(slotId: AdminGranthSlotId): Promis
   }
   await idbDeleteSlot(slotId);
 
-  try {
-    const slotDocRef = doc(db, 'saheb_world_public_data', slotId);
-    await deleteDoc(slotDocRef).catch(() => {});
-    const slotsDocRef = doc(db, 'saheb_world_public_data', 'slots');
-    await setDoc(slotsDocRef, { [slotId]: deleteField(), updatedAt: Date.now() }, { merge: true });
-  } catch (err) {
-    console.warn('Firestore slot delete notice:', err);
-  }
-
   if (typeof window !== 'undefined') {
     window.dispatchEvent(
       new CustomEvent(ADMIN_SLOTS_UPDATED_EVENT, {
@@ -2115,6 +2311,19 @@ export async function purgeSingleInjectedSlot(slotId: AdminGranthSlotId): Promis
       window.dispatchEvent(new CustomEvent('sahebworld:sakhis-updated'));
     }
   }
+
+  const cloudDeletePromise = (async () => {
+    const slotDocRef = doc(db, 'saheb_world_public_data', slotId);
+    await deleteDoc(slotDocRef).catch(() => {});
+    if (!isPerDocOnlySlot(slotId)) {
+      const slotsDocRef = doc(db, 'saheb_world_public_data', 'slots');
+      await setDoc(slotsDocRef, { [slotId]: deleteField(), updatedAt: Date.now() }, { merge: true });
+    }
+  })().catch((err) => {
+    console.warn('Firestore slot delete notice:', err);
+  });
+
+  await syncPromiseWithTimeout(cloudDeletePromise, 2500);
 }
 
 export async function purgeAllInjectedSlots(): Promise<void> {
@@ -2128,20 +2337,6 @@ export async function purgeAllInjectedSlots(): Promise<void> {
   }
   await idbClearAllSlots();
 
-  try {
-    for (const slot of ADMIN_GRANTH_SLOTS) {
-      deleteDoc(doc(db, 'saheb_world_public_data', slot.id)).catch(() => {});
-    }
-    const slotsDocRef = doc(db, 'saheb_world_public_data', 'slots');
-    const updatePayload: Record<string, any> = { updatedAt: Date.now() };
-    for (const slot of ADMIN_GRANTH_SLOTS) {
-      updatePayload[slot.id] = deleteField();
-    }
-    await setDoc(slotsDocRef, updatePayload, { merge: true });
-  } catch (err) {
-    console.warn('Firestore purge delete notice:', err);
-  }
-
   if (typeof window !== 'undefined') {
     window.dispatchEvent(
       new CustomEvent(ADMIN_SLOTS_UPDATED_EVENT, {
@@ -2150,6 +2345,24 @@ export async function purgeAllInjectedSlots(): Promise<void> {
     );
     window.dispatchEvent(new CustomEvent('sahebworld:sakhis-updated'));
   }
+
+  const cloudPurgePromise = (async () => {
+    for (const slot of ADMIN_GRANTH_SLOTS) {
+      deleteDoc(doc(db, 'saheb_world_public_data', slot.id)).catch(() => {});
+    }
+    const slotsDocRef = doc(db, 'saheb_world_public_data', 'slots');
+    const updatePayload: Record<string, any> = { updatedAt: Date.now() };
+    for (const slot of ADMIN_GRANTH_SLOTS) {
+      if (!isPerDocOnlySlot(slot.id)) {
+        updatePayload[slot.id] = deleteField();
+      }
+    }
+    await setDoc(slotsDocRef, updatePayload, { merge: true });
+  })().catch((err) => {
+    console.warn('Firestore purge delete notice:', err);
+  });
+
+  await syncPromiseWithTimeout(cloudPurgePromise, 2500);
 }
 
 // -----------------------------------------------------------------------------
@@ -2787,47 +3000,270 @@ export function getInjectedSakhis(): Sakhi[] {
   return sakhis;
 }
 
-export function getInjectedSggsVerses(): SggsKabirVerse[] {
-  const chapters = getInjectedGranthChapters('slot-8-sggs');
-  if (!chapters) return [];
-  const result: SggsKabirVerse[] = [];
-  let idx = 1;
-  chapters.forEach((ch) => {
-    ch.verses.forEach((v) => {
-      const n = idx++;
-      result.push({
-        id: `sggs-injected-${n}`,
-        category: 'shabad',
-        ang: n,
-        title: ch.title,
-        moolGurmukhi: v.lines.pb,
-        moolDevanagari: v.lines.hi,
-        moolRoman: v.lines.en,
-        shabdarth: [],
-        bhavarth: v.bhavarth || {
-          pb: ch.description.pb,
-          hi: ch.description.hi,
-          en: ch.description.en,
-        },
-        chintan: v.contemplation || {
-          pb: 'ਸਤਯਨਾਮ ਸਿਮਰਨ ਨਾਲ ਮਨ ਨੂੰ ਸਥਿਰ ਕਰੋ।',
-          hi: 'सत्यनाम स्मरण से मन को स्थिर करें।',
-          en: 'Steady the mind in Satyanaam remembrance.',
-        },
-        acharana: v.practicalApplication || {
-          pb: 'ਨਿਮਰਤਾ ਅਤੇ ਸੱਚ ਦਾ ਆਚਰਣ ਧਾਰਨ ਕਰੋ।',
-          hi: 'विनम्रता और सत्य का आचरण धारण करें।',
-          en: 'Practice humility and truthful living.',
-        },
-        samarpan: v.samarpanPrayer || {
-          pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਜੀ! ਸਤਯਨਾਮ ਦਾ ਆਸਰਾ ਬਖਸ਼ੋ।',
-          hi: 'सतगुरु कबीर साहेब! सत्यनाम का आश्रय प्रदान करें।',
-          en: 'Satguru Kabir Saheb! Bless us with shelter in Satyanaam.',
-        },
-        sggsReference: `Admin Slot #8 · ${ch.title.hi}`,
+function extractSggsRawEntries(parsed: unknown): Record<string, unknown>[] {
+  if (!parsed) return [];
+  let rawList: unknown[] = [];
+  if (Array.isArray(parsed)) {
+    rawList = parsed;
+  } else if (typeof parsed === 'object') {
+    const obj = parsed as Record<string, unknown>;
+    if (Array.isArray(obj.verses)) rawList = obj.verses;
+    else if (Array.isArray(obj.chapters)) rawList = obj.chapters;
+    else if (Array.isArray(obj.sections)) rawList = obj.sections;
+    else if (Array.isArray(obj.items)) rawList = obj.items;
+    else rawList = [obj];
+  }
+
+  const flattened: Record<string, unknown>[] = [];
+  rawList.forEach((entry) => {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return;
+    const obj = entry as Record<string, unknown>;
+    if (
+      Array.isArray(obj.verses) &&
+      !obj.moolGurmukhi &&
+      !obj.moolDevanagari &&
+      !obj.moolRoman &&
+      !obj.lines
+    ) {
+      obj.verses.forEach((v) => {
+        if (v && typeof v === 'object' && !Array.isArray(v)) {
+          const vObj = v as Record<string, unknown>;
+          flattened.push({
+            title: obj.title,
+            ang: obj.ang,
+            chapterNum: obj.chapterNum,
+            raag: obj.raag,
+            ...vObj,
+          });
+        }
       });
-    });
+    } else {
+      flattened.push(obj);
+    }
   });
+  return flattened;
+}
+
+function cleanCommentaryTriple(
+  raw: unknown,
+  fallbackTriple: LocalizedText,
+  englishOverride?: string
+): LocalizedText {
+  const base = raw ? toLocalizedText(raw, fallbackTriple.hi) : { ...fallbackTriple };
+  const hiRaw = autoCorrectSacredText(base.hi || fallbackTriple.hi);
+  const pbRaw = autoCorrectSacredText(base.pb && base.pb !== base.hi ? base.pb : devanagariToGurmukhi(hiRaw));
+  const enCandidate =
+    englishOverride && englishOverride.trim()
+      ? englishOverride.trim()
+      : base.en && base.en.trim() && base.en.trim() !== (base.hi || '').trim()
+      ? base.en.trim()
+      : fallbackTriple.en;
+
+  return {
+    hi: enforceCollectivePronouns(hiRaw, 'hi'),
+    pb: enforceCollectivePronouns(pbRaw, 'pb'),
+    en: enforceCollectivePronouns(sanitizeEnglishSacredText(enCandidate), 'en'),
+  };
+}
+
+function normalizeSggsShabdarth(
+  raw: unknown
+): SggsKabirVerse['shabdarth'] {
+  if (!Array.isArray(raw)) return [];
+  const items: SggsKabirVerse['shabdarth'] = [];
+  raw.forEach((entry) => {
+    if (typeof entry === 'string') {
+      const idx = entry.indexOf(':');
+      if (idx > 0) {
+        const word = entry.slice(0, idx).trim();
+        const meaningHi = autoCorrectSacredText(entry.slice(idx + 1).trim());
+        if (word && meaningHi) {
+          items.push({
+            word,
+            meaning: {
+              hi: enforceCollectivePronouns(meaningHi, 'hi'),
+              pb: enforceCollectivePronouns(devanagariToGurmukhi(meaningHi), 'pb'),
+              en: enforceCollectivePronouns(meaningHi, 'en'),
+            },
+          });
+        }
+      }
+      return;
+    }
+    if (entry && typeof entry === 'object' && !Array.isArray(entry)) {
+      const obj = entry as Record<string, unknown>;
+      const word = String(obj.word ?? obj.term ?? '').trim();
+      if (!word) return;
+      const meaning = cleanCommentaryTriple(obj.meaning ?? obj.arth ?? obj.definition, {
+        hi: '',
+        pb: '',
+        en: '',
+      });
+      if (meaning.hi || meaning.pb || meaning.en) {
+        items.push({ word, meaning });
+      }
+    }
+  });
+  return items;
+}
+
+function normalizeRawToSggsVerse(
+  raw: Record<string, unknown>,
+  slotId: AdminGranthSlotId,
+  forcedChapterNum: number | null,
+  idx: number
+): SggsKabirVerse | null {
+  // Original scripture lines MUST remain verbatim — no collective pronoun mutation!
+  let moolGurmukhi = toStringLines(raw.moolGurmukhi ?? raw.gurmukhiLines);
+  let moolDevanagari = toStringLines(raw.moolDevanagari ?? raw.devanagariLines);
+  let moolRoman = toStringLines(raw.moolRoman ?? raw.romanLines);
+
+  if (moolGurmukhi.length === 0 && moolDevanagari.length === 0 && moolRoman.length === 0) {
+    const legacyLines = extractLocalizedLines(raw);
+    if (legacyLines.hi.length > 0 || legacyLines.pb.length > 0 || legacyLines.en.length > 0) {
+      moolDevanagari = legacyLines.hi;
+      moolGurmukhi = legacyLines.pb;
+      moolRoman = legacyLines.en.map((l) => (/[\u0900-\u097F]/.test(l) ? devanagariToRoman(l) : l));
+    }
+  }
+
+  if (moolGurmukhi.length === 0 && moolDevanagari.length > 0) {
+    moolGurmukhi = moolDevanagari.map((l) => devanagariToGurmukhi(l));
+  }
+  if (moolDevanagari.length === 0 && moolGurmukhi.length > 0) {
+    moolDevanagari = moolGurmukhi.map((l) => gurmukhiToDevanagari(l));
+  }
+  if (moolRoman.length === 0 && (moolDevanagari.length > 0 || moolGurmukhi.length > 0)) {
+    const devBase = moolDevanagari.length > 0 ? moolDevanagari : moolGurmukhi.map((l) => gurmukhiToDevanagari(l));
+    moolRoman = devBase.map((l) => devanagariToRoman(l));
+  }
+
+  const fallbackExplicitEn = extractExplicitEnglishMeaning(raw);
+  if (moolGurmukhi.length === 0 && moolDevanagari.length === 0 && moolRoman.length === 0 && !fallbackExplicitEn) {
+    return null;
+  }
+
+  const parsedAng = Number(raw.ang);
+  const rawChapterNum = typeof raw.chapterNum === 'number' ? raw.chapterNum : forcedChapterNum;
+  const resolvedPreMeta = rawChapterNum
+    ? SGGS_21_CHAPTERS.find((c) => c.number === rawChapterNum)
+    : undefined;
+
+  const provisionalAng =
+    Number.isFinite(parsedAng) && parsedAng > 0 ? parsedAng : resolvedPreMeta?.angStart || 323;
+
+  const rawTitle = raw.title ?? raw.name ?? raw.heading;
+  const titleBase = rawTitle
+    ? toLocalizedText(rawTitle)
+    : resolvedPreMeta
+    ? {
+        hi: `${resolvedPreMeta.title.hi} • पद ${idx + 1}`,
+        pb: `${resolvedPreMeta.title.pb} • ਪਦ ${idx + 1}`,
+        en: `${resolvedPreMeta.title.en} • Verse ${idx + 1}`,
+      }
+    : { hi: `पावन वाणी ${idx + 1}`, pb: `ਪਾਵਨ ਬਾਣੀ ${idx + 1}`, en: `Sacred Verse ${idx + 1}` };
+
+  const title: LocalizedText = {
+    hi: autoCorrectSacredText(titleBase.hi),
+    pb: autoCorrectSacredText(titleBase.pb),
+    en: sanitizeEnglishSacredText(titleBase.en),
+  };
+
+  const bhavarth = cleanCommentaryTriple(
+    raw.bhavarth ?? raw.context ?? raw.meaning ?? raw.saralBhavarth,
+    {
+      pb: `ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਇਸ ਪਾਵਨ ਬਾਣੀ ਰਾਹੀਂ ਸਾਨੂੰ ਸਤਯਨਾਮ ਸਿਮਰਨ ਤੇ ਸੱਚੇ ਆਤਮ-ਬੋਧ ਦਾ ਮਾਰਗ ਦਿਖਾਉਂਦੇ ਹਨ।`,
+      hi: `सतगुरु कबीर साहेब इस पावन वाणी के माध्यम से हमें सत्यनाम सुमिरन व सहज आत्म-बोध का मंगलमय मार्ग दिखाते हैं।`,
+      en: `Through this sacred hymn, Satguru Kabir Saheb guides us toward inner awakening and steady remembrance of Satyanaam.`,
+    },
+    fallbackExplicitEn
+  );
+
+  const chintan = cleanCommentaryTriple(raw.chintan ?? raw.contemplation, {
+    pb: 'ਕੀ ਅਸੀਂ ਆਪਣੀ ਸੁਰਤਿ ਨੂੰ ਬਾਹਰੀ ਭਟਕਣਾ ਤੋਂ ਹਟਾ ਕੇ ਅੰਦਰ ਸਤਯਨਾਮ ਨਾਲ ਜੋੜ ਰਹੇ ਹਾਂ?',
+    hi: 'क्या हम अपनी सुरति को बाहरी भटकाव से हटाकर अंतर्मन में सत्यनाम के साथ जोड़ रहे हैं?',
+    en: 'Are we turning our awareness inward away from distractions to abide in Satyanaam?',
+  });
+
+  const acharana = cleanCommentaryTriple(raw.acharana ?? raw.practicalApplication, {
+    pb: 'ਅਸੀਂ ਅੱਜ ਨਿਮਰਤਾ, ਸੱਚ ਅਤੇ ਦਇਆ ਦੇ ਆਚਰਣ ਨਾਲ ਆਪਣਾ ਹਰ ਕਰਮ ਨਿਭਾਈਏ।',
+    hi: 'हम आज विनम्रता, सत्य और करुणा के आचरण के साथ अपने सभी कर्तव्य निभाएं।',
+    en: 'Let us fulfill all our duties today with humility, truthfulness, and compassion.',
+  });
+
+  const samarpan = cleanCommentaryTriple(raw.samarpan ?? raw.samarpanPrayer, {
+    pb: 'ਹੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ! ਸਾਨੂੰ ਸਦਾ ਆਪਣੇ ਪਾਵਨ ਸਤਯਨਾਮ ਦਾ ਆਸਰਾ ਬਖਸ਼ੋ।',
+    hi: 'हे सतगुरु कबीर साहेब! हमें सदा अपने पावन सत्यनाम का पावन आश्रय प्रदान करें।',
+    en: 'O Satguru Kabir Saheb! Always bless us with shelter in Your sacred Satyanaam.',
+  });
+
+  const validCats: SggsKabirVerse['category'][] = ['salok', 'shabad', 'bavan-akhari', 'dialogue'];
+  const rawCat = typeof raw.category === 'string' && validCats.includes(raw.category as any)
+    ? (raw.category as SggsKabirVerse['category'])
+    : undefined;
+
+  const tempVerse: SggsKabirVerse = {
+    id: String(raw.id || `${slotId}-v-${idx + 1}`),
+    category: rawCat || resolvedPreMeta?.defaultCategory || 'shabad',
+    ...(rawChapterNum ? { chapterNum: rawChapterNum } : {}),
+    raag: typeof raw.raag === 'string' && raw.raag.trim() ? raw.raag.trim() : resolvedPreMeta?.title.pb,
+    ang: provisionalAng,
+    title,
+    moolGurmukhi,
+    moolDevanagari,
+    moolRoman,
+    shabdarth: normalizeSggsShabdarth(raw.shabdarth),
+    bhavarth,
+    chintan,
+    acharana,
+    samarpan,
+    sggsReference:
+      typeof raw.sggsReference === 'string' && raw.sggsReference.trim()
+        ? sanitizeEnglishSacredText(raw.sggsReference.trim())
+        : `Sri Guru Granth Sahib Ji • Ang ${provisionalAng}${
+            resolvedPreMeta ? ` • ${resolvedPreMeta.title.en}` : ''
+          }`,
+  };
+
+  const finalChapterNum = forcedChapterNum ?? resolveVerseChapterNumber(tempVerse) ?? undefined;
+  const finalMeta = finalChapterNum ? SGGS_21_CHAPTERS.find((c) => c.number === finalChapterNum) : undefined;
+
+  return {
+    ...tempVerse,
+    ...(finalChapterNum ? { chapterNum: finalChapterNum } : {}),
+    category: rawCat || finalMeta?.defaultCategory || tempVerse.category,
+    raag: tempVerse.raag || finalMeta?.title.pb,
+  };
+}
+
+export function getInjectedSggsVerses(): SggsKabirVerse[] {
+  const result: SggsKabirVerse[] = [];
+  const seenIds = new Set<string>();
+
+  const appendFromSlot = (slotId: AdminGranthSlotId, forcedChapterNum: number | null) => {
+    const parsed = getSlotParsedData(slotId);
+    if (!parsed) return;
+    const rawEntries = extractSggsRawEntries(parsed);
+    rawEntries.forEach((raw, idx) => {
+      const normalized = normalizeRawToSggsVerse(raw, slotId, forcedChapterNum, idx);
+      if (!normalized) return;
+      let uniqueId = normalized.id;
+      if (seenIds.has(uniqueId)) {
+        uniqueId = `${slotId}-${idx + 1}-${uniqueId}`;
+      }
+      seenIds.add(uniqueId);
+      result.push({ ...normalized, id: uniqueId });
+    });
+  };
+
+  // All 21 dedicated Raga & Chapter slots (#1 to #21)
+  SGGS_21_CHAPTERS.forEach((ch) => {
+    appendFromSlot(ch.slotId, ch.number);
+  });
+
+  // Preserve 100% compatibility with any legacy data saved in slot-8-sggs
+  appendFromSlot('slot-8-sggs', null);
+
   return result;
 }
 

@@ -44,11 +44,32 @@ import {
   purgeSingleInjectedSlot,
   validateAdminSlotJson,
 } from '../services/adminSlotInjectorStore';
-import { sanitizeSacredText, sanitizeEnglishSacredText } from '../utils/textSanitizer';
+import {
+  sanitizeSacredText,
+  sanitizeEnglishSacredText,
+  autoCorrectSacredText,
+  enforceCollectivePronouns,
+  devanagariToGurmukhi,
+  gurmukhiToDevanagari,
+  devanagariToRoman,
+} from '../utils/textSanitizer';
 import { pinAudioBlobForOffline, pinAudioForOffline } from '../services/offlineAudioCache';
 import { isAdminAuthenticated } from '../services/adminAuth';
 import { loadAllNitnemSections } from '../data/nitnemData';
 import { loadMasterGranth } from '../data/granths/masterGranthIndex';
+import { SGGS_21_CHAPTERS, SggsSectionSlotId } from '../data/sggsKabirMetadata';
+import { loadAllUlatvasiDatabase } from '../data/ulatvasiQuizData';
+import { UlatvasiQuestion, UlatvasiRealm } from '../data/ulatvasiMetadata';
+import {
+  UlatbansiSlot6Item,
+  UlatbansiUnifiedManagerEntry,
+  ULATBANSI_REALM_TITLES,
+  parseSlot6RawToItems,
+  compileSlot6ItemsToJson,
+  buildAdminUlatbansiManagerList,
+  purifyUlatbansiSacredSpelling,
+  purifyUlatbansiCommentary,
+} from '../services/ulatbansiSlot6Store';
 
 interface AdminDataInjectorProps {
   isOpen: boolean;
@@ -281,6 +302,300 @@ function compileEasyItemsToJson(items: EasyHindiItem[], slotId?: AdminGranthSlot
   return JSON.stringify(normalized, null, 2);
 }
 
+interface SggsEasyItem {
+  id?: string;
+  chapterNum: number;
+  ang: number;
+  titleHi: string;
+  titlePb: string;
+  titleEn: string;
+  moolGurmukhi: string[];
+  moolDevanagari: string[];
+  moolRoman: string[];
+  shabdarthLines: string;
+  bhavarthHi: string;
+  bhavarthPb: string;
+  bhavarthEn: string;
+  chintanHi: string;
+  chintanPb: string;
+  chintanEn: string;
+  acharanaHi: string;
+  acharanaPb: string;
+  acharanaEn: string;
+  samarpanHi: string;
+  samarpanPb: string;
+  samarpanEn: string;
+  sggsReference?: string;
+  extra?: Record<string, unknown>;
+}
+
+function getSggsChapterFromSlotId(slotId: AdminGranthSlotId): number {
+  if (slotId.startsWith('slot-sggs-')) {
+    const n = Number(slotId.replace('slot-sggs-', ''));
+    if (n >= 1 && n <= 21) return n;
+  }
+  return 21;
+}
+
+function toCleanLinesArray(val: unknown): string[] {
+  if (Array.isArray(val)) {
+    return val
+      .map((x) => (typeof x === 'string' ? x : String(x ?? '')))
+      .flatMap((s) => s.split('\n'))
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+  if (typeof val === 'string') {
+    return val
+      .split('\n')
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+  return [];
+}
+
+function readLocTriple(val: unknown): { hi: string; pb: string; en: string } {
+  if (typeof val === 'string') {
+    return { hi: val.trim(), pb: '', en: '' };
+  }
+  if (val && typeof val === 'object' && !Array.isArray(val)) {
+    const o = val as Record<string, unknown>;
+    return {
+      hi: String(o.hi ?? o.hindi ?? '').trim(),
+      pb: String(o.pb ?? o.pa ?? o.punjabi ?? '').trim(),
+      en: String(o.en ?? o.english ?? '').trim(),
+    };
+  }
+  return { hi: '', pb: '', en: '' };
+}
+
+function parseSggsJsonToItems(raw: string, slotId: AdminGranthSlotId): SggsEasyItem[] {
+  if (!raw.trim()) return [];
+  const defaultChNum = getSggsChapterFromSlotId(slotId);
+  const defaultMeta = SGGS_21_CHAPTERS.find((c) => c.number === defaultChNum) || SGGS_21_CHAPTERS[0];
+  try {
+    const parsed = JSON.parse(raw);
+    let arr: unknown[] = Array.isArray(parsed) ? parsed : [parsed];
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      const obj = parsed as Record<string, unknown>;
+      if (Array.isArray(obj.verses)) arr = obj.verses;
+      else if (Array.isArray(obj.chapters)) arr = obj.chapters;
+      else if (Array.isArray(obj.items)) arr = obj.items;
+    }
+
+    return arr
+      .filter((el): el is Record<string, unknown> => Boolean(el && typeof el === 'object'))
+      .map((item, idx) => {
+        const titleLoc = readLocTriple(item.title ?? item.name ?? item.heading);
+        const moolGurmukhi = toCleanLinesArray(item.moolGurmukhi ?? item.gurmukhiLines);
+        const rawLines = extractLinesArray(item);
+        const moolDevanagari = toCleanLinesArray(item.moolDevanagari ?? item.devanagariLines);
+        const moolRoman = toCleanLinesArray(item.moolRoman ?? item.romanLines);
+
+        const finalDev = moolDevanagari.length > 0 ? moolDevanagari : rawLines;
+        const bhLoc = readLocTriple(item.bhavarth ?? item.context ?? item.meaning);
+        const chLoc = readLocTriple(item.chintan ?? item.contemplation);
+        const acLoc = readLocTriple(item.acharana ?? item.practicalApplication);
+        const smLoc = readLocTriple(item.samarpan ?? item.samarpanPrayer);
+
+        const shabdarthLines = Array.isArray(item.shabdarth)
+          ? item.shabdarth
+              .map((sh) => {
+                if (typeof sh === 'string') return sh;
+                if (sh && typeof sh === 'object') {
+                  const sObj = sh as Record<string, unknown>;
+                  const w = String(sObj.word ?? '').trim();
+                  const m = readLocTriple(sObj.meaning ?? sObj.arth);
+                  if (!w) return '';
+                  if (m.pb && m.en) return `${w} : ${m.hi} | ${m.pb} | ${m.en}`;
+                  return `${w} : ${m.hi || m.pb || m.en}`;
+                }
+                return '';
+              })
+              .filter(Boolean)
+              .join('\n')
+          : '';
+
+        const parsedAng = Number(item.ang);
+        const parsedCh = Number(item.chapterNum);
+        const extra: Record<string, unknown> = {};
+        const handledKeys = new Set([
+          'id',
+          'chapterNum',
+          'ang',
+          'title',
+          'moolGurmukhi',
+          'moolDevanagari',
+          'moolRoman',
+          'lines',
+          'shabdarth',
+          'bhavarth',
+          'englishTranslation',
+          'chintan',
+          'acharana',
+          'samarpan',
+          'sggsReference',
+        ]);
+        for (const [k, v] of Object.entries(item)) {
+          if (!handledKeys.has(k)) extra[k] = v;
+        }
+
+        return {
+          id: typeof item.id === 'string' && item.id.trim() ? item.id.trim() : undefined,
+          chapterNum: Number.isFinite(parsedCh) && parsedCh >= 1 && parsedCh <= 21 ? parsedCh : defaultChNum,
+          ang: Number.isFinite(parsedAng) && parsedAng > 0 ? parsedAng : defaultMeta.angStart,
+          titleHi: titleLoc.hi || `${defaultMeta.title.hi} • पद ${idx + 1}`,
+          titlePb: titleLoc.pb || '',
+          titleEn: titleLoc.en || '',
+          moolGurmukhi,
+          moolDevanagari: finalDev,
+          moolRoman,
+          shabdarthLines,
+          bhavarthHi: bhLoc.hi,
+          bhavarthPb: bhLoc.pb,
+          bhavarthEn:
+            bhLoc.en ||
+            (typeof item.englishTranslation === 'string' ? item.englishTranslation.trim() : ''),
+          chintanHi: chLoc.hi,
+          chintanPb: chLoc.pb,
+          chintanEn: chLoc.en,
+          acharanaHi: acLoc.hi,
+          acharanaPb: acLoc.pb,
+          acharanaEn: acLoc.en,
+          samarpanHi: smLoc.hi,
+          samarpanPb: smLoc.pb,
+          samarpanEn: smLoc.en,
+          sggsReference: typeof item.sggsReference === 'string' ? item.sggsReference : undefined,
+          extra: Object.keys(extra).length > 0 ? extra : undefined,
+        };
+      });
+  } catch {
+    return [];
+  }
+}
+
+function compileSggsItemsToJson(items: SggsEasyItem[], slotId: AdminGranthSlotId): string {
+  const defaultCh = getSggsChapterFromSlotId(slotId);
+  const normalized = items.map((it) => {
+    const chNum = it.chapterNum >= 1 && it.chapterNum <= 21 ? it.chapterNum : defaultCh;
+    const chMeta = SGGS_21_CHAPTERS.find((c) => c.number === chNum) || SGGS_21_CHAPTERS[0];
+
+    // Preserve verbatim scripture lines cleanly without collective pronoun changes
+    const devLines = it.moolDevanagari.map((l) => l.trim()).filter(Boolean);
+    const gurLines =
+      it.moolGurmukhi.map((l) => l.trim()).filter(Boolean).length > 0
+        ? it.moolGurmukhi.map((l) => l.trim()).filter(Boolean)
+        : devLines.map((l) => devanagariToGurmukhi(l));
+    const finalDevLines =
+      devLines.length > 0 ? devLines : gurLines.map((l) => gurmukhiToDevanagari(l));
+    const romanLines =
+      it.moolRoman.map((l) => l.trim()).filter(Boolean).length > 0
+        ? it.moolRoman.map((l) => l.trim()).filter(Boolean)
+        : finalDevLines.map((l) => devanagariToRoman(l));
+
+    const cleanHiCommentary = (txt: string) =>
+      txt.trim() ? enforceCollectivePronouns(autoCorrectSacredText(txt.trim()), 'hi') : '';
+    const cleanPbCommentary = (txt: string, fallbackHi: string) => {
+      const base = txt.trim()
+        ? autoCorrectSacredText(txt.trim())
+        : fallbackHi
+        ? devanagariToGurmukhi(fallbackHi)
+        : '';
+      return base ? enforceCollectivePronouns(base, 'pb') : '';
+    };
+    const cleanEnCommentary = (txt: string) =>
+      txt.trim() ? enforceCollectivePronouns(sanitizeEnglishSacredText(txt.trim()), 'en') : '';
+
+    const bhHi = cleanHiCommentary(it.bhavarthHi);
+    const chHi = cleanHiCommentary(it.chintanHi);
+    const acHi = cleanHiCommentary(it.acharanaHi);
+    const smHi = cleanHiCommentary(it.samarpanHi);
+
+    const parsedShabdarth = it.shabdarthLines
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => {
+        const colonIdx = line.indexOf(':');
+        if (colonIdx <= 0) return null;
+        const word = line.slice(0, colonIdx).trim();
+        const rest = line.slice(colonIdx + 1).trim();
+        const segs = rest.split('|').map((s) => s.trim());
+        const mHi = cleanHiCommentary(segs[0] || '');
+        const mPb = cleanPbCommentary(segs[1] || '', mHi);
+        const mEn = cleanEnCommentary(segs[2] || segs[0] || '');
+        if (!word || !mHi) return null;
+        return {
+          word,
+          meaning: {
+            hi: mHi,
+            pb: mPb || devanagariToGurmukhi(mHi),
+            en: mEn || mHi,
+          },
+        };
+      })
+      .filter((x): x is NonNullable<typeof x> => Boolean(x));
+
+    const titleHi = autoCorrectSacredText(it.titleHi.trim());
+    const titlePb = autoCorrectSacredText(it.titlePb.trim() || devanagariToGurmukhi(titleHi));
+    const titleEn = sanitizeEnglishSacredText(it.titleEn.trim() || `${chMeta.title.en}`);
+
+    return {
+      ...(it.id ? { id: it.id } : {}),
+      chapterNum: chNum,
+      ang: it.ang > 0 ? it.ang : chMeta.angStart,
+      title: {
+        hi: titleHi,
+        pb: titlePb,
+        en: titleEn,
+      },
+      moolGurmukhi: gurLines,
+      moolDevanagari: finalDevLines,
+      moolRoman: romanLines,
+      ...(parsedShabdarth.length > 0 ? { shabdarth: parsedShabdarth } : {}),
+      ...(bhHi || it.bhavarthPb.trim() || it.bhavarthEn.trim()
+        ? {
+            bhavarth: {
+              hi: bhHi,
+              pb: cleanPbCommentary(it.bhavarthPb, bhHi),
+              en: cleanEnCommentary(it.bhavarthEn),
+            },
+          }
+        : {}),
+      ...(chHi || it.chintanPb.trim() || it.chintanEn.trim()
+        ? {
+            chintan: {
+              hi: chHi,
+              pb: cleanPbCommentary(it.chintanPb, chHi),
+              en: cleanEnCommentary(it.chintanEn),
+            },
+          }
+        : {}),
+      ...(acHi || it.acharanaPb.trim() || it.acharanaEn.trim()
+        ? {
+            acharana: {
+              hi: acHi,
+              pb: cleanPbCommentary(it.acharanaPb, acHi),
+              en: cleanEnCommentary(it.acharanaEn),
+            },
+          }
+        : {}),
+      ...(smHi || it.samarpanPb.trim() || it.samarpanEn.trim()
+        ? {
+            samarpan: {
+              hi: smHi,
+              pb: cleanPbCommentary(it.samarpanPb, smHi),
+              en: cleanEnCommentary(it.samarpanEn),
+            },
+          }
+        : {}),
+      ...(it.sggsReference ? { sggsReference: it.sggsReference } : {}),
+      ...(it.extra || {}),
+    };
+  });
+  return JSON.stringify(normalized, null, 2);
+}
+
 export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
   isOpen,
   onClose,
@@ -311,6 +626,49 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
   const [sectionLinesInput, setSectionLinesInput] = useState<string>('');
   const [sectionBhavarthInput, setSectionBhavarthInput] = useState<string>('');
   const [sectionEnglishInput, setSectionEnglishInput] = useState<string>('');
+
+  // Dedicated SGGS 3-in-1 Moolvani + 5-Stage Commentary Form State
+  const [sggsItemsList, setSggsItemsList] = useState<SggsEasyItem[]>([]);
+  const [sggsAngInput, setSggsAngInput] = useState<string>('91');
+  const [sggsTitlePbInput, setSggsTitlePbInput] = useState<string>('');
+  const [sggsTitleEnInput, setSggsTitleEnInput] = useState<string>('');
+  const [sggsGurmukhiInput, setSggsGurmukhiInput] = useState<string>('');
+  const [sggsRomanInput, setSggsRomanInput] = useState<string>('');
+  const [sggsShabdarthInput, setSggsShabdarthInput] = useState<string>('');
+  const [sggsBhavarthPbInput, setSggsBhavarthPbInput] = useState<string>('');
+  const [sggsChintanHiInput, setSggsChintanHiInput] = useState<string>('');
+  const [sggsChintanPbInput, setSggsChintanPbInput] = useState<string>('');
+  const [sggsChintanEnInput, setSggsChintanEnInput] = useState<string>('');
+  const [sggsAcharanaHiInput, setSggsAcharanaHiInput] = useState<string>('');
+  const [sggsAcharanaPbInput, setSggsAcharanaPbInput] = useState<string>('');
+  const [sggsAcharanaEnInput, setSggsAcharanaEnInput] = useState<string>('');
+  const [sggsSamarpanHiInput, setSggsSamarpanHiInput] = useState<string>('');
+  const [sggsSamarpanPbInput, setSggsSamarpanPbInput] = useState<string>('');
+  const [sggsSamarpanEnInput, setSggsSamarpanEnInput] = useState<string>('');
+
+  // Dedicated Slot #6 Ulatbansi 250+ Manager State
+  const [ulatbansiBase250, setUlatbansiBase250] = useState<UlatvasiQuestion[]>([]);
+  const [ulatbansiOverridesList, setUlatbansiOverridesList] = useState<UlatbansiSlot6Item[]>([]);
+  const [isLoadingUlatbansiBase, setIsLoadingUlatbansiBase] = useState<boolean>(false);
+  const [ulatbansiRealmFilter, setUlatbansiRealmFilter] = useState<'all' | UlatvasiRealm | 'customized'>('all');
+  const [ulatbansiItemSearch, setUlatbansiItemSearch] = useState<string>('');
+  const [ulatbansiVisibleCount, setUlatbansiVisibleCount] = useState<number>(30);
+  const [ubShowTrilingual, setUbShowTrilingual] = useState<boolean>(false);
+  const [ubRealmInput, setUbRealmInput] = useState<UlatvasiRealm>('kautuhal');
+  const [ubNumberInput, setUbNumberInput] = useState<string>('251');
+  const [ubTitlePbInput, setUbTitlePbInput] = useState<string>('');
+  const [ubTitleEnInput, setUbTitleEnInput] = useState<string>('');
+  const [ubVersePbInput, setUbVersePbInput] = useState<string>('');
+  const [ubVerseEnInput, setUbVerseEnInput] = useState<string>('');
+  const [ubOutwardHiInput, setUbOutwardHiInput] = useState<string>('');
+  const [ubOutwardPbInput, setUbOutwardPbInput] = useState<string>('');
+  const [ubOutwardEnInput, setUbOutwardEnInput] = useState<string>('');
+  const [ubInwardPbInput, setUbInwardPbInput] = useState<string>('');
+  const [ubInwardEnInput, setUbInwardEnInput] = useState<string>('');
+  const [ubSadhanaHiInput, setUbSadhanaHiInput] = useState<string>('');
+  const [ubSadhanaPbInput, setUbSadhanaPbInput] = useState<string>('');
+  const [ubSadhanaEnInput, setUbSadhanaEnInput] = useState<string>('');
+
   const [sectionAudioUrlInput, setSectionAudioUrlInput] = useState<string>('');
   const [sectionAudioArtistInput, setSectionAudioArtistInput] = useState<string>('पूज्य पंथ श्री हुजूर आचार्य श्री');
   const [sectionAudioDurationInput, setSectionAudioDurationInput] = useState<string>('05:00');
@@ -328,6 +686,14 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
 
   const formCardRef = useRef<HTMLDivElement>(null);
   const titleInputRef = useRef<HTMLInputElement>(null);
+
+  const isSggsSlot = selectedSlotId === 'slot-8-sggs' || selectedSlotId.startsWith('slot-sggs-');
+  const isUlatbansiSlot = selectedSlotId === 'slot-6-ulatbaasi';
+  const activeSggsChapterMeta = useMemo(() => {
+    if (!isSggsSlot) return null;
+    const chNum = getSggsChapterFromSlotId(selectedSlotId);
+    return SGGS_21_CHAPTERS.find((c) => c.number === chNum) || SGGS_21_CHAPTERS[0];
+  }, [isSggsSlot, selectedSlotId]);
 
   useEffect(() => {
     const syncAdmin = () => setIsAdmin(isAdminAuthenticated());
@@ -372,6 +738,40 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     const existingRaw = getSlotRawJson(selectedSlotId);
     setJsonInput(existingRaw);
     setItemsList(parseJsonToEasyItems(existingRaw));
+    if (selectedSlotId === 'slot-8-sggs' || selectedSlotId.startsWith('slot-sggs-')) {
+      setSggsItemsList(parseSggsJsonToItems(existingRaw, selectedSlotId));
+      const chNum = getSggsChapterFromSlotId(selectedSlotId);
+      const chMeta = SGGS_21_CHAPTERS.find((c) => c.number === chNum) || SGGS_21_CHAPTERS[0];
+      setSggsAngInput(String(chMeta.angStart));
+    } else {
+      setSggsItemsList([]);
+    }
+    if (selectedSlotId === 'slot-6-ulatbaasi') {
+      const parsedUb = parseSlot6RawToItems(existingRaw);
+      setUlatbansiOverridesList(parsedUb);
+      const maxExisting = parsedUb.reduce((acc, it) => Math.max(acc, it.number), 250);
+      setUbNumberInput(String(maxExisting + 1));
+    } else {
+      setUlatbansiOverridesList([]);
+      setUbNumberInput('251');
+    }
+    setUlatbansiRealmFilter('all');
+    setUlatbansiItemSearch('');
+    setUlatbansiVisibleCount(30);
+    setUbShowTrilingual(false);
+    setUbRealmInput('kautuhal');
+    setUbTitlePbInput('');
+    setUbTitleEnInput('');
+    setUbVersePbInput('');
+    setUbVerseEnInput('');
+    setUbOutwardHiInput('');
+    setUbOutwardPbInput('');
+    setUbOutwardEnInput('');
+    setUbInwardPbInput('');
+    setUbInwardEnInput('');
+    setUbSadhanaHiInput('');
+    setUbSadhanaPbInput('');
+    setUbSadhanaEnInput('');
     setEditingIndex(null);
     setEditingId(undefined);
     setNitnemFormSectionScope('prabhat');
@@ -379,6 +779,21 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     setSectionLinesInput('');
     setSectionBhavarthInput('');
     setSectionEnglishInput('');
+    setSggsTitlePbInput('');
+    setSggsTitleEnInput('');
+    setSggsGurmukhiInput('');
+    setSggsRomanInput('');
+    setSggsShabdarthInput('');
+    setSggsBhavarthPbInput('');
+    setSggsChintanHiInput('');
+    setSggsChintanPbInput('');
+    setSggsChintanEnInput('');
+    setSggsAcharanaHiInput('');
+    setSggsAcharanaPbInput('');
+    setSggsAcharanaEnInput('');
+    setSggsSamarpanHiInput('');
+    setSggsSamarpanPbInput('');
+    setSggsSamarpanEnInput('');
     setSectionAudioUrlInput('');
     setSectionAudioArtistInput('पूज्य पंथ श्री हुजूर आचार्य श्री');
     setSectionAudioDurationInput('05:00');
@@ -391,6 +806,25 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     let cancelled = false;
     const loadBuiltin = async () => {
       try {
+        if (selectedSlotId === 'slot-6-ulatbaasi') {
+          setIsLoadingUlatbansiBase(true);
+          try {
+            const all250 = await loadAllUlatvasiDatabase();
+            if (!cancelled) {
+              setUlatbansiBase250(all250);
+              const parsedUb = parseSlot6RawToItems(existingRaw);
+              const maxNum = Math.max(
+                250,
+                ...all250.map((q) => q.number),
+                ...parsedUb.map((it) => it.number)
+              );
+              setUbNumberInput(String(maxNum + 1));
+            }
+          } finally {
+            if (!cancelled) setIsLoadingUlatbansiBase(false);
+          }
+          return;
+        }
         if (selectedSlotId === 'slot-1-nitnem') {
           const nitnemSecs = await loadAllNitnemSections();
           if (!cancelled) {
@@ -469,9 +903,15 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
       .then(() => {
         refreshStatuses();
         const latestRaw = getSlotRawJson(selectedSlotId);
-        if (latestRaw && latestRaw !== jsonInput && editingIndex === null && !sectionTitleInput.trim()) {
+        if (latestRaw && latestRaw !== jsonInput && editingIndex === null && !editingId && !sectionTitleInput.trim()) {
           setJsonInput(latestRaw);
           setItemsList(parseJsonToEasyItems(latestRaw));
+          if (selectedSlotId === 'slot-8-sggs' || selectedSlotId.startsWith('slot-sggs-')) {
+            setSggsItemsList(parseSggsJsonToItems(latestRaw, selectedSlotId));
+          }
+          if (selectedSlotId === 'slot-6-ulatbaasi') {
+            setUlatbansiOverridesList(parseSlot6RawToItems(latestRaw));
+          }
         }
       })
       .catch(() => {});
@@ -483,15 +923,21 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
       const action = (ev as CustomEvent<{ action?: string }>)?.detail?.action;
       if (action === 'firestore-sync' || action === 'hydrate') {
         const latestRaw = getSlotRawJson(selectedSlotId);
-        if (latestRaw && editingIndex === null && !sectionTitleInput.trim()) {
+        if (latestRaw && editingIndex === null && !editingId && !sectionTitleInput.trim()) {
           setJsonInput(latestRaw);
           setItemsList(parseJsonToEasyItems(latestRaw));
+          if (selectedSlotId === 'slot-8-sggs' || selectedSlotId.startsWith('slot-sggs-')) {
+            setSggsItemsList(parseSggsJsonToItems(latestRaw, selectedSlotId));
+          }
+          if (selectedSlotId === 'slot-6-ulatbaasi') {
+            setUlatbansiOverridesList(parseSlot6RawToItems(latestRaw));
+          }
         }
       }
     };
     window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleUpdated);
     return () => window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleUpdated);
-  }, [refreshStatuses, selectedSlotId, editingIndex, sectionTitleInput]);
+  }, [refreshStatuses, selectedSlotId, editingIndex, editingId, sectionTitleInput]);
 
   const validation = useMemo(() => validateAdminSlotJson(jsonInput), [jsonInput]);
 
@@ -546,6 +992,46 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     });
   }, [builtinItems, selectedSlotId, nitnemSectionFilter]);
 
+  const ulatbansiUnifiedList = useMemo<UlatbansiUnifiedManagerEntry[]>(() => {
+    if (!isUlatbansiSlot) return [];
+    const compiledOverrides =
+      ulatbansiOverridesList.length > 0 ? compileSlot6ItemsToJson(ulatbansiOverridesList) : '';
+    return buildAdminUlatbansiManagerList(ulatbansiBase250, compiledOverrides);
+  }, [isUlatbansiSlot, ulatbansiBase250, ulatbansiOverridesList]);
+
+  const ulatbansiNextCustomNumber = useMemo(() => {
+    const maxNum = ulatbansiUnifiedList.reduce((acc, e) => Math.max(acc, e.number), 250);
+    return maxNum + 1;
+  }, [ulatbansiUnifiedList]);
+
+  const filteredUlatbansiList = useMemo(() => {
+    if (!isUlatbansiSlot) return [];
+    const q = ulatbansiItemSearch.trim().toLowerCase();
+    return ulatbansiUnifiedList.filter((entry) => {
+      if (ulatbansiRealmFilter === 'customized') {
+        if (entry.source === 'builtin') return false;
+      } else if (ulatbansiRealmFilter !== 'all' && entry.realm !== ulatbansiRealmFilter) {
+        return false;
+      }
+      if (!q) return true;
+      const it = entry.item;
+      const hay = [
+        String(entry.number),
+        `#${entry.number}`,
+        it.titleHi,
+        it.titlePb,
+        it.titleEn,
+        it.verseHi,
+        it.outwardImageryHi,
+        it.inwardEssenceHi,
+        it.practicalSadhanaHi,
+      ]
+        .join(' ')
+        .toLowerCase();
+      return hay.includes(q);
+    });
+  }, [isUlatbansiSlot, ulatbansiUnifiedList, ulatbansiRealmFilter, ulatbansiItemSearch]);
+
   if (!isOpen || !isAdmin) return null;
 
   const showSuccessToast = (msg: string) => {
@@ -563,12 +1049,57 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     }, 4500);
   };
 
+  const handleAutoFillSggsScripts = () => {
+    const devLines = toCleanLinesArray(sectionLinesInput);
+    const gurLines = toCleanLinesArray(sggsGurmukhiInput);
+    const romLines = toCleanLinesArray(sggsRomanInput);
+
+    if (devLines.length === 0 && gurLines.length === 0) {
+      setActionError('लिपि रूपांतरण हेतु पहले गुरमुखी या देवनागरी मूलवाणी लिखें।');
+      return;
+    }
+    setActionError(null);
+
+    const nextDev = devLines.length > 0 ? devLines : gurLines.map((l) => gurmukhiToDevanagari(l));
+    const nextGur = gurLines.length > 0 ? gurLines : nextDev.map((l) => devanagariToGurmukhi(l));
+    const nextRom = romLines.length > 0 ? romLines : nextDev.map((l) => devanagariToRoman(l));
+
+    if (devLines.length === 0) setSectionLinesInput(nextDev.join('\n'));
+    if (gurLines.length === 0) setSggsGurmukhiInput(nextGur.join('\n'));
+    if (romLines.length === 0) setSggsRomanInput(nextRom.join('\n'));
+
+    if (sectionTitleInput.trim() && !sggsTitlePbInput.trim()) {
+      setSggsTitlePbInput(devanagariToGurmukhi(sectionTitleInput.trim()));
+    }
+    showInlineSanitizeStatus('✓ 3-in-1 मूलवाणी की रिक्त लिपियाँ स्वतः भरी गईं (मूल पाठ अक्षुण्ण है)!');
+  };
+
   const handleSanitizeFormText = async () => {
     setActionError(null);
     if (cmsMode === 'raw') {
       if (!jsonInput.trim()) {
         setActionError('शुद्ध करने के लिए कृपया JSON कोड बॉक्स में पाठ लिखें।');
         return;
+      }
+      if (isSggsSlot) {
+        const parsedSggs = parseSggsJsonToItems(jsonInput, selectedSlotId);
+        if (parsedSggs.length > 0) {
+          const cleaned = compileSggsItemsToJson(parsedSggs, selectedSlotId);
+          setJsonInput(cleaned);
+          setSggsItemsList(parseSggsJsonToItems(cleaned, selectedSlotId));
+          showInlineSanitizeStatus('✓ SGGS व्याख्या व वर्तनी शुद्ध की गई (मूलवाणी अक्षुण्ण है)!');
+          return;
+        }
+      }
+      if (isUlatbansiSlot) {
+        const parsedUb = parseSlot6RawToItems(jsonInput);
+        if (parsedUb.length > 0) {
+          const cleaned = compileSlot6ItemsToJson(parsedUb);
+          setJsonInput(cleaned);
+          setUlatbansiOverridesList(parseSlot6RawToItems(cleaned));
+          showInlineSanitizeStatus('✓ उलटबांसी JSON वर्तनी व सामूहिक स्वर शुद्ध किया गया!');
+          return;
+        }
       }
       const parsedEasy = parseJsonToEasyItems(jsonInput);
       if (parsedEasy.length > 0) {
@@ -586,6 +1117,74 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
         setJsonInput(cleanedRaw);
         showInlineSanitizeStatus('✓ पावन वाणी शुद्ध की गई!');
       }
+      return;
+    }
+
+    if (isSggsSlot) {
+      const nextBh = sectionBhavarthInput.trim()
+        ? enforceCollectivePronouns(autoCorrectSacredText(sectionBhavarthInput), 'hi')
+        : '';
+      const nextCh = sggsChintanHiInput.trim()
+        ? enforceCollectivePronouns(autoCorrectSacredText(sggsChintanHiInput), 'hi')
+        : '';
+      const nextAc = sggsAcharanaHiInput.trim()
+        ? enforceCollectivePronouns(autoCorrectSacredText(sggsAcharanaHiInput), 'hi')
+        : '';
+      const nextSm = sggsSamarpanHiInput.trim()
+        ? enforceCollectivePronouns(autoCorrectSacredText(sggsSamarpanHiInput), 'hi')
+        : '';
+      const nextEn = sectionEnglishInput.trim()
+        ? enforceCollectivePronouns(sanitizeEnglishSacredText(sectionEnglishInput), 'en')
+        : '';
+      setSectionBhavarthInput(nextBh);
+      setSggsChintanHiInput(nextCh);
+      setSggsAcharanaHiInput(nextAc);
+      setSggsSamarpanHiInput(nextSm);
+      setSectionEnglishInput(nextEn);
+      showInlineSanitizeStatus('✓ ५ चरण व्याख्या (सतगुरु/सत्यनाम/साहेब व सामूहिक स्वर) शुद्ध की गई!');
+      return;
+    }
+
+    if (isUlatbansiSlot) {
+      const hasUbForm =
+        Boolean(sectionTitleInput.trim()) ||
+        Boolean(sectionLinesInput.trim()) ||
+        Boolean(ubOutwardHiInput.trim()) ||
+        Boolean(sectionBhavarthInput.trim()) ||
+        Boolean(ubSadhanaHiInput.trim());
+
+      if (hasUbForm) {
+        setSectionTitleInput(purifyUlatbansiSacredSpelling(sectionTitleInput, 'hi'));
+        setSectionLinesInput(
+          sectionLinesInput
+            .split('\n')
+            .map((l) => purifyUlatbansiSacredSpelling(l, 'hi'))
+            .join('\n')
+        );
+        setUbOutwardHiInput(purifyUlatbansiCommentary(ubOutwardHiInput, 'hi'));
+        setSectionBhavarthInput(purifyUlatbansiCommentary(sectionBhavarthInput, 'hi'));
+        setUbSadhanaHiInput(purifyUlatbansiCommentary(ubSadhanaHiInput, 'hi'));
+        if (ubTitlePbInput.trim()) setUbTitlePbInput(purifyUlatbansiSacredSpelling(ubTitlePbInput, 'pb'));
+        if (ubTitleEnInput.trim()) setUbTitleEnInput(purifyUlatbansiSacredSpelling(ubTitleEnInput, 'en'));
+        if (ubVersePbInput.trim()) setUbVersePbInput(purifyUlatbansiSacredSpelling(ubVersePbInput, 'pb'));
+        if (ubVerseEnInput.trim()) setUbVerseEnInput(purifyUlatbansiSacredSpelling(ubVerseEnInput, 'en'));
+        if (ubOutwardPbInput.trim()) setUbOutwardPbInput(purifyUlatbansiCommentary(ubOutwardPbInput, 'pb'));
+        if (ubOutwardEnInput.trim()) setUbOutwardEnInput(purifyUlatbansiCommentary(ubOutwardEnInput, 'en'));
+        if (ubInwardPbInput.trim()) setUbInwardPbInput(purifyUlatbansiCommentary(ubInwardPbInput, 'pb'));
+        if (ubInwardEnInput.trim()) setUbInwardEnInput(purifyUlatbansiCommentary(ubInwardEnInput, 'en'));
+        if (ubSadhanaPbInput.trim()) setUbSadhanaPbInput(purifyUlatbansiCommentary(ubSadhanaPbInput, 'pb'));
+        if (ubSadhanaEnInput.trim()) setUbSadhanaEnInput(purifyUlatbansiCommentary(ubSadhanaEnInput, 'en'));
+        showInlineSanitizeStatus('✓ उलटबांसी शीर्षक, मूल वाणी व व्याख्या (सतगुरु/सत्यनाम/साहेब व हम/हमें) शुद्ध की गई!');
+        return;
+      }
+      if (ulatbansiOverridesList.length > 0) {
+        await persistUlatbansiOverrides(
+          ulatbansiOverridesList,
+          `✓ स्लॉट #6 की सभी ${ulatbansiOverridesList.length} प्रविष्टियाँ शुद्ध व सहेजी गईं!`
+        );
+        return;
+      }
+      setActionError('शुद्ध करने हेतु पहले उलटबांसी का शीर्षक या वाणी लिखें।');
       return;
     }
 
@@ -699,16 +1298,400 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
       setItemsList(syncedItems);
       setJsonInput(payload);
       refreshStatuses();
-      showSuccessToast(successMsg);
+      showSuccessToast(
+        result.offlineSaved
+          ? `${successMsg} (ऑफ़लाइन सहेजा गया — इंटरनेट जुड़ते ही क्लाउड में सिंक होगा)`
+          : successMsg
+      );
       return true;
     } finally {
       setIsSaving(false);
     }
   };
 
+  const persistSggsItems = async (nextItems: SggsEasyItem[], successMsg: string) => {
+    setIsSaving(true);
+    setActionError(null);
+    try {
+      if (nextItems.length === 0) {
+        await purgeSingleInjectedSlot(selectedSlotId);
+        setSggsItemsList([]);
+        setItemsList([]);
+        setJsonInput('');
+        refreshStatuses();
+        showSuccessToast(successMsg);
+        return true;
+      }
+
+      const payload = compileSggsItemsToJson(nextItems, selectedSlotId);
+      const valResult = validateAdminSlotJson(payload);
+      if (!valResult.valid) {
+        setActionError(valResult.errorHi || valResult.errorEn || 'अमान्य डेटा संरचना');
+        return false;
+      }
+
+      const result = await injectSlotJson(selectedSlotId, payload);
+      if (!result.ok) {
+        setActionError(result.errorHi || result.errorEn || 'डेटा सहेजने में त्रुटि हुई');
+        return false;
+      }
+
+      setSggsItemsList(parseSggsJsonToItems(payload, selectedSlotId));
+      setItemsList(parseJsonToEasyItems(payload));
+      setJsonInput(payload);
+      refreshStatuses();
+      showSuccessToast(
+        result.offlineSaved
+          ? `${successMsg} (ऑफ़लाइन सहेजा गया — इंटरनेट जुड़ते ही क्लाउड में सिंक होगा)`
+          : successMsg
+      );
+      return true;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const resetSggsFormFields = () => {
+    const chNum = getSggsChapterFromSlotId(selectedSlotId);
+    const chMeta = SGGS_21_CHAPTERS.find((c) => c.number === chNum) || SGGS_21_CHAPTERS[0];
+    setSggsAngInput(String(chMeta.angStart));
+    setSectionTitleInput('');
+    setSggsTitlePbInput('');
+    setSggsTitleEnInput('');
+    setSggsGurmukhiInput('');
+    setSectionLinesInput('');
+    setSggsRomanInput('');
+    setSggsShabdarthInput('');
+    setSectionBhavarthInput('');
+    setSggsBhavarthPbInput('');
+    setSectionEnglishInput('');
+    setSggsChintanHiInput('');
+    setSggsChintanPbInput('');
+    setSggsChintanEnInput('');
+    setSggsAcharanaHiInput('');
+    setSggsAcharanaPbInput('');
+    setSggsAcharanaEnInput('');
+    setSggsSamarpanHiInput('');
+    setSggsSamarpanPbInput('');
+    setSggsSamarpanEnInput('');
+  };
+
+  const handleEditLoadedSggsItem = (idx: number) => {
+    const target = sggsItemsList[idx];
+    if (!target) return;
+    setEditingIndex(idx);
+    setEditingId(target.id);
+    setSggsAngInput(String(target.ang || activeSggsChapterMeta?.angStart || 91));
+    setSectionTitleInput(target.titleHi);
+    setSggsTitlePbInput(target.titlePb);
+    setSggsTitleEnInput(target.titleEn);
+    setSggsGurmukhiInput(target.moolGurmukhi.join('\n'));
+    setSectionLinesInput(target.moolDevanagari.join('\n'));
+    setSggsRomanInput(target.moolRoman.join('\n'));
+    setSggsShabdarthInput(target.shabdarthLines);
+    setSectionBhavarthInput(target.bhavarthHi);
+    setSggsBhavarthPbInput(target.bhavarthPb);
+    setSectionEnglishInput(target.bhavarthEn);
+    setSggsChintanHiInput(target.chintanHi);
+    setSggsChintanPbInput(target.chintanPb);
+    setSggsChintanEnInput(target.chintanEn);
+    setSggsAcharanaHiInput(target.acharanaHi);
+    setSggsAcharanaPbInput(target.acharanaPb);
+    setSggsAcharanaEnInput(target.acharanaEn);
+    setSggsSamarpanHiInput(target.samarpanHi);
+    setSggsSamarpanPbInput(target.samarpanPb);
+    setSggsSamarpanEnInput(target.samarpanEn);
+    setActionError(null);
+    formCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    window.setTimeout(() => titleInputRef.current?.focus(), 120);
+  };
+
+  const handleDeleteLoadedSggsItem = async (idx: number) => {
+    const target = sggsItemsList[idx];
+    const nextItems = sggsItemsList.filter((_, i) => i !== idx);
+    if (editingIndex === idx) {
+      setEditingIndex(null);
+      setEditingId(undefined);
+      resetSggsFormFields();
+    } else if (editingIndex !== null && editingIndex > idx) {
+      setEditingIndex(editingIndex - 1);
+    }
+    await persistSggsItems(
+      nextItems,
+      target ? `🗑️ "${target.titleHi}" हटाया गया!` : '🗑️ वाणी हटाई गई!'
+    );
+  };
+
+  const persistUlatbansiOverrides = async (
+    nextSparseItems: UlatbansiSlot6Item[],
+    successMsg: string
+  ) => {
+    setIsSaving(true);
+    setActionError(null);
+    try {
+      if (nextSparseItems.length === 0) {
+        await purgeSingleInjectedSlot('slot-6-ulatbaasi');
+        setUlatbansiOverridesList([]);
+        setItemsList([]);
+        setJsonInput('');
+        refreshStatuses();
+        showSuccessToast(successMsg);
+        return true;
+      }
+
+      const payload = compileSlot6ItemsToJson(nextSparseItems);
+      const valResult = validateAdminSlotJson(payload);
+      if (!valResult.valid) {
+        setActionError(valResult.errorHi || valResult.errorEn || 'अमान्य उलटबांसी डेटा संरचना');
+        return false;
+      }
+
+      const result = await injectSlotJson('slot-6-ulatbaasi', payload);
+      if (!result.ok) {
+        setActionError(result.errorHi || result.errorEn || 'डेटा सहेजने में त्रुटि हुई');
+        return false;
+      }
+
+      setUlatbansiOverridesList(parseSlot6RawToItems(payload));
+      setItemsList(parseJsonToEasyItems(payload));
+      setJsonInput(payload);
+      refreshStatuses();
+      showSuccessToast(
+        result.offlineSaved
+          ? `${successMsg} (ऑफ़लाइन सहेजा गया — इंटरनेट जुड़ते ही क्लाउड में सिंक होगा)`
+          : successMsg
+      );
+      return true;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const resetUlatbansiFormFields = (suggestedNum?: number) => {
+    setUbRealmInput('kautuhal');
+    setUbNumberInput(String(suggestedNum ?? ulatbansiNextCustomNumber));
+    setSectionTitleInput('');
+    setUbTitlePbInput('');
+    setUbTitleEnInput('');
+    setSectionLinesInput('');
+    setUbVersePbInput('');
+    setUbVerseEnInput('');
+    setUbOutwardHiInput('');
+    setUbOutwardPbInput('');
+    setUbOutwardEnInput('');
+    setSectionBhavarthInput('');
+    setUbInwardPbInput('');
+    setUbInwardEnInput('');
+    setUbSadhanaHiInput('');
+    setUbSadhanaPbInput('');
+    setUbSadhanaEnInput('');
+    setUbShowTrilingual(false);
+  };
+
+  const handleEditUlatbansiEntry = (entry: UlatbansiUnifiedManagerEntry) => {
+    const it = entry.item;
+    setEditingIndex(null);
+    setEditingId(entry.id);
+    setUbRealmInput(entry.realm);
+    setUbNumberInput(String(entry.number));
+    setSectionTitleInput(it.titleHi);
+    setUbTitlePbInput(it.titlePb);
+    setUbTitleEnInput(it.titleEn);
+    setSectionLinesInput(it.verseHi);
+    setUbVersePbInput(it.versePb);
+    setUbVerseEnInput(it.verseEn);
+    setUbOutwardHiInput(it.outwardImageryHi);
+    setUbOutwardPbInput(it.outwardImageryPb);
+    setUbOutwardEnInput(it.outwardImageryEn);
+    setSectionBhavarthInput(it.inwardEssenceHi);
+    setUbInwardPbInput(it.inwardEssencePb);
+    setUbInwardEnInput(it.inwardEssenceEn);
+    setUbSadhanaHiInput(it.practicalSadhanaHi);
+    setUbSadhanaPbInput(it.practicalSadhanaPb);
+    setUbSadhanaEnInput(it.practicalSadhanaEn);
+    setActionError(null);
+    formCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    window.setTimeout(() => titleInputRef.current?.focus(), 120);
+  };
+
+  const handleResetUlatbansiOverride = async (id: string) => {
+    const target = ulatbansiOverridesList.find((it) => it.id === id);
+    const next = ulatbansiOverridesList.filter((it) => it.id !== id);
+    if (editingId === id) {
+      setEditingId(undefined);
+      setEditingIndex(null);
+      resetUlatbansiFormFields();
+    }
+    await persistUlatbansiOverrides(
+      next,
+      target
+        ? `↺ "${target.titleHi}" मूल संकलन रूप पर सफलतापूर्वक रीसेट किया गया!`
+        : '↺ उलटबांसी पद मूल रूप पर रीसेट किया गया!'
+    );
+  };
+
+  const handleDeleteUlatbansiCustom = async (id: string) => {
+    const target = ulatbansiOverridesList.find((it) => it.id === id);
+    const next = ulatbansiOverridesList.filter((it) => it.id !== id);
+    if (editingId === id) {
+      setEditingId(undefined);
+      setEditingIndex(null);
+      resetUlatbansiFormFields();
+    }
+    await persistUlatbansiOverrides(
+      next,
+      target ? `🗑️ "${target.titleHi}" हटाया गया!` : '🗑️ कस्टम उलटबांसी पद हटाया गया!'
+    );
+  };
+
   const handleAddOrUpdateSection = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     setActionError(null);
+
+    if (isUlatbansiSlot) {
+      const cleanTitleHi = purifyUlatbansiSacredSpelling(sectionTitleInput, 'hi').trim();
+      const cleanVerseHi = sectionLinesInput
+        .split('\n')
+        .map((l) => purifyUlatbansiSacredSpelling(l, 'hi'))
+        .filter(Boolean)
+        .join('\n');
+      const cleanOutHi = purifyUlatbansiCommentary(ubOutwardHiInput, 'hi');
+      const cleanInHi = purifyUlatbansiCommentary(sectionBhavarthInput, 'hi');
+      const cleanSadHi = purifyUlatbansiCommentary(ubSadhanaHiInput, 'hi');
+
+      if (!cleanTitleHi) {
+        setActionError('कृपया पहले उलटबांसी का "शीर्षक (Title)" लिखें।');
+        titleInputRef.current?.focus();
+        return;
+      }
+      if (!cleanVerseHi) {
+        setActionError('कृपया "मूल उलटबांसी वाणी (Original Verse)" लिखें।');
+        return;
+      }
+
+      const builtinMatch = editingId
+        ? ulatbansiBase250.find((q) => q.id === editingId)
+        : undefined;
+      const parsedNum = parseInt(ubNumberInput.trim(), 10);
+      const resolvedNumber = builtinMatch
+        ? builtinMatch.number
+        : Number.isFinite(parsedNum) && parsedNum > 0
+        ? parsedNum
+        : ulatbansiNextCustomNumber;
+
+      let resolvedId = editingId || `ub-${resolvedNumber}`;
+      if (!editingId && ulatbansiUnifiedList.some((entry) => entry.id === resolvedId)) {
+        resolvedId = `ub-${ulatbansiNextCustomNumber}`;
+      }
+
+      const existingOverride = ulatbansiOverridesList.find((it) => it.id === resolvedId);
+      const nextItem: UlatbansiSlot6Item = {
+        id: resolvedId,
+        number: builtinMatch ? builtinMatch.number : resolvedNumber,
+        realm: ubRealmInput,
+        titleHi: cleanTitleHi,
+        titlePb: ubTitlePbInput.trim() ? purifyUlatbansiSacredSpelling(ubTitlePbInput, 'pb') : '',
+        titleEn: ubTitleEnInput.trim() ? purifyUlatbansiSacredSpelling(ubTitleEnInput, 'en') : '',
+        verseHi: cleanVerseHi,
+        versePb: ubVersePbInput.trim() ? purifyUlatbansiSacredSpelling(ubVersePbInput, 'pb') : '',
+        verseEn: ubVerseEnInput.trim() ? purifyUlatbansiSacredSpelling(ubVerseEnInput, 'en') : '',
+        outwardImageryHi: cleanOutHi,
+        outwardImageryPb: ubOutwardPbInput.trim() ? purifyUlatbansiCommentary(ubOutwardPbInput, 'pb') : '',
+        outwardImageryEn: ubOutwardEnInput.trim() ? purifyUlatbansiCommentary(ubOutwardEnInput, 'en') : '',
+        inwardEssenceHi: cleanInHi,
+        inwardEssencePb: ubInwardPbInput.trim() ? purifyUlatbansiCommentary(ubInwardPbInput, 'pb') : '',
+        inwardEssenceEn: ubInwardEnInput.trim() ? purifyUlatbansiCommentary(ubInwardEnInput, 'en') : '',
+        practicalSadhanaHi: cleanSadHi,
+        practicalSadhanaPb: ubSadhanaPbInput.trim() ? purifyUlatbansiCommentary(ubSadhanaPbInput, 'pb') : '',
+        practicalSadhanaEn: ubSadhanaEnInput.trim() ? purifyUlatbansiCommentary(ubSadhanaEnInput, 'en') : '',
+        ...(existingOverride?.extra ? { extra: existingOverride.extra } : {}),
+      };
+
+      const existingIdx = ulatbansiOverridesList.findIndex(
+        (it) => it.id === resolvedId || (builtinMatch && it.number === builtinMatch.number)
+      );
+      const nextSparse =
+        existingIdx >= 0
+          ? ulatbansiOverridesList.map((it, idx) => (idx === existingIdx ? nextItem : it))
+          : [...ulatbansiOverridesList, nextItem];
+
+      const nextMax = Math.max(250, ...nextSparse.map((i) => i.number), ulatbansiNextCustomNumber) + 1;
+      const ok = await persistUlatbansiOverrides(
+        nextSparse,
+        existingIdx >= 0 || builtinMatch
+          ? `✓ उलटबांसी #${nextItem.number} ("${cleanTitleHi}") संपादित व सभी २५० पदों सहित सहेजा गया!`
+          : `✓ नया उलटबांसी पद #${nextItem.number} ("${cleanTitleHi}") जोड़ा व सहेजा गया!`
+      );
+      if (ok) {
+        setEditingIndex(null);
+        setEditingId(undefined);
+        resetUlatbansiFormFields(builtinMatch ? ulatbansiNextCustomNumber : nextMax);
+      }
+      return;
+    }
+
+    if (isSggsSlot) {
+      const chNum = getSggsChapterFromSlotId(selectedSlotId);
+      const chMeta = SGGS_21_CHAPTERS.find((c) => c.number === chNum) || SGGS_21_CHAPTERS[0];
+      const gurLines = toCleanLinesArray(sggsGurmukhiInput);
+      const devLines = toCleanLinesArray(sectionLinesInput);
+      const romLines = toCleanLinesArray(sggsRomanInput);
+      const trimmedTitleHi = autoCorrectSacredText(sectionTitleInput).trim();
+
+      if (!trimmedTitleHi) {
+        setActionError('कृपया पहले "शीर्षक (Title)" लिखें।');
+        titleInputRef.current?.focus();
+        return;
+      }
+      if (gurLines.length === 0 && devLines.length === 0 && romLines.length === 0) {
+        setActionError('कृपया कम से कम एक लिपि (गुरमुखी, देवनागरी या Roman) में मूलवाणी लिखें।');
+        return;
+      }
+
+      const parsedAng = parseInt(sggsAngInput.trim(), 10);
+      const newEntry: SggsEasyItem = {
+        id: editingId || `${selectedSlotId}-${Date.now()}`,
+        chapterNum: chNum,
+        ang: Number.isFinite(parsedAng) && parsedAng > 0 ? parsedAng : chMeta.angStart,
+        titleHi: trimmedTitleHi,
+        titlePb: sggsTitlePbInput.trim(),
+        titleEn: sggsTitleEnInput.trim(),
+        moolGurmukhi: gurLines,
+        moolDevanagari: devLines,
+        moolRoman: romLines,
+        shabdarthLines: sggsShabdarthInput.trim(),
+        bhavarthHi: sectionBhavarthInput.trim(),
+        bhavarthPb: sggsBhavarthPbInput.trim(),
+        bhavarthEn: sectionEnglishInput.trim(),
+        chintanHi: sggsChintanHiInput.trim(),
+        chintanPb: sggsChintanPbInput.trim(),
+        chintanEn: sggsChintanEnInput.trim(),
+        acharanaHi: sggsAcharanaHiInput.trim(),
+        acharanaPb: sggsAcharanaPbInput.trim(),
+        acharanaEn: sggsAcharanaEnInput.trim(),
+        samarpanHi: sggsSamarpanHiInput.trim(),
+        samarpanPb: sggsSamarpanPbInput.trim(),
+        samarpanEn: sggsSamarpanEnInput.trim(),
+      };
+
+      const nextSggs =
+        editingIndex !== null
+          ? sggsItemsList.map((item, idx) => (idx === editingIndex ? { ...item, ...newEntry } : item))
+          : [...sggsItemsList, newEntry];
+
+      const ok = await persistSggsItems(
+        nextSggs,
+        editingIndex !== null
+          ? `✓ "${trimmedTitleHi}" संपादित व SGGS #${chNum} में सहेजा गया!`
+          : `✓ "${trimmedTitleHi}" SGGS #${chNum} (${chMeta.title.hi}) में जोड़ा गया!`
+      );
+      if (ok) {
+        setEditingIndex(null);
+        setEditingId(undefined);
+        resetSggsFormFields();
+      }
+      return;
+    }
 
     const trimmedTitle = sanitizeSacredText(sectionTitleInput).trim();
     let lines = sanitizeSacredText(sectionLinesInput)
@@ -935,6 +1918,16 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
   const handleCancelEdit = () => {
     setEditingIndex(null);
     setEditingId(undefined);
+    if (isUlatbansiSlot) {
+      resetUlatbansiFormFields();
+      setActionError(null);
+      return;
+    }
+    if (isSggsSlot) {
+      resetSggsFormFields();
+      setActionError(null);
+      return;
+    }
     if (selectedSlotId === 'slot-1-nitnem') {
       setNitnemFormSectionScope(
         nitnemSectionFilter !== 'all' ? getScopeFromCategoryId(nitnemSectionFilter) : 'prabhat'
@@ -954,6 +1947,43 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
   const handleInject = async () => {
     setActionError(null);
     if (cmsMode === 'easy') {
+      if (isUlatbansiSlot) {
+        if (sectionTitleInput.trim() && sectionLinesInput.trim()) {
+          await handleAddOrUpdateSection();
+          return;
+        }
+        if (ulatbansiOverridesList.length === 0) {
+          await purgeSingleInjectedSlot('slot-6-ulatbaasi');
+          refreshStatuses();
+          showSuccessToast('✓ स्लॉट #6 सहेजा गया (सभी २५० मूल उलटबांसी पद सुरक्षित हैं)');
+          return;
+        }
+        await persistUlatbansiOverrides(
+          ulatbansiOverridesList,
+          `✓ स्लॉट #6 (${selectedSlotMeta.label}) ग्लोबल ऐप व 3D क्विज़ में सहेजा गया!`
+        );
+        return;
+      }
+      if (isSggsSlot) {
+        if (
+          sectionTitleInput.trim() &&
+          (sectionLinesInput.trim() || sggsGurmukhiInput.trim() || sggsRomanInput.trim())
+        ) {
+          await handleAddOrUpdateSection();
+          return;
+        }
+        if (sggsItemsList.length === 0) {
+          await purgeSingleInjectedSlot(selectedSlotId);
+          refreshStatuses();
+          showSuccessToast(`✓ ${selectedSlotMeta.label} सहेजा गया (रिक्त)`);
+          return;
+        }
+        await persistSggsItems(
+          sggsItemsList,
+          `✓ ${selectedSlotMeta.label} ग्लोबल ऐप में सहेजा व लागू किया गया!`
+        );
+        return;
+      }
       // If user typed something in the form boxes and pressed Publish directly, include it cleanly
       if (
         sectionTitleInput.trim() &&
@@ -984,9 +2014,22 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
 
     setIsSaving(true);
     try {
-      const parsedEasy = parseJsonToEasyItems(jsonInput);
-      const sanitizedPayload =
-        parsedEasy.length > 0 ? compileEasyItemsToJson(parsedEasy, selectedSlotId) : jsonInput;
+      let sanitizedPayload = jsonInput;
+      if (isUlatbansiSlot) {
+        const parsedUb = parseSlot6RawToItems(jsonInput);
+        if (parsedUb.length > 0) {
+          sanitizedPayload = compileSlot6ItemsToJson(parsedUb);
+        }
+      } else if (isSggsSlot) {
+        const parsedSggs = parseSggsJsonToItems(jsonInput, selectedSlotId);
+        if (parsedSggs.length > 0) {
+          sanitizedPayload = compileSggsItemsToJson(parsedSggs, selectedSlotId);
+        }
+      } else {
+        const parsedEasy = parseJsonToEasyItems(jsonInput);
+        sanitizedPayload =
+          parsedEasy.length > 0 ? compileEasyItemsToJson(parsedEasy, selectedSlotId) : jsonInput;
+      }
 
       const result = await injectSlotJson(selectedSlotId, sanitizedPayload);
       if (!result.ok) {
@@ -995,8 +2038,18 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
       }
       setJsonInput(sanitizedPayload);
       setItemsList(parseJsonToEasyItems(sanitizedPayload));
+      if (isUlatbansiSlot) {
+        setUlatbansiOverridesList(parseSlot6RawToItems(sanitizedPayload));
+      }
+      if (isSggsSlot) {
+        setSggsItemsList(parseSggsJsonToItems(sanitizedPayload, selectedSlotId));
+      }
       refreshStatuses();
-      showSuccessToast(`✓ #${selectedSlotMeta.slotNumber} (${selectedSlotMeta.label}) सफलतापूर्वक सहेजा गया!`);
+      showSuccessToast(
+        result.offlineSaved
+          ? `✓ #${selectedSlotMeta.slotNumber} (${selectedSlotMeta.label}) ऑफ़लाइन सहेजा गया! इंटरनेट चालू होते ही पब्लिक क्लाउड में सिंक होगा।`
+          : `✓ #${selectedSlotMeta.slotNumber} (${selectedSlotMeta.label}) सफलतापूर्वक सहेजा गया!`
+      );
     } finally {
       setIsSaving(false);
     }
@@ -1053,12 +2106,31 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
           const existingRaw = getSlotRawJson(selectedSlotId);
           setJsonInput(existingRaw);
           setItemsList(parseJsonToEasyItems(existingRaw));
+          if (isUlatbansiSlot) {
+            setUlatbansiOverridesList(parseSlot6RawToItems(existingRaw));
+          }
+          if (isSggsSlot) {
+            setSggsItemsList(parseSggsJsonToItems(existingRaw, selectedSlotId));
+          }
           showSuccessToast(`✓ डेटा बैकअप (${count} स्लॉट्स) सफलतापूर्वक लोड और सिंक हो गया!`);
         } else {
           // Single slot upload for currently active slot (e.g. array of chapters/verses or slot object)
-          const parsedEasy = parseJsonToEasyItems(rawContent);
-          const payloadToInject =
-            parsedEasy.length > 0 ? compileEasyItemsToJson(parsedEasy, selectedSlotId) : rawContent;
+          let payloadToInject = rawContent;
+          if (isUlatbansiSlot) {
+            const parsedUb = parseSlot6RawToItems(rawContent);
+            if (parsedUb.length > 0) {
+              payloadToInject = compileSlot6ItemsToJson(parsedUb);
+            }
+          } else if (isSggsSlot) {
+            const parsedSggs = parseSggsJsonToItems(rawContent, selectedSlotId);
+            if (parsedSggs.length > 0) {
+              payloadToInject = compileSggsItemsToJson(parsedSggs, selectedSlotId);
+            }
+          } else {
+            const parsedEasy = parseJsonToEasyItems(rawContent);
+            payloadToInject =
+              parsedEasy.length > 0 ? compileEasyItemsToJson(parsedEasy, selectedSlotId) : rawContent;
+          }
 
           const res = await injectSlotJson(selectedSlotId, payloadToInject);
           if (res.ok) {
@@ -1066,6 +2138,12 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
             const existingRaw = getSlotRawJson(selectedSlotId);
             setJsonInput(existingRaw);
             setItemsList(parseJsonToEasyItems(existingRaw));
+            if (isUlatbansiSlot) {
+              setUlatbansiOverridesList(parseSlot6RawToItems(existingRaw));
+            }
+            if (isSggsSlot) {
+              setSggsItemsList(parseSggsJsonToItems(existingRaw, selectedSlotId));
+            }
             showSuccessToast(
               `✓ फ़ाइल सफलतापुर्वक #${selectedSlotMeta.slotNumber} (${selectedSlotMeta.label}) में लोड व सहेजी गई!`
             );
@@ -1260,6 +2338,59 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
             <p className="text-[11px] font-serif opacity-80 leading-relaxed">
               {selectedSlotMeta.description[language] || selectedSlotMeta.description.hi}
             </p>
+
+            {/* Quick 21-Chapter Navigator for Guru Granth Sahib Kabir Bani (#1 to #21) */}
+            {isSggsSlot && (
+              <div className="p-3 rounded-xl border border-amber-500/35 bg-amber-500/5 space-y-2">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="text-xs font-black font-serif text-amber-950 dark:text-amber-200">
+                    ☬ गुरु ग्रंथ साहिब कबीर वाणी — २१ राग एवं अध्याय स्लॉट (#1–#21)
+                  </span>
+                  <span className="text-[10px] font-serif font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded-md">
+                    #21 के २४३ सलोक १००% सुरक्षित हैं
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-44 overflow-y-auto pr-1">
+                  {SGGS_21_CHAPTERS.map((ch) => {
+                    const chStatus = slotStatuses[ch.slotId];
+                    const isActiveCh = selectedSlotId === ch.slotId;
+                    return (
+                      <button
+                        key={ch.slotId}
+                        type="button"
+                        onClick={() => {
+                          setSelectedCategory('sggs-chapters');
+                          setSelectedSlotId(ch.slotId as SggsSectionSlotId);
+                        }}
+                        className={`px-2.5 py-1.5 rounded-xl border text-left transition cursor-pointer flex items-center justify-between gap-1 ${
+                          isActiveCh
+                            ? 'bg-[#8B2500] text-white border-[#8B2500] shadow-xs'
+                            : 'bg-white/85 dark:bg-zinc-900 border-amber-500/30 hover:bg-amber-500/15'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <span className="text-[11px] font-bold font-serif block truncate">
+                            #{ch.number}. {ch.title.hi}
+                          </span>
+                          <span className={`text-[9.5px] font-mono block ${isActiveCh ? 'text-amber-200' : 'opacity-70'}`}>
+                            {ch.angRange.hi}
+                          </span>
+                        </div>
+                        {chStatus?.loaded && (
+                          <span
+                            className={`px-1.5 py-0.5 rounded text-[9px] font-mono font-bold shrink-0 ${
+                              isActiveCh ? 'bg-white/20 text-white' : 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-300'
+                            }`}
+                          >
+                            {chStatus.itemCount}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Mode Toggle Tabs: Default = आसान हिंदी लेखन मोड */}
@@ -1284,8 +2415,14 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                 type="button"
                 id="admin-mode-json-btn"
                 onClick={() => {
-                  if (cmsMode === 'easy' && itemsList.length > 0) {
-                    setJsonInput(compileEasyItemsToJson(itemsList, selectedSlotId));
+                  if (cmsMode === 'easy') {
+                    if (isUlatbansiSlot && ulatbansiOverridesList.length > 0) {
+                      setJsonInput(compileSlot6ItemsToJson(ulatbansiOverridesList));
+                    } else if (isSggsSlot && sggsItemsList.length > 0) {
+                      setJsonInput(compileSggsItemsToJson(sggsItemsList, selectedSlotId));
+                    } else if (!isSggsSlot && !isUlatbansiSlot && itemsList.length > 0) {
+                      setJsonInput(compileEasyItemsToJson(itemsList, selectedSlotId));
+                    }
                   }
                   setCmsMode('raw');
                 }}
@@ -1308,6 +2445,12 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                   const sample = getSampleJsonForSlot(selectedSlotId);
                   setJsonInput(sample);
                   setItemsList(parseJsonToEasyItems(sample));
+                  if (isUlatbansiSlot) {
+                    setUlatbansiOverridesList(parseSlot6RawToItems(sample));
+                  }
+                  if (isSggsSlot) {
+                    setSggsItemsList(parseSggsJsonToItems(sample, selectedSlotId));
+                  }
                 }}
                 className="text-xs font-serif font-bold text-amber-700 dark:text-amber-300 underline cursor-pointer"
               >
@@ -1316,7 +2459,931 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
             )}
           </div>
 
-          {cmsMode === 'easy' ? (
+          {cmsMode === 'easy' && isSggsSlot ? (
+            <div className="space-y-4">
+              {/* Dedicated SGGS 3-in-1 Moolvani & 5-Stage Commentary Form */}
+              <form
+                ref={formCardRef as any}
+                onSubmit={handleAddOrUpdateSection}
+                style={{
+                  backgroundColor: isDarkMode ? 'rgba(217, 119, 6, 0.08)' : 'rgba(255, 251, 235, 0.92)',
+                  borderColor: theme.accentGold,
+                }}
+                className="p-4 rounded-2xl border-2 space-y-3.5 shadow-xs"
+              >
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="space-y-0.5">
+                    <h3
+                      style={{ color: theme.sacredMaroon }}
+                      className="text-sm font-black font-serif flex items-center gap-1.5"
+                    >
+                      <PenLine className="w-4 h-4 shrink-0" />
+                      <span>
+                        {editingIndex !== null
+                          ? `SGGS #${activeSggsChapterMeta?.number} प्रविष्टि #${editingIndex + 1} संपादित करें`
+                          : `SGGS #${activeSggsChapterMeta?.number}: ${activeSggsChapterMeta?.title.hi} (${activeSggsChapterMeta?.angRange.hi})`}
+                      </span>
+                    </h3>
+                    {activeSggsChapterMeta?.number === 21 && (
+                      <p className="text-[11px] font-serif text-emerald-800 dark:text-emerald-300 font-bold">
+                        ✓ सलोक १ से २४३ (अंग १३६४–१३७७) पहले से सुरक्षित हैं — यहाँ नई प्रविष्टियाँ जोड़ें या संपादित करें।
+                      </p>
+                    )}
+                  </div>
+
+                  {editingIndex !== null && (
+                    <button
+                      type="button"
+                      onClick={handleCancelEdit}
+                      className="px-2.5 py-1 rounded-lg border border-stone-400/50 text-xs font-bold font-serif hover:bg-black/5 cursor-pointer flex items-center gap-1"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      <span>नया लिखें / रद्द करें</span>
+                    </button>
+                  )}
+                </div>
+
+                {/* Ang + Trilingual Title */}
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                  <div className="sm:col-span-3 space-y-1">
+                    <label className="block text-[11px] font-bold font-serif text-amber-950 dark:text-amber-200">
+                      अंग संख्या (Ang #) *
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={1430}
+                      value={sggsAngInput}
+                      onChange={(e) => setSggsAngInput(e.target.value)}
+                      style={{
+                        backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                        borderColor: theme.cardBorder,
+                        color: theme.textPrimary,
+                      }}
+                      className="w-full min-h-[40px] px-3 py-1.5 rounded-xl border text-xs font-mono font-bold outline-none"
+                    />
+                  </div>
+                  <div className="sm:col-span-9 space-y-1">
+                    <label className="block text-[11px] font-bold font-serif text-amber-950 dark:text-amber-200">
+                      शीर्षक — हिन्दी (Title HI) *
+                    </label>
+                    <input
+                      ref={titleInputRef}
+                      type="text"
+                      value={sectionTitleInput}
+                      onChange={(e) => setSectionTitleInput(e.target.value)}
+                      placeholder={`उदा. ${activeSggsChapterMeta?.title.hi || 'राग गौड़ी'} • शब्द १`}
+                      style={{
+                        backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                        borderColor: theme.cardBorder,
+                        color: theme.textPrimary,
+                      }}
+                      className="w-full min-h-[40px] px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-serif font-bold outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input
+                    type="text"
+                    value={sggsTitlePbInput}
+                    onChange={(e) => setSggsTitlePbInput(e.target.value)}
+                    placeholder={`ਪੰਜਾਬੀ ਸਿਰਲੇਖ (ਵਿਕਲਪਿਕ, ਉਦਾ. ${activeSggsChapterMeta?.title.pb || ''})`}
+                    style={{
+                      backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                      borderColor: theme.cardBorder,
+                      color: theme.textPrimary,
+                    }}
+                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-serif outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={sggsTitleEnInput}
+                    onChange={(e) => setSggsTitleEnInput(e.target.value)}
+                    placeholder={`English Title (Optional, e.g. ${activeSggsChapterMeta?.title.en || ''})`}
+                    style={{
+                      backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                      borderColor: theme.cardBorder,
+                      color: theme.textPrimary,
+                    }}
+                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-serif outline-none"
+                  />
+                </div>
+
+                {/* 🌐 3-in-1 मूलवाणी */}
+                <div className="p-3 rounded-xl border border-amber-500/35 bg-amber-500/5 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-xs font-black font-serif text-amber-950 dark:text-amber-200">
+                      🌐 3-in-1 मूलवाणी (गुरमुखी, देवनागरी, Roman — मूल पाठ अक्षुण्ण रहता है)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleAutoFillSggsScripts}
+                      className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-600/45 text-amber-950 dark:text-amber-200 text-[11px] font-bold font-serif cursor-pointer"
+                    >
+                      ✨ रिक्त लिपियाँ स्वतः भरें
+                    </button>
+                  </div>
+
+                  <div className="space-y-2">
+                    <div>
+                      <label className="block text-[11px] font-bold font-serif mb-1 text-amber-900 dark:text-amber-300">
+                        ☬ ਗੁਰਮੁਖੀ ਮੂਲ ਪਾਠ (Gurmukhi Mool)
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={sggsGurmukhiInput}
+                        onChange={(e) => setSggsGurmukhiInput(e.target.value)}
+                        placeholder="ਸਤਿਗੁਰੁ ਖੋਜਹੁ ਮਨ ਮੇਰੇ ॥"
+                        style={{
+                          backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                          borderColor: theme.cardBorder,
+                          color: theme.textPrimary,
+                        }}
+                        className="w-full p-2.5 rounded-xl border text-xs sm:text-sm font-serif leading-relaxed outline-none resize-y"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold font-serif mb-1 text-amber-900 dark:text-amber-300">
+                        🪷 देवनागरी पाठ (Devanagari Mool)
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={sectionLinesInput}
+                        onChange={(e) => setSectionLinesInput(e.target.value)}
+                        placeholder="सतगुरु खोजहु मन मेरे ॥"
+                        style={{
+                          backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                          borderColor: theme.cardBorder,
+                          color: theme.textPrimary,
+                        }}
+                        className="w-full p-2.5 rounded-xl border text-xs sm:text-sm font-serif leading-relaxed outline-none resize-y"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold font-serif mb-1 text-amber-900 dark:text-amber-300">
+                        🔤 Roman Phonetic Transliteration
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={sggsRomanInput}
+                        onChange={(e) => setSggsRomanInput(e.target.value)}
+                        placeholder="Satguru khojahu man mere ||"
+                        style={{
+                          backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                          borderColor: theme.cardBorder,
+                          color: theme.textPrimary,
+                        }}
+                        className="w-full p-2.5 rounded-xl border text-xs font-mono leading-relaxed outline-none resize-y"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* ५ चरण व्याख्या */}
+                <div className="p-3 rounded-xl border border-amber-500/35 bg-amber-500/5 space-y-3">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-xs font-black font-serif text-amber-950 dark:text-amber-200">
+                      📖 ५ चरण व्याख्या (हम / हमें / हमारी सामूहिक स्वर व सतगुरु/सत्यनाम/साहेब वर्तनी)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleSanitizeFormText}
+                      className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-600/45 text-amber-950 dark:text-amber-200 text-[11px] font-bold font-serif flex items-center gap-1 cursor-pointer"
+                    >
+                      <Sparkles className="w-3 h-3" />
+                      <span>✨ व्याख्या शुद्ध करें</span>
+                    </button>
+                  </div>
+
+                  {/* Step 1: Shabdarth */}
+                  <div className="space-y-1">
+                    <label className="block text-[11px] font-bold font-serif text-amber-900 dark:text-amber-300">
+                      📖 १. शब्दार्थ (प्रति पंक्ति प्रारूप: शब्द : हिंदी अर्थ | ਪੰਜਾਬੀ | English)
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={sggsShabdarthInput}
+                      onChange={(e) => setSggsShabdarthInput(e.target.value)}
+                      placeholder={'सतगुरु : सत्य का बोध कराने वाले समर्थ सतगुरु | ਸੱਚ ਦਾ ਬੋਧ ਕਰਾਉਣ ਵਾਲੇ ਸਤਗੁਰੂ | The Enlightened Master'}
+                      style={{
+                        backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                        borderColor: theme.cardBorder,
+                        color: theme.textPrimary,
+                      }}
+                      className="w-full p-2.5 rounded-xl border text-xs font-serif outline-none resize-y"
+                    />
+                  </div>
+
+                  {/* Step 2: Bhavarth */}
+                  <div className="space-y-1.5">
+                    <label className="block text-[11px] font-bold font-serif text-amber-900 dark:text-amber-300">
+                      💡 २. भावार्थ (Hindi / ਪੰਜਾਬੀ / English)
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={sectionBhavarthInput}
+                      onChange={(e) => setSectionBhavarthInput(e.target.value)}
+                      placeholder="हिन्दी भावार्थ (हम / हमें / हमारी रूप में)..."
+                      style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                      className="w-full p-2.5 rounded-xl border text-xs font-serif outline-none resize-y"
+                    />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <textarea
+                        rows={2}
+                        value={sggsBhavarthPbInput}
+                        onChange={(e) => setSggsBhavarthPbInput(e.target.value)}
+                        placeholder="ਪੰਜਾਬੀ ਭਾਵਾਰਥ (वैकल्पिक)"
+                        style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                        className="w-full p-2 rounded-xl border text-xs font-serif outline-none resize-y"
+                      />
+                      <textarea
+                        rows={2}
+                        value={sectionEnglishInput}
+                        onChange={(e) => setSectionEnglishInput(e.target.value)}
+                        placeholder="English Meaning (Optional)"
+                        style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                        className="w-full p-2 rounded-xl border text-xs font-serif outline-none resize-y"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Step 3: Chintan */}
+                  <div className="space-y-1.5">
+                    <label className="block text-[11px] font-bold font-serif text-blue-900 dark:text-blue-300">
+                      💭 ३. दैनिक चिंतन (Hindi / ਪੰਜਾਬੀ / English)
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={sggsChintanHiInput}
+                      onChange={(e) => setSggsChintanHiInput(e.target.value)}
+                      placeholder="हिन्दी दैनिक चिंतन..."
+                      style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                      className="w-full p-2 rounded-xl border text-xs font-serif outline-none resize-y"
+                    />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        value={sggsChintanPbInput}
+                        onChange={(e) => setSggsChintanPbInput(e.target.value)}
+                        placeholder="ਪੰਜਾਬੀ ਚਿੰਤਨ (वैकल्पिक)"
+                        style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                        className="w-full px-2.5 py-2 rounded-xl border text-xs font-serif outline-none"
+                      />
+                      <input
+                        type="text"
+                        value={sggsChintanEnInput}
+                        onChange={(e) => setSggsChintanEnInput(e.target.value)}
+                        placeholder="English Contemplation (Optional)"
+                        style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                        className="w-full px-2.5 py-2 rounded-xl border text-xs font-serif outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Step 4: Acharana */}
+                  <div className="space-y-1.5">
+                    <label className="block text-[11px] font-bold font-serif text-emerald-900 dark:text-emerald-300">
+                      🌿 ४. जीवन आचरण (Hindi / ਪੰਜਾਬੀ / English)
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={sggsAcharanaHiInput}
+                      onChange={(e) => setSggsAcharanaHiInput(e.target.value)}
+                      placeholder="हिन्दी जीवन आचरण..."
+                      style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                      className="w-full p-2 rounded-xl border text-xs font-serif outline-none resize-y"
+                    />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        value={sggsAcharanaPbInput}
+                        onChange={(e) => setSggsAcharanaPbInput(e.target.value)}
+                        placeholder="ਪੰਜਾਬੀ ਜੀਵਨ ਆਚਰਨ (वैकल्पिक)"
+                        style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                        className="w-full px-2.5 py-2 rounded-xl border text-xs font-serif outline-none"
+                      />
+                      <input
+                        type="text"
+                        value={sggsAcharanaEnInput}
+                        onChange={(e) => setSggsAcharanaEnInput(e.target.value)}
+                        placeholder="English Daily Practice (Optional)"
+                        style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                        className="w-full px-2.5 py-2 rounded-xl border text-xs font-serif outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Step 5: Samarpan */}
+                  <div className="space-y-1.5">
+                    <label className="block text-[11px] font-bold font-serif text-purple-900 dark:text-purple-300">
+                      🙏 ५. समर्पण प्रार्थना (Hindi / ਪੰਜਾਬੀ / English)
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={sggsSamarpanHiInput}
+                      onChange={(e) => setSggsSamarpanHiInput(e.target.value)}
+                      placeholder="हिन्दी समर्पण प्रार्थना..."
+                      style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                      className="w-full p-2 rounded-xl border text-xs font-serif outline-none resize-y"
+                    />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        value={sggsSamarpanPbInput}
+                        onChange={(e) => setSggsSamarpanPbInput(e.target.value)}
+                        placeholder="ਪੰਜਾਬੀ ਅਰਦਾਸ (वैकल्पिक)"
+                        style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                        className="w-full px-2.5 py-2 rounded-xl border text-xs font-serif outline-none"
+                      />
+                      <input
+                        type="text"
+                        value={sggsSamarpanEnInput}
+                        onChange={(e) => setSggsSamarpanEnInput(e.target.value)}
+                        placeholder="English Prayer (Optional)"
+                        style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                        className="w-full px-2.5 py-2 rounded-xl border text-xs font-serif outline-none"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {sanitizeFeedback && (
+                  <p className="text-[11px] font-bold font-serif text-emerald-700 dark:text-emerald-300">
+                    {sanitizeFeedback}
+                  </p>
+                )}
+
+                <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                  <button
+                    type="submit"
+                    disabled={isSaving}
+                    className="min-h-[42px] px-5 py-2 rounded-xl bg-[#8B2500] hover:bg-amber-700 text-white text-xs sm:text-sm font-bold font-serif flex items-center gap-1.5 shadow-sm transition cursor-pointer disabled:opacity-50"
+                  >
+                    {editingIndex !== null ? (
+                      <>
+                        <Save className="w-4 h-4 shrink-0" />
+                        <span>{isSaving ? 'सहेजा जा रहा है...' : 'बदलाव सहेजें'}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="w-4 h-4 shrink-0" />
+                        <span>{isSaving ? 'जोड़ा जा रहा है...' : '+ पावन वाणी जोड़ें'}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
+
+              {/* Saved SGGS Entries for Active Slot */}
+              <div className="space-y-2.5">
+                <h4 style={{ color: theme.sacredMaroon }} className="text-xs sm:text-sm font-black font-serif">
+                  {selectedSlotMeta.label} में सहेजी गई वाणियाँ ({sggsItemsList.length})
+                </h4>
+                {sggsItemsList.length === 0 ? (
+                  <div className="p-5 text-center rounded-2xl border border-dashed border-amber-500/35 text-xs font-serif opacity-80">
+                    {activeSggsChapterMeta?.number === 21
+                      ? 'सभी २४३ मूल सलोक पहले से ऐप में सुरक्षित हैं। अतिरिक्त सलोक/टीका जोड़ने हेतु ऊपर का फॉर्म भरें।'
+                      : 'इस अध्याय में अभी कोई प्रविष्टि नहीं जोड़ी गई है। ऊपर का 3-in-1 फॉर्म भरकर "+ पावन वाणी जोड़ें" दबाएं।'}
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    {sggsItemsList.map((sItem, sIdx) => (
+                      <div
+                        key={sItem.id || sIdx}
+                        style={{
+                          backgroundColor: editingIndex === sIdx ? (isDarkMode ? '#241B12' : '#FFFBEB') : theme.cardBg,
+                          borderColor: editingIndex === sIdx ? theme.accentGold : theme.cardBorder,
+                        }}
+                        className="p-3.5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      >
+                        <div className="space-y-1 min-w-0 flex-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="px-2 py-0.5 rounded text-[11px] font-black bg-[#8B2500] text-white">
+                              अंग {sItem.ang}
+                            </span>
+                            <h5 className="font-serif font-bold text-xs sm:text-sm text-amber-950 dark:text-amber-100">
+                              {sItem.titleHi}
+                            </h5>
+                          </div>
+                          <p className="text-xs font-serif opacity-80 line-clamp-2">
+                            {sItem.moolDevanagari[0] || sItem.moolGurmukhi[0] || sItem.moolRoman[0]}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleEditLoadedSggsItem(sIdx)}
+                            className="min-h-[36px] px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-600/35 text-amber-950 dark:text-amber-200 text-xs font-bold font-serif cursor-pointer"
+                          >
+                            ✏️ संपादित करें
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteLoadedSggsItem(sIdx)}
+                            disabled={isSaving}
+                            className="min-h-[36px] px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-600/30 text-red-700 dark:text-red-300 text-xs font-bold font-serif cursor-pointer disabled:opacity-50"
+                          >
+                            🗑️ हटाएं
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : cmsMode === 'easy' && isUlatbansiSlot ? (
+            <div className="space-y-4">
+              {/* Top Preservation Banner */}
+              <div className="p-3 rounded-2xl border border-emerald-600/35 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-2">
+                <div className="space-y-0.5">
+                  <p className="text-xs font-black font-serif text-emerald-900 dark:text-emerald-200">
+                    ✓ सभी २५० मूल उलटबांसी पद (#1 से #250) १००% सुरक्षित हैं — बिना किसी डेटा हानि के संपादित करें या नए (#251+) जोड़ें।
+                  </p>
+                  <p className="text-[11px] font-serif opacity-85 text-emerald-950 dark:text-emerald-300">
+                    सहेजे गए सभी बदलाव व नए पद तुरंत उलटबांसी संग्रह, 3D गेमिंग क्विज़ और खोज इंजन में लाइव सिंक होते हैं।
+                  </p>
+                </div>
+                <span className="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-[11px] font-bold font-mono shrink-0">
+                  {ulatbansiOverridesList.length} संपादित / नए
+                </span>
+              </div>
+
+              {/* Dedicated Slot #6 Add / Edit Form */}
+              <form
+                ref={formCardRef as any}
+                onSubmit={handleAddOrUpdateSection}
+                style={{
+                  backgroundColor: isDarkMode ? 'rgba(217, 119, 6, 0.08)' : 'rgba(255, 251, 235, 0.92)',
+                  borderColor: theme.accentGold,
+                }}
+                className="p-4 rounded-2xl border-2 space-y-3.5 shadow-xs"
+              >
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <h3
+                    style={{ color: theme.sacredMaroon }}
+                    className="text-sm font-black font-serif flex items-center gap-1.5"
+                  >
+                    <PenLine className="w-4 h-4 shrink-0" />
+                    <span>
+                      {editingId
+                        ? `उलटबांसी पद #${ubNumberInput} संपादित करें`
+                        : `नया उलटबांसी पद जोड़ें (#${ubNumberInput})`}
+                    </span>
+                  </h3>
+
+                  {editingId && (
+                    <button
+                      type="button"
+                      onClick={handleCancelEdit}
+                      className="px-2.5 py-1 rounded-lg border border-stone-400/50 text-xs font-bold font-serif hover:bg-black/5 cursor-pointer flex items-center gap-1"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      <span>नया लिखें / रद्द करें</span>
+                    </button>
+                  )}
+                </div>
+
+                {/* Number + Category + Title */}
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                  <div className="sm:col-span-2 space-y-1">
+                    <label className="block text-[11px] font-bold font-serif text-amber-950 dark:text-amber-200">
+                      क्रम संख्या (#)
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      value={ubNumberInput}
+                      disabled={Boolean(editingId && ulatbansiBase250.some((q) => q.id === editingId))}
+                      onChange={(e) => setUbNumberInput(e.target.value)}
+                      style={{
+                        backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                        borderColor: theme.cardBorder,
+                        color: theme.textPrimary,
+                      }}
+                      className="w-full min-h-[40px] px-3 py-1.5 rounded-xl border text-xs font-mono font-bold outline-none disabled:opacity-65"
+                    />
+                  </div>
+                  <div className="sm:col-span-4 space-y-1">
+                    <label className="block text-[11px] font-bold font-serif text-amber-950 dark:text-amber-200">
+                      श्रेणी (Category) *
+                    </label>
+                    <select
+                      value={ubRealmInput}
+                      onChange={(e) => setUbRealmInput(e.target.value as UlatvasiRealm)}
+                      style={{
+                        backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                        borderColor: theme.cardBorder,
+                        color: theme.textPrimary,
+                      }}
+                      className="w-full min-h-[40px] px-2.5 py-1.5 rounded-xl border text-xs font-serif font-bold outline-none cursor-pointer"
+                    >
+                      <option value="kautuhal">{ULATBANSI_REALM_TITLES.kautuhal.hi}</option>
+                      <option value="antaryog">{ULATBANSI_REALM_TITLES.antaryog.hi}</option>
+                      <option value="shunya-samadhi">{ULATBANSI_REALM_TITLES['shunya-samadhi'].hi}</option>
+                    </select>
+                  </div>
+                  <div className="sm:col-span-6 space-y-1">
+                    <label className="block text-[11px] font-bold font-serif text-amber-950 dark:text-amber-200">
+                      शीर्षक (Title) *
+                    </label>
+                    <input
+                      ref={titleInputRef}
+                      type="text"
+                      value={sectionTitleInput}
+                      onChange={(e) => setSectionTitleInput(e.target.value)}
+                      placeholder="उदा. 251. उलटे कुएँ में अनहद बाजा"
+                      style={{
+                        backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                        borderColor: theme.cardBorder,
+                        color: theme.textPrimary,
+                      }}
+                      className="w-full min-h-[40px] px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-serif font-bold outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* Original Verse */}
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <label className="block text-xs font-bold font-serif text-amber-950 dark:text-amber-200">
+                      मूल उलटबांसी वाणी (Original Verse) *
+                    </label>
+                    <button
+                      type="button"
+                      onClick={handleSanitizeFormText}
+                      className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-600/45 text-amber-950 dark:text-amber-200 text-[11px] font-bold font-serif flex items-center gap-1 transition cursor-pointer"
+                    >
+                      <Sparkles className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300 shrink-0" />
+                      <span>✨ वाणी शुद्ध करें</span>
+                    </button>
+                  </div>
+                  <textarea
+                    rows={4}
+                    value={sectionLinesInput}
+                    onChange={(e) => setSectionLinesInput(e.target.value)}
+                    placeholder={'गगन मंडल में ऊँधा कुआँ, तहाँ अमृत का बासा।\nसगुरा होइ सो भरि भरि पीवै, निगुरा जाय पियासा॥'}
+                    style={{
+                      backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                      borderColor: theme.cardBorder,
+                      color: theme.textPrimary,
+                    }}
+                    className="w-full p-3 rounded-xl border text-xs sm:text-sm font-serif leading-relaxed outline-none resize-y"
+                  />
+                </div>
+
+                {/* 1. Outward Symbolic Imagery */}
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold font-serif text-rose-900 dark:text-rose-300">
+                    १. बाह्य उल्टा दृश्य (Outward Symbolic Imagery)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={ubOutwardHiInput}
+                    onChange={(e) => setUbOutwardHiInput(e.target.value)}
+                    placeholder="बाहरी सांसारिक दृष्टि से यह उल्टा या असंभव दृश्य कैसा प्रतीत होता है..."
+                    style={{
+                      backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                      borderColor: theme.cardBorder,
+                      color: theme.textPrimary,
+                    }}
+                    className="w-full p-2.5 rounded-xl border text-xs sm:text-sm font-serif leading-relaxed outline-none resize-y"
+                  />
+                </div>
+
+                {/* 2. Inward Spiritual Essence */}
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold font-serif text-emerald-900 dark:text-emerald-300">
+                    २. अंतर्मुखी उलटबांसी रहस्य (Inward Spiritual Essence)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={sectionBhavarthInput}
+                    onChange={(e) => setSectionBhavarthInput(e.target.value)}
+                    placeholder="हम / हमें / हमारी सामूहिक स्वर में आंतरिक योग व एक सत्यनाम का गूढ़ रहस्य लिखें..."
+                    style={{
+                      backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                      borderColor: theme.cardBorder,
+                      color: theme.textPrimary,
+                    }}
+                    className="w-full p-2.5 rounded-xl border text-xs sm:text-sm font-serif leading-relaxed outline-none resize-y"
+                  />
+                </div>
+
+                {/* 3. Practical Sadhana Guidance */}
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold font-serif text-blue-900 dark:text-blue-300">
+                    ३. साधक हेतु व्यावहारिक साधना सूत्र (Practical Sadhana Guidance)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={ubSadhanaHiInput}
+                    onChange={(e) => setUbSadhanaHiInput(e.target.value)}
+                    placeholder="दैनिक जीवन व सुमिरन में हम इस उलटबांसी ज्ञान को कैसे उतारें..."
+                    style={{
+                      backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                      borderColor: theme.cardBorder,
+                      color: theme.textPrimary,
+                    }}
+                    className="w-full p-2.5 rounded-xl border text-xs sm:text-sm font-serif leading-relaxed outline-none resize-y"
+                  />
+                </div>
+
+                {/* Optional Trilingual Overrides (Punjabi & English) */}
+                <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-2.5 space-y-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setUbShowTrilingual((prev) => !prev)}
+                    className="w-full flex items-center justify-between text-xs font-bold font-serif text-amber-950 dark:text-amber-200 cursor-pointer"
+                  >
+                    <span>🌐 ਪੰਜਾਬੀ / English अनुवाद संपादित करें (वैकल्पिक — रिक्त होने पर स्वतः बनेगा)</span>
+                    <span>{ubShowTrilingual ? '▲ छुपाएं' : '▼ खोलें'}</span>
+                  </button>
+
+                  {ubShowTrilingual && (
+                    <div className="space-y-2.5 pt-2 border-t border-amber-500/20">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          value={ubTitlePbInput}
+                          onChange={(e) => setUbTitlePbInput(e.target.value)}
+                          placeholder="ਪੰਜਾਬੀ ਸਿਰਲੇਖ (Title PB)"
+                          style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                          className="w-full px-2.5 py-2 rounded-xl border text-xs font-serif outline-none"
+                        />
+                        <input
+                          type="text"
+                          value={ubTitleEnInput}
+                          onChange={(e) => setUbTitleEnInput(e.target.value)}
+                          placeholder="English Title (Title EN)"
+                          style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                          className="w-full px-2.5 py-2 rounded-xl border text-xs font-serif outline-none"
+                        />
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <textarea
+                          rows={2}
+                          value={ubVersePbInput}
+                          onChange={(e) => setUbVersePbInput(e.target.value)}
+                          placeholder="ਮੂਲ ਉਲਟਬਾਂਸੀ ਬਾਣੀ (Punjabi Verse)"
+                          style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                          className="w-full p-2 rounded-xl border text-xs font-serif outline-none"
+                        />
+                        <textarea
+                          rows={2}
+                          value={ubVerseEnInput}
+                          onChange={(e) => setUbVerseEnInput(e.target.value)}
+                          placeholder="Original Verse (Roman / English)"
+                          style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                          className="w-full p-2 rounded-xl border text-xs font-serif outline-none"
+                        />
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <textarea
+                          rows={2}
+                          value={ubOutwardPbInput}
+                          onChange={(e) => setUbOutwardPbInput(e.target.value)}
+                          placeholder="੧. ਬਾਹਰੀ ਉਲਟਾ ਦ੍ਰਿਸ਼ (Punjabi Outward Imagery)"
+                          style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                          className="w-full p-2 rounded-xl border text-xs font-serif outline-none"
+                        />
+                        <textarea
+                          rows={2}
+                          value={ubOutwardEnInput}
+                          onChange={(e) => setUbOutwardEnInput(e.target.value)}
+                          placeholder="1. Outward Symbolic Imagery (English)"
+                          style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                          className="w-full p-2 rounded-xl border text-xs font-serif outline-none"
+                        />
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <textarea
+                          rows={2}
+                          value={ubInwardPbInput}
+                          onChange={(e) => setUbInwardPbInput(e.target.value)}
+                          placeholder="੨. ਅੰਤਰਮੁਖੀ ਉਲਟਬਾਂਸੀ ਰਹੱਸ (Punjabi Inward Essence)"
+                          style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                          className="w-full p-2 rounded-xl border text-xs font-serif outline-none"
+                        />
+                        <textarea
+                          rows={2}
+                          value={ubInwardEnInput}
+                          onChange={(e) => setUbInwardEnInput(e.target.value)}
+                          placeholder="2. Inward Spiritual Essence (English)"
+                          style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                          className="w-full p-2 rounded-xl border text-xs font-serif outline-none"
+                        />
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <textarea
+                          rows={2}
+                          value={ubSadhanaPbInput}
+                          onChange={(e) => setUbSadhanaPbInput(e.target.value)}
+                          placeholder="੩. ਸਾਧਕ ਲਈ ਵਿਵਹਾਰਕ ਸਾਧਨਾ ਸੂਤਰ (Punjabi)"
+                          style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                          className="w-full p-2 rounded-xl border text-xs font-serif outline-none"
+                        />
+                        <textarea
+                          rows={2}
+                          value={ubSadhanaEnInput}
+                          onChange={(e) => setUbSadhanaEnInput(e.target.value)}
+                          placeholder="3. Practical Sadhana Guidance (English)"
+                          style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                          className="w-full p-2 rounded-xl border text-xs font-serif outline-none"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {sanitizeFeedback && (
+                  <p className="text-[11px] font-bold font-serif text-emerald-700 dark:text-emerald-300">
+                    {sanitizeFeedback}
+                  </p>
+                )}
+
+                <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                  <button
+                    type="submit"
+                    disabled={isSaving}
+                    className="min-h-[42px] px-5 py-2 rounded-xl bg-[#8B2500] hover:bg-amber-700 text-white text-xs sm:text-sm font-bold font-serif flex items-center gap-1.5 shadow-sm transition cursor-pointer disabled:opacity-50"
+                  >
+                    {editingId ? (
+                      <>
+                        <Save className="w-4 h-4 shrink-0" />
+                        <span>{isSaving ? 'सहेजा जा रहा है...' : 'बदलाव सहेजें'}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="w-4 h-4 shrink-0" />
+                        <span>{isSaving ? 'जोड़ा जा रहा है...' : '+ उलटबांसी पद जोड़ें'}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
+
+              {/* Unified 250+ Ulatbansi Search, Realm Filters & Manager List */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <h4 style={{ color: theme.sacredMaroon }} className="text-xs sm:text-sm font-black font-serif">
+                    संपूर्ण उलटबांसी संकलन ({ulatbansiUnifiedList.length} पद — #1 से #250 मूल + कस्टम)
+                  </h4>
+                  {isLoadingUlatbansiBase && (
+                    <span className="text-[11px] font-serif font-bold text-amber-700 dark:text-amber-300">
+                      २५० मूल उलटबांसी पद लोड हो रहे हैं...
+                    </span>
+                  )}
+                </div>
+
+                {/* Search & Category Filter Bar */}
+                <div className="p-3 rounded-2xl border border-amber-500/30 bg-amber-500/5 space-y-2.5">
+                  <div className="relative">
+                    <Search className="w-3.5 h-3.5 opacity-50 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={ulatbansiItemSearch}
+                      onChange={(e) => {
+                        setUlatbansiItemSearch(e.target.value);
+                        setUlatbansiVisibleCount(30);
+                      }}
+                      placeholder="#संख्या, शीर्षक या उलटबांसी वाणी खोजें (उदा. 125, कंबल, गगन)..."
+                      style={{
+                        backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                        borderColor: theme.cardBorder,
+                        color: theme.textPrimary,
+                      }}
+                      className="w-full pl-8 pr-3 py-2 rounded-xl border text-xs font-serif outline-none"
+                    />
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { id: 'all' as const, label: `सभी (${ulatbansiUnifiedList.length})` },
+                      { id: 'kautuhal' as const, label: ULATBANSI_REALM_TITLES.kautuhal.hi },
+                      { id: 'antaryog' as const, label: ULATBANSI_REALM_TITLES.antaryog.hi },
+                      { id: 'shunya-samadhi' as const, label: ULATBANSI_REALM_TITLES['shunya-samadhi'].hi },
+                      { id: 'customized' as const, label: `संपादित / नए (${ulatbansiOverridesList.length})` },
+                    ].map((pill) => (
+                      <button
+                        key={pill.id}
+                        type="button"
+                        onClick={() => {
+                          setUlatbansiRealmFilter(pill.id);
+                          setUlatbansiVisibleCount(30);
+                        }}
+                        className={`px-2.5 py-1 rounded-xl text-[11px] font-bold font-serif border transition cursor-pointer ${
+                          ulatbansiRealmFilter === pill.id
+                            ? 'bg-[#8B2500] text-white border-[#8B2500] shadow-xs'
+                            : 'bg-white/85 dark:bg-zinc-900 border-amber-500/35 text-amber-950 dark:text-amber-200 hover:bg-amber-500/15'
+                        }`}
+                      >
+                        {pill.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {filteredUlatbansiList.length === 0 ? (
+                  <div className="p-5 text-center rounded-2xl border border-dashed border-amber-500/35 text-xs font-serif opacity-80">
+                    इस खोज/फ़िल्टर में कोई उलटबांसी पद नहीं मिला।
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    {filteredUlatbansiList.slice(0, ulatbansiVisibleCount).map((entry) => {
+                      const isActiveEdit = editingId === entry.id;
+                      const realmMeta = ULATBANSI_REALM_TITLES[entry.realm];
+                      return (
+                        <div
+                          key={entry.id}
+                          style={{
+                            backgroundColor: isActiveEdit ? (isDarkMode ? '#241B12' : '#FFFBEB') : theme.cardBg,
+                            borderColor: isActiveEdit ? theme.accentGold : theme.cardBorder,
+                          }}
+                          className="p-3.5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
+                        >
+                          <div className="space-y-1 min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="px-2 py-0.5 rounded text-[11px] font-black font-mono bg-[#8B2500] text-white">
+                                #{entry.number}
+                              </span>
+                              <span className="px-2 py-0.5 rounded text-[10px] font-bold font-serif bg-amber-500/15 text-amber-900 dark:text-amber-200 border border-amber-500/30">
+                                {realmMeta.hi}
+                              </span>
+                              {entry.source === 'edited' && (
+                                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/15 text-blue-800 dark:text-blue-200 border border-blue-500/30">
+                                  संपादित
+                                </span>
+                              )}
+                              {entry.source === 'custom' && (
+                                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border border-emerald-500/30">
+                                  नया स्लॉट
+                                </span>
+                              )}
+                              {entry.source === 'builtin' && (
+                                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-stone-500/10 text-stone-700 dark:text-stone-300">
+                                  मूल संकलन
+                                </span>
+                              )}
+                            </div>
+                            <h5 className="font-serif font-bold text-xs sm:text-sm text-amber-950 dark:text-amber-100">
+                              {entry.item.titleHi}
+                            </h5>
+                            <p className="text-xs font-serif opacity-80 line-clamp-2 leading-relaxed">
+                              {entry.item.verseHi}
+                            </p>
+                          </div>
+
+                          <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                            <button
+                              type="button"
+                              onClick={() => handleEditUlatbansiEntry(entry)}
+                              className="min-h-[36px] px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-600/35 text-amber-950 dark:text-amber-200 text-xs font-bold font-serif cursor-pointer"
+                            >
+                              ✏️ संपादित करें
+                            </button>
+                            {entry.source === 'edited' && (
+                              <button
+                                type="button"
+                                onClick={() => handleResetUlatbansiOverride(entry.id)}
+                                disabled={isSaving}
+                                className="min-h-[36px] px-3 py-1.5 rounded-xl bg-stone-500/10 hover:bg-stone-500/20 border border-stone-500/30 text-stone-800 dark:text-stone-200 text-xs font-bold font-serif cursor-pointer disabled:opacity-50"
+                              >
+                                ↺ मूल रूप पर रीसेट
+                              </button>
+                            )}
+                            {entry.source === 'custom' && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteUlatbansiCustom(entry.id)}
+                                disabled={isSaving}
+                                className="min-h-[36px] px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-600/30 text-red-700 dark:text-red-300 text-xs font-bold font-serif cursor-pointer disabled:opacity-50"
+                              >
+                                🗑️ हटाएं
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+
+                    {filteredUlatbansiList.length > ulatbansiVisibleCount && (
+                      <div className="pt-2 text-center">
+                        <button
+                          type="button"
+                          onClick={() => setUlatbansiVisibleCount((prev) => prev + 30)}
+                          className="px-4 py-2 rounded-xl border border-amber-600/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-950 dark:text-amber-200 text-xs font-bold font-serif cursor-pointer"
+                        >
+                          और पद दिखाएं (+30) — शेष {filteredUlatbansiList.length - ulatbansiVisibleCount}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : cmsMode === 'easy' ? (
             <div className="space-y-4">
               {/* Direct Easy Hindi Form Card */}
               <form
@@ -1829,6 +3896,12 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                 onChange={(e) => {
                   setJsonInput(e.target.value);
                   setItemsList(parseJsonToEasyItems(e.target.value));
+                  if (isUlatbansiSlot) {
+                    setUlatbansiOverridesList(parseSlot6RawToItems(e.target.value));
+                  }
+                  if (isSggsSlot) {
+                    setSggsItemsList(parseSggsJsonToItems(e.target.value, selectedSlotId));
+                  }
                   setActionError(null);
                 }}
                 rows={11}
@@ -1882,6 +3955,8 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                     await purgeAllInjectedSlots();
                     setJsonInput('');
                     setItemsList([]);
+                    setSggsItemsList([]);
+                    setUlatbansiOverridesList([]);
                     setShowPurgeConfirm(false);
                     refreshStatuses();
                     setIsSaving(false);

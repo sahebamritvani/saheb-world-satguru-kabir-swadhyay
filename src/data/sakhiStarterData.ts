@@ -18,9 +18,9 @@ export const STARTER_SAKHIS: Sakhi[] = [
     },
     transliteration: 'Guru Govinda do-u khade, kake lagu paye. Balihari Guru aapne, Govind diyo bataye.',
     bhavarth: {
-      hi: 'सतगुरु कबीर साहेब फरमाते हैं कि जब मेरे समक्ष गुरु और ईश्वर (गोविंद) दोनों साक्षात प्रकट खड़े हों, तो मेरे मन में संशय हुआ कि पहले किसके चरण स्पर्श करूँ? तब विवेक जागा कि मैं अपने सतगुरु पर न्योछावर हूँ, क्योंकि यदि सतगुरु कृपा न करते, तो मुझे ईश्वर की पहचान और उनका बोध कभी प्राप्त न होता। अतः गुरु का स्थान सर्वोपरि है।',
-      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਫ਼ਰਮਾਉਂਦੇ ਹਨ ਕਿ ਜੇਕਰ ਮੇਰੇ ਸਨਮੁੱਖ ਗੁਰੂ ਅਤੇ ਪ੍ਰਮਾਤਮਾ (ਗੋਵਿੰਦ) ਦੋਵੇਂ ਖੜ੍ਹੇ ਹੋਣ, ਤਾਂ ਮੈਂ ਪਹਿਲਾਂ ਕਿਸ ਦੇ ਚਰਨ ਛੋਹਾਂ? ਅੰਤ ਵਿੱਚ ਮੈਂ ਆਪਣੇ ਸਤਿਗੁਰੂ ਅੱਗੇ ਸਿਰ ਝੁਕਾਉਂਦਾ ਹਾਂ, ਕਿਉਂਕਿ ਸਤਿਗੁਰੂ ਜੀ ਦੀ ਬਖਸ਼ਿਸ਼ ਸਦਕਾ ਹੀ ਮੈਨੂੰ ਪ੍ਰਮਾਤਮਾ ਦਾ ਗਿਆਨ ਅਤੇ ਦਰਸ਼ਨ ਨਸੀਬ ਹੋਇਆ ਹੈ।',
-      en: 'Satguru Kabir Saheb reveals: If both the Satguru and the Supreme Lord stand before me, at whose feet should I bow first? I surrender wholeheartedly unto my Satguru, for without the grace and light of the Guru, I would never have recognized the Divine.',
+      hi: 'सतगुरु कबीर साहेब फरमाते हैं कि जब हमारे समक्ष गुरु और ईश्वर (गोविंद) दोनों साक्षात प्रकट खड़े हों, तो हमारे मन में संशय हुआ कि पहले किसके चरण स्पर्श करें? तब विवेक जागा कि हम अपने सतगुरु पर बलिहारी हैं, क्योंकि यदि सतगुरु कृपा न करते, तो हमें ईश्वर की पहचान और उनका बोध कभी प्राप्त न होता। अतः गुरु का स्थान सर्वोपरि है।',
+      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਫ਼ਰਮਾਉਂਦੇ ਹਨ ਕਿ ਜੇਕਰ ਸਾਡੇ ਸਨਮੁੱਖ ਗੁਰੂ ਅਤੇ ਪ੍ਰਮਾਤਮਾ (ਗੋਵਿੰਦ) ਦੋਵੇਂ ਖੜ੍ਹੇ ਹੋਣ, ਤਾਂ ਅਸੀਂ ਪਹਿਲਾਂ ਕਿਸ ਦੇ ਚਰਨ ਛੋਹੀਏ? ਅੰਤ ਵਿੱਚ ਅਸੀਂ ਆਪਣੇ ਸਤਿਗੁਰੂ ਅੱਗੇ ਸਿਰ ਝੁਕਾਉਂਦੇ ਹਾਂ, ਕਿਉਂਕਿ ਸਤਿਗੁਰੂ ਜੀ ਦੀ ਬਖਸ਼ਿਸ਼ ਸਦਕਾ ਹੀ ਸਾਨੂੰ ਪ੍ਰਮਾਤਮਾ ਦਾ ਗਿਆਨ ਅਤੇ ਦਰਸ਼ਨ ਨਸੀਬ ਹੋਇਆ ਹੈ।',
+      en: 'Satguru Kabir Saheb reveals: If both the Satguru and the Supreme Lord stand before us, at whose feet should we bow first? We surrender wholeheartedly unto our Satguru, for without the grace and light of the Guru, we would never have recognized the Divine.',
     },
     wordMeanings: {
       hi: [
@@ -52,19 +52,19 @@ export const STARTER_SAKHIS: Sakhi[] = [
       ],
     },
     contemplation: {
-      hi: 'क्या मेरे जीवन में गुरु के ज्ञान और विवेक को सांसारिक इच्छाओं व अहंकार से ऊपर सर्वोच्च स्थान प्राप्त है?',
-      pb: 'ਕੀ ਮੇਰੇ ਜੀਵਨ ਵਿੱਚ ਗੁਰੂ ਜੀ ਦੇ ਗਿਆਨ ਤੇ ਸਿੱਖਿਆਵਾਂ ਨੂੰ ਮੇਰੇ ਹੰਕਾਰ ਨਾਲੋਂ ਉੱਚਾ ਦਰਜਾ ਹਾਸਿਲ ਹੈ?',
-      en: 'In my daily journey, do I truly honor divine guidance and wisdom above my own ego and personal attachments?',
+      hi: 'क्या हमारे जीवन में गुरु के ज्ञान और विवेक को सांसारिक इच्छाओं व अहंकार से ऊपर सर्वोच्च स्थान प्राप्त है?',
+      pb: 'ਕੀ ਸਾਡੇ ਜੀਵਨ ਵਿੱਚ ਗੁਰੂ ਜੀ ਦੇ ਗਿਆਨ ਤੇ ਸਿੱਖਿਆਵਾਂ ਨੂੰ ਸਾਡੇ ਹੰਕਾਰ ਨਾਲੋਂ ਉੱਚਾ ਦਰਜਾ ਹਾਸਿਲ ਹੈ?',
+      en: 'In our daily journey, do we truly honor divine guidance and wisdom above our own ego and personal attachments?',
     },
     practicalApplication: {
-      hi: 'आज के दिन जो भी शुभ या आध्यात्मिक मार्गदर्शन आपके सतगुरु अथवा श्रेष्ठ संतों से मिला है, उस पर संशय छोड़कर पूर्ण निष्ठा से आचरण करें और मार्गदर्शक के प्रति कृतज्ञता व्यक्त करें।',
-      pb: 'ਅੱਜ ਦੇ ਦਿਨ ਗੁਰੂ ਜੀ ਦੀ ਕਿਸੇ ਵੀ ਇੱਕ ਪਾਵਨ ਸਿੱਖਿਆ ਨੂੰ ਆਪਣੇ ਮਨ, ਬੋਲ ਅਤੇ ਰੋਜ਼ਾਨਾ ਵਿਹਾਰ ਵਿੱਚ ਸੱਚੇ ਦਿਲੋਂ ਅਮਲ ਵਿੱਚ ਲਿਆਓ।',
-      en: 'Today, practice profound gratitude toward your teachers and spiritual guides, choosing humble understanding over intellectual pride.',
+      hi: 'आज के दिन जो भी शुभ या आध्यात्मिक मार्गदर्शन हमें सतगुरु अथवा श्रेष्ठ संतों से मिला है, उस पर संशय छोड़कर हम पूर्ण निष्ठा से आचरण करें और मार्गदर्शक के प्रति कृतज्ञता व्यक्त करें।',
+      pb: 'ਅੱਜ ਦੇ ਦਿਨ ਗੁਰੂ ਜੀ ਦੀ ਕਿਸੇ ਵੀ ਇੱਕ ਪਾਵਨ ਸਿੱਖਿਆ ਨੂੰ ਅਸੀਂ ਆਪਣੇ ਮਨ, ਬੋਲ ਅਤੇ ਰੋਜ਼ਾਨਾ ਵਿਹਾਰ ਵਿੱਚ ਸੱਚੇ ਦਿਲੋਂ ਅਮਲ ਵਿੱਚ ਲਿਆਈਏ।',
+      en: 'Today, let us practice profound gratitude toward our teachers and spiritual guides, choosing humble understanding over intellectual pride.',
     },
     samarpanPrayer: {
-      hi: 'हे सतगुरु कबीर साहेब! आपके पावन वचनों से ही मुझे सत्यनाम का मर्म मिला है। मेरे भीतर का अज्ञान और अहंकार शांत हो, और मेरा हृदय सदा आपके चरणों में समर्पित रहे। साहेब बंदगी साहेब!',
-      pb: 'ਹੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ! ਆਪ ਜੀ ਦੀ ਮਿਹਰ ਨਾਲ ਹੀ ਸਤਯਨਾਮ ਦਾ ਰਸ ਮਿਲਿਆ ਹੈ। ਮੇਰੇ ਅੰਦਰਲਾ ਹੰਕਾਰ ਮਿਟੇ ਤੇ ਮੇਰਾ ਚਿੱਤ ਸਦਾ ਆਪ ਜੀ ਦੇ ਚਰਨਾਂ ਨਾਲ ਜੁੜਿਆ ਰਹੇ। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ!',
-      en: 'O Satguru Kabir Saheb! Through your divine grace alone, the nectar of Satyanaam is revealed. Dissolve my inner ego, and grant me steady shelter in pure awareness. Saheb Bandagi Saheb!',
+      hi: 'हे सतगुरु कबीर साहेब! आपके पावन वचनों से ही हमें सत्यनाम का मर्म मिला है। हमारे भीतर का अज्ञान और अहंकार शांत हो, और हमारा हृदय सदा आपके चरणों में समर्पित रहे। साहेब बंदगी साहेब!',
+      pb: 'ਹੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ! ਆਪ ਜੀ ਦੀ ਮਿਹਰ ਨਾਲ ਹੀ ਸਾਨੂੰ ਸਤਯਨਾਮ ਦਾ ਰਸ ਮਿਲਿਆ ਹੈ। ਸਾਡੇ ਅੰਦਰਲਾ ਹੰਕਾਰ ਮਿਟੇ ਤੇ ਸਾਡਾ ਚਿੱਤ ਸਦਾ ਆਪ ਜੀ ਦੇ ਚਰਨਾਂ ਨਾਲ ਜੁੜਿਆ ਰਹੇ। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ!',
+      en: 'O Satguru Kabir Saheb! Through your divine grace alone, the nectar of Satyanaam is revealed to us. Dissolve our inner ego, and grant us steady shelter in pure awareness. Saheb Bandagi Saheb!',
     },
     contextNote: {
       hi: 'यह साखी सतगुरु कबीर साहेब की गुरु-महिमा का मूल आधार है, जो साधन और साध्य के बीच गुरु की अनिवार्यता सिद्ध करती है।',

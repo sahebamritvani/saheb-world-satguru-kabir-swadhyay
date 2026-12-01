@@ -88,8 +88,8 @@ export const SatyanaamPanaceaView: React.FC<SatyanaamPanaceaViewProps> = ({
         en: 'Kabir Sakhi Sangrah — Panacea Ang',
       },
       verse: {
-        hi: 'सत्यनाम औषधि है, भव-व्याधि की एक। जो जन सुमिरै प्रेम सों, ताके कटैं अनेक॥',
-        pb: 'ਸਤਯਨਾਮ ਔਸ਼ਧੀ ਹੈ, ਭਵ-ਵਿਆਧੀ ਕੀ ਏਕ। ਜੋ ਜਨ ਸਿਮਰੈ ਪ੍ਰੇਮ ਸੋਂ, ਤਾਕੇ ਕਟੈਂ ਅਨੇਕ॥',
+        hi: 'सत्यनाम औषधि है, भव-व्याधि की एक।\nजो जन सुमिरै प्रेम सों, ताके कटैं अनेक॥',
+        pb: 'ਸਤਯਨਾਮ ਔਸ਼ਧੀ ਹੈ, ਭਵ-ਵਿਆਧੀ ਕੀ ਏਕ।\nਜੋ ਜਨ ਸਿਮਰੈ ਪ੍ਰੇਮ ਸੋਂ, ਤਾਕੇ ਕਟੈਂ ਅਨੇਕ॥',
         en: 'Satyanaam is the supreme medicine for all worldly ailments; whoever remembers it with pure devotion, their myriad bonds are severed.',
       },
       meaning: {
@@ -106,8 +106,8 @@ export const SatyanaamPanaceaView: React.FC<SatyanaamPanaceaViewProps> = ({
         en: 'Kabir Granthavali — Name Glory Chapter',
       },
       verse: {
-        hi: 'सुमिरन तें सुख होत है, सुमिरन तें सब व्याधि। कबीर सुमिरन के प्रभाव तें, मिटै जन्म की आधि॥',
-        pb: 'ਸਿਮਰਨ ਤੇ ਸੁਖ ਹੋਤ ਹੈ, ਸਿਮਰਨ ਤੇ ਸਭ ਵਿਆਧੀ। ਕਬੀਰ ਸਿਮਰਨ ਕੇ ਪ੍ਰਭਾਵ ਤੇ, ਮਿਟੈ ਜਨਮ ਕੀ ਆਧੀ॥',
+        hi: 'सुमिरन तें सुख होत है, सुमिरन तें सब व्याधि।\nकबीर सुमिरन के प्रभाव तें, मिटै जन्म की आधि॥',
+        pb: 'ਸਿਮਰਨ ਤੇ ਸੁਖ ਹੋਤ ਹੈ, ਸਿਮਰਨ ਤੇ ਸਭ ਵਿਆਧੀ।\nਕਬੀਰ ਸਿਮਰਨ ਕੇ ਪ੍ਰਭਾਵ ਤੇ, ਮਿਟੈ ਜਨਮ ਕੀ ਆਧੀ॥',
         en: 'Remembrance brings supreme bliss; remembrance cures all ailments. By the potency of simran, Satguru Kabir Saheb proclaims, the fever of worldly rebirth is extinguished.',
       },
       meaning: {

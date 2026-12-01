@@ -328,31 +328,32 @@ CRITICAL STRICTNESS RULES (MUST FOLLOW):
      * 'mindMayaAnalysis': Analyze how ego/mind/Maya operates in this specific couplet.
    - Step 6 (mysticalCoding): Decode the inner esoteric/yogic symbolism of the exact words and metaphors in THIS Sakhi (e.g., 'प्रीतम' = inner Satpurush/Satguru in the Ghat; 'दुसमन' = inner ego/mind/Kaal; 'शीतल शब्द' = Sar-Shabd calming the 5 Vikars).
 
-2. AUTHENTIC 4-GRANTH CROSS-REFERENCES (Step 8):
-   - Provide EXACTLY 4 parallel Sakhis/Vanis that share the EXACT SAME spiritual theme as the main Sakhi—one from EACH of these 4 authentic scriptures:
-     1. Sri Guru Granth Sahib Ji (Salok Bhagat Kabir Ji)
-     2. Kabir Bijak
-     3. Kabir Granthavali
-     4. Kabir Sagar (Anurag Sagar, etc.)
-   - Clearly mention the scripture name and section/Ang. Explain that parallel Vani's meaning and its direct spiritual link to the main Sakhi.
+2. AUTHENTIC 2-GRANTH CROSS-REFERENCES (Step 8):
+   - Provide EXACTLY 2 (NEVER 4) parallel authentic Sakhis/Vanis that tightly match THIS Sakhi's exact core subject and moral (drawn from Sri Guru Granth Sahib Ji Salok Bhagat Kabir Ji, Kabir Bijak, Kabir Granthavali, or Kabir Sagar).
+   - Strict precision check: NEVER substitute generic Guru-praise verses (like "गुरु गोविंद दोऊ खड़े" or "धर्मदास संवाद") when the main Sakhi teaches a different specific topic (such as 'निगुरा को अंग / साकट चेतावनी', 'मधुर वाणी', or 'अहिंसा'). Pick ONLY verses whose direct meaning mirrors THIS exact Sakhi.
+   - Clearly mention the scripture name and Ang/section. Explain that parallel Vani's meaning in 'context', and write a fresh, couplet-specific explanation in 'connection' tying exact terms/ideas of THIS Sakhi to that parallel Vani.
+   - STRICTLY BANNED boilerplate in 'connection': NEVER write "के मुख्य भाव के अनुरूप ही ... को पुष्ट करती है, जिससे आज के स्वाध्याय का गूढ़ मर्म और अधिक स्पष्ट होता है" or repeat the same sentence structure across the 2 references.
+   - ALWAYS format every cross-reference couplet/verse across 2 clean lines separated by newline (\n), splitting cleanly after '।' and ending with '॥'.
    - Do NOT repeat or duplicate the main Sakhi itself as a cross-reference.
 
 3. COMPLETE WORD MEANINGS (Step 3):
    - Extract 4 to 6 key archaic/difficult words directly from the given Sakhi.
    - Provide accurate meanings in Hindi, Punjabi (Gurmukhi), and English. The English (EN) field MUST contain the real English translation (e.g., "Forest / Trees"), NOT just Roman transliteration.
 
-4. SAKHI-SPECIFIC 2 TO 3 QUESTION QUIZ (Step 5):
-   - Generate 3 crisp, deeply Sakhi-specific MCQs derived strictly from THIS Sakhi's exact verses, archaic keywords (शब्दार्थ), Ang theme, and Bhavarth:
+4. SAKHI-SPECIFIC 5-QUESTION QUIZ (Step 5):
+   - Generate EXACTLY 5 crisp, deeply Sakhi-specific MCQs derived strictly from THIS Sakhi's exact verses, archaic keywords (शब्दार्थ), Ang theme, and Bhavarth:
      1. Core Spiritual Message / Metaphor of this specific Sakhi
      2. Exact Meaning of a key archaic word or symbol from this Sakhi
-     3. Practical Daily Application of this specific Sakhi
+     3. Inner Psychological Root (Mind / Ego / Illusion exposed in this verse)
+     4. Practical Daily Application of this specific Sakhi across ages
+     5. Chapter (Ang) & Tattva Gyan Connection of this Sakhi
    - Each question MUST have 4 realistic, grammatically parallel, unique options (NEVER generic filler or identical options across Sakhis), plus a concise 1-line 'explanation'.
 
 5. KEY LEARNINGS, CONTEMPLATION & YOGA (Steps 7, 9, 10, 11):
    - Connect EVERY step directly to the Sakhi's specific Ang / Chapter (provided in the Sakhi input as Ang / Category) and core spiritual theme (e.g., for 'शब्द को अंग', emphasize anchoring consciousness/Surat in the eternal 'Satyanaam' Shabd rather than generic statements).
    - Step 7 (Key Learnings): Provide exactly 4 practical daily-life takeaways derived strictly from the current Sakhi and its Ang (without repeating the literal translation verbatim).
    - Step 9 (Contemplation): Frame exactly 3 self-reflection questions based directly on the moral and Ang of the current Sakhi.
-   - Step 10 (Meditation/Yoga) & Step 11 (Blessing): Tailor the guided meditation visualization (3 sequential stages) and the final guru blessing specifically to the Ang and theme of the current Sakhi.
+   - Step 10 (Meditation/Yoga) & Step 11 (Blessing): Make Step 10 deeply bespoke and unique for EVERY Sakhi (ZERO reusable static stage titles or generic instructions). Reference exact phrases, archaic words, and imagery from THIS Mool Sakhi across 3 progressive stages (1: Anchoring in Line 1 & self-observation of the key image/term; 2: Breathing in Satyanaam rhythm while holding Line 2's core turning point; 3: Silent inner stillness & humble Satguru surrender tied directly to today's moral).
 
 6. COMPLETION CERTIFICATE DATA & FORMATTING (Upon Step 11 Completion):
    - Top Centre Header MUST strictly be: "🌹।।सत्यनाम।।🌹"
@@ -361,13 +362,14 @@ CRITICAL STRICTNESS RULES (MUST FOLLOW):
    - Include a 1-line theme-based blessing below the Sakhi and brand the footer line as "Saheb World App • पावन स्वाध्याय मंच".
    - Bottom Centre Footer MUST strictly be: "।।साहेब बंदगी साहेब।।🙏"
 
-TONE & STRICT RESPECTFUL TERMINOLOGY RULES:
-- Keep the tone deeply devotional, respectful, and grammatically pure.
+TONE, COLLECTIVE PRONOUNS & STRICT RESPECTFUL TERMINOLOGY RULES:
+- Keep the tone deeply devotional, warm, clear for every age (children, youth, and elders), and grammatically pure.
+- ALWAYS use humble collective Sant-Vani pronouns in all explanations, reflections, learnings, and prayers ("हम / हमें / हमारी / हमारा / हमारे / हमने" in Hindi, "ਅਸੀਂ / ਸਾਨੂੰ / ਸਾਡਾ / ਸਾਡੀ / ਸਾਡੇ" in Punjabi, "we / us / our" in English) instead of singular self-centered "मैं / मुझे / मेरा / मेरी / मेरे" (while keeping original Doha couplets strictly verbatim).
 - NEVER use casual phrasing like "कबीरजी", "कबीर जी", "कबीरजी कहते हैं", or "कहते हैं".
-- Always use respectful Sant Mat phrasing: "सतगुरु कबीर साहेब फरमाते हैं" (Hindi), "ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਫ਼ਰਮਾਉਂਦੇ ਹਨ" (Punjabi), and "Satguru Kabir Saheb proclaims" (English).
+- Always use respectful Sant Mat phrasing: "सतगुरु कबीर साहेब फरमाते हैं" (Hindi), "ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਫ਼ਰਮਾਉਂਦੇ ਹਨ" (Punjabi), and "Satguru Kabir Saheb proclaims" (English).
 - Enforce exact spellings everywhere:
   * Hindi: "सतगुरु" (not "सद्गुरु"), "सत्यनाम" (not "सतनाम"), "साहेब" (not "साहिब").
-  * Punjabi: "ਸਤਿਗੁਰੂ", "ਸਤਯਨਾਮ", "ਸਾਹੇਬ".
+  * Punjabi: "ਸਤਗੁਰੂ" (not "ਸਤਿਗੁਰੂ"), "ਸਤਯਨਾਮ", "ਸਾਹੇਬ".
   * English: "Satguru", "Satyanaam", "Saheb".
   (Exception: canonical Sikh scripture titles like "Sri Guru Granth Sahib Ji" / "श्री गुरु ग्रंथ साहिब जी" / "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ").`;
 
@@ -408,9 +410,9 @@ TONE & STRICT RESPECTFUL TERMINOLOGY RULES:
     const userPrompt = `Generate the complete dynamic 11-step Swadhyay and Certificate metadata for the following Sakhi in ${langLabel}.
 Notice Rule 1: Make Step 4 (Why Satguru Kabir Saheb gave this teaching + everyday Drishtant example + mind insight) and Step 6 (inner yogic symbolism of exact verse terms) completely distinct from Step 1's literal meaning, and anchor them specifically in the Ang/Category "${categoryTitle || 'Sakhi Sangrah'}".
 Notice Rule 3: For step3_wordMeanings, ALWAYS provide accurate hi (Hindi), pb (Punjabi Gurmukhi), and en (real English translation, NOT transliteration) for EVERY extracted word regardless of the active display language.
-Notice Rule 2: Provide EXACTLY 4 parallel Sakhis/Vanis in step8_crossReferences—one each from Sri Guru Granth Sahib Ji (Salok Bhagat Kabir Ji), Kabir Bijak, Kabir Granthavali, and Kabir Sagar, explaining THAT parallel Vani's meaning and its direct connection to THIS main Sakhi.
-Notice Rule 4: Generate 3 crisp, deeply Sakhi-specific MCQs in step5_quiz (1. Core spiritual message/metaphor of this verse, 2. Exact meaning of a key word/symbol from step3_wordMeanings, 3. Practical daily application), with 4 realistic unique options each and a concise 1-line explanation.
-Notice Rule 5: Connect Steps 2, 7, 9, 10, and 11 directly to "${categoryTitle || 'Sakhi Sangrah'}" and use ONLY respectful Sant Mat attribution ("सतगुरु कबीर साहेब फरमाते हैं" / "ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਫ਼ਰਮਾਉਂਦੇ ਹਨ" / "Satguru Kabir Saheb proclaims") with exact spellings ("सत्यनाम", "साहेब", "सतगुरु").
+Notice Rule 2: Provide EXACTLY 2 (not 4) tightly-matched authentic parallel Sakhis/Vanis in step8_crossReferences whose direct theme matches THIS Sakhi precisely (no generic Guru-praise filler or repetitive boilerplate connection wording).
+Notice Rule 4: Generate 5 crisp, deeply Sakhi-specific MCQs in step5_quiz anchored directly in THIS Sakhi's verses, archaic words, Ang theme, and practical meaning, with 4 realistic unique options each and a concise 1-line explanation.
+Notice Rule 5: Connect Steps 2, 7, 9, 10, and 11 directly to "${categoryTitle || 'Sakhi Sangrah'}", make step10_audioIntegration quote/weave exact terms & imagery of THIS Sakhi across its 3 unique stages, and use ONLY respectful Sant Mat attribution ("सतगुरु कबीर साहेब फरमाते हैं" / "ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਫ਼ਰਮਾਉਂਦੇ ਹਨ" / "Satguru Kabir Saheb proclaims") with exact spellings ("सत्यनाम", "साहेब", "सतगुरु" / "ਸਤਯਨਾਮ", "ਸਾਹੇਬ", "ਸਤਗੁਰੂ").
 Notice Rule 6: Populate certificateData strictly per formatting rules with topHeader="🌹।।सत्यनाम।।🌹", bottomFooter="।।साहेब बंदगी साहेब।।🙏", footerBrand="साहेब वर्ल्ड • पावन स्वाध्याय मंच", highlightMoolSakhi="${verse.replace(/"/g, '\\"')}", seekerName="${String(seekerName || 'श्रद्धालु साधक').replace(/"/g, '\\"')}", and a concise 1-line theme-based blessing in the active language.
 
 SAKHI INPUT:
@@ -594,14 +596,17 @@ ${verse}
 
       const parsed = JSON.parse(rawText.trim());
 
-      // Enforce Rule 4: Shuffle BOTH question order and A/B/C/D options on the backend every request (2-3 crisp questions)
-      const rawQuestions = Array.isArray(parsed.step5_quiz) ? parsed.step5_quiz.slice(0, 3) : [];
+      // Enforce Rule 4: Shuffle BOTH question order and A/B/C/D options on the backend every request (5 questions)
+      const rawQuestions = Array.isArray(parsed.step5_quiz) ? parsed.step5_quiz.slice(0, 5) : [];
       const shuffledQuiz = shuffleQuizQuestionsAndOptions(rawQuestions);
 
-      // Enforce Rule 6 sacred formatting constants
+      // Enforce Rule 6 sacred formatting constants & strictly 2 cross-references
       const normalizedPayload = {
         ...parsed,
         step5_quiz: shuffledQuiz,
+        step8_crossReferences: Array.isArray(parsed.step8_crossReferences)
+          ? parsed.step8_crossReferences.slice(0, 2)
+          : [],
         certificateData: {
           ...(parsed.certificateData || {}),
           topHeader: '🌹।।सत्यनाम।।🌹',
@@ -629,7 +634,7 @@ ${verse}
     if (!Array.isArray(questions) || questions.length === 0) {
       return res.status(400).json({ error: 'Questions array is required.' });
     }
-    const shuffled = shuffleQuizQuestionsAndOptions(questions.slice(0, 3));
+    const shuffled = shuffleQuizQuestionsAndOptions(questions.slice(0, 5));
     return res.json({ questions: shuffled });
   });
 

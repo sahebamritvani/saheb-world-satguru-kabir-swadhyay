@@ -1,5 +1,5 @@
 import { Sakhi, Language, QuizQuestion } from '../types';
-import { ensureSatguruKabirSaheb } from '../utils/textSanitizer';
+import { ensureSatguruKabirSaheb, enforceCollectivePronouns } from '../utils/textSanitizer';
 
 export interface QuizOption {
   text: string;
@@ -394,6 +394,7 @@ export const CURATED_SAKHI_QUIZZES: Record<number, any[]> = {
 type ArchetypeKey =
   | 'speech'
   | 'ego'
+  | 'nigura'
   | 'guru'
   | 'naam'
   | 'maya'
@@ -418,7 +419,8 @@ function classifySakhiArchetype(sakhi: Sakhi): ArchetypeKey {
   if (/खोजी|सार शब्द|सत्य शब्द|शब्द को अंग|गहि शब्द/.test(blob)) return 'naam';
   if (/शीतल|कुटिल|बचन|वचन|वाणी|बानी|रसना|मीठा|मधुर/.test(blob)) return 'speech';
   if (/प्रीतम तुझहि|दुसमन|अहं|अहंकार|आपा|अभिमान|रोड़ा|बुरा जो/.test(blob)) return 'ego';
-  if (/सतगुरु|सतिगुर|गुरु|गोविन्द|गोविंद|चेला|निगुरा|चुम्बक/.test(blob)) return 'guru';
+  if (/निगुरा|साकट|मनमुख|बिना गुरु|गुरु बिन|nigura/.test(blob)) return 'nigura';
+  if (/सतगुरु|सतिगुर|गुरु|गोविन्द|गोविंद|चेला|चुम्बक/.test(blob)) return 'guru';
   if (/सुमिरन|सिमरन|सत्यनाम|सार शब्द|नाम|श्वास|स्वांस|अजपा/.test(blob)) return 'naam';
   if (/कस्तूरी|मृग|घट|सुरति|अनहद|दसम|मानसरोवर|हंस|गगन/.test(blob)) return 'yoga';
   if (/माया|तृष्णा|लोभ|लालच|कंचन|दाम|ठगिनी|मोह/.test(blob)) return 'maya';
@@ -640,6 +642,105 @@ const ARCHETYPE_PACKS: Record<ArchetypeKey, ArchetypeQuestionPack> = {
       ],
     },
   },
+  nigura: {
+    coreCorrect: {
+      hi: 'हठ, मनमानी और अज्ञान छोड़कर सच्चे सतगुरु के ज्ञानोपदेश से स्वयं के स्वभाव को रूपांतरित करना',
+      pb: 'ਹੱਠ, ਮਨਮਾਨੀ ਤੇ ਅਗਿਆਨ ਛੱਡ ਕੇ ਸੱਚੇ ਸਤਗੁਰੂ ਦੇ ਗਿਆਨ-ਉਪਦੇਸ਼ ਨਾਲ ਆਪਣੇ ਸੁਭਾਅ ਨੂੰ ਬਦਲਣਾ',
+      en: 'Letting go of stubbornness and self-will to transform one’s character through a true Satguru’s wisdom',
+    },
+    coreDistractors: {
+      hi: [
+        'बिना स्वभाव बदले केवल बाहरी चर्चा और तर्क-वितर्क करते रहना',
+        'दूसरों की सीख सुनकर भी अपनी पुरानी जिद और आदतों पर अड़े रहना',
+        'केवल दिखावे के लिए धार्मिक वेश धारण कर मन में अभिमान पाले रखना',
+      ],
+      pb: [
+        'ਸੁਭਾਅ ਬਦਲੇ ਬਿਨਾਂ ਕੇਵਲ ਬਾਹਰੀ ਗੱਲਾਂ ਅਤੇ ਬਹਿਸ ਕਰਦੇ ਰਹਿਣਾ',
+        'ਸੱਚੀ ਸਿੱਖਿਆ ਸੁਣ ਕੇ ਵੀ ਆਪਣੀ ਪੁਰਾਣੀ ਜ਼ਿੱਦ ਤੇ ਆਦਤਾਂ ਤੇ ਅੜੇ ਰਹਿਣਾ',
+        'ਕੇਵਲ ਦਿਖਾਵੇ ਦਾ ਭੇਖ ਬਣਾ ਕੇ ਮਨ ਵਿੱਚ ਹੰਕਾਰ ਰੱਖਣਾ',
+      ],
+      en: [
+        'Arguing over concepts externally without ever changing inner habits',
+        'Clinging stubbornly to old impulses even after hearing sound wisdom',
+        'Putting on pious appearances while keeping ego untouched inside',
+      ],
+    },
+    scenarioQuestion: {
+      hi: 'दैनिक व्यवहार: यदि कोई हितैषी या सद्ग्रंथ हमें हमारी किसी पुरानी त्रुटि से सावधान करे, तो साधक को क्या आचरण अपनाना चाहिए?',
+      pb: 'ਰੋਜ਼ਾਨਾ ਵਿਹਾਰ: ਜੇਕਰ ਕੋਈ ਸੱਚਾ ਮਾਰਗਦਰਸ਼ਕ ਜਾਂ ਗ੍ਰੰਥ ਸਾਨੂੰ ਸਾਡੀ ਕਿਸੇ ਭੁੱਲ ਤੋਂ ਸੁਚੇਤ ਕਰੇ, ਤਾਂ ਸਾਧਕ ਨੂੰ ਕੀ ਕਰਨਾ ਚਾਹੀਦਾ ਹੈ?',
+      en: 'Real-Life Scenario: When a wise mentor or sacred verse points out a stubborn flaw in our habits, how should we respond?',
+    },
+    scenarioOptions: {
+      hi: [
+        'हठ और अहंकार त्यागकर विनम्रता से आत्म-सुधार के लिए उसे स्वीकार करना',
+        'अपनी गलती मानने के बजाय सामने वाले से ही क्रोध और विवाद करना',
+        'बाहरी रूप से सिर हिलाकर भीतर से पुरानी आदतों को वैसा ही बनाए रखना',
+        'सभी की संगति छोड़कर अपने आप को ही सर्वज्ञ मान लेना',
+      ],
+      pb: [
+        'ਹੱਠ ਤੇ ਹੰਕਾਰ ਛੱਡ ਕੇ ਨਿਮਰਤਾ ਨਾਲ ਆਪਣਾ ਸੁਭਾਅ ਸੁਧਾਰਨ ਲਈ ਉਸ ਨੂੰ ਸਵੀਕਾਰ ਕਰਨਾ',
+        'ਆਪਣੀ ਭੁੱਲ ਮੰਨਣ ਦੀ ਥਾਂ ਦੱਸਣ ਵਾਲੇ ਨਾਲ ਹੀ ਗੁੱਸਾ ਤੇ ਬਹਿਸ ਕਰਨੀ',
+        'ਬਾਹਰੋਂ ਹਾਂ ਕਰਕੇ ਅੰਦਰੋਂ ਪੁਰਾਣੀਆਂ ਮਾੜੀਆਂ ਆਦਤਾਂ ਨੂੰ ਬਣਾਈ ਰੱਖਣਾ',
+        'ਸਭ ਦੀ ਸੰਗਤ ਛੱਡ ਕੇ ਆਪਣੇ ਆਪ ਨੂੰ ਹੀ ਸਭ ਤੋਂ ਸਿਆਣਾ ਸਮਝ ਲੈਣਾ',
+      ],
+      en: [
+        'Drop defensiveness and humbly apply the correction to refine daily conduct',
+        'Argue angrily with the messenger rather than examining the habit',
+        'Nod politely in public while clinging to the exact same routine in private',
+        'Reject wise guidance altogether and assume we need no correction',
+      ],
+    },
+    causeQuestion: {
+      hi: 'कारण और परिणाम: गुरु-ज्ञान और विवेक से विमुख होकर हठ (' + 'टेक' + ') पकड़े रहने का क्या परिणाम होता है?',
+      pb: 'ਕਾਰਨ ਤੇ ਨਤੀਜਾ: ਸਤਗੁਰੂ-ਗਿਆਨ ਅਤੇ ਵਿਵੇਕ ਤੋਂ ਵਿਮੁਖ ਹੋ ਕੇ ਜ਼ਿੱਦ (ਟੇਕ) ਫੜੀ ਰੱਖਣ ਦਾ ਕੀ ਨਤੀਜਾ ਹੁੰਦਾ ਹੈ?',
+      en: 'Cause & Effect: What is the outcome when someone rejects Satguru wisdom and clings blindly to stubborn self-will?',
+    },
+    causeOptions: {
+      hi: [
+        'करोड़ों उपदेश सुनने पर भी व्यक्ति की जड़ प्रवृत्ति नहीं बदलती और जीवन भटकाव में बीत जाता है',
+        'बिना किसी मार्गदर्शक के ही मन स्वतः पवित्र व निर्मल बन जाता है',
+        'बाहरी तर्क करने मात्र से ही अंतःकरण के सारे दोष मिट जाते हैं',
+        'अपनी पुरानी आदतों पर अड़े रहने से आध्यात्मिक शांति तुरंत प्राप्त हो जाती है',
+      ],
+      pb: [
+        'ਕਰੋੜਾਂ ਉਪਦੇਸ਼ ਸੁਣਨ ਤੇ ਵੀ ਮਨੁੱਖ ਦਾ ਜੜ੍ਹ ਸੁਭਾਅ ਨਹੀਂ ਬਦਲਦਾ ਤੇ ਜੀਵਨ ਭਟਕਣਾ ਵਿੱਚ ਬੀਤਦਾ ਹੈ',
+        'ਬਿਨਾਂ ਕਿਸੇ ਮਾਰਗਦਰਸ਼ਨ ਦੇ ਹੀ ਮਨ ਆਪਣੇ ਆਪ ਪਵਿੱਤਰ ਹੋ ਜਾਂਦਾ ਹੈ',
+        'ਬਾਹਰੀ ਬਹਿਸ ਕਰਨ ਨਾਲ ਹੀ ਅੰਦਰਲੇ ਸਾਰੇ ਔਗੁਣ ਮਿਟ ਜਾਂਦੇ ਹਨ',
+        'ਪੁਰਾਣੀ ਜ਼ਿੱਦ ਤੇ ਅੜੇ ਰਹਿਣ ਨਾਲ ਰੂਹਾਨੀ ਸ਼ਾਂਤੀ ਮਿਲ ਜਾਂਦੀ ਹੈ',
+      ],
+      en: [
+        'Even after hearing countless teachings, rigid habits stay unchanged and life drifts without inner growth',
+        'The mind purifies itself effortlessly without humility or mentorship',
+        'Debating concepts aloud automatically removes deeply rooted flaws',
+        'Clinging to obstinate habits brings instant peace and liberation',
+      ],
+    },
+    tattvaQuestion: {
+      hi: 'कबीर पंथ तत्व ज्ञान: "निगुरा को अंग" में सतगुरु की शरण के बिना मन और स्वभाव का रूपांतरण कठिन क्यों बताया गया है?',
+      pb: 'ਕਬੀਰ ਪੰਥ ਤੱਤ-ਗਿਆਨ: "ਨਿਗੁਰਾ ਕੋ ਅੰਗ" ਵਿੱਚ ਸਤਗੁਰੂ ਦੀ ਸ਼ਰਨ ਤੋਂ ਬਿਨਾਂ ਮਨ ਤੇ ਸੁਭਾਅ ਦਾ ਬਦਲਾਅ ਔਖਾ ਕਿਉਂ ਦੱਸਿਆ ਗਿਆ ਹੈ?',
+      en: 'Kabir Panth Philosophy: In "Nigura Ko Ang," why is inner transformation said to be near-impossible without receptivity to a Satguru?',
+    },
+    tattvaOptions: {
+      hi: [
+        'क्योंकि बिना सतगुरु की ज्ञान-कसौटी के जीव अपनी ही हठ व मनमुखी आदतों को सही मानकर उनमें अटका रहता है',
+        'क्योंकि केवल किसी संप्रदाय की औपचारिक सदस्यता से ही सारा आचरण बदल जाता है',
+        'क्योंकि सांसारिक शास्त्रों को रट लेने से स्वभाव की जड़ता अपने आप मिट जाती है',
+        'क्योंकि गुरु से दूर रहने वाले व्यक्ति को किसी सामाजिक नियम की आवश्यकता नहीं होती',
+      ],
+      pb: [
+        'ਕਿਉਂਕਿ ਸਤਗੁਰੂ ਦੀ ਗਿਆਨ-ਕਸੌਟੀ ਤੋਂ ਬਿਨਾਂ ਜੀਵ ਆਪਣੀ ਜ਼ਿੱਦ ਅਤੇ ਮਨਮੁਖੀ ਆਦਤਾਂ ਨੂੰ ਹੀ ਸਹੀ ਸਮਝ ਕੇ ਫਸਿਆ ਰਹਿੰਦਾ ਹੈ',
+        'ਕਿਉਂਕਿ ਕੇਵਲ ਬਾਹਰੀ ਰਸਮ ਨਿਭਾਉਣ ਨਾਲ ਹੀ ਸਾਰਾ ਸੁਭਾਅ ਬਦਲ ਜਾਂਦਾ ਹੈ',
+        'ਕਿਉਂਕਿ ਕਿਤਾਬਾਂ ਰਟਣ ਨਾਲ ਹੀ ਸੁਭਾਅ ਦੀ ਅੜੀਅਲਤਾ ਆਪਣੇ ਆਪ ਮੁੱਕ ਜਾਂਦੀ ਹੈ',
+        'ਕਿਉਂਕਿ ਨਿਗੁਰੇ ਵਿਅਕਤੀ ਨੂੰ ਕਿਸੇ ਅਨੁਸ਼ਾਸਨ ਦੀ ਲੋੜ ਨਹੀਂ ਹੁੰਦੀ',
+      ],
+      en: [
+        'Because without the Satguru’s mirror of truth, the ego defends its own stubborn habits as right and remains unchanged',
+        'Because joining a formal institution alone transforms human character',
+        'Because memorizing books automatically melts deep-seated obstinacy',
+        'Because avoiding mentorship frees one from ethical responsibility',
+      ],
+    },
+  },
   guru: {
     coreCorrect: {
       hi: 'अहंकार त्यागकर सच्चे, तत्वदर्शी सतगुरु की शरण एवं उनके सत्य वचनों को जीवन में धारण करना',
@@ -714,9 +815,9 @@ const ARCHETYPE_PACKS: Record<ArchetypeKey, ArchetypeQuestionPack> = {
       ],
     },
     tattvaQuestion: {
-      hi: 'कबीर पंथ तत्व ज्ञान: सतगुरु कबीर साहेब गुरु को गोविंद से भी पहले वंदनीय क्यों बताते हैं?',
-      pb: 'ਕਬੀਰ ਪੰਥ ਤੱਤ-ਗਿਆਨ: ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਗੁਰੂ ਨੂੰ ਗੋਬਿੰਦ ਤੋਂ ਵੀ ਪਹਿਲਾਂ ਵੰਦਨੀਕ ਕਿਉਂ ਦੱਸਦੇ ਹਨ?',
-      en: 'Kabir Panth Philosophy: Why does Satguru Kabir Saheb honor the Satguru even before bowing to Govind?',
+      hi: 'कबीर पंथ तत्व ज्ञान: आत्म-बोध और भ्रम-निवारण के लिए सतगुरु का मार्गदर्शन क्यों अनिवार्य बताया गया है?',
+      pb: 'ਕਬੀਰ ਪੰਥ ਤੱਤ-ਗਿਆਨ: ਆਤਮ-ਬੋਧ ਅਤੇ ਭਰਮ-ਨਿਵਾਰਣ ਲਈ ਸਤਗੁਰੂ ਦਾ ਮਾਰਗਦਰਸ਼ਨ ਕਿਉਂ ਜ਼ਰੂਰੀ ਦੱਸਿਆ ਗਿਆ ਹੈ?',
+      en: 'Kabir Panth Philosophy: Why is the Satguru’s living guidance essential for awakening and dispelling inner illusion?',
     },
     tattvaOptions: {
       hi: [
@@ -1308,9 +1409,9 @@ const ARCHETYPE_PACKS: Record<ArchetypeKey, ArchetypeQuestionPack> = {
       ],
     },
     tattvaQuestion: {
-      hi: 'कबीर पंथ तत्व ज्ञान: सतगुरु कबीर साहेब ने "सीस उतारे भुईं धरै" या प्रेम की संकरी गली से क्या तात्पर्य बताया है?',
-      pb: 'ਕਬੀਰ ਪੰਥ ਤੱਤ-ਗਿਆਨ: ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਨੇ "ਸੀਸ ਉਤਾਰੇ ਭੁਇੰ ਧਰੈ" ਜਾਂ ਪ੍ਰੇਮ ਦੀ ਭੀੜੀ ਗਲੀ ਤੋਂ ਕੀ ਭਾਵ ਦੱਸਿਆ ਹੈ?',
-      en: 'Kabir Panth Philosophy: What does Satguru Kabir Saheb symbolize by "laying down one’s head on the ground" on the narrow path of Love?',
+      hi: 'कबीर पंथ तत्व ज्ञान: सच्ची प्रेमाभक्ति में अहंकार-विसर्जन और समर्पण को सर्वोपरि क्यों माना गया है?',
+      pb: 'ਕਬੀਰ ਪੰਥ ਤੱਤ-ਗਿਆਨ: ਸੱਚੀ ਪ੍ਰੇਮਾਭਗਤੀ ਵਿੱਚ ਹੰਕਾਰ-ਤਿਆਗ ਅਤੇ ਸਮਰਪਣ ਨੂੰ ਸਭ ਤੋਂ ਉੱਚਾ ਕਿਉਂ ਮੰਨਿਆ ਗਿਆ ਹੈ?',
+      en: 'Kabir Panth Philosophy: Why are humility and total surrender of ego central to genuine devotion?',
     },
     tattvaOptions: {
       hi: [
@@ -1407,9 +1508,9 @@ const ARCHETYPE_PACKS: Record<ArchetypeKey, ArchetypeQuestionPack> = {
       ],
     },
     tattvaQuestion: {
-      hi: 'कबीर पंथ तत्व ज्ञान: "एक नूर ते सब जग उपजा" की दृष्टि से जीव-दया केवल नैतिकता नहीं बल्कि क्या है?',
-      pb: 'ਕਬੀਰ ਪੰਥ ਤੱਤ-ਗਿਆਨ: "ਏਕ ਨੂਰ ਤੇ ਸਭ ਜਗ ਉਪਜਿਆ" ਦੀ ਦ੍ਰਿਸ਼ਟੀ ਤੋਂ ਜੀਵ-ਦਇਆ ਕੇਵਲ ਨੈਤਿਕਤਾ ਨਹੀਂ ਸਗੋਂ ਕੀ ਹੈ?',
-      en: 'Kabir Panth Philosophy: From the vision "From One Light the whole universe arose," what is universal compassion really?',
+      hi: 'कबीर पंथ तत्व ज्ञान: सब जीवों में एक ही परम तत्व के दर्शन से करुणा और अहिंसा किस प्रकार जुड़ी है?',
+      pb: 'ਕਬੀਰ ਪੰਥ ਤੱਤ-ਗਿਆਨ: ਸਭ ਜੀਵਾਂ ਵਿੱਚ ਇੱਕੋ ਪਰਮ-ਤੱਤ ਦੇ ਦਰਸ਼ਨ ਨਾਲ ਦਇਆ ਅਤੇ ਅਹਿੰਸਾ ਕਿਸ ਤਰ੍ਹਾਂ ਜੁੜੀ ਹੈ?',
+      en: 'Kabir Panth Philosophy: How does seeing One Divine Light in all beings turn compassion into genuine spirituality?',
     },
     tattvaOptions: {
       hi: [
@@ -1506,9 +1607,9 @@ const ARCHETYPE_PACKS: Record<ArchetypeKey, ArchetypeQuestionPack> = {
       ],
     },
     tattvaQuestion: {
-      hi: 'कबीर पंथ तत्व ज्ञान: "सुरति-शब्द योग" में "हंस" या "मानसरोवर" किन आंतरिक वास्तविकताओं के प्रतीक हैं?',
-      pb: 'ਕਬੀਰ ਪੰਥ ਤੱਤ-ਗਿਆਨ: "ਸੁਰਤ-ਸ਼ਬਦ ਯੋਗ" ਵਿੱਚ "ਹੰਸ" ਜਾਂ "ਮਾਨਸਰੋਵਰ" ਕਿਹੜੀਆਂ ਅੰਦਰੂਨੀ ਸੱਚਾਈਆਂ ਦੇ ਪ੍ਰਤੀਕ ਹਨ?',
-      en: 'Kabir Panth Philosophy: In Surat-Shabad Yoga, what inner realities do "Hans" (swan) and "Mansarovar" represent?',
+      hi: 'कबीर पंथ तत्व ज्ञान: सुरति-शब्द योग में बाहरी स्थलों की बजाय अपने ही घट के भीतर ध्यान केंद्रित क्यों किया जाता है?',
+      pb: 'ਕਬੀਰ ਪੰਥ ਤੱਤ-ਗਿਆਨ: ਸੁਰਤ-ਸ਼ਬਦ ਯੋਗ ਵਿੱਚ ਬਾਹਰ ਭਟਕਣ ਦੀ ਥਾਂ ਆਪਣੇ ਹੀ ਘਟ ਦੇ ਅੰਦਰ ਧਿਆਨ ਕਿਉਂ ਟਿਕਾਇਆ ਜਾਂਦਾ ਹੈ?',
+      en: 'Kabir Panth Philosophy: Why does Surat-Shabad Yoga center attention inside the heart rather than seeking externally?',
     },
     tattvaOptions: {
       hi: [
@@ -1605,9 +1706,9 @@ const ARCHETYPE_PACKS: Record<ArchetypeKey, ArchetypeQuestionPack> = {
       ],
     },
     tattvaQuestion: {
-      hi: 'कबीर पंथ तत्व ज्ञान: कबीर साहेब ने "मन के मते न चालिये" कहकर किस आंतरिक रूपांतरण का मार्ग बताया है?',
-      pb: 'ਕਬੀਰ ਪੰਥ ਤੱਤ-ਗਿਆਨ: ਕਬੀਰ ਸਾਹੇਬ ਨੇ "ਮਨ ਕੇ ਮਤੇ ਨ ਚਾਲੀਏ" ਕਹਿ ਕੇ ਕਿਸ ਅੰਦਰੂਨੀ ਬਦਲਾਅ ਦਾ ਮਾਰਗ ਦੱਸਿਆ ਹੈ?',
-      en: 'Kabir Panth Philosophy: By warning "Do not follow the whims of the mind," what inner transformation does Satguru Kabir Saheb teach?',
+      hi: 'कबीर पंथ तत्व ज्ञान: चंचल मन के आवेगों पर चलना छोड़कर विवेक व शब्द-साधना से किस आंतरिक रूपांतरण का मार्ग खुलता है?',
+      pb: 'ਕਬੀਰ ਪੰਥ ਤੱਤ-ਗਿਆਨ: ਚੰਚਲ ਮਨ ਦੀਆਂ ਤਰੰਗਾਂ ਪਿੱਛੇ ਲੱਗਣਾ ਛੱਡ ਕੇ ਵਿਵੇਕ ਤੇ ਸ਼ਬਦ-ਸਾਧਨਾ ਨਾਲ ਕਿਸ ਅੰਦਰੂਨੀ ਬਦਲਾਅ ਦਾ ਰਾਹ ਖੁੱਲ੍ਹਦਾ ਹੈ?',
+      en: 'Kabir Panth Philosophy: What inner transformation opens when we stop obeying impulsive mental whims and follow awakened discernment?',
     },
     tattvaOptions: {
       hi: [
@@ -2191,8 +2292,49 @@ function buildArchetypeDimensionQ(
   };
 }
 
+function extractCuratedSakhiQuizQuestions(
+  sakhi: Sakhi,
+  language: Language
+): GeneratedQuizQuestion[] {
+  const rawQuiz = Array.isArray(sakhi.quiz) ? sakhi.quiz : [];
+  const results: GeneratedQuizQuestion[] = [];
+  rawQuiz.forEach((item, idx) => {
+    const qText = (item?.question?.[language] || item?.question?.hi || '').trim();
+    const rawOpts = item?.options?.[language] || item?.options?.hi || [];
+    if (!qText || !Array.isArray(rawOpts) || rawOpts.length < 4) return;
+    const cleanOpts = rawOpts.slice(0, 4).map((o) => cleanSentence(String(o)));
+    const correctIdx =
+      typeof item.correctIndex === 'number' && item.correctIndex >= 0 && item.correctIndex < cleanOpts.length
+        ? item.correctIndex
+        : 0;
+    const expl =
+      item?.explanation?.[language] ||
+      item?.explanation?.hi ||
+      sakhi.bhavarth?.[language] ||
+      sakhi.bhavarth?.hi ||
+      cleanOpts[correctIdx];
+    const wrapped = wrapOptionsWithFeedback(cleanOpts, correctIdx, expl, language);
+    results.push({
+      id: item.id || `q-${sakhi.id || sakhi.number}-sakhi-curated-${idx}`,
+      dimension: 'core-message',
+      angle:
+        language === 'pb'
+          ? 'ਮੂਲ ਸਾਖੀ ਪਰਖ'
+          : language === 'en'
+          ? 'Direct Sakhi Insight'
+          : 'मूल साखी विशेष',
+      question: qText,
+      options: wrapped.options,
+      correctIndex: wrapped.correctIndex,
+      explanation: wrapped.explanation,
+    });
+  });
+  return results;
+}
+
 function buildDynamicCandidatePool(sakhi: Sakhi, language: Language): GeneratedQuizQuestion[] {
   const archetype = classifySakhiArchetype(sakhi);
+  const directSakhiQs = extractCuratedSakhiQuizQuestions(sakhi, language);
   const q1 = buildVerseSpecificCoreQ(sakhi, language, archetype);
   const coreText = q1.options[q1.correctIndex]?.text || '';
   const qWord0 = buildWordSymbolQ(sakhi, language, 0);
@@ -2205,6 +2347,7 @@ function buildDynamicCandidatePool(sakhi: Sakhi, language: Language): GeneratedQ
   const qScenario = buildArchetypeDimensionQ(sakhi, language, archetype, 'scenario', [coreText]);
 
   const candidates = [
+    ...directSakhiQs,
     q1,
     qWord0,
     qPractical,
@@ -2226,6 +2369,22 @@ function buildDynamicCandidatePool(sakhi: Sakhi, language: Language): GeneratedQ
     }
   }
   return deduped;
+}
+
+function normalizeQuizCollective(
+  questions: GeneratedQuizQuestion[],
+  language: Language
+): GeneratedQuizQuestion[] {
+  return questions.map((q) => ({
+    ...q,
+    question: enforceCollectivePronouns(q.question, language),
+    explanation: enforceCollectivePronouns(q.explanation, language),
+    options: q.options.map((opt) => ({
+      ...opt,
+      text: enforceCollectivePronouns(opt.text, language),
+      feedback: enforceCollectivePronouns(opt.feedback, language),
+    })),
+  }));
 }
 
 /**
@@ -2291,9 +2450,9 @@ export function buildFiveDimensionQuiz(sakhi: Sakhi, language: Language): Genera
       );
       if (!dup) combined.push(extra);
     }
-    return shuffleGeneratedQuiz(combined).slice(0, 5);
+    return normalizeQuizCollective(shuffleGeneratedQuiz(combined).slice(0, 5), language);
   }
 
-  return shuffleGeneratedQuiz(dynamicPool).slice(0, 5);
+  return normalizeQuizCollective(shuffleGeneratedQuiz(dynamicPool).slice(0, 5), language);
 }
 

@@ -464,7 +464,7 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
                   </p>
 
                   <p className="text-[10px] font-sans font-semibold text-amber-950/80">
-                    {language === 'pb' ? `ਮਿਤੀ: ${formattedDate}` : language === 'en' ? `Date: ${formattedDate}` : `दिनांक: ${formattedDate}`}
+                    {language === 'pb' ? `ਤਿਧੀ : ${formattedDate}` : language === 'en' ? `Date: ${formattedDate}` : `दिनांक: ${formattedDate}`}
                   </p>
                 </div>
 

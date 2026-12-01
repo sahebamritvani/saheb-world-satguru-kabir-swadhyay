@@ -497,7 +497,7 @@ const LEELAS_DATABASE: LeelaEpisode[] = [
     },
     spiritualEssence: {
       pb: 'ਪੋਥੀਆਂ ਪੜ੍ਹ-ਪੜ੍ਹ ਕੇ ਸੰਸਾਰ ਥੱਕ ਗਿਆ ਪਰ ਕੋਈ ਗਿਆਨੀ ਨਾ ਬਣਿਆ। ਪ੍ਰੇਮ ਦਾ ਢਾਈ ਅੱਖਰ ਪੜ੍ਹਨ ਵਾਲਾ ਹੀ ਸੱਚਾ ਪੰਡਿਤ ਹੈ।',
-      hi: 'पोथी पढ़ि पढ़ि जग मुआ, पंडित भया न कोय । ढाई आखर प्रेम का, पढ़े सो पंडित होय ॥',
+      hi: 'पोथी पढ़ि पढ़ि जग मुआ, पंडित भया न कोय ।\nढाई आखर प्रेम का, पढ़े सो पंडित होय ॥',
       en: 'Countless scholars perished reading volumes of scriptures without attaining realization. One who imbibes the word of pure divine love is the true scholar.'
     },
     keySakhi: {
@@ -1344,7 +1344,7 @@ export const SacredLeelas: React.FC<SacredLeelasProps> = ({
               {language === 'pb' ? 'ਪਾਵਨ ਤੱਤ-ਸਿੱਖਿਆ (ਰੂਹਾਨੀ ਸਾਰ)' : language === 'en' ? 'Spiritual Essence & Moral' : 'पावन तत्त्व-शिक्षा (आध्यात्मिक सार)'}
             </h4>
           </div>
-          <p className="text-xs sm:text-sm font-semibold text-stone-900 dark:text-stone-100 font-serif leading-relaxed">
+          <p className="text-xs sm:text-sm font-semibold text-stone-900 dark:text-stone-100 font-serif whitespace-pre-line leading-relaxed">
             {activeEpisode.spiritualEssence[language]}
           </p>
         </div>

@@ -8,6 +8,7 @@ import {
 import { SANDHUKKARI_GLOSSARY } from './sandhukkariGlossary';
 import { buildFiveDimensionQuiz } from './quizGenerator';
 import { hindiToPunjabiWordConverter } from './transliteration';
+import { enforceCollectivePronouns } from '../utils/textSanitizer';
 
 export interface EightStepCrossReference {
   granth: string;
@@ -106,10 +107,19 @@ export function getEightStepSwadhyayData(sakhi: Sakhi, language: Language): Eigh
 
   const categoryTitle = sakhi.categoryTitle[language] || sakhi.categoryTitle.hi;
   const originalCouplet = sakhi.text[language] || sakhi.text.hi;
-  const originalContemplation = sakhi.contemplation[language] || sakhi.contemplation.hi;
-  const originalPrayer = sakhi.samarpanPrayer ? (sakhi.samarpanPrayer[language] || sakhi.samarpanPrayer.hi) : '';
-  const originalAction = sakhi.practicalApplication ? (sakhi.practicalApplication[language] || sakhi.practicalApplication.hi) : '';
-  const originalContext = sakhi.contextNote ? (sakhi.contextNote[language] || sakhi.contextNote.hi) : '';
+  const originalContemplation = enforceCollectivePronouns(
+    sakhi.contemplation[language] || sakhi.contemplation.hi,
+    language
+  );
+  const originalPrayer = sakhi.samarpanPrayer
+    ? enforceCollectivePronouns(sakhi.samarpanPrayer[language] || sakhi.samarpanPrayer.hi, language)
+    : '';
+  const originalAction = sakhi.practicalApplication
+    ? enforceCollectivePronouns(sakhi.practicalApplication[language] || sakhi.practicalApplication.hi, language)
+    : '';
+  const originalContext = sakhi.contextNote
+    ? enforceCollectivePronouns(sakhi.contextNote[language] || sakhi.contextNote.hi, language)
+    : '';
 
   // 1. STEP 1: मूल पावन वाणी (Original Sacred Text)
   const step1Original = {
@@ -426,8 +436,14 @@ export function mergeAiIntoEightStepData(
       ...base,
       step2_context: {
         ...base.step2_context,
-        relevanceText: ai.step2_context?.relevanceText || base.step2_context.relevanceText,
-        spiritualSignificance: ai.step2_context?.spiritualSignificance || base.step2_context.spiritualSignificance,
+        relevanceText: enforceCollectivePronouns(
+          ai.step2_context?.relevanceText || base.step2_context.relevanceText,
+          language
+        ),
+        spiritualSignificance: enforceCollectivePronouns(
+          ai.step2_context?.spiritualSignificance || base.step2_context.spiritualSignificance,
+          language
+        ),
       },
       step3_vocabulary: {
         ...base.step3_vocabulary,
@@ -435,9 +451,18 @@ export function mergeAiIntoEightStepData(
       },
       step4_bhavarthSatsang: {
         ...base.step4_bhavarthSatsang,
-        bhavarth: ai.step4_bhavarth?.bhavarth || base.step4_bhavarthSatsang.bhavarth,
-        deepSatsangGyan: ai.step4_bhavarth?.deepSatsangGyan || base.step4_bhavarthSatsang.deepSatsangGyan,
-        mindMayaAnalysis: ai.step4_bhavarth?.mindMayaAnalysis || base.step4_bhavarthSatsang.mindMayaAnalysis,
+        bhavarth: enforceCollectivePronouns(
+          ai.step4_bhavarth?.bhavarth || base.step4_bhavarthSatsang.bhavarth,
+          language
+        ),
+        deepSatsangGyan: enforceCollectivePronouns(
+          ai.step4_bhavarth?.deepSatsangGyan || base.step4_bhavarthSatsang.deepSatsangGyan,
+          language
+        ),
+        mindMayaAnalysis: enforceCollectivePronouns(
+          ai.step4_bhavarth?.mindMayaAnalysis || base.step4_bhavarthSatsang.mindMayaAnalysis,
+          language
+        ),
       },
     },
     multilingualWords,
