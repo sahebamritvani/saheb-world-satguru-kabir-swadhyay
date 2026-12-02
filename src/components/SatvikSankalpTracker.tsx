@@ -58,8 +58,8 @@ const VOW_OPTIONS: Array<{
   {
     id: 'de-addiction',
     title: {
-      hi: 'नशामुक्ति (Complete De-addiction)',
-      pb: 'ਨਸ਼ਾ-ਮੁਕਤੀ (Complete De-addiction)',
+      hi: 'नशामुक्ति',
+      pb: 'ਨਸ਼ਾ-ਮੁਕਤੀ',
       en: 'Complete De-addiction',
     },
     desc: {
@@ -71,8 +71,8 @@ const VOW_OPTIONS: Array<{
   {
     id: 'pure-veg',
     title: {
-      hi: 'पूर्ण शाकाहार (Pure Vegetarianism)',
-      pb: 'ਪੂਰਨ ਸ਼ਾਕਾਹਾਰ (Pure Vegetarianism)',
+      hi: 'पूर्ण शाकाहार',
+      pb: 'ਪੂਰਨ ਸ਼ਾਕਾਹਾਰ',
       en: 'Pure Vegetarianism',
     },
     desc: {
@@ -140,7 +140,7 @@ const MOTIVATIONAL_SAKHIS: Array<{
     },
     meaning: {
       hi: 'व्यसन मुक्त और पवित्र जीवन ही सतगुरु की सच्ची भक्ति और आत्म-उन्नति की प्रथम सीढ़ी है।',
-      pb: 'ਨਸ਼ਾ-ਮੁਕਤ ਅਤੇ ਪਵਿੱਤਰ ਜੀਵਨ ਹੀ ਸਤਿਗੁਰੂ ਦੀ ਸੱਚੀ ਭਗਤੀ ਅਤੇ ਆਤਮ-ਉੱਨਤੀ ਦੀ ਪਹਿਲੀ ਪੌੜੀ ਹੈ।',
+      pb: 'ਨਸ਼ਾ-ਮੁਕਤ ਅਤੇ ਪਵਿੱਤਰ ਜੀਵਨ ਹੀ ਸਤਗੁਰੂ ਦੀ ਸੱਚੀ ਭਗਤੀ ਅਤੇ ਆਤਮ-ਉੱਨਤੀ ਦੀ ਪਹਿਲੀ ਪੌੜੀ ਹੈ।',
       en: 'An addiction-free, pure lifestyle is the very first step toward true Guru devotion and inner peace.',
     },
   },
@@ -227,7 +227,7 @@ export const SatvikSankalpTracker: React.FC<SatvikSankalpTrackerProps> = ({
       checkInBtn: 'आज का संकल्प पुष्टि करें',
       checkedInBtn: 'आज की पुष्टि पूर्ण',
       checkInsCount: 'कुल दैनिक पुष्टियाँ:',
-      milestonesTitle: 'सात्विक कीर्तिमान बैज (Milestones)',
+      milestonesTitle: 'सात्विक कीर्तिमान बैज',
       unlocked: 'अर्जित',
       locked: 'लक्ष्य',
       dailySakhiTitle: 'प्रेरणादायी कबीर वाणी',
@@ -236,7 +236,7 @@ export const SatvikSankalpTracker: React.FC<SatvikSankalpTrackerProps> = ({
     },
     pb: {
       title: 'ਨਸ਼ਾ-ਮੁਕਤੀ ਅਤੇ ਸਾਤਵਿਕ ਸੰਕਲਪ',
-      subtitle: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਅਤੇ ਪੂਜਨੀਕ ਆਚਾਰੀਆ ਸ੍ਰੀ ਦੀ ਅਗਵਾਈ ਹੇਠ ਨਸ਼ਾ-ਮੁਕਤ ਅਤੇ ਸਾਤਵਿਕ ਜੀਵਨ ਦਾ ਸੰਕਲਪ ਲਓ।',
+      subtitle: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਅਤੇ ਪੂਜਨੀਕ ਆਚਾਰੀਆ ਸ੍ਰੀ ਦੀ ਅਗਵਾਈ ਹੇਠ ਨਸ਼ਾ-ਮੁਕਤ ਅਤੇ ਸਾਤਵਿਕ ਜੀਵਨ ਦਾ ਸੰਕਲਪ ਲਓ।',
       chooseVow: '੧. ਆਪਣਾ ਸਾਤਵਿਕ ਸੰਕਲਪ ਚੁਣੋ',
       startDateLabel: '੨. ਸੰਕਲਪ ਸ਼ੁਰੂ ਕਰਨ ਦੀ ਮਿਤੀ ਚੁਣੋ',
       startToday: 'ਅੱਜ ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ',
@@ -245,7 +245,7 @@ export const SatvikSankalpTracker: React.FC<SatvikSankalpTrackerProps> = ({
       checkInBtn: 'ਅੱਜ ਦਾ ਸੰਕਲਪ ਦਰਜ ਕਰੋ',
       checkedInBtn: 'ਅੱਜ ਦੀ ਹਾਜ਼ਰੀ ਪੂਰੀ',
       checkInsCount: 'ਕੁੱਲ ਰੋਜ਼ਾਨਾ ਪੁਸ਼ਟੀਆਂ:',
-      milestonesTitle: 'ਸਾਤਵਿਕ ਮੀਲ-ਪੱਥਰ ਬੈਜ (Milestones)',
+      milestonesTitle: 'ਸਾਤਵਿਕ ਮੀਲ-ਪੱਥਰ ਬੈਜ',
       unlocked: 'ਪ੍ਰਾਪਤ',
       locked: 'ਟੀਚਾ',
       dailySakhiTitle: 'ਪ੍ਰੇਰਣਾਦਾਇਕ ਕਬੀਰ ਬਾਣੀ',

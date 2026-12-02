@@ -246,19 +246,24 @@ function MainApp() {
 
     const handleOpenView = (e: Event) => {
       const customEvent = e as CustomEvent;
-      const targetView = customEvent.detail?.view as AppView;
+      const targetView = (typeof customEvent.detail === 'string'
+        ? customEvent.detail
+        : customEvent.detail?.view) as AppView | undefined;
       if (targetView) {
         handleSelectView(targetView);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     };
 
     window.addEventListener('popstate', handleUrlChange);
     window.addEventListener('hashchange', handleUrlChange);
     window.addEventListener('sahebworld_open_view', handleOpenView as EventListener);
+    window.addEventListener('sahebworld:navigate', handleOpenView as EventListener);
     return () => {
       window.removeEventListener('popstate', handleUrlChange);
       window.removeEventListener('hashchange', handleUrlChange);
       window.removeEventListener('sahebworld_open_view', handleOpenView as EventListener);
+      window.removeEventListener('sahebworld:navigate', handleOpenView as EventListener);
     };
   }, []);
   

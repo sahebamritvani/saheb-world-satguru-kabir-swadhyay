@@ -292,7 +292,7 @@ export function formatCertificateSakhiDoha(rawVerse: string | undefined, languag
 
 export function getCertificateTitle(language: Language): string {
   return language === 'pb'
-    ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਾਵਨ ਸ੍ਵਾਧਿਆਇ ਸਿੱਧੀ ਪ੍ਰਮਾਣ-ਪੱਤਰ'
+    ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਾਵਨ ਸ੍ਵਾਧਿਆਇ ਸਿੱਧੀ ਪ੍ਰਮਾਣ-ਪੱਤਰ'
     : language === 'en'
     ? 'Satguru Kabir Saheb Sacred Swadhyay Completion Certificate'
     : 'सतगुरु कबीर साहेब पावन स्वाध्याय सिद्धि प्रमाण-पत्र';
@@ -306,7 +306,11 @@ export function getCertificateFooterBrand(language: Language): string {
     : 'साहेब वर्ल्ड • पावन स्वाध्याय मंच';
 }
 
-const SWAROOP_IMAGE_PATHS = ['/Saheb_World_icon.jpg', '/icon.png'];
+const SWAROOP_IMAGE_PATHS = [
+  '/assets/aistudio/image_d117eedc_87c3cb27.jpg',
+  '/Saheb_World_icon.jpg',
+  '/icon.png',
+];
 
 export async function loadLocalLogoAsBase64(): Promise<string | null> {
   if (typeof window === 'undefined') return null;
@@ -480,11 +484,11 @@ function drawSwaroopMedallion(
     ctx.arc(centerX, centerY, radius - 4, 0, Math.PI * 2);
     ctx.clip();
 
-    const cropRatio = 0.88;
+    const cropRatio = 1.0;
     const sw = swaroopImg.width * cropRatio;
     const sh = swaroopImg.height * cropRatio;
     const sx = (swaroopImg.width - sw) / 2;
-    const sy = Math.max(0, (swaroopImg.height - sh) / 2 - swaroopImg.height * 0.015);
+    const sy = (swaroopImg.height - sh) / 2;
 
     ctx.drawImage(
       swaroopImg,

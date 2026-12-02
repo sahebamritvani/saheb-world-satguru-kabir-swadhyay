@@ -5,11 +5,11 @@
 
 export const APP_ASSETS = {
   // Brand & Application Icons
-  masterLauncher: '/Saheb_World_icon.jpg',
-  appIcon: '/Saheb_World_icon.jpg',
-  logo: '/Saheb_World_icon.jpg',
-  icon: '/Saheb_World_icon.jpg',
-  touchIcon: '/Saheb_World_icon.jpg',
+  masterLauncher: '/assets/aistudio/image_d117eedc_87c3cb27.jpg',
+  appIcon: '/assets/aistudio/image_d117eedc_87c3cb27.jpg',
+  logo: '/assets/aistudio/image_d117eedc_87c3cb27.jpg',
+  icon: '/assets/aistudio/image_d117eedc_87c3cb27.jpg',
+  touchIcon: '/assets/aistudio/image_d117eedc_87c3cb27.jpg',
 
   // PWA Web App Icons
   pwa192: '/pwa-192x192.png',

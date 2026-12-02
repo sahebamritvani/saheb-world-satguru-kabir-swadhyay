@@ -158,12 +158,28 @@ export const GLOBAL_NATURE_PRESETS: GlobalNaturePreset[] = [
     previewBg: `url("${kabirChauraKashiWallpaper}")`,
   },
   {
-    id: 'damakheda_bandhavgarh',
+    id: 'saheb_app_icon',
     category: 'dhams',
-    name: { hi: 'दामाखेड़ा व बान्धवगढ़ पावन धाम', pb: 'ਦਾਮਾਖੇੜਾ ਤੇ ਬਾਂਧਵਗੜ੍ਹ ਧਾਮ', en: 'Damakheda & Bandhavgarh Dham' },
-    sub: { hi: 'भव्य श्वेत मंदिर शिखर, पावन ध्वजा व शांत पर्वत', pb: 'ਸ਼ਵੇਤ ਮੰਦਿਰ ਸ਼ਿਖਰ ਤੇ ਸ਼ਾਂਤ ਪਰਬਤ', en: 'Majestic Temple Spire & Sacred Hill' },
-    accent: '#FB923C',
-    previewBg: `url("${damakhedaDarshanWallpaper}")`,
+    name: { hi: 'Saheb World ऐप आइकन', pb: 'Saheb World ਐਪ ਆਈਕਨ', en: 'Saheb World App Emblem' },
+    sub: { hi: '३डी स्वर्ण-संगमरमर त्रिभाषी पावन प्रतीक', pb: '੩ਡੀ ਸੁਨਹਿਰੀ ਤ੍ਰਿ-ਭਾਸ਼ੀ ਪਾਵਨ ਪ੍ਰਤੀਕ', en: 'Official 3D Trilingual Emblem' },
+    accent: '#FACC15',
+    previewBg: 'url("/assets/aistudio/image_d117eedc_87c3cb27.jpg")',
+  },
+  {
+    id: 'bandhavgarh_forest',
+    category: 'dhams',
+    name: { hi: 'बांधवगढ़ पावन साधना स्थली', pb: 'ਬਾਂਧਵਗੜ੍ਹ ਪਾਵਨ ਸਾਧਨਾ ਅਸਥਲੀ', en: 'Bandhavgarh Sacred Sadhana Sthal' },
+    sub: { hi: 'हरित पर्वत, प्राचीन वट वृक्ष व ध्यान तपोवन', pb: 'ਹਰੇ ਪਰਬਤ, ਪਾਵਨ ਬਰਗਦ ਤੇ ਧਿਆਨ ਤਪੋਵਨ', en: 'Verdant Hills & Sacred Banyan Grove' },
+    accent: '#34D399',
+    previewBg: `url("${bandhavgarhHillWallpaper}")`,
+  },
+  {
+    id: 'satlok_divya_dham',
+    category: 'dhams',
+    name: { hi: 'सत्यलोक दिव्य धाम', pb: 'ਸਤਿਲੋਕ ਦਿਵਯ ਧਾਮ', en: 'Satlok Divine Abode' },
+    sub: { hi: 'स्वर्णिम प्रकाश मंडप व अनंत श्वेत कमल आभा', pb: 'ਸੁਨਹਿਰੀ ਪ੍ਰਕਾਸ਼ ਮੰਡਪ ਤੇ ਅਮਰ ਕਮਲ ਆਭਾ', en: 'Golden-Cream Celestial Light Pavilion' },
+    accent: '#F59E0B',
+    previewBg: 'linear-gradient(135deg, #3B2308 0%, #854D0E 50%, #F59E0B 100%)',
   },
 
   // 🌸 श्रेणी २: पुष्प उद्यान एवं कमल (Flowers & Sacred Gardens)
@@ -228,22 +244,6 @@ export const GLOBAL_NATURE_PRESETS: GlobalNaturePreset[] = [
     sub: { hi: 'स्वर्ण एवं प्राचीन भोजपत्र', pb: 'ਸੁਨਹਿਰੀ ਤੇ ਪ੍ਰਾਚੀਨ ਭੋਜਪੱਤਰ', en: 'Royal Cream & Gold' },
     accent: '#D97706',
     previewBg: 'linear-gradient(135deg, #FFFDF7 0%, #FDF6E2 50%, #F5E8C7 100%)',
-  },
-  {
-    id: 'damakheda_darshan',
-    category: 'dhams',
-    name: { hi: 'दामाखेड़ा दर्शन स्थल', pb: 'ਦਾਮਾਖੇੜਾ ਦਰਸ਼ਨ ਅਸਥਾਨ', en: 'Damakheda Paavan Darshan' },
-    sub: { hi: 'वंश बयालीस मूल कबीर धर्मनगर', pb: 'ਵੰਸ਼ ਬਿਆਲੀਸ ਮੂਲ ਗੱਦੀ ਦਰਸ਼ਨ', en: 'Damakheda Sacred Seat' },
-    accent: '#FB923C',
-    previewBg: `url("${damakhedaDarshanWallpaper}")`,
-  },
-  {
-    id: 'bandhavgarh_forest',
-    category: 'dhams',
-    name: { hi: 'बांधवगढ़ पावन स्थल', pb: 'ਬਾਂਧਵਗੜ੍ਹ ਪਾਵਨ ਅਸਥਾਨ', en: 'Bandhavgarh Sacred Hill & Forest' },
-    sub: { hi: 'धनी धर्मदास साधना वन', pb: 'ਧਨੀ ਧਰਮਦਾਸ ਸਾਧਨਾ ਵਣ', en: 'Sacred Sal Forest & Hill' },
-    accent: '#34D399',
-    previewBg: `url("${bandhavgarhHillWallpaper}")`,
   },
   {
     id: 'jagannath_puri_math',
@@ -908,8 +908,16 @@ export const SpiritualThemeProvider: React.FC<{ children: React.ReactNode }> = (
         backgroundImage: `url("${kabirChauraKashiWallpaper}")`,
         overlay: overlays.medium,
       },
+      saheb_app_icon: {
+        backgroundImage: 'url("/assets/aistudio/image_d117eedc_87c3cb27.jpg")',
+        overlay: overlays.medium,
+      },
+      satlok_divya_dham: {
+        backgroundImage: 'linear-gradient(135deg, #2B1704 0%, #6D3D0C 50%, #D97706 100%)',
+        overlay: overlays.light,
+      },
       damakheda_bandhavgarh: {
-        backgroundImage: `url("${damakhedaDarshanWallpaper}")`,
+        backgroundImage: `url("${bandhavgarhHillWallpaper}")`,
         overlay: overlays.medium,
       },
 
@@ -1327,14 +1335,14 @@ export const SpiritualThemeProvider: React.FC<{ children: React.ReactNode }> = (
               }}
             >
               <img
-                src="/Saheb_World_icon.jpg"
+                src="/assets/aistudio/image_d117eedc_87c3cb27.jpg"
                 alt=""
                 style={{
                   width: '380px',
                   height: '380px',
                   borderRadius: '50%',
-                  objectFit: 'cover',
-                  filter: 'contrast(120%)',
+                  objectFit: 'contain',
+                  filter: 'contrast(115%)',
                 }}
               />
             </div>

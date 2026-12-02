@@ -34,7 +34,7 @@ const QUIZ_QUESTIONS: QuizQuestionItem[] = [
     id: 'q1-lahartara',
     question: {
       hi: 'सतगुरु कबीर साहेब का पावन प्राकट्य किस सरोवर में हुआ था?',
-      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਾ ਪਾਵਨ ਪ੍ਰਕਾਸ਼ ਕਿਸ ਸਰੋਵਰ ਵਿੱਚ ਹੋਇਆ ਸੀ?',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਾ ਪਾਵਨ ਪ੍ਰਕਾਸ਼ ਕਿਸ ਸਰੋਵਰ ਵਿੱਚ ਹੋਇਆ ਸੀ?',
       en: 'In which sacred pond did Satguru Kabir Saheb manifest?',
     },
     options: {
@@ -45,7 +45,7 @@ const QUIZ_QUESTIONS: QuizQuestionItem[] = [
     correctIndex: 0,
     explanation: {
       hi: 'ज्येष्ठ शुक्ल पूर्णिमा, संवत १४५५ (सन् १३९८) को काशी के पावन लहरतारा तालाब में कमल पुष्प पर सतगुरु कबीर साहेब का प्राकट्य हुआ था।',
-      pb: 'ਜੇਠ ਸੁਦੀ ਪੂਰਨਮਾਸ਼ੀ, ਸੰਮਤ ੧੪੫੫ (੧੩੯੮ ਈ.) ਨੂੰ ਕਾਸ਼ੀ ਦੇ ਪਾਵਨ ਲਹਿਰਤਾਰਾ ਸਰੋਵਰ ਵਿੱਚ ਕਮਲ ਫੁੱਲ ਉੱਤੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪ੍ਰਗਟ ਹੋਏ ਸਨ।',
+      pb: 'ਜੇਠ ਸੁਦੀ ਪੂਰਨਮਾਸ਼ੀ, ਸੰਮਤ ੧੪੫੫ (੧੩੯੮ ਈ.) ਨੂੰ ਕਾਸ਼ੀ ਦੇ ਪਾਵਨ ਲਹਿਰਤਾਰਾ ਸਰੋਵਰ ਵਿੱਚ ਕਮਲ ਫੁੱਲ ਉੱਤੇ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪ੍ਰਗਟ ਹੋਏ ਸਨ।',
       en: 'On Jyeshtha Shukla Purnima in 1398 CE, Satguru Kabir Saheb manifested upon a blooming lotus in the sacred Lahartara pond in Kashi.',
     },
   },
@@ -53,7 +53,7 @@ const QUIZ_QUESTIONS: QuizQuestionItem[] = [
     id: 'q2-dharmadas',
     question: {
       hi: "सतगुरु कबीर साहेब ने किस शिष्य को 'वंश बयालीस' का वरदान दिया था?",
-      pb: "ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਨੇ ਕਿਸ ਸ਼ਿਸ਼ ਨੂੰ 'ਵੰਸ਼ ਬਿਆਲੀ' ਦਾ ਵਰਦਾਨ ਦਿੱਤਾ ਸੀ?",
+      pb: "ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਨੇ ਕਿਸ ਸ਼ਿਸ਼ ਨੂੰ 'ਵੰਸ਼ ਬਿਆਲੀ' ਦਾ ਵਰਦਾਨ ਦਿੱਤਾ ਸੀ?",
       en: "Which disciple did Satguru Kabir Saheb bless with the 'Vansh Bayalis' lineage?",
     },
     options: {
@@ -64,7 +64,7 @@ const QUIZ_QUESTIONS: QuizQuestionItem[] = [
     correctIndex: 0,
     explanation: {
       hi: "सतगुरु कबीर साहेब ने अपने परम शिष्य धनी धर्मदास साहेब जी और माता आमिनी देवी की अनन्य भक्ति से प्रसन्न होकर ४२ पीढ़ियों के 'वंश बयालीस' का वरदान दिया था।",
-      pb: "ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਨੇ ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਜੀ ਅਤੇ ਮਾਤਾ ਆਮਿਨੀ ਦੇਵੀ ਦੀ ਭਗਤੀ ਤੋਂ ਪ੍ਰਸੰਨ ਹੋ ਕੇ ੪੨ ਪੀੜ੍ਹੀਆਂ ਦੇ 'ਵੰਸ਼ ਬਿਆਲੀ' ਦਾ ਵਰਦਾਨ ਦਿੱਤਾ ਸੀ।",
+      pb: "ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਨੇ ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਜੀ ਅਤੇ ਮਾਤਾ ਆਮਿਨੀ ਦੇਵੀ ਦੀ ਭਗਤੀ ਤੋਂ ਪ੍ਰਸੰਨ ਹੋ ਕੇ ੪੨ ਪੀੜ੍ਹੀਆਂ ਦੇ 'ਵੰਸ਼ ਬਿਆਲੀ' ਦਾ ਵਰਦਾਨ ਦਿੱਤਾ ਸੀ।",
       en: "Pleased with the supreme devotion of Dhani Dharmadas Saheb Ji and Mata Amini Devi, Satguru Kabir Saheb granted the boon of the 42-generation 'Vansh Bayalis' lineage.",
     },
   },
@@ -151,7 +151,7 @@ const QUIZ_QUESTIONS: QuizQuestionItem[] = [
     correctIndex: 0,
     explanation: {
       hi: 'कबीर पंथ में चौका-आरती को अहिंसक सात्विक यज्ञ कहा गया है, जो आत्मा की शुद्धि और सतगुरु के प्रति कृतज्ञता का पावन अनुष्ठान है।',
-      pb: 'ਕਬੀਰ ਪੰਥ ਵਿੱਚ ਚੌਕਾ-ਆਰਤੀ ਨੂੰ ਅਹਿੰਸਕ ਸਾਤਵਿਕ ਯੱਗ ਕਿਹਾ ਜਾਂਦਾ ਹੈ, ਜੋ ਆਤਮਾ ਦੀ ਸ਼ੁੱਧੀ ਅਤੇ ਸਤਿਗੁਰੂ ਪ੍ਰਤੀ ਸ਼ਰਧਾ ਦਾ ਪਵਿੱਤਰ ਅਨੁਸ਼ਠਾਨ ਹੈ।',
+      pb: 'ਕਬੀਰ ਪੰਥ ਵਿੱਚ ਚੌਕਾ-ਆਰਤੀ ਨੂੰ ਅਹਿੰਸਕ ਸਾਤਵਿਕ ਯੱਗ ਕਿਹਾ ਜਾਂਦਾ ਹੈ, ਜੋ ਆਤਮਾ ਦੀ ਸ਼ੁੱਧੀ ਅਤੇ ਸਤਗੁਰੂ ਪ੍ਰਤੀ ਸ਼ਰਧਾ ਦਾ ਪਵਿੱਤਰ ਅਨੁਸ਼ਠਾਨ ਹੈ।',
       en: 'In Kabir Panth, Chauka-Aarti is celebrated as the non-violent Satvik Yagya for spiritual purification and gratitude to Satguru.',
     },
   },
@@ -243,7 +243,7 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
       title: 'कबीर ज्ञान प्रश्नोत्तरी',
       subtitle: 'सतगुरु कबीर साहेब, धनी धर्मदास साहेब एवं वंश बयालीस परंपरा से जुड़े ६ प्रामाणिक प्रश्न।',
       questionLabel: 'प्रश्न',
-      of: 'में से',
+      of: '/',
       bestScore: 'सर्वश्रेष्ठ स्कोर:',
       attempts: 'प्रयास:',
       correctFeedback: 'सही उत्तर!',
@@ -262,9 +262,9 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
     },
     pb: {
       title: 'ਕਬੀਰ ਗਿਆਨ ਪ੍ਰਸ਼ਨੋਤਰੀ',
-      subtitle: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ, ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਅਤੇ ਵੰਸ਼ ਬਿਆਲੀ ਪਰੰਪਰਾ ਨਾਲ ਜੁੜੇ ੬ ਪ੍ਰਮਾਣਿਕ ਪ੍ਰਸ਼ਨ।',
+      subtitle: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ, ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਅਤੇ ਵੰਸ਼ ਬਿਆਲੀ ਪਰੰਪਰਾ ਨਾਲ ਜੁੜੇ ੬ ਪ੍ਰਮਾਣਿਕ ਪ੍ਰਸ਼ਨ।',
       questionLabel: 'ਪ੍ਰਸ਼ਨ',
-      of: 'ਵਿੱਚੋਂ',
+      of: '/',
       bestScore: 'ਵਧੀਆ ਸਕੋਰ:',
       attempts: 'ਕੋਸ਼ਿਸ਼ਾਂ:',
       correctFeedback: 'ਸਹੀ ਜਵਾਬ!',
@@ -285,7 +285,7 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
       title: 'Kabir Gyan Spiritual Quiz',
       subtitle: 'Test your knowledge with 6 authentic questions on Satguru Kabir Saheb, Dhani Dharmadas Ji, and the Vansh Bayalis lineage.',
       questionLabel: 'Question',
-      of: 'of',
+      of: '/',
       bestScore: 'Best Score:',
       attempts: 'Attempts:',
       correctFeedback: 'Correct Answer!',

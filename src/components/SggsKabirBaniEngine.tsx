@@ -176,7 +176,13 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
 
   const handleCopy = (verse: SggsKabirVerse) => {
     sacredHaptics.lightTap();
-    const textToCopy = `ੴ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ - ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਪਾਵਨ ਬਾਣੀ\n\n${verse.moolGurmukhi.join('\n')}\n\n[देवनागरी]:\n${verse.moolDevanagari.join('\n')}\n\n[भावार्थ]: ${verse.bhavarth[language] || verse.bhavarth.hi}\n\n[प्रमाण]: ${verse.sggsReference}\n— साहेब वर्ल्ड (Saheb World)`;
+    const footer =
+      language === 'pb'
+        ? '।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।। 🙏'
+        : language === 'en'
+        ? '|| Saheb Bandagi Saheb || 🙏'
+        : '।। साहेब बंदगी साहेब ।। 🙏';
+    const textToCopy = `🌹 ।। सत्यनाम ।। 🌹\nੴ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ - ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਪਾਵਨ ਬਾਣੀ\n\n${verse.moolGurmukhi.join('\n')}\n\n[देवनागरी]:\n${verse.moolDevanagari.join('\n')}\n\n[भावार्थ]: ${verse.bhavarth[language] || verse.bhavarth.hi}\n\n[प्रमाण]: ${verse.sggsReference}\n${footer}`;
     navigator.clipboard.writeText(textToCopy);
     setCopiedVerseId(verse.id);
     setTimeout(() => setCopiedVerseId(null), 2500);

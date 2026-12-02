@@ -59,14 +59,31 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     accent: '#FBBF24',
     imageSrc: kabirChauraKashiWallpaper,
   },
+  saheb_app_icon: {
+    id: 'saheb_app_icon',
+    label: 'Saheb World ऐप आइकन',
+    bg: '#2D0A0A',
+    text: '#FEF3C7',
+    secondary: '#FDE68A',
+    accent: '#FACC15',
+    imageSrc: '/assets/aistudio/image_d117eedc_87c3cb27.jpg',
+  },
+  satlok_divya_dham: {
+    id: 'satlok_divya_dham',
+    label: 'सत्यलोक दिव्य धाम',
+    bg: '#3B2308',
+    text: '#FFFBEB',
+    secondary: '#FDE68A',
+    accent: '#F59E0B',
+  },
   damakheda_bandhavgarh: {
     id: 'damakheda_bandhavgarh',
-    label: 'दामाखेड़ा व बान्धवगढ़ पावन धाम',
-    bg: '#220804',
-    text: '#FFEDD5',
-    secondary: '#FDBA74',
-    accent: '#FB923C',
-    imageSrc: damakhedaDarshanWallpaper,
+    label: 'बांधवगढ़ पावन साधना स्थली',
+    bg: '#071A12',
+    text: '#DCFCE7',
+    secondary: '#86EFAC',
+    accent: '#10B981',
+    imageSrc: bandhavgarhHillWallpaper,
   },
 
   // 🌸 श्रेणी २: पुष्प उद्यान एवं कमल (Flowers & Sacred Gardens)
@@ -137,7 +154,7 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
   },
   bandhavgarh_forest: {
     id: 'bandhavgarh_forest',
-    label: 'बांधवगढ़ पावन स्थल',
+    label: 'बांधवगढ़ पावन साधना स्थली',
     bg: '#071A12',
     text: '#DCFCE7',
     secondary: '#86EFAC',
@@ -302,7 +319,7 @@ export async function generateQuoteCardCanvas(options: {
     ctx.fillRect(0, 0, width, height);
   }
 
-  // 3. Subtle background watermark (opacity: 0.10)
+  // 3. Subtle circular Saheb World 3D emblem watermark (opacity: 0.08) + radial glow
   const sunGrad = ctx.createRadialGradient(width / 2, height * 0.45, 20, width / 2, height * 0.45, 320);
   sunGrad.addColorStop(0, 'rgba(217, 119, 6, 0.12)');
   sunGrad.addColorStop(0.6, 'rgba(217, 119, 6, 0.04)');
@@ -311,6 +328,28 @@ export async function generateQuoteCardCanvas(options: {
   ctx.beginPath();
   ctx.arc(width / 2, height * 0.45, 320, 0, Math.PI * 2);
   ctx.fill();
+
+  try {
+    const logoImg = new Image();
+    logoImg.crossOrigin = 'anonymous';
+    logoImg.src = '/assets/aistudio/image_d117eedc_87c3cb27.jpg';
+    await new Promise<void>((resolve) => {
+      logoImg.onload = () => resolve();
+      logoImg.onerror = () => resolve();
+    });
+    if (logoImg.complete && logoImg.naturalWidth > 0) {
+      ctx.save();
+      ctx.globalAlpha = 0.08;
+      const logoSize = Math.min(width, height) * 0.36;
+      const lx = (width - logoSize) / 2;
+      const ly = height * 0.44 - logoSize / 2;
+      ctx.beginPath();
+      ctx.arc(width / 2, height * 0.44, logoSize / 2, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(logoImg, lx, ly, logoSize, logoSize);
+      ctx.restore();
+    }
+  } catch {}
 
   // 4. Decorative Border
   ctx.strokeStyle = themeItem.accent || '#D97706';
@@ -331,7 +370,7 @@ export async function generateQuoteCardCanvas(options: {
   ctx.fillStyle = imageRendered ? '#FEF3C7' : themeItem.text;
   ctx.fillText(
     language === 'pb'
-      ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਾਵਨ ਸਾਖੀ'
+      ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਾਵਨ ਸਾਖੀ'
       : language === 'en'
       ? 'Satguru Kabir Saheb Sacred Sakhi'
       : 'सतगुरु कबीर साहेब पावन साखी',
@@ -457,14 +496,14 @@ export async function generateQuoteCardCanvas(options: {
   // 9. Clean Unified Localized Footer:
   const footerL1 =
     language === 'pb'
-      ? 'ਸੌਜਨਯ: ਸਾਹਿਬ ਵਰਲਡ (Saheb World)'
+      ? 'ਸੌਜਨਯ: ਸਾਹੇਬ ਵਰਲਡ (Saheb World)'
       : language === 'en'
       ? 'Courtesy: Saheb World'
       : 'सौजन्य: साहेब वर्ल्ड (Saheb World)';
 
   const footerL2 =
     language === 'pb'
-      ? '।। ਸਾਹਿਬ ਬੰਦਗੀ ਸਾਹਿਬ ।। 🙏'
+      ? '।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।। 🙏'
       : language === 'en'
       ? '|| Saheb Bandagi Saheb || 🙏'
       : '।। साहेब बंदगी साहेब ।। 🙏';

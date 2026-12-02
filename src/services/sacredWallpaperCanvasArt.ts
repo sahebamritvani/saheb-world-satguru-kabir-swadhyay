@@ -455,360 +455,578 @@ export function drawKabirChauraKashiArt(
   drawDiya(width * 0.50, height * 0.83, 1.25);
 }
 
-// 🏛️ 4. दामाखेड़ा व बान्धवगढ़ पावन धाम (Damakheda & Bandhavgarh Dham)
-export function drawDamakhedaBandhavgarhArt(
+// 🏛️ 4A. बांधवगढ़ पावन साधना स्थली (Bandhavgarh Sacred Hills & Banyan Grove)
+export function drawBandhavgarhSadhanaArt(
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
   accentColor: string
 ): void {
-  // Saffron morning dawn sky
+  // Misty emerald-gold forest dawn sky
   const sky = ctx.createLinearGradient(0, 0, 0, height);
-  sky.addColorStop(0, '#1C0803');
-  sky.addColorStop(0.35, '#521607');
-  sky.addColorStop(0.65, '#9A3412');
-  sky.addColorStop(0.85, '#D97706');
-  sky.addColorStop(1, '#1A0B06');
+  sky.addColorStop(0, '#041A12');
+  sky.addColorStop(0.28, '#0A3323');
+  sky.addColorStop(0.52, '#14532D');
+  sky.addColorStop(0.75, '#0F3D24');
+  sky.addColorStop(1, '#04150E');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, width, height);
 
-  // Bandhavgarh sacred sal hills silhouettes in misty background
-  ctx.fillStyle = '#0E2E1D';
+  // Warm golden morning sun glow filtering behind Bandhavgarh hills
+  const glowX = width * 0.72;
+  const glowY = height * 0.36;
+  const sunGlow = ctx.createRadialGradient(glowX, glowY, 15, glowX, glowY, width * 0.65);
+  sunGlow.addColorStop(0, 'rgba(254, 240, 138, 0.50)');
+  sunGlow.addColorStop(0.32, 'rgba(245, 158, 11, 0.22)');
+  sunGlow.addColorStop(0.7, 'rgba(16, 185, 129, 0.12)');
+  sunGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = sunGlow;
   ctx.beginPath();
-  ctx.moveTo(0, height * 0.48);
-  ctx.bezierCurveTo(width * 0.25, height * 0.40, width * 0.45, height * 0.50, width * 0.70, height * 0.42);
-  ctx.bezierCurveTo(width * 0.85, height * 0.38, width * 0.95, height * 0.44, width, height * 0.46);
+  ctx.arc(glowX, glowY, width * 0.65, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Diagonal sunlight rays through forest mist
+  ctx.save();
+  ctx.fillStyle = 'rgba(254, 243, 199, 0.08)';
+  for (let i = 0; i < 5; i++) {
+    ctx.beginPath();
+    ctx.moveTo(glowX - 40 + i * 35, 0);
+    ctx.lineTo(glowX + 20 + i * 45, 0);
+    ctx.lineTo(width * 0.15 + i * 110, height);
+    ctx.lineTo(width * 0.05 + i * 95, height);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // Layered lush green Bandhavgarh hills
+  ctx.fillStyle = '#0D3B26';
+  ctx.beginPath();
+  ctx.moveTo(0, height * 0.44);
+  ctx.bezierCurveTo(width * 0.25, height * 0.36, width * 0.52, height * 0.45, width * 0.78, height * 0.37);
+  ctx.bezierCurveTo(width * 0.90, height * 0.34, width * 0.96, height * 0.39, width, height * 0.42);
   ctx.lineTo(width, height);
   ctx.lineTo(0, height);
   ctx.closePath();
   ctx.fill();
 
-  // Damakheda White Temple Shikhara (Pinnacle & Spire)
-  const spireX = width * 0.50;
-  const baseY = height * 0.48;
-  const spireH = 180;
+  ctx.fillStyle = '#08291A';
+  ctx.beginPath();
+  ctx.moveTo(0, height * 0.52);
+  ctx.bezierCurveTo(width * 0.28, height * 0.46, width * 0.58, height * 0.55, width, height * 0.48);
+  ctx.lineTo(width, height);
+  ctx.lineTo(0, height);
+  ctx.closePath();
+  ctx.fill();
 
-  // Spire aura
-  const aura = ctx.createRadialGradient(spireX, baseY - spireH / 2, 20, spireX, baseY - spireH / 2, width * 0.4);
-  aura.addColorStop(0, 'rgba(254, 240, 138, 0.35)');
+  // Rolling misty forest glade base
+  const gladeGrad = ctx.createLinearGradient(0, height * 0.58, 0, height);
+  gladeGrad.addColorStop(0, '#072417');
+  gladeGrad.addColorStop(0.5, '#051B11');
+  gladeGrad.addColorStop(1, '#03110A');
+  ctx.fillStyle = gladeGrad;
+  ctx.fillRect(0, height * 0.58, width, height * 0.42);
+
+  // Ancient Sacred Banyan Tree (वट वृक्ष) framing side & canopy
+  const treeX = width * 0.24;
+  const baseGroundY = height * 0.78;
+  const canopyY = height * 0.56;
+
+  // Gnarled Banyan trunk and primary branches
+  ctx.fillStyle = '#24140B';
+  ctx.beginPath();
+  ctx.moveTo(treeX - 38, baseGroundY);
+  ctx.quadraticCurveTo(treeX - 24, (baseGroundY + canopyY) / 2, treeX - 18, canopyY);
+  ctx.lineTo(treeX + 20, canopyY);
+  ctx.quadraticCurveTo(treeX + 28, (baseGroundY + canopyY) / 2, treeX + 46, baseGroundY);
+  ctx.closePath();
+  ctx.fill();
+
+  // Spreading banyan limbs
+  ctx.strokeStyle = '#24140B';
+  ctx.lineCap = 'round';
+  const limbs = [
+    [treeX, canopyY + 15, treeX - width * 0.16, canopyY - 35, 16],
+    [treeX, canopyY + 10, treeX + width * 0.22, canopyY - 40, 18],
+    [treeX + 8, canopyY + 25, treeX + width * 0.15, canopyY + 5, 11],
+  ];
+  limbs.forEach(([x1, y1, x2, y2, lw]) => {
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.quadraticCurveTo((x1 + x2) / 2, y1 - 24, x2, y2);
+    ctx.stroke();
+  });
+
+  // Hanging aerial prop roots (वट जटाएँ)
+  ctx.strokeStyle = 'rgba(68, 42, 24, 0.85)';
+  ctx.lineWidth = 3.5;
+  const aerialXs = [treeX - 95, treeX - 58, treeX + 48, treeX + 92, treeX + 135];
+  aerialXs.forEach((ax, idx) => {
+    ctx.beginPath();
+    ctx.moveTo(ax, canopyY - 10 + (idx % 2) * 12);
+    ctx.quadraticCurveTo(ax + (idx % 2 === 0 ? 6 : -6), (canopyY + baseGroundY) / 2, ax, baseGroundY - 6);
+    ctx.stroke();
+  });
+
+  // Lush layered banyan foliage clusters
+  const foliageClusters = [
+    [treeX - 105, canopyY - 30, 62, '#064E3B'],
+    [treeX - 35, canopyY - 58, 76, '#065F46'],
+    [treeX + 45, canopyY - 52, 74, '#047857'],
+    [treeX + 128, canopyY - 32, 65, '#065F46'],
+    [treeX + 185, canopyY - 12, 48, '#064E3B'],
+    [treeX, canopyY - 22, 64, '#065F46'],
+  ] as const;
+  foliageClusters.forEach(([fx, fy, fr, col]) => {
+    ctx.beginPath();
+    ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+    ctx.fillStyle = col;
+    ctx.fill();
+  });
+
+  // Subtle golden leaf highlights & fireflies in forest glade
+  ctx.fillStyle = 'rgba(253, 224, 71, 0.55)';
+  for (let i = 0; i < 24; i++) {
+    const px = (Math.sin(i * 41) * 0.5 + 0.5) * width;
+    const py = height * 0.45 + (Math.cos(i * 63) * 0.5 + 0.5) * (height * 0.45);
+    ctx.beginPath();
+    ctx.arc(px, py, i % 3 === 0 ? 2.8 : 1.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+// 🏛️ 4B. सत्यलोक दिव्य धाम (Satlok Golden-Cream Celestial Light Pavilion)
+export function drawSatlokDivyaDhamArt(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  accentColor: string
+): void {
+  // Golden-cream celestial sky
+  const bg = ctx.createLinearGradient(0, 0, 0, height);
+  bg.addColorStop(0, '#2B1704');
+  bg.addColorStop(0.28, '#5C310A');
+  bg.addColorStop(0.55, '#92400E');
+  bg.addColorStop(0.76, '#B45309');
+  bg.addColorStop(1, '#261304');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, width, height);
+
+  const centerX = width * 0.5;
+  const pavilionY = height * 0.50;
+
+  // Radiant Satlok celestial aura behind pavilion
+  const aura = ctx.createRadialGradient(centerX, pavilionY - 40, 20, centerX, pavilionY - 40, width * 0.68);
+  aura.addColorStop(0, 'rgba(255, 251, 235, 0.85)');
+  aura.addColorStop(0.25, 'rgba(253, 230, 138, 0.48)');
+  aura.addColorStop(0.58, 'rgba(245, 158, 11, 0.22)');
   aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = aura;
   ctx.beginPath();
-  ctx.arc(spireX, baseY - spireH / 2, width * 0.4, 0, Math.PI * 2);
+  ctx.arc(centerX, pavilionY - 40, width * 0.68, 0, Math.PI * 2);
   ctx.fill();
 
-  // Tiered temple shikhara (Curvilinear spire)
-  ctx.fillStyle = '#FFFDF7';
+  // Celestial radiating light beams
+  ctx.save();
+  ctx.fillStyle = 'rgba(255, 251, 235, 0.10)';
+  for (let b = 0; b < 12; b++) {
+    const angle = (Math.PI * 2 * b) / 12;
+    ctx.beginPath();
+    ctx.moveTo(centerX, pavilionY - 50);
+    ctx.lineTo(centerX + Math.cos(angle) * width, pavilionY - 50 + Math.sin(angle) * height);
+    ctx.lineTo(centerX + Math.cos(angle + 0.09) * width, pavilionY - 50 + Math.sin(angle + 0.09) * height);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // Golden-cream celestial light pavilion (Main luminous dome + side chhatris)
+  const domeR = 78;
+  const domeTopY = pavilionY - 55;
+
+  // Main ivory-cream dome with golden rim
+  ctx.fillStyle = '#FFFDF5';
   ctx.beginPath();
-  ctx.moveTo(spireX - 55, baseY);
-  ctx.quadraticCurveTo(spireX - 35, baseY - spireH * 0.6, spireX - 12, baseY - spireH);
-  ctx.lineTo(spireX + 12, baseY - spireH);
-  ctx.quadraticCurveTo(spireX + 35, baseY - spireH * 0.6, spireX + 55, baseY);
+  ctx.arc(centerX, domeTopY, domeR, Math.PI, 0, false);
   ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = '#D97706';
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#F59E0B';
+  ctx.lineWidth = 3.5;
   ctx.stroke();
 
-  // Horizontal carvings on Shikhara
-  ctx.strokeStyle = 'rgba(217, 119, 6, 0.5)';
-  ctx.lineWidth = 2;
-  for (let ty = baseY - 20; ty > baseY - spireH + 15; ty -= 18) {
-    const factor = (ty - (baseY - spireH)) / spireH;
-    const w = 55 * factor;
+  // Golden lotus finial on main dome
+  ctx.fillStyle = '#FBBF24';
+  ctx.beginPath();
+  ctx.moveTo(centerX - 10, domeTopY - domeR);
+  ctx.lineTo(centerX + 10, domeTopY - domeR);
+  ctx.lineTo(centerX, domeTopY - domeR - 46);
+  ctx.closePath();
+  ctx.fill();
+
+  // Side luminous chhatri pavilions
+  [-132, 132].forEach((dx) => {
+    const sx = centerX + dx;
+    ctx.fillStyle = '#FEF7E0';
     ctx.beginPath();
-    ctx.moveTo(spireX - w, ty);
-    ctx.lineTo(spireX + w, ty);
+    ctx.arc(sx, domeTopY + 18, 36, Math.PI, 0, false);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#F59E0B';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.fillRect(sx - 24, domeTopY + 18, 48, 42);
+    ctx.strokeRect(sx - 24, domeTopY + 18, 48, 42);
+  });
+
+  // Main pavilion colonnade terrace
+  const colW = 240;
+  const colH = 60;
+  ctx.fillStyle = '#FEF3C7';
+  ctx.fillRect(centerX - colW / 2, domeTopY, colW, colH);
+  ctx.strokeStyle = '#D97706';
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(centerX - colW / 2, domeTopY, colW, colH);
+
+  // Five glowing celestial arches inside pavilion
+  for (let a = -2; a <= 2; a++) {
+    const ax = centerX + a * 44;
+    ctx.fillStyle = '#FFFBEB';
+    ctx.beginPath();
+    ctx.arc(ax, domeTopY + 26, 12, Math.PI, 0, false);
+    ctx.lineTo(ax + 12, domeTopY + colH);
+    ctx.lineTo(ax - 12, domeTopY + colH);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#D97706';
+    ctx.lineWidth = 1.5;
     ctx.stroke();
   }
 
-  // Golden Amlaka & Kalash
-  ctx.fillStyle = '#F59E0B';
-  ctx.beginPath();
-  ctx.ellipse(spireX, baseY - spireH - 8, 16, 7, 0, 0, Math.PI * 2);
-  ctx.fill();
+  // Luminous marble stepped terrace & reflective celestial waters below
+  const waterY = domeTopY + colH;
+  const waterGrad = ctx.createLinearGradient(0, waterY, 0, height);
+  waterGrad.addColorStop(0, '#5C310A');
+  waterGrad.addColorStop(0.5, '#3D1F06');
+  waterGrad.addColorStop(1, '#1F0F03');
+  ctx.fillStyle = waterGrad;
+  ctx.fillRect(0, waterY, width, height - waterY);
 
-  ctx.beginPath();
-  ctx.arc(spireX, baseY - spireH - 20, 8, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Fluttering Saffron Sacred Dhwaja (Flag)
-  ctx.fillStyle = '#EA580C';
-  ctx.beginPath();
-  ctx.moveTo(spireX, baseY - spireH - 26);
-  ctx.lineTo(spireX + 55, baseY - spireH - 36);
-  ctx.lineTo(spireX, baseY - spireH - 46);
-  ctx.closePath();
-  ctx.fill();
-  ctx.strokeStyle = '#FDE047';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-
-  // Sacred base platform
-  ctx.fillStyle = '#180B05';
-  ctx.fillRect(0, baseY, width, height - baseY);
+  // Shimmering golden light reflections on water
+  ctx.strokeStyle = 'rgba(254, 243, 199, 0.42)';
+  ctx.lineWidth = 3;
+  for (let ry = waterY + 22; ry < height * 0.88; ry += 18) {
+    const rw = ((ry - waterY) / (height - waterY)) * 280 + 80;
+    ctx.beginPath();
+    ctx.moveTo(centerX - rw / 2, ry);
+    ctx.lineTo(centerX + rw / 2, ry);
+    ctx.stroke();
+  }
 }
 
-// 🌸 5. श्वेत कमल सरोवर (White Lotus Sanctuary)
+// 🌸 5. श्वेत कमल सरोवर (White Lotus Sanctuary - Crisp Pure White Blooming Lotuses)
 export function drawWhiteLotusSanctuaryArt(
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
   accentColor: string
 ): void {
-  // Calm emerald-gold deep lake waters
+  // Serene turquoise-emerald pond water
   const bg = ctx.createLinearGradient(0, 0, 0, height);
-  bg.addColorStop(0, '#021812');
-  bg.addColorStop(0.35, '#053326');
-  bg.addColorStop(0.70, '#0A513D');
-  bg.addColorStop(1, '#021E16');
+  bg.addColorStop(0, '#04221C');
+  bg.addColorStop(0.32, '#073B30');
+  bg.addColorStop(0.68, '#0D5C4B');
+  bg.addColorStop(1, '#031D17');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, width, height);
 
-  // Subtle water ripple rings
-  ctx.strokeStyle = 'rgba(52, 211, 153, 0.25)';
-  ctx.lineWidth = 2;
-  for (let r = 80; r < width * 0.9; r += 70) {
-    ctx.beginPath();
-    ctx.arc(width / 2, height * 0.72, r, 0, Math.PI * 2);
-    ctx.stroke();
-  }
+  // Soft sunlit shimmer in upper water
+  const topGlow = ctx.createRadialGradient(width * 0.5, height * 0.25, 20, width * 0.5, height * 0.25, width * 0.65);
+  topGlow.addColorStop(0, 'rgba(167, 243, 208, 0.22)');
+  topGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = topGlow;
+  ctx.fillRect(0, 0, width, height);
 
-  // Floating Emerald Lotus Leaves with natural slit
-  const drawLeaf = (lx: number, ly: number, lr: number) => {
+  // Water ripples around lotus clusters
+  ctx.strokeStyle = 'rgba(110, 231, 183, 0.24)';
+  ctx.lineWidth = 2;
+  [
+    [width * 0.26, height * 0.80],
+    [width * 0.76, height * 0.78],
+    [width * 0.50, height * 0.86],
+  ].forEach(([rx, ry]) => {
+    for (let r = 65; r <= 185; r += 40) {
+      ctx.beginPath();
+      ctx.ellipse(rx, ry + 10, r, r * 0.42, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  });
+
+  // Floating Emerald Lily Pads
+  const drawLilyPad = (lx: number, ly: number, lr: number, rot: number) => {
     ctx.save();
     ctx.translate(lx, ly);
+    ctx.scale(1, 0.68);
+    ctx.rotate(rot);
     ctx.beginPath();
-    ctx.arc(0, 0, lr, 0.3, Math.PI * 1.9, false);
+    ctx.arc(0, 0, lr, 0.28, Math.PI * 1.92, false);
     ctx.lineTo(0, 0);
     ctx.closePath();
     ctx.fillStyle = '#064E3B';
     ctx.fill();
-    ctx.strokeStyle = '#10B981';
+    ctx.strokeStyle = '#34D399';
     ctx.lineWidth = 3;
     ctx.stroke();
 
-    // Delicate veins
-    ctx.strokeStyle = 'rgba(110, 231, 183, 0.45)';
-    ctx.lineWidth = 1.8;
-    for (let a = 0.5; a < Math.PI * 1.8; a += 0.35) {
+    ctx.strokeStyle = 'rgba(167, 243, 208, 0.45)';
+    ctx.lineWidth = 1.6;
+    for (let a = 0.5; a < Math.PI * 1.85; a += 0.38) {
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.lineTo(Math.cos(a) * (lr * 0.88), Math.sin(a) * (lr * 0.88));
+      ctx.lineTo(Math.cos(a) * lr * 0.88, Math.sin(a) * lr * 0.88);
       ctx.stroke();
     }
     ctx.restore();
   };
 
-  drawLeaf(width * 0.20, height * 0.82, 85);
-  drawLeaf(width * 0.50, height * 0.88, 70);
-  drawLeaf(width * 0.80, height * 0.83, 90);
-  drawLeaf(width * 0.10, height * 0.70, 55);
-  drawLeaf(width * 0.92, height * 0.70, 60);
+  drawLilyPad(width * 0.16, height * 0.82, 95, 0.4);
+  drawLilyPad(width * 0.38, height * 0.86, 78, -0.5);
+  drawLilyPad(width * 0.64, height * 0.85, 82, 0.8);
+  drawLilyPad(width * 0.85, height * 0.80, 98, 2.2);
+  drawLilyPad(width * 0.12, height * 0.16, 62, 1.1);
+  drawLilyPad(width * 0.88, height * 0.16, 64, -1.2);
 
-  // Blooming Pure White Lotuses
-  const drawLotusBloom = (bx: number, by: number, bSize: number) => {
+  // Sculpted Pure White Blooming Lotus Helper
+  const drawPureWhiteLotus = (bx: number, by: number, bSize: number) => {
     ctx.save();
     ctx.translate(bx, by);
 
-    // Halo
-    const halo = ctx.createRadialGradient(0, 0, 10, 0, 0, bSize * 1.8);
+    const halo = ctx.createRadialGradient(0, 0, 8, 0, 0, bSize * 1.9);
     halo.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
-    halo.addColorStop(0.35, 'rgba(110, 231, 183, 0.35)');
+    halo.addColorStop(0.4, 'rgba(167, 243, 208, 0.28)');
     halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = halo;
     ctx.beginPath();
-    ctx.arc(0, 0, bSize * 1.8, 0, Math.PI * 2);
+    ctx.arc(0, 0, bSize * 1.9, 0, Math.PI * 2);
     ctx.fill();
 
-    // Multi-layered petals
-    for (let p = 0; p < 14; p++) {
-      const a = (Math.PI * 2 * p) / 14;
+    // Outer broad white lotus petals
+    for (let p = 0; p < 12; p++) {
+      const a = (Math.PI * 2 * p) / 12;
       ctx.save();
       ctx.rotate(a);
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.quadraticCurveTo(bSize * 0.38, -bSize * 0.85, 0, -bSize);
-      ctx.quadraticCurveTo(-bSize * 0.38, -bSize * 0.85, 0, 0);
-      ctx.fillStyle = p % 2 === 0 ? 'rgba(255, 255, 255, 0.95)' : 'rgba(254, 242, 242, 0.90)';
+      ctx.quadraticCurveTo(bSize * 0.42, -bSize * 0.72, 0, -bSize);
+      ctx.quadraticCurveTo(-bSize * 0.42, -bSize * 0.72, 0, 0);
+      ctx.fillStyle = p % 2 === 0 ? '#FFFFFF' : '#F8FAFC';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(244, 114, 182, 0.45)';
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+      ctx.lineWidth = 1.6;
       ctx.stroke();
       ctx.restore();
     }
 
-    // Inner petals
-    for (let p = 0; p < 8; p++) {
-      const a = (Math.PI * 2 * p) / 8 + 0.25;
+    // Mid-layer upright crisp white petals
+    for (let p = 0; p < 10; p++) {
+      const a = (Math.PI * 2 * p) / 10 + 0.18;
       ctx.save();
       ctx.rotate(a);
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.quadraticCurveTo(bSize * 0.25, -bSize * 0.55, 0, -bSize * 0.70);
-      ctx.quadraticCurveTo(-bSize * 0.25, -bSize * 0.55, 0, 0);
+      ctx.quadraticCurveTo(bSize * 0.30, -bSize * 0.58, 0, -bSize * 0.82);
+      ctx.quadraticCurveTo(-bSize * 0.30, -bSize * 0.58, 0, 0);
       ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(203, 213, 225, 0.65)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Inner bright pure white crown petals
+    for (let p = 0; p < 8; p++) {
+      const a = (Math.PI * 2 * p) / 8 + 0.35;
+      ctx.save();
+      ctx.rotate(a);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(bSize * 0.22, -bSize * 0.40, 0, -bSize * 0.56);
+      ctx.quadraticCurveTo(-bSize * 0.22, -bSize * 0.40, 0, 0);
+      ctx.fillStyle = '#FFFDF7';
       ctx.fill();
       ctx.restore();
     }
 
-    // Golden pollen receptacle
+    // Golden stamen seed pod center
     ctx.beginPath();
     ctx.arc(0, 0, bSize * 0.22, 0, Math.PI * 2);
     ctx.fillStyle = '#F59E0B';
     ctx.fill();
-    ctx.strokeStyle = '#FDE047';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#FEF08A';
+    ctx.lineWidth = 2.5;
     ctx.stroke();
     ctx.restore();
   };
 
-  drawLotusBloom(width * 0.28, height * 0.82, 54);
-  drawLotusBloom(width * 0.76, height * 0.80, 50);
-
-  // Sparkling golden pollen particles
-  ctx.fillStyle = '#FDE047';
-  for (let i = 0; i < 30; i++) {
-    const px = (Math.sin(i * 99) * 0.5 + 0.5) * width;
-    const py = height * 0.6 + (Math.cos(i * 77) * 0.5 + 0.5) * (height * 0.35);
-    ctx.beginPath();
-    ctx.arc(px, py, 2.5, 0, Math.PI * 2);
-    ctx.fill();
-  }
+  drawPureWhiteLotus(width * 0.24, height * 0.79, 64);
+  drawPureWhiteLotus(width * 0.78, height * 0.78, 60);
+  drawPureWhiteLotus(width * 0.50, height * 0.85, 50);
+  drawPureWhiteLotus(width * 0.14, height * 0.15, 38);
+  drawPureWhiteLotus(width * 0.86, height * 0.15, 38);
 }
 
-// 🌸 6. पारिजात व गुलाब उद्यान (Parijat & Rose Garden)
+// 🌸 6. पारिजात व गुलाब उद्यान (Parijat & Rose Garden - Crisp Starry Parijat & Velvet Roses)
 export function drawParijatRoseGardenArt(
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
   accentColor: string
 ): void {
-  // Deep regal crimson-maroon garden atmosphere
+  // Deep botanical garden wine-emerald gradient
   const bg = ctx.createLinearGradient(0, 0, 0, height);
-  bg.addColorStop(0, '#220808');
-  bg.addColorStop(0.35, '#451010');
-  bg.addColorStop(0.65, '#5F1717');
-  bg.addColorStop(1, '#240808');
+  bg.addColorStop(0, '#1B070D');
+  bg.addColorStop(0.38, '#3B0D19');
+  bg.addColorStop(0.72, '#4A101E');
+  bg.addColorStop(1, '#19060B');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, width, height);
 
-  // Central Reading Clearing (subtle dark oval)
+  // Quiet center clearing for text readability
   const clearing = ctx.createRadialGradient(
     width / 2,
     height * 0.46,
-    width * 0.2,
+    width * 0.18,
     width / 2,
     height * 0.46,
-    width * 0.72
+    width * 0.75
   );
-  clearing.addColorStop(0, 'rgba(15, 5, 5, 0.40)');
-  clearing.addColorStop(1, 'rgba(15, 5, 5, 0.85)');
+  clearing.addColorStop(0, 'rgba(12, 4, 8, 0.45)');
+  clearing.addColorStop(1, 'rgba(12, 4, 8, 0.82)');
   ctx.fillStyle = clearing;
   ctx.fillRect(0, 0, width, height);
 
-  // Helper: Draw Rose Blossom
-  const drawRose = (rx: number, ry: number, size: number) => {
+  // Leaf cluster helper
+  const drawLeafCluster = (lx: number, ly: number, scale: number) => {
     ctx.save();
-    ctx.translate(rx, ry);
-    for (let layer = size; layer > 6; layer -= 7) {
+    ctx.translate(lx, ly);
+    ctx.scale(scale, scale);
+    [-0.7, 0, 0.7].forEach((rot) => {
+      ctx.save();
+      ctx.rotate(rot);
       ctx.beginPath();
-      ctx.arc(0, 0, layer, 0, Math.PI * 2);
-      ctx.fillStyle = layer % 14 === 0 ? '#E11D48' : '#BE123C';
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(16, -24, 0, -44);
+      ctx.quadraticCurveTo(-16, -24, 0, 0);
+      ctx.fillStyle = '#065F46';
       ctx.fill();
-      ctx.strokeStyle = '#FDA4AF';
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#34D399';
+      ctx.lineWidth = 1.2;
       ctx.stroke();
-    }
+      ctx.restore();
+    });
     ctx.restore();
   };
 
-  // Helper: Draw Golden Marigold (Genda)
-  const drawMarigold = (mx: number, my: number, size: number) => {
+  // Sculpted Velvet Rose helper
+  const drawRose = (rx: number, ry: number, size: number) => {
     ctx.save();
-    ctx.translate(mx, my);
-    for (let petal = 0; petal < 16; petal++) {
-      const a = (Math.PI * 2 * petal) / 16;
+    ctx.translate(rx, ry);
+    // Outer soft pink petals
+    for (let p = 0; p < 7; p++) {
+      const a = (Math.PI * 2 * p) / 7;
       ctx.beginPath();
-      ctx.arc(Math.cos(a) * (size * 0.5), Math.sin(a) * (size * 0.5), size * 0.45, 0, Math.PI * 2);
-      ctx.fillStyle = petal % 2 === 0 ? '#F59E0B' : '#FBBF24';
+      ctx.arc(Math.cos(a) * size * 0.45, Math.sin(a) * size * 0.45, size * 0.56, 0, Math.PI * 2);
+      ctx.fillStyle = '#E11D48';
       ctx.fill();
+      ctx.strokeStyle = '#FDA4AF';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
     }
+    // Mid crimson spiral
+    for (let p = 0; p < 5; p++) {
+      const a = (Math.PI * 2 * p) / 5 + 0.4;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * size * 0.25, Math.sin(a) * size * 0.25, size * 0.40, 0, Math.PI * 2);
+      ctx.fillStyle = '#BE123C';
+      ctx.fill();
+      ctx.strokeStyle = '#FECDD3';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+    // Deep rose heart
     ctx.beginPath();
-    ctx.arc(0, 0, size * 0.35, 0, Math.PI * 2);
-    ctx.fillStyle = '#D97706';
+    ctx.arc(0, 0, size * 0.26, 0, Math.PI * 2);
+    ctx.fillStyle = '#9F1239';
     ctx.fill();
     ctx.restore();
   };
 
-  // Helper: Draw Starry White Parijat (Harshringar with orange stem)
+  // Starry White Orange-Stemmed Parijat (हरसिंगार) helper
   const drawParijat = (px: number, py: number, size: number, angle: number) => {
     ctx.save();
     ctx.translate(px, py);
     ctx.rotate(angle);
 
-    // Orange stem
+    // Distinct orange-vermilion Parijat stem tube
     ctx.strokeStyle = '#EA580C';
-    ctx.lineWidth = 3.5;
+    ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.lineTo(0, size * 0.65);
+    ctx.lineTo(0, size * 0.9);
     ctx.stroke();
 
-    // 5 pure white starry petals
-    for (let p = 0; p < 5; p++) {
-      const a = (Math.PI * 2 * p) / 5;
+    // 6 starry pointed white petals
+    for (let p = 0; p < 6; p++) {
+      const a = (Math.PI * 2 * p) / 6;
+      ctx.save();
+      ctx.rotate(a);
       ctx.beginPath();
-      ctx.arc(Math.cos(a) * (size * 0.45), Math.sin(a) * (size * 0.45), size * 0.35, 0, Math.PI * 2);
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(size * 0.30, -size * 0.55, 0, -size * 0.95);
+      ctx.quadraticCurveTo(-size * 0.30, -size * 0.55, 0, 0);
       ctx.fillStyle = '#FFFFFF';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(254, 215, 170, 0.45)';
+      ctx.strokeStyle = 'rgba(253, 186, 116, 0.55)';
       ctx.lineWidth = 1;
       ctx.stroke();
+      ctx.restore();
     }
 
-    // Bright orange floral eye
+    // Bright orange Parijat center eye
     ctx.beginPath();
-    ctx.arc(0, 0, size * 0.2, 0, Math.PI * 2);
+    ctx.arc(0, 0, size * 0.25, 0, Math.PI * 2);
     ctx.fillStyle = '#EA580C';
     ctx.fill();
-
+    ctx.strokeStyle = '#FDBA74';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
     ctx.restore();
   };
 
-  // Border floral garlands (Top corners, bottom margins)
-  // Top-left cluster
-  drawRose(55, 60, 32);
-  drawMarigold(95, 80, 24);
-  drawParijat(135, 60, 20, 0.4);
+  // Top-left & Top-right corner garlands
+  drawLeafCluster(70, 75, 1.3);
+  drawRose(65, 65, 34);
+  drawParijat(128, 62, 26, 0.35);
+  drawParijat(72, 124, 24, -0.35);
 
-  // Top-right cluster
-  drawRose(width - 55, 60, 32);
-  drawMarigold(width - 95, 80, 24);
-  drawParijat(width - 135, 60, 20, -0.4);
+  drawLeafCluster(width - 70, 75, 1.3);
+  drawRose(width - 65, 65, 34);
+  drawParijat(width - 128, 62, 26, -0.35);
+  drawParijat(width - 72, 124, 24, 0.35);
 
-  // Bottom border garland
-  const bottomFlowersCount = 9;
-  for (let b = 0; b < bottomFlowersCount; b++) {
-    const bx = (width / (bottomFlowersCount - 1)) * b;
-    const by = height - 55 + Math.sin(b * 1.5) * 15;
-    if (b % 3 === 0) {
+  // Lower garden border alternating Velvet Roses & White Parijat blossoms
+  const bottomCount = 9;
+  for (let b = 0; b < bottomCount; b++) {
+    const bx = 75 + ((width - 150) / (bottomCount - 1)) * b;
+    const by = height - 70 + Math.sin(b * 1.4) * 18;
+    drawLeafCluster(bx, by + 18, 1.0);
+    if (b % 2 === 0) {
       drawRose(bx, by, 30);
-    } else if (b % 3 === 1) {
-      drawMarigold(bx, by, 25);
     } else {
-      drawParijat(bx, by, 22, b * 0.7);
+      drawParijat(bx, by, 26, b * 0.45);
     }
-  }
-
-  // Floating rose petals
-  ctx.fillStyle = 'rgba(225, 29, 72, 0.65)';
-  for (let p = 0; p < 18; p++) {
-    const px = (Math.sin(p * 55) * 0.5 + 0.5) * width;
-    const py = (Math.cos(p * 33) * 0.5 + 0.5) * height;
-    ctx.beginPath();
-    ctx.ellipse(px, py, 12, 7, p * 0.5, 0, Math.PI * 2);
-    ctx.fill();
   }
 }
 
@@ -1176,6 +1394,33 @@ export function drawRoyalArchLatticeArt(
   ctx.fill();
 }
 
+// 💠 11. शाही भोजपत्र क्रीम (Royal Bhojpatra Gold-Cream Parchment)
+export function drawRoyalBhojpatraArt(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  accentColor: string
+): void {
+  const bg = ctx.createLinearGradient(0, 0, 0, height);
+  bg.addColorStop(0, '#5A3814');
+  bg.addColorStop(0.32, '#8A5A23');
+  bg.addColorStop(0.68, '#734818');
+  bg.addColorStop(1, '#462A0D');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, width, height);
+
+  const glow = ctx.createRadialGradient(width / 2, height * 0.45, 30, width / 2, height * 0.45, width * 0.65);
+  glow.addColorStop(0, 'rgba(254, 243, 199, 0.30)');
+  glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, width, height);
+
+  // Subtle parchment scrollwork lines
+  ctx.strokeStyle = 'rgba(253, 230, 138, 0.22)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(56, 56, width - 112, height - 112);
+}
+
 // Master Dispatcher for 100% Offline Canvas Art
 export function drawProceduralWallpaper(
   presetId: string,
@@ -1195,11 +1440,14 @@ export function drawProceduralWallpaper(
     case 'kabir_chaura_kashi':
       drawKabirChauraKashiArt(ctx, width, height, accentColor);
       break;
-    case 'damakheda_bandhavgarh':
-    case 'damakheda_darshan':
     case 'bandhavgarh_forest':
+    case 'damakheda_bandhavgarh':
+      drawBandhavgarhSadhanaArt(ctx, width, height, accentColor);
+      break;
+    case 'satlok_divya_dham':
+    case 'damakheda_darshan':
     case 'jagannath_puri_math':
-      drawDamakhedaBandhavgarhArt(ctx, width, height, accentColor);
+      drawSatlokDivyaDhamArt(ctx, width, height, accentColor);
       break;
     case 'white_lotus_sanctuary':
     case 'light_lotus':
@@ -1225,9 +1473,12 @@ export function drawProceduralWallpaper(
     case 'emerald_lake':
       drawMoonlitSerenityArt(ctx, width, height, accentColor);
       break;
-    case 'ashtakamal_mandala':
-    case 'saheb_icon_emblem':
     case 'royal_bhojpatra':
+      drawRoyalBhojpatraArt(ctx, width, height, accentColor);
+      break;
+    case 'ashtakamal_mandala':
+    case 'saheb_app_icon':
+    case 'saheb_icon_emblem':
     case 'satyanaam_light_mandala':
       drawAshtakamalMandalaArt(ctx, width, height, accentColor);
       break;

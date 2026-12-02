@@ -68,7 +68,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
 
   // Bottom Title according to active language state
   const titleText = activeLang === 'pb'
-    ? 'ਬੰਦੀਛੋੜ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ'
+    ? 'ਬੰਦੀਛੋੜ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ'
     : activeLang === 'en'
     ? 'Bandichhor Satguru Kabir Saheb'
     : 'बंदीछोड़ सतगुरु कबीर साहेब';
@@ -115,7 +115,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
           <div className="relative flex items-center justify-center w-[290px] h-[290px] sm:w-[350px] sm:h-[350px] my-2">
             {/* 1. CENTRAL SYMBOLIC MEDALLION */}
             <div 
-              style={{ backgroundColor: '#4A151B', borderColor: '#D97706' }}
+              style={{ backgroundColor: '#FFFDF8', borderColor: '#D97706' }}
               className="absolute z-10 w-[190px] h-[190px] sm:w-[220px] sm:h-[220px] rounded-full border-[4px] shadow-2xl flex items-center justify-center overflow-hidden"
             >
               {customImage ? (
@@ -125,7 +125,11 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
                   className="w-full h-full object-cover select-none"
                 />
               ) : (
-                <div className="text-amber-500/30 text-5xl font-serif font-black tracking-widest">॥</div>
+                <img 
+                  src="/assets/aistudio/image_d117eedc_87c3cb27.jpg" 
+                  alt="Saheb World - Satguru Kabir Saheb"
+                  className="w-full h-full object-contain bg-[#FFFDF8] select-none"
+                />
               )}
             </div>
 

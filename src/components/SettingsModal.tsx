@@ -2275,8 +2275,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  onClose();
-                  window.dispatchEvent(new CustomEvent('sahebworld:navigate', { detail: 'health-diagnostic' }));
+                  handleCloseModal();
+                  if (onNavigateView) onNavigateView('health-diagnostic');
+                  else window.dispatchEvent(new CustomEvent('sahebworld:navigate', { detail: 'health-diagnostic' }));
                 }}
                 className="py-2.5 px-3 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-900 dark:text-amber-200 text-xs font-bold font-serif transition flex items-center gap-2 cursor-pointer"
               >
@@ -2287,8 +2288,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  onClose();
-                  window.dispatchEvent(new CustomEvent('sahebworld:navigate', { detail: 'auto-correct' }));
+                  handleCloseModal();
+                  if (onNavigateView) onNavigateView('auto-correct');
+                  else window.dispatchEvent(new CustomEvent('sahebworld:navigate', { detail: 'auto-correct' }));
                 }}
                 className="py-2.5 px-3 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-900 dark:text-amber-200 text-xs font-bold font-serif transition flex items-center gap-2 cursor-pointer"
               >

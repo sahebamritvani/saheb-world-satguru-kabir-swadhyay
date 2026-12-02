@@ -20,12 +20,12 @@ export const SACRED_SHARE_TEMPLATE = {
   },
   attribution: {
     hi: '— सतगुरु कबीर साहेब',
-    pb: '— ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ',
+    pb: '— ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ',
     en: '— Satguru Kabir Saheb',
   },
   footer: {
     hi: 'सौजन्य: साहेब वर्ल्ड (Saheb World)\n।। साहेब बंदगी साहेब ।। 🙏',
-    pb: 'ਸੌਜਨਯ: ਸਾਹਿਬ ਵਰਲਡ (Saheb World)\n।। ਸਾਹਿਬ ਬੰਦਗੀ ਸਾਹਿਬ ।। 🙏',
+    pb: 'ਸੌਜਨਯ: ਸਾਹੇਬ ਵਰਲਡ (Saheb World)\n।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।। 🙏',
     en: 'Courtesy: Saheb World\n|| Saheb Bandagi Saheb || 🙏',
   },
 } as const;
@@ -221,16 +221,21 @@ export async function renderStandardDohaCanvas(
   try {
     const img = new Image();
     img.crossOrigin = 'anonymous';
-    img.src = '/Saheb_World_icon.jpg';
+    img.src = '/assets/aistudio/image_d117eedc_87c3cb27.jpg';
     await new Promise((resolve) => {
       img.onload = resolve;
       img.onerror = resolve;
     });
     if (img.complete && img.naturalWidth > 0) {
       ctx.save();
-      ctx.globalAlpha = 0.08;
+      ctx.globalAlpha = 0.09;
       const imgSize = 420;
-      ctx.drawImage(img, (width - imgSize) / 2, (height - imgSize) / 2 - 20, imgSize, imgSize);
+      const drawX = (width - imgSize) / 2;
+      const drawY = (height - imgSize) / 2 - 20;
+      ctx.beginPath();
+      ctx.arc(width / 2, drawY + imgSize / 2, imgSize / 2, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(img, drawX, drawY, imgSize, imgSize);
       ctx.restore();
     }
   } catch {}

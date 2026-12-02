@@ -19,6 +19,10 @@ import {
   Sparkles,
   Music,
   Link2,
+  Copy,
+  ChevronDown,
+  ChevronUp,
+  MessageCircle,
 } from 'lucide-react';
 import { Language } from '../types';
 import { useAppTheme } from '../theme/ThemeContext';
@@ -56,7 +60,9 @@ import {
 import { pinAudioBlobForOffline, pinAudioForOffline } from '../services/offlineAudioCache';
 import { isAdminAuthenticated } from '../services/adminAuth';
 import { loadAllNitnemSections } from '../data/nitnemData';
-import { loadMasterGranth } from '../data/granths/masterGranthIndex';
+import { loadMasterGranth, SAKHI_SANGRAH_ANG_METADATA } from '../data/granths/masterGranthIndex';
+import { KABIR_SAGAR_BODHS } from '../data/granths/kabirSagar';
+import { BIJAK_11_SECTIONS } from '../data/granths/bijakGranth';
 import { SGGS_21_CHAPTERS, SggsSectionSlotId } from '../data/sggsKabirMetadata';
 import { loadAllUlatvasiDatabase } from '../data/ulatvasiQuizData';
 import { UlatvasiQuestion, UlatvasiRealm } from '../data/ulatvasiMetadata';
@@ -675,6 +681,45 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
   const [sectionAudioCategoryInput, setSectionAudioCategoryInput] = useState<'satsang' | 'granth' | 'bhajan'>('satsang');
   const [isPinningSlotAudio, setIsPinningSlotAudio] = useState<boolean>(false);
 
+  // Slot Format Guide & Copy Template state
+  const [showSlotFormatGuide, setShowSlotFormatGuide] = useState<boolean>(false);
+  const [templateCopiedFeedback, setTemplateCopiedFeedback] = useState<boolean>(false);
+
+  // Bijak 11-section & 5-stage editor state (slot-3-bijak)
+  const [bijakSectionIdInput, setBijakSectionIdInput] = useState<string>('bijak-sec-1');
+  const [bijakShabdarthInput, setBijakShabdarthInput] = useState<string>('');
+  const [bijakChintanInput, setBijakChintanInput] = useState<string>('');
+  const [bijakAcharanaInput, setBijakAcharanaInput] = useState<string>('');
+  const [bijakSamarpanInput, setBijakSamarpanInput] = useState<string>('');
+
+  // Sakhi Sangrah 60 Traditional Angas selector state (slot-2-sakhi)
+  const [sakhiAngIdInput, setSakhiAngIdInput] = useState<string>('ang-1');
+  const [sakhiAngSearchQuery, setSakhiAngSearchQuery] = useState<string>('');
+
+  // Kabir Sagar 42-chapter & Satsang Samvad dialogue builder state (slot-5-kabir-sagar)
+  const [ksSectionIdInput, setKsSectionIdInput] = useState<string>('ks-bodh-1');
+  const [ksSectionSearchQuery, setKsSectionSearchQuery] = useState<string>('');
+  const [ksPrasangInput, setKsPrasangInput] = useState<string>('');
+  const [ksDialoguesInput, setKsDialoguesInput] = useState<
+    Array<{ role: 'seeker' | 'satguru'; speakerHi: string; textHi: string; embeddedVerseHi: string }>
+  >([
+    {
+      role: 'seeker',
+      speakerHi: 'धनी धर्मदास साहेब (जिज्ञासा)',
+      textHi: '',
+      embeddedVerseHi: '',
+    },
+    {
+      role: 'satguru',
+      speakerHi: 'सतगुरु कबीर साहेब (सतगुरु वाणी)',
+      textHi: '',
+      embeddedVerseHi: '',
+    },
+  ]);
+  const [ksSaralBhavarthPbInput, setKsSaralBhavarthPbInput] = useState<string>('');
+  const [ksDeepInsightInput, setKsDeepInsightInput] = useState<string>('');
+  const [ksDailyDisciplineInput, setKsDailyDisciplineInput] = useState<string>('');
+
   const [slotStatuses, setSlotStatuses] = useState<Record<AdminGranthSlotId, SlotStatusInfo>>(() =>
     getAllSlotStatuses()
   );
@@ -689,6 +734,9 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
 
   const isSggsSlot = selectedSlotId === 'slot-8-sggs' || selectedSlotId.startsWith('slot-sggs-');
   const isUlatbansiSlot = selectedSlotId === 'slot-6-ulatbaasi';
+  const isSakhiSangrahSlot = selectedSlotId === 'slot-2-sakhi';
+  const isBijakSlot = selectedSlotId === 'slot-3-bijak';
+  const isKabirSagarSlot = selectedSlotId === 'slot-5-kabir-sagar';
   const activeSggsChapterMeta = useMemo(() => {
     if (!isSggsSlot) return null;
     const chNum = getSggsChapterFromSlotId(selectedSlotId);
@@ -798,6 +846,24 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     setSectionAudioArtistInput('पूज्य पंथ श्री हुजूर आचार्य श्री');
     setSectionAudioDurationInput('05:00');
     setSectionAudioCategoryInput('satsang');
+    setBijakSectionIdInput('bijak-sec-1');
+    setBijakShabdarthInput('');
+    setBijakChintanInput('');
+    setBijakAcharanaInput('');
+    setBijakSamarpanInput('');
+    setSakhiAngIdInput('ang-1');
+    setSakhiAngSearchQuery('');
+    setKsSectionIdInput('ks-bodh-1');
+    setKsSectionSearchQuery('');
+    setKsPrasangInput('');
+    setKsDialoguesInput([
+      { role: 'seeker', speakerHi: 'धनी धर्मदास साहेब (जिज्ञासा)', textHi: '', embeddedVerseHi: '' },
+      { role: 'satguru', speakerHi: 'सतगुरु कबीर साहेब (सतगुरु वाणी)', textHi: '', embeddedVerseHi: '' },
+    ]);
+    setKsSaralBhavarthPbInput('');
+    setKsDeepInsightInput('');
+    setKsDailyDisciplineInput('');
+    setTemplateCopiedFeedback(false);
     setSanitizeFeedback(null);
     setActionError(null);
     setShowPurgeConfirm(false);
@@ -861,23 +927,37 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
           if (!cancelled) {
             setBuiltinItems(
               granth.chapters.map((ch) => {
-                const combinedBhavarth = ch.verses.map((v) => v.bhavarth?.hi?.trim()).filter(Boolean).join('\n\n');
+                const firstV = ch.verses[0];
+                const combinedBhavarth = ch.verses.map((v) => (v.saralBhavarth?.hi || v.bhavarth?.hi || '').trim()).filter(Boolean).join('\n\n');
                 const combinedEnglish = ch.verses
                   .map((v) => {
                     const directEn = v.englishTranslation?.trim() || v.translationEn?.trim();
                     if (directEn) return directEn;
-                    const en = v.bhavarth?.en?.trim() || '';
-                    const hi = v.bhavarth?.hi?.trim() || '';
+                    const en = (v.saralBhavarth?.en || v.bhavarth?.en || '').trim();
+                    const hi = (v.saralBhavarth?.hi || v.bhavarth?.hi || '').trim();
                     return en && en !== hi ? en : '';
                   })
                   .filter(Boolean)
                   .join('\n\n');
+                const extra: Record<string, unknown> = {};
+                if (firstV?.shabdarth?.hi?.length) extra.shabdarth = firstV.shabdarth;
+                if (firstV?.contemplation?.hi) extra.contemplation = firstV.contemplation;
+                if (firstV?.practicalApplication?.hi) extra.practicalApplication = firstV.practicalApplication;
+                if (firstV?.samarpanPrayer?.hi) extra.samarpanPrayer = firstV.samarpanPrayer;
+                if (firstV?.prasangPrishthabhumi?.hi) extra.prasangPrishthabhumi = firstV.prasangPrishthabhumi;
+                if (firstV?.dialogues?.length) extra.dialogues = firstV.dialogues;
+                if (firstV?.saralBhavarth) extra.saralBhavarth = firstV.saralBhavarth;
+                if (firstV?.deepInsight?.hi) extra.deepInsight = firstV.deepInsight;
+                if (firstV?.dailyDiscipline) extra.dailyDiscipline = firstV.dailyDiscipline;
+
                 return {
                   id: ch.id,
+                  sectionId: ch.sectionId || ch.id,
                   title: ch.title.hi,
                   lines: ch.verses.flatMap((v) => v.lines.hi),
                   ...(combinedBhavarth ? { bhavarth: combinedBhavarth } : {}),
                   ...(combinedEnglish ? { englishTranslation: combinedEnglish } : {}),
+                  ...(Object.keys(extra).length > 0 ? { extra } : {}),
                 };
               })
             );
@@ -1192,28 +1272,65 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
       Boolean(sectionTitleInput.trim()) ||
       Boolean(sectionLinesInput.trim()) ||
       Boolean(sectionBhavarthInput.trim()) ||
-      Boolean(sectionEnglishInput.trim());
+      Boolean(sectionEnglishInput.trim()) ||
+      Boolean(bijakChintanInput.trim()) ||
+      Boolean(bijakAcharanaInput.trim()) ||
+      Boolean(bijakSamarpanInput.trim()) ||
+      Boolean(ksPrasangInput.trim()) ||
+      Boolean(ksDeepInsightInput.trim()) ||
+      Boolean(ksDailyDisciplineInput.trim()) ||
+      ksDialoguesInput.some((d) => Boolean(d.textHi.trim() || d.embeddedVerseHi.trim()));
 
     if (hasFormContent) {
       const nextTitle = sanitizeSacredText(sectionTitleInput);
       const nextLines = sanitizeSacredText(sectionLinesInput);
-      const nextBhavarth = sanitizeSacredText(sectionBhavarthInput);
-      const nextEnglish = sanitizeEnglishSacredText(sectionEnglishInput);
-      const changed =
-        nextTitle !== sectionTitleInput ||
-        nextLines !== sectionLinesInput ||
-        nextBhavarth !== sectionBhavarthInput ||
-        nextEnglish !== sectionEnglishInput;
-
+      const nextBhavarth = sectionBhavarthInput.trim()
+        ? enforceCollectivePronouns(autoCorrectSacredText(sectionBhavarthInput), 'hi')
+        : '';
+      const nextEnglish = sectionEnglishInput.trim()
+        ? enforceCollectivePronouns(sanitizeEnglishSacredText(sectionEnglishInput), 'en')
+        : '';
       setSectionTitleInput(nextTitle);
       setSectionLinesInput(nextLines);
       setSectionBhavarthInput(nextBhavarth);
       setSectionEnglishInput(nextEnglish);
-      showInlineSanitizeStatus(
-        changed
-          ? '✓ शीर्षक, वाणी, भावार्थ व English वर्तनी शुद्ध की गई!'
-          : '✓ आपकी लिखी वाणी पहले से मानक व शुद्ध है!'
-      );
+
+      if (isBijakSlot || isSakhiSangrahSlot) {
+        if (bijakChintanInput.trim()) {
+          setBijakChintanInput(enforceCollectivePronouns(autoCorrectSacredText(bijakChintanInput), 'hi'));
+        }
+        if (bijakAcharanaInput.trim()) {
+          setBijakAcharanaInput(enforceCollectivePronouns(autoCorrectSacredText(bijakAcharanaInput), 'hi'));
+        }
+        if (bijakSamarpanInput.trim()) {
+          setBijakSamarpanInput(enforceCollectivePronouns(autoCorrectSacredText(bijakSamarpanInput), 'hi'));
+        }
+        if (bijakShabdarthInput.trim()) {
+          setBijakShabdarthInput(autoCorrectSacredText(bijakShabdarthInput));
+        }
+      }
+
+      if (isKabirSagarSlot) {
+        if (ksPrasangInput.trim()) {
+          setKsPrasangInput(enforceCollectivePronouns(autoCorrectSacredText(ksPrasangInput), 'hi'));
+        }
+        if (ksDeepInsightInput.trim()) {
+          setKsDeepInsightInput(enforceCollectivePronouns(autoCorrectSacredText(ksDeepInsightInput), 'hi'));
+        }
+        if (ksDailyDisciplineInput.trim()) {
+          setKsDailyDisciplineInput(enforceCollectivePronouns(autoCorrectSacredText(ksDailyDisciplineInput), 'hi'));
+        }
+        setKsDialoguesInput((prev) =>
+          prev.map((d) => ({
+            ...d,
+            speakerHi: sanitizeSacredText(d.speakerHi),
+            textHi: d.textHi.trim() ? enforceCollectivePronouns(autoCorrectSacredText(d.textHi), 'hi') : '',
+            embeddedVerseHi: sanitizeSacredText(d.embeddedVerseHi),
+          }))
+        );
+      }
+
+      showInlineSanitizeStatus('✓ शीर्षक, वाणी, संवाद व ५-चरणीय व्याख्या (सतगुरु/सत्यनाम/साहेब व हम/हमें) शुद्ध की गई!');
       return;
     }
 
@@ -1698,9 +1815,11 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
       .split('\n')
       .map((l) => l.trim())
       .filter((l) => l.length > 0);
-    const bhavarth = sanitizeSacredText(sectionBhavarthInput).trim();
+    const bhavarth = sectionBhavarthInput.trim()
+      ? enforceCollectivePronouns(sanitizeSacredText(sectionBhavarthInput), 'hi').trim()
+      : '';
     const englishTranslation = sectionEnglishInput.trim()
-      ? sanitizeEnglishSacredText(sectionEnglishInput).trim()
+      ? enforceCollectivePronouns(sanitizeEnglishSacredText(sectionEnglishInput), 'en').trim()
       : '';
     const isAudioSlot = selectedSlotId === 'slot-31-audio-library';
     const trimmedAudioUrl = sectionAudioUrlInput.trim();
@@ -1710,11 +1829,28 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
       titleInputRef.current?.focus();
       return;
     }
+    if (isKabirSagarSlot && lines.length === 0) {
+      // Derive fallback display lines from Satsang Samvad dialogues so Granth index always validates cleanly
+      const derivedLines = ksDialoguesInput.flatMap((d) => {
+        const ev = sanitizeSacredText(d.embeddedVerseHi).split('\n').map((l) => l.trim()).filter(Boolean);
+        if (ev.length > 0) return ev;
+        return d.textHi.trim() ? [sanitizeSacredText(d.textHi).trim()] : [];
+      });
+      if (derivedLines.length > 0) {
+        lines = derivedLines;
+      } else if (ksPrasangInput.trim()) {
+        lines = [sanitizeSacredText(ksPrasangInput).trim()];
+      }
+    }
     if (isAudioSlot && lines.length === 0 && (trimmedAudioUrl || bhavarth)) {
       lines = [bhavarth || trimmedTitle];
     }
     if (lines.length === 0) {
-      setActionError('कृपया "मुख्य वाणी/पाठ" बॉक्स में कम से कम एक पंक्ति लिखें।');
+      setActionError(
+        isKabirSagarSlot
+          ? 'कृपया कम से कम एक संवाद कड़ी (जिज्ञासा/सतगुरु वाणी) या दोहा लिखें।'
+          : 'कृपया "मुख्य वाणी/पाठ" बॉक्स में कम से कम एक पंक्ति लिखें।'
+      );
       return;
     }
 
@@ -1739,10 +1875,128 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
         }
       : undefined;
 
+    let bijakExtra: Record<string, unknown> | undefined;
+    if (isBijakSlot || isSakhiSangrahSlot) {
+      const shabdarthLines = bijakShabdarthInput
+        .split('\n')
+        .map((l) => l.trim())
+        .filter(Boolean);
+      const chintanClean = bijakChintanInput.trim()
+        ? enforceCollectivePronouns(autoCorrectSacredText(bijakChintanInput), 'hi').trim()
+        : '';
+      const acharanaClean = bijakAcharanaInput.trim()
+        ? enforceCollectivePronouns(autoCorrectSacredText(bijakAcharanaInput), 'hi').trim()
+        : '';
+      const samarpanClean = bijakSamarpanInput.trim()
+        ? enforceCollectivePronouns(autoCorrectSacredText(bijakSamarpanInput), 'hi').trim()
+        : '';
+      bijakExtra = {
+        type: isSakhiSangrahSlot
+          ? 'sakhi'
+          : BIJAK_11_SECTIONS.find((s) => s.id === bijakSectionIdInput)?.type || 'pada',
+        ...(shabdarthLines.length > 0 ? { shabdarth: shabdarthLines } : {}),
+        ...(chintanClean ? { contemplation: chintanClean } : {}),
+        ...(acharanaClean ? { practicalApplication: acharanaClean } : {}),
+        ...(samarpanClean ? { samarpanPrayer: samarpanClean } : {}),
+      };
+    }
+
+    let ksExtra: Record<string, unknown> | undefined;
+    if (isKabirSagarSlot) {
+      const cleanPrasang = ksPrasangInput.trim()
+        ? enforceCollectivePronouns(autoCorrectSacredText(ksPrasangInput), 'hi').trim()
+        : '';
+      const cleanDialogues = ksDialoguesInput
+        .filter((d) => d.textHi.trim() || d.embeddedVerseHi.trim())
+        .map((d) => {
+          const cleanSpeakerHi =
+            sanitizeSacredText(d.speakerHi).trim() ||
+            (d.role === 'satguru' ? 'सतगुरु कबीर साहेब (सतगुरु वाणी)' : 'धनी धर्मदास साहेब (जिज्ञासा)');
+          const cleanTextHi = d.textHi.trim()
+            ? enforceCollectivePronouns(autoCorrectSacredText(d.textHi), 'hi').trim()
+            : '';
+          const evLines = sanitizeSacredText(d.embeddedVerseHi)
+            .split('\n')
+            .map((l) => l.trim())
+            .filter(Boolean);
+          return {
+            role: d.role,
+            speaker: {
+              hi: cleanSpeakerHi,
+              pb: devanagariToGurmukhi(cleanSpeakerHi),
+              en: d.role === 'satguru' ? 'Satguru Kabir Saheb (Satguru Vani)' : 'Dhani Dharmadas Saheb / Seeker',
+            },
+            text: {
+              hi: cleanTextHi,
+              pb: devanagariToGurmukhi(cleanTextHi),
+              en: cleanTextHi,
+            },
+            ...(evLines.length > 0
+              ? {
+                  embeddedVerse: {
+                    hi: evLines,
+                    pb: evLines.map((l) => devanagariToGurmukhi(l)),
+                    en: evLines,
+                  },
+                }
+              : {}),
+          };
+        });
+      const cleanDeep = ksDeepInsightInput.trim()
+        ? enforceCollectivePronouns(autoCorrectSacredText(ksDeepInsightInput), 'hi').trim()
+        : '';
+      const cleanDiscipline = ksDailyDisciplineInput.trim()
+        ? enforceCollectivePronouns(autoCorrectSacredText(ksDailyDisciplineInput), 'hi').trim()
+        : '';
+
+      ksExtra = {
+        type: 'katha',
+        ...(cleanPrasang ? { prasangPrishthabhumi: cleanPrasang } : {}),
+        ...(cleanDialogues.length > 0 ? { dialogues: cleanDialogues } : {}),
+        ...(bhavarth
+          ? {
+              saralBhavarth: {
+                hi: bhavarth,
+                pb: ksSaralBhavarthPbInput.trim() || devanagariToGurmukhi(bhavarth),
+                en: englishTranslation || bhavarth,
+              },
+            }
+          : {}),
+        ...(cleanDeep ? { deepInsight: cleanDeep } : {}),
+        ...(cleanDiscipline
+          ? {
+              dailyDiscipline: {
+                title: { hi: 'हमारा आज का संकल्प', pb: 'ਸਾਡਾ ਅੱਜ ਦਾ ਸੰਕਲਪ', en: 'Our Daily Resolution' },
+                actionStep: {
+                  hi: cleanDiscipline,
+                  pb: devanagariToGurmukhi(cleanDiscipline),
+                  en: cleanDiscipline,
+                },
+              },
+            }
+          : {}),
+      };
+    }
+
     const isNitnemSlot = selectedSlotId === 'slot-1-nitnem';
-    const targetScope: NitnemSectionScopeId | undefined = isNitnemSlot ? nitnemFormSectionScope : undefined;
+    const targetScope: string | undefined = isNitnemSlot
+      ? nitnemFormSectionScope
+      : isSakhiSangrahSlot
+      ? sakhiAngIdInput
+      : isBijakSlot
+      ? bijakSectionIdInput
+      : isKabirSagarSlot
+      ? ksSectionIdInput
+      : undefined;
     const targetCompositeKey =
-      isNitnemSlot && targetScope ? getNitnemCompositeKey(targetScope, trimmedTitle) : undefined;
+      isNitnemSlot && targetScope
+        ? getNitnemCompositeKey(targetScope as NitnemSectionScopeId, trimmedTitle)
+        : undefined;
+
+    const mergedExtra =
+      audioExtra || bijakExtra || ksExtra
+        ? { ...(audioExtra || {}), ...(bijakExtra || {}), ...(ksExtra || {}) }
+        : undefined;
 
     let nextItems: EasyHindiItem[];
     if (editingIndex !== null) {
@@ -1757,7 +2011,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
               lines,
               bhavarth: bhavarth || undefined,
               englishTranslation: englishTranslation || undefined,
-              ...(audioExtra ? { extra: { ...(item.extra || {}), ...audioExtra } } : {}),
+              ...(mergedExtra ? { extra: { ...(item.extra || {}), ...mergedExtra } } : {}),
             }
           : item
       );
@@ -1783,7 +2037,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                 lines,
                 bhavarth: bhavarth || undefined,
                 englishTranslation: englishTranslation || undefined,
-                ...(audioExtra ? { extra: { ...(item.extra || {}), ...audioExtra } } : {}),
+                ...(mergedExtra ? { extra: { ...(item.extra || {}), ...mergedExtra } } : {}),
               }
             : item
         );
@@ -1798,7 +2052,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
             lines,
             ...(bhavarth ? { bhavarth } : {}),
             ...(englishTranslation ? { englishTranslation } : {}),
-            ...(audioExtra ? { extra: audioExtra } : {}),
+            ...(mergedExtra ? { extra: mergedExtra } : {}),
           },
         ];
       }
@@ -1808,7 +2062,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
       nextItems,
       editingIndex !== null
         ? `✓ "${trimmedTitle}" संपादित, शुद्ध व सहेजा गया!`
-        : `✓ "${trimmedTitle}" (${isNitnemSlot && targetCompositeKey ? targetCompositeKey : `${nextItems.length} खंड`}) सहेजा गया!`
+        : `✓ "${trimmedTitle}" (${isNitnemSlot && targetCompositeKey ? targetCompositeKey : targetScope || `${nextItems.length} खंड`}) सहेजा गया!`
     );
 
     if (ok) {
@@ -1822,6 +2076,101 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
       setSectionAudioArtistInput('पूज्य पंथ श्री हुजूर आचार्य श्री');
       setSectionAudioDurationInput('05:00');
       setSectionAudioCategoryInput('satsang');
+      setBijakShabdarthInput('');
+      setBijakChintanInput('');
+      setBijakAcharanaInput('');
+      setBijakSamarpanInput('');
+      setKsPrasangInput('');
+      setKsDialoguesInput([
+        { role: 'seeker', speakerHi: 'धनी धर्मदास साहेब (जिज्ञासा)', textHi: '', embeddedVerseHi: '' },
+        { role: 'satguru', speakerHi: 'सतगुरु कबीर साहेब (सतगुरु वाणी)', textHi: '', embeddedVerseHi: '' },
+      ]);
+      setKsSaralBhavarthPbInput('');
+      setKsDeepInsightInput('');
+      setKsDailyDisciplineInput('');
+    }
+  };
+
+  const populateSpecialSlotExtra = (target: EasyHindiItem) => {
+    const ex = target.extra || {};
+    if (isBijakSlot || isSakhiSangrahSlot) {
+      if (isBijakSlot && target.sectionId && BIJAK_11_SECTIONS.some((s) => s.id === target.sectionId)) {
+        setBijakSectionIdInput(target.sectionId);
+      }
+      if (isSakhiSangrahSlot) {
+        if (target.sectionId && SAKHI_SANGRAH_ANG_METADATA.some((a) => a.id === target.sectionId)) {
+          setSakhiAngIdInput(target.sectionId);
+        } else {
+          setSakhiAngIdInput('ang-1');
+        }
+      }
+      // Shabdarth extraction
+      const rawShab = ex.shabdarth;
+      if (Array.isArray(rawShab)) {
+        setBijakShabdarthInput(
+          rawShab
+            .map((s) => (typeof s === 'string' ? s : s && typeof s === 'object' ? `${(s as Record<string, unknown>).word || ''} : ${typeof (s as Record<string, unknown>).meaning === 'string' ? (s as Record<string, unknown>).meaning : ((s as Record<string, unknown>).meaning as Record<string, unknown>)?.hi || ''}` : ''))
+            .filter(Boolean)
+            .join('\n')
+        );
+      } else if (rawShab && typeof rawShab === 'object' && Array.isArray((rawShab as Record<string, unknown>).hi)) {
+        setBijakShabdarthInput(
+          ((rawShab as Record<string, unknown>).hi as Array<{ word: string; meaning: string }>)
+            .map((p) => `${p.word} : ${p.meaning}`)
+            .join('\n')
+        );
+      } else {
+        setBijakShabdarthInput('');
+      }
+      setBijakChintanInput(readLocTriple(ex.contemplation).hi);
+      setBijakAcharanaInput(readLocTriple(ex.practicalApplication).hi);
+      setBijakSamarpanInput(readLocTriple(ex.samarpanPrayer).hi);
+    }
+
+    if (isKabirSagarSlot) {
+      if (target.sectionId && KABIR_SAGAR_BODHS.some((b) => b.id === target.sectionId)) {
+        setKsSectionIdInput(target.sectionId);
+      }
+      setKsPrasangInput(readLocTriple(ex.prasangPrishthabhumi).hi);
+      if (Array.isArray(ex.dialogues) && ex.dialogues.length > 0) {
+        setKsDialoguesInput(
+          ex.dialogues.map((d) => {
+            const dobj = d as Record<string, unknown>;
+            const spHi = readLocTriple(dobj.speaker).hi;
+            const roleVal =
+              dobj.role === 'satguru' || spHi.includes('कबीर') ? ('satguru' as const) : ('seeker' as const);
+            const evObj = dobj.embeddedVerse;
+            let evHi = '';
+            if (Array.isArray(evObj)) evHi = evObj.map(String).join('\n');
+            else if (evObj && typeof evObj === 'object' && Array.isArray((evObj as Record<string, unknown>).hi)) {
+              evHi = ((evObj as Record<string, unknown>).hi as string[]).join('\n');
+            }
+            return {
+              role: roleVal,
+              speakerHi: spHi || (roleVal === 'satguru' ? 'सतगुरु कबीर साहेब (सतगुरु वाणी)' : 'धनी धर्मदास साहेब (जिज्ञासा)'),
+              textHi: readLocTriple(dobj.text).hi,
+              embeddedVerseHi: evHi,
+            };
+          })
+        );
+      } else {
+        setKsDialoguesInput([
+          { role: 'seeker', speakerHi: 'धनी धर्मदास साहेब (जिज्ञासा)', textHi: '', embeddedVerseHi: '' },
+          { role: 'satguru', speakerHi: 'सतगुरु कबीर साहेब (सतगुरु वाणी)', textHi: '', embeddedVerseHi: target.lines.join('\n') },
+        ]);
+      }
+      const saralTriple = readLocTriple(ex.saralBhavarth);
+      setKsSaralBhavarthPbInput(saralTriple.pb);
+      if (!target.bhavarth && saralTriple.hi) {
+        setSectionBhavarthInput(saralTriple.hi);
+      }
+      setKsDeepInsightInput(readLocTriple(ex.deepInsight).hi);
+      if (ex.dailyDiscipline && typeof ex.dailyDiscipline === 'object') {
+        const dd = ex.dailyDiscipline as Record<string, unknown>;
+        setKsDailyDisciplineInput(readLocTriple(dd.actionStep ?? dd.action).hi);
+      } else {
+        setKsDailyDisciplineInput('');
+      }
     }
   };
 
@@ -1849,6 +2198,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     setSectionAudioCategoryInput(
       exCat === 'granth' || exCat === 'bhajan' ? exCat : 'satsang'
     );
+    populateSpecialSlotExtra(target);
     setActionError(null);
     formCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     window.setTimeout(() => titleInputRef.current?.focus(), 120);
@@ -1890,6 +2240,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     setSectionAudioArtistInput('पूज्य पंथ श्री हुजूर आचार्य श्री');
     setSectionAudioDurationInput('05:00');
     setSectionAudioCategoryInput('satsang');
+    populateSpecialSlotExtra(item);
     setActionError(null);
     formCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     window.setTimeout(() => titleInputRef.current?.focus(), 120);
@@ -1941,6 +2292,20 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     setSectionAudioArtistInput('पूज्य पंथ श्री हुजूर आचार्य श्री');
     setSectionAudioDurationInput('05:00');
     setSectionAudioCategoryInput('satsang');
+    setBijakShabdarthInput('');
+    setBijakChintanInput('');
+    setBijakAcharanaInput('');
+    setBijakSamarpanInput('');
+    setSakhiAngIdInput('ang-1');
+    setSakhiAngSearchQuery('');
+    setKsPrasangInput('');
+    setKsDialoguesInput([
+      { role: 'seeker', speakerHi: 'धनी धर्मदास साहेब (जिज्ञासा)', textHi: '', embeddedVerseHi: '' },
+      { role: 'satguru', speakerHi: 'सतगुरु कबीर साहेब (सतगुरु वाणी)', textHi: '', embeddedVerseHi: '' },
+    ]);
+    setKsSaralBhavarthPbInput('');
+    setKsDeepInsightInput('');
+    setKsDailyDisciplineInput('');
     setActionError(null);
   };
 
@@ -1988,7 +2353,8 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
       if (
         sectionTitleInput.trim() &&
         (sectionLinesInput.trim() ||
-          (selectedSlotId === 'slot-31-audio-library' && sectionAudioUrlInput.trim()))
+          (selectedSlotId === 'slot-31-audio-library' && sectionAudioUrlInput.trim()) ||
+          (isKabirSagarSlot && ksDialoguesInput.some((d) => d.textHi.trim() || d.embeddedVerseHi.trim())))
       ) {
         await handleAddOrUpdateSection();
         return;
@@ -2200,7 +2566,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
               className="min-h-[32px] px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold font-serif transition cursor-pointer flex items-center gap-1 shadow-xs"
             >
               <Download className="w-3 h-3 shrink-0" />
-              <span>📥 बैकअप</span>
+              <span>📥 Backup JSON</span>
             </button>
             <button
               type="button"
@@ -2252,7 +2618,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                   className="hidden"
                 />
                 <Upload className="w-3 h-3" />
-                <span>पुराना बैकअप अपलोड करें (Import)</span>
+                <span>📤 Restore JSON (बैकअप अपलोड)</span>
               </label>
             </div>
 
@@ -2389,6 +2755,71 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                     );
                   })}
                 </div>
+              </div>
+            )}
+          </div>
+
+          {/* Collapsible Slot Format & Template Guide Card (Across All Granth Slots) */}
+          <div className="rounded-2xl border border-amber-500/40 bg-amber-500/5 overflow-hidden">
+            <div
+              onClick={() => setShowSlotFormatGuide((prev) => !prev)}
+              className="px-3.5 py-2.5 flex items-center justify-between gap-2 cursor-pointer hover:bg-amber-500/10 transition"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-sm">📋</span>
+                <span className="text-xs font-black font-serif text-[#8B2500] dark:text-amber-200 truncate">
+                  इस स्लॉट का मानक फ़ॉर्मेट ({selectedSlotMeta.label}) — Slot Format Guide
+                </span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    const sample = getSampleJsonForSlot(selectedSlotId);
+                    navigator.clipboard?.writeText(sample);
+                    setTemplateCopiedFeedback(true);
+                    window.setTimeout(() => setTemplateCopiedFeedback(false), 2500);
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-[#8B2500] hover:bg-amber-700 text-white text-[11px] font-bold font-serif flex items-center gap-1 cursor-pointer"
+                >
+                  <Copy className="w-3 h-3" />
+                  <span>{templateCopiedFeedback ? '✓ कॉपी हुआ!' : 'Copy Template'}</span>
+                </button>
+                {showSlotFormatGuide ? <ChevronUp className="w-4 h-4 text-amber-700" /> : <ChevronDown className="w-4 h-4 text-amber-700" />}
+              </div>
+            </div>
+
+            {showSlotFormatGuide && (
+              <div className="px-3.5 pb-3 pt-1 border-t border-amber-500/20 space-y-2 text-[11px] font-serif">
+                <p className="font-bold text-emerald-800 dark:text-emerald-300">
+                  ✓ मंत्र फ़्रेमिंग व वर्तनी नियम: प्रत्येक वाणी <b>🌹।। सत्यनाम ।।🌹</b> से आरंभ और <b>।। साहेब बंदगी साहेब।।🙏</b> पर समाप्त हो; व्याख्या में <b>सतगुरु, सत्यनाम, साहेब</b> तथा <b>हम / हमें / हमारी</b> का प्रयोग करें।
+                </p>
+                {isSggsSlot && (
+                  <p className="opacity-90 leading-relaxed">
+                    <b>SGGS मानक टैग्स:</b> [ANG] • [TITLE_HI] • [TITLE_PA] • [TITLE_EN] • [GURMUKHI] • [DEVANAGARI] • [ROMAN] • [SHABDARTH] • [BHAVARTH] • [CHINTAN] • [ACHARAN] • [SAMARPAN]
+                  </p>
+                )}
+                {isKabirSagarSlot && (
+                  <p className="opacity-90 leading-relaxed">
+                    <b>कबीर सागर संवाद टैग्स (शून्य पृष्ठ संख्या):</b> [SECTION_ID: ks-bodh-1..42] • [PRASANG] • [JIGYASA] • [SATGURU_VANI] • [DOHA] • [SARAL_BHAVARTH] • [DEEP_INSIGHT] • [DAILY_DISCIPLINE]
+                  </p>
+                )}
+                {isSakhiSangrahSlot && (
+                  <p className="opacity-90 leading-relaxed">
+                    <b>साखी संग्रह ६० अंग ५-चरणीय टैग्स:</b> [ANG: ang-1..ang-60 (१. गुरुदेव को अंग से ६०. अबिहड़ को अंग)] • [मूल साखी] • [१. शब्दार्थ] • [२. भावार्थ] • [३. दैनिक चिंतन एवं आत्म-मनन] • [४. व्यावहारिक आचरण एवं जीवन उपयोग] • [५. समर्पण एवं पावन प्रार्थना]
+                  </p>
+                )}
+                {isBijakSlot && (
+                  <p className="opacity-90 leading-relaxed">
+                    <b>श्री कबीर बीजक ११ अंग टैग्स:</b> [SECTION_ID: bijak-sec-1..11] • [TITLE] • [MOOL_VANI] • [SHABDARTH] • [BHAVARTH] • [CHINTAN] • [ACHARAN] • [SAMARPAN] (बीजक महिमा सदैव सुरक्षित रहती है)
+                  </p>
+                )}
+                {!isSggsSlot && !isKabirSagarSlot && !isBijakSlot && !isSakhiSangrahSlot && (
+                  <p className="opacity-90 leading-relaxed">
+                    <b>मानक स्लॉट संरचना:</b> [TITLE] • [MOOL_VANI / LINES] • [BHAVARTH] • [ENGLISH_TRANSLATION] — JSON मोड में "Copy Template" से पूरा मानक प्रारूप प्राप्त करें।
+                  </p>
+                )}
               </div>
             )}
           </div>
@@ -3458,12 +3889,165 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                   </div>
                 )}
 
+                {/* Bijak 11 Canonical Sections Selector (#1 to #11) */}
+                {isBijakSlot && (
+                  <div className="space-y-2 p-3 rounded-xl border border-amber-500/35 bg-amber-500/5">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <p className="text-[11px] font-bold font-serif text-[#8B2500] dark:text-amber-200">
+                        बीजक का अंग चुनें (#1 रमैनी से #11 साखी तक) * — बीजक महिमा १००% सुरक्षित रहेगी:
+                      </p>
+                      <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#8B2500]/12 text-[#8B2500] dark:text-amber-200">
+                        {bijakSectionIdInput}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-40 overflow-y-auto pr-1">
+                      {BIJAK_11_SECTIONS.map((sec) => {
+                        const isSel = bijakSectionIdInput === sec.id;
+                        return (
+                          <button
+                            key={sec.id}
+                            type="button"
+                            onClick={() => {
+                              setBijakSectionIdInput(sec.id);
+                              if (!sectionTitleInput.trim()) {
+                                setSectionTitleInput(`${sec.chapterNumber}. ${sec.title} (${sec.canonicalCountLabel.hi})`);
+                              }
+                            }}
+                            className={`px-2.5 py-1.5 rounded-xl border text-left transition cursor-pointer ${
+                              isSel
+                                ? 'bg-[#8B2500] text-white border-[#8B2500] shadow-xs'
+                                : 'bg-white/85 dark:bg-zinc-900 border-amber-500/35 hover:bg-amber-500/15'
+                            }`}
+                          >
+                            <span className="text-[11px] font-bold font-serif block truncate">
+                              #{sec.chapterNumber}. {sec.title}
+                            </span>
+                            <span className={`text-[9.5px] font-mono block ${isSel ? 'text-amber-200' : 'opacity-70'}`}>
+                              {sec.canonicalCountLabel.hi}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Kabir Sagar 42 Chapters Selector (#1 to #42, Zero Page Counts) */}
+                {isKabirSagarSlot && (
+                  <div className="space-y-2 p-3 rounded-xl border border-amber-500/35 bg-amber-500/5">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <p className="text-[11px] font-bold font-serif text-[#8B2500] dark:text-amber-200">
+                        कबीर सागर अध्याय चुनें (#1 ज्ञान सागर से #42 जीव धर्म बोध) * — #1 ज्ञान सागर सुरक्षित रहेगा:
+                      </p>
+                      <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#8B2500]/12 text-[#8B2500] dark:text-amber-200">
+                        {ksSectionIdInput}
+                      </span>
+                    </div>
+                    <input
+                      type="text"
+                      value={ksSectionSearchQuery}
+                      onChange={(e) => setKsSectionSearchQuery(e.target.value)}
+                      placeholder="सागर या बोध खोजें (उदा. ज्ञान, अनुराग, सुमिरन)..."
+                      style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                      className="w-full px-3 py-1.5 rounded-lg border text-xs font-serif outline-none"
+                    />
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-44 overflow-y-auto pr-1">
+                      {KABIR_SAGAR_BODHS.filter((b) => {
+                        if (!ksSectionSearchQuery.trim()) return true;
+                        const q = ksSectionSearchQuery.toLowerCase();
+                        return b.title.toLowerCase().includes(q) || b.enTitle.toLowerCase().includes(q) || String(b.chapterNumber).includes(q);
+                      }).map((bodh) => {
+                        const isSel = ksSectionIdInput === bodh.id;
+                        return (
+                          <button
+                            key={bodh.id}
+                            type="button"
+                            onClick={() => {
+                              setKsSectionIdInput(bodh.id);
+                              if (!sectionTitleInput.trim()) {
+                                setSectionTitleInput(`${bodh.chapterNumber}. ${bodh.title}`);
+                              }
+                            }}
+                            className={`px-2.5 py-1.5 rounded-xl border text-left transition cursor-pointer ${
+                              isSel
+                                ? 'bg-[#8B2500] text-white border-[#8B2500] shadow-xs'
+                                : 'bg-white/85 dark:bg-zinc-900 border-amber-500/35 hover:bg-amber-500/15'
+                            }`}
+                          >
+                            <span className="text-[11px] font-bold font-serif block truncate">
+                              #{bodh.chapterNumber}. {bodh.title}
+                            </span>
+                            <span className={`text-[9.5px] font-serif block truncate ${isSel ? 'text-amber-200' : 'opacity-70'}`}>
+                              {bodh.enTitle}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Sakhi Sangrah 60 Traditional Angas Selector (1. गुरुदेव को अंग to 60. अबिहड़ को अंग) */}
+                {isSakhiSangrahSlot && (
+                  <div className="space-y-2 p-3 rounded-xl border border-amber-500/35 bg-amber-500/5">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <p className="text-[11px] font-bold font-serif text-[#8B2500] dark:text-amber-200">
+                        पावन अंग चुनें (1. गुरुदेव को अंग से 60. अबिहड़ को अंग तक) * — #1 गुरुदेव को अंग की सभी सुरक्षित साखियाँ अक्षुण्ण हैं:
+                      </p>
+                      <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#8B2500]/12 text-[#8B2500] dark:text-amber-200">
+                        {sakhiAngIdInput}
+                      </span>
+                    </div>
+                    <input
+                      type="text"
+                      value={sakhiAngSearchQuery}
+                      onChange={(e) => setSakhiAngSearchQuery(e.target.value)}
+                      placeholder="अंग खोजें (उदा. गुरुदेव, सतगुरु, सुमिरन, अबिहड़)..."
+                      style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                      className="w-full px-3 py-1.5 rounded-lg border text-xs font-serif outline-none"
+                    />
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-44 overflow-y-auto pr-1">
+                      {SAKHI_SANGRAH_ANG_METADATA.map((ang, idx) => ({ ...ang, num: idx + 1 })).filter((ang) => {
+                        if (!sakhiAngSearchQuery.trim()) return true;
+                        const q = sakhiAngSearchQuery.toLowerCase();
+                        return ang.title.hi.toLowerCase().includes(q) || ang.title.en.toLowerCase().includes(q) || String(ang.num).includes(q);
+                      }).map((ang) => {
+                        const isSel = sakhiAngIdInput === ang.id;
+                        return (
+                          <button
+                            key={ang.id}
+                            type="button"
+                            onClick={() => {
+                              setSakhiAngIdInput(ang.id);
+                              if (!sectionTitleInput.trim()) {
+                                setSectionTitleInput(`${ang.num}. ${ang.title.hi}`);
+                              }
+                            }}
+                            className={`px-2.5 py-1.5 rounded-xl border text-left transition cursor-pointer ${
+                              isSel
+                                ? 'bg-[#8B2500] text-white border-[#8B2500] shadow-xs'
+                                : 'bg-white/85 dark:bg-zinc-900 border-amber-500/35 hover:bg-amber-500/15'
+                            }`}
+                          >
+                            <span className="text-[11px] font-bold font-serif block truncate">
+                              {ang.num}. {ang.title.hi}
+                            </span>
+                            <span className={`text-[9.5px] font-serif block truncate ${isSel ? 'text-amber-200' : 'opacity-70'}`}>
+                              {ang.title.en}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
                 <div className="space-y-1">
                   <label
                     htmlFor="easy-section-title"
                     className="block text-xs font-bold font-serif text-amber-950 dark:text-amber-200"
                   >
-                    खंड/अध्याय का शीर्षक *
+                    {isSakhiSangrahSlot ? 'साखी / अंग शीर्षक *' : 'खंड/अध्याय का शीर्षक *'}
                   </label>
                   <input
                     ref={titleInputRef}
@@ -3474,7 +4058,13 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                     placeholder={
                       selectedSlotId === 'slot-1-nitnem'
                         ? 'उदा. मंगलाचरण / आरंभ वंदना / आरती - १'
-                        : 'उदा. गुरु को अंग / अध्याय १'
+                        : isSakhiSangrahSlot
+                        ? 'उदा. १. गुरुदेव को अंग • पावन साखी'
+                        : isBijakSlot
+                        ? 'उदा. १. रमैनी (८४ पद्य) • दोहा १'
+                        : isKabirSagarSlot
+                        ? 'उदा. १. ज्ञान सागर • सतगुरु कबीर व धर्मदास संवाद'
+                        : 'उदा. गुरुदेव को अंग / अध्याय १'
                     }
                     style={{
                       backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
@@ -3485,13 +4075,197 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                   />
                 </div>
 
+                {/* Kabir Sagar Dedicated Satsang Samvad Dialogue Builder */}
+                {isKabirSagarSlot && (
+                  <div className="p-3 rounded-xl border border-amber-500/40 bg-amber-500/5 space-y-3">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="text-xs font-black font-serif text-[#8B2500] dark:text-amber-200 flex items-center gap-1.5">
+                        <MessageCircle className="w-4 h-4 text-amber-600" />
+                        <span>सत्संग संवाद निर्माण (जिज्ञासा एवं सतगुरु वाणी)</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleSanitizeFormText}
+                        className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-600/45 text-amber-950 dark:text-amber-200 text-[11px] font-bold font-serif flex items-center gap-1 cursor-pointer"
+                      >
+                        <Sparkles className="w-3 h-3" />
+                        <span>✨ संवाद शुद्ध करें</span>
+                      </button>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="block text-[11px] font-bold font-serif text-amber-900 dark:text-amber-300">
+                        🪷 प्रसंग पृष्ठभूमि (Context Note)
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={ksPrasangInput}
+                        onChange={(e) => setKsPrasangInput(e.target.value)}
+                        placeholder="इस संवाद का संक्षिप्त प्रसंग लिखें (हम / हमें / हमारी सामूहिक रूप में)..."
+                        style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                        className="w-full p-2.5 rounded-xl border text-xs font-serif outline-none resize-y"
+                      />
+                    </div>
+
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold font-serif text-amber-900 dark:text-amber-300">
+                          💬 संवाद कड़ियाँ ({ksDialoguesInput.length})
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setKsDialoguesInput((prev) => [
+                              ...prev,
+                              {
+                                role: prev.length % 2 === 0 ? 'seeker' : 'satguru',
+                                speakerHi:
+                                  prev.length % 2 === 0
+                                    ? 'धनी धर्मदास साहेब (जिज्ञासा)'
+                                    : 'सतगुरु कबीर साहेब (सतगुरु वाणी)',
+                                textHi: '',
+                                embeddedVerseHi: '',
+                              },
+                            ])
+                          }
+                          className="px-2.5 py-1 rounded-lg bg-[#8B2500] text-white text-[11px] font-bold font-serif flex items-center gap-1 cursor-pointer"
+                        >
+                          <Plus className="w-3 h-3" />
+                          <span>संवाद कड़ी जोड़ें</span>
+                        </button>
+                      </div>
+
+                      {ksDialoguesInput.map((turn, tIdx) => (
+                        <div
+                          key={tIdx}
+                          className="p-2.5 rounded-xl border border-amber-500/35 bg-white/70 dark:bg-zinc-900/70 space-y-2"
+                        >
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <div className="flex items-center gap-1.5">
+                              <select
+                                value={turn.role}
+                                onChange={(e) => {
+                                  const nextRole = e.target.value as 'seeker' | 'satguru';
+                                  setKsDialoguesInput((prev) =>
+                                    prev.map((p, i) =>
+                                      i === tIdx
+                                        ? {
+                                            ...p,
+                                            role: nextRole,
+                                            speakerHi:
+                                              nextRole === 'satguru'
+                                                ? 'सतगुरु कबीर साहेब (सतगुरु वाणी)'
+                                                : 'धनी धर्मदास साहेब (जिज्ञासा)',
+                                          }
+                                        : p
+                                    )
+                                  );
+                                }}
+                                className="px-2 py-1 rounded-lg border border-amber-500/40 text-[11px] font-bold font-serif bg-white dark:bg-zinc-800"
+                              >
+                                <option value="seeker">🙋 जिज्ञासु / धनी धर्मदास साहेब</option>
+                                <option value="satguru">🪷 सतगुरु कबीर साहेब</option>
+                              </select>
+                              <input
+                                type="text"
+                                value={turn.speakerHi}
+                                onChange={(e) =>
+                                  setKsDialoguesInput((prev) =>
+                                    prev.map((p, i) => (i === tIdx ? { ...p, speakerHi: e.target.value } : p))
+                                  )
+                                }
+                                placeholder="वक्ता का नाम"
+                                className="px-2 py-1 rounded-lg border border-amber-500/30 text-[11px] font-serif bg-white dark:bg-zinc-800"
+                              />
+                            </div>
+                            {ksDialoguesInput.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setKsDialoguesInput((prev) => prev.filter((_, i) => i !== tIdx))
+                                }
+                                className="text-[11px] font-bold text-red-600 hover:underline cursor-pointer"
+                              >
+                                हटाएं
+                              </button>
+                            )}
+                          </div>
+
+                          <textarea
+                            rows={2}
+                            value={turn.textHi}
+                            onChange={(e) =>
+                              setKsDialoguesInput((prev) =>
+                                prev.map((p, i) => (i === tIdx ? { ...p, textHi: e.target.value } : p))
+                              )
+                            }
+                            placeholder={
+                              turn.role === 'seeker'
+                                ? 'जिज्ञासु साधक / धर्मदास साहेब का प्रश्न लिखें...'
+                                : 'सतगुरु कबीर साहेब का मधुर उपदेश/उत्तर लिखें...'
+                            }
+                            style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                            className="w-full p-2 rounded-lg border text-xs font-serif outline-none resize-y"
+                          />
+
+                          <textarea
+                            rows={2}
+                            value={turn.embeddedVerseHi}
+                            onChange={(e) =>
+                              setKsDialoguesInput((prev) =>
+                                prev.map((p, i) => (i === tIdx ? { ...p, embeddedVerseHi: e.target.value } : p))
+                              )
+                            }
+                            placeholder="पावन दोहा / चौपाई (वैकल्पिक, हाइलाइट बॉक्स में दिखेगा)..."
+                            style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                            className="w-full p-2 rounded-lg border text-xs font-serif outline-none resize-y"
+                          />
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="block text-[11px] font-bold font-serif text-amber-900 dark:text-amber-300">
+                        ✨ गूढ़ रहस्य एवं व्यावहारिक दृष्टांत (Deep Insight & Example)
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={ksDeepInsightInput}
+                        onChange={(e) => setKsDeepInsightInput(e.target.value)}
+                        placeholder="जीवन के सरल उदाहरण के साथ गूढ़ रहस्य लिखें..."
+                        style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                        className="w-full p-2.5 rounded-xl border text-xs font-serif outline-none resize-y"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="block text-[11px] font-bold font-serif text-emerald-900 dark:text-emerald-300">
+                        🌿 आज का जीवन सूत्र और अनुशासन (Daily Discipline)
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={ksDailyDisciplineInput}
+                        onChange={(e) => setKsDailyDisciplineInput(e.target.value)}
+                        placeholder="आज हम अपने जीवन में कौन-सा पावन संकल्प अपनाएं..."
+                        style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                        className="w-full p-2.5 rounded-xl border text-xs font-serif outline-none resize-y"
+                      />
+                    </div>
+                  </div>
+                )}
+
                 <div className="space-y-1">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <label
                       htmlFor="easy-section-lines"
                       className="block text-xs font-bold font-serif text-amber-950 dark:text-amber-200"
                     >
-                      मुख्य वाणी/पाठ * <span className="font-normal opacity-75">(हर नई लाइन अपने आप अलग पंक्ति बनेगी)</span>
+                      {isSakhiSangrahSlot
+                        ? 'मूल साखी (Original Sakhi Couplet) *'
+                        : isKabirSagarSlot
+                        ? 'मुख्य संकलित वाणी / दोहे (वैकल्पिक यदि संवाद भरा हो)'
+                        : 'मुख्य वाणी/पाठ *'}{' '}
+                      <span className="font-normal opacity-75">(हर नई लाइन अपने आप अलग पंक्ति बनेगी)</span>
                     </label>
                     <div className="flex items-center gap-2 flex-wrap">
                       {sanitizeFeedback && (
@@ -3499,6 +4273,21 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                           {sanitizeFeedback}
                         </span>
                       )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const raw = sectionLinesInput.trim();
+                          if (!raw) return;
+                          const hasTop = raw.startsWith('🌹।। सत्यनाम ।।🌹');
+                          const hasBottom = raw.endsWith('।। साहेब बंदगी साहेब।।🙏');
+                          const framed = `${hasTop ? '' : '🌹।। सत्यनाम ।।🌹\n'}${raw}${hasBottom ? '' : '\n।। साहेब बंदगी साहेब।।🙏'}`;
+                          setSectionLinesInput(framed);
+                        }}
+                        className="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-900 dark:text-rose-200 text-[11px] font-bold font-serif cursor-pointer"
+                        title="🌹।। सत्यनाम ।।🌹 व ।। साहेब बंदगी साहेब।।🙏 फ़्रेम जोड़ें"
+                      >
+                        🌹 मंत्र फ़्रेम
+                      </button>
                       <button
                         type="button"
                         id="admin-sanitize-text-btn"
@@ -3513,25 +4302,95 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                   </div>
                   <textarea
                     id="easy-section-lines"
-                    rows={6}
+                    rows={isKabirSagarSlot ? 3 : 6}
                     value={sectionLinesInput}
                     onChange={(e) => setSectionLinesInput(e.target.value)}
-                    placeholder={'यहाँ पावन वाणी, साखी या पाठ हिंदी में लिखें...\n(प्रत्येक दोहा या चौपाई नई पंक्ति में लिखें)'}
+                    placeholder={
+                      isSakhiSangrahSlot
+                        ? 'यहाँ मूल साखी (दोहा) की पंक्तियाँ लिखें...\n(प्रत्येक चरण नई पंक्ति में लिखें)'
+                        : 'यहाँ पावन वाणी, साखी या पाठ हिंदी में लिखें...\n(प्रत्येक दोहा या चौपाई नई पंक्ति में लिखें)'
+                    }
                     style={{
                       backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
                       borderColor: theme.cardBorder,
                       color: theme.textPrimary,
                     }}
-                    className="w-full p-3 rounded-xl border text-xs sm:text-sm font-serif leading-relaxed outline-none focus:ring-2 focus:ring-amber-500/40 resize-y min-h-[160px]"
+                    className={`w-full p-3 rounded-xl border text-xs sm:text-sm font-serif leading-relaxed outline-none focus:ring-2 focus:ring-amber-500/40 resize-y ${isKabirSagarSlot ? 'min-h-[90px]' : 'min-h-[160px]'}`}
                   />
                 </div>
+
+                {/* 5-Stage Commentary Fields (Bijak & Sakhi Sangrah 60 Angas) */}
+                {(isBijakSlot || isSakhiSangrahSlot) && (
+                  <div className="p-3 rounded-xl border border-amber-500/35 bg-amber-500/5 space-y-2.5">
+                    <span className="text-xs font-black font-serif text-[#8B2500] dark:text-amber-200 block">
+                      {isSakhiSangrahSlot
+                        ? '📖 साखी संग्रह ५-चरणीय पावन व्याख्या (शब्दार्थ, भावार्थ, चिंतन, आचरण एवं समर्पण प्रार्थना)'
+                        : '📖 बीजक ५-चरणीय पावन व्याख्या (१. शब्दार्थ से ५. समर्पण प्रार्थना तक)'}
+                    </span>
+                    <div className="space-y-1">
+                      <label className="block text-[11px] font-bold font-serif text-amber-900 dark:text-amber-300">
+                        १. शब्दार्थ (Word-by-Word Meanings — प्रति पंक्ति: शब्द : अर्थ)
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={bijakShabdarthInput}
+                        onChange={(e) => setBijakShabdarthInput(e.target.value)}
+                        placeholder={'अंतर ज्योति : हृदय के भीतर आत्म-ज्ञान का प्रकाश\nसत्यनाम : आदि-अनादि अविनाशी सारनाम'}
+                        style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                        className="w-full p-2.5 rounded-xl border text-xs font-serif outline-none resize-y"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="block text-[11px] font-bold font-serif text-blue-900 dark:text-blue-300">
+                        💭 ३. दैनिक चिंतन एवं आत्म-मनन (Daily Self-Reflection)
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={bijakChintanInput}
+                        onChange={(e) => setBijakChintanInput(e.target.value)}
+                        placeholder="आत्म-निरीक्षण हेतु दैनिक चिंतन प्रश्न (हम / हमें / हमारी रूप में)..."
+                        style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                        className="w-full p-2.5 rounded-xl border text-xs font-serif outline-none resize-y"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="block text-[11px] font-bold font-serif text-emerald-900 dark:text-emerald-300">
+                        🌿 ४. व्यावहारिक आचरण एवं जीवन उपयोग (Practical Life Application)
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={bijakAcharanaInput}
+                        onChange={(e) => setBijakAcharanaInput(e.target.value)}
+                        placeholder="दैनिक जीवन में अपनाने योग्य आचरण..."
+                        style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                        className="w-full p-2.5 rounded-xl border text-xs font-serif outline-none resize-y"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="block text-[11px] font-bold font-serif text-purple-900 dark:text-purple-300">
+                        🙏 ५. समर्पण एवं पावन प्रार्थना (Prayer of Surrender)
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={bijakSamarpanInput}
+                        onChange={(e) => setBijakSamarpanInput(e.target.value)}
+                        placeholder="हे सतगुरु कबीर साहेब! हमें सत्यनाम का बल प्रदान करें..."
+                        style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                        className="w-full p-2.5 rounded-xl border text-xs font-serif outline-none resize-y"
+                      />
+                    </div>
+                  </div>
+                )}
 
                 <div className="space-y-1">
                   <label
                     htmlFor="easy-section-bhavarth"
                     className="block text-xs font-bold font-serif text-amber-950 dark:text-amber-200"
                   >
-                    सरल भावार्थ एवं जीवन संदेश <span className="font-normal opacity-75">(Renders inside the Bhavarth card)</span>
+                    {isBijakSlot || isSakhiSangrahSlot
+                      ? '📖 २. भावार्थ (Simple Spiritual Meaning)'
+                      : 'सरल भावार्थ एवं जीवन संदेश'}{' '}
+                    <span className="font-normal opacity-75">(Renders inside the Bhavarth card)</span>
                   </label>
                   <textarea
                     id="easy-section-bhavarth"
@@ -3544,9 +4403,25 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                       borderColor: theme.cardBorder,
                       color: theme.textPrimary,
                     }}
-                    className="w-full p-3 rounded-xl border text-xs sm:text-sm font-serif leading-relaxed outline-none focus:ring-2 focus:ring-amber-500/40 resize-y min-h-[150px]"
+                    className="w-full p-3 rounded-xl border text-xs sm:text-sm font-serif leading-relaxed outline-none focus:ring-2 focus:ring-amber-500/40 resize-y min-h-[120px]"
                   />
                 </div>
+
+                {isKabirSagarSlot && (
+                  <div className="space-y-1">
+                    <label className="block text-xs font-bold font-serif text-amber-950 dark:text-amber-200">
+                      ਪੰਜਾਬੀ ਸਰਲ ਭਾਵਾਰਥ (Optional — रिक्त छोड़ने पर स्वतः लिप्यंतरण होगा)
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={ksSaralBhavarthPbInput}
+                      onChange={(e) => setKsSaralBhavarthPbInput(e.target.value)}
+                      placeholder="ਪੰਜਾਬੀ ਵਿੱਚ ਸਰਲ ਭਾਵਾਰਥ..."
+                      style={{ backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF', borderColor: theme.cardBorder, color: theme.textPrimary }}
+                      className="w-full p-2.5 rounded-xl border text-xs font-serif outline-none resize-y"
+                    />
+                  </div>
+                )}
 
                 <div className="space-y-1">
                   <label
@@ -3566,7 +4441,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                       borderColor: theme.cardBorder,
                       color: theme.textPrimary,
                     }}
-                    className="w-full p-3 rounded-xl border text-xs sm:text-sm font-serif leading-relaxed outline-none focus:ring-2 focus:ring-amber-500/40 resize-y min-h-[150px]"
+                    className="w-full p-3 rounded-xl border text-xs sm:text-sm font-serif leading-relaxed outline-none focus:ring-2 focus:ring-amber-500/40 resize-y min-h-[110px]"
                   />
                 </div>
 
@@ -3776,6 +4651,20 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                               )}
                             </div>
                           )}
+                          {isSakhiSangrahSlot && (() => {
+                            const matchedAngIdx = item.sectionId
+                              ? SAKHI_SANGRAH_ANG_METADATA.findIndex((a) => a.id === item.sectionId)
+                              : 0;
+                            const angIdx = matchedAngIdx >= 0 ? matchedAngIdx : 0;
+                            const angMeta = SAKHI_SANGRAH_ANG_METADATA[angIdx];
+                            return (
+                              <div className="mb-1 flex flex-wrap items-center gap-1.5">
+                                <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold font-serif bg-amber-600/20 text-amber-900 dark:text-amber-200 border border-amber-600/30">
+                                  अंग #{angIdx + 1}: {angMeta.title.hi}
+                                </span>
+                              </div>
+                            );
+                          })()}
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="px-2 py-0.5 rounded text-[11px] font-black bg-[#8B2500] text-white shrink-0">
                               #{filteredIdx + 1}

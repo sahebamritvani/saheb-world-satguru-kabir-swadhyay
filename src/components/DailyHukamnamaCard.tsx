@@ -119,7 +119,7 @@ export const DailyHukamnamaCard: React.FC<DailyHukamnamaCardProps> = ({
       ? '☬ Sacred Daily Hukamnama • Sri Guru Granth Sahib Ji'
       : '☬ पावन दैनिक हुकमनामा • श्री गुरु ग्रंथ साहिब जी';
     const sub = isPb
-      ? `ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਬਾਣੀ (ਅੰਗ ${verse.ang})`
+      ? `ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਬਾਣੀ (ਅੰਗ ${verse.ang})`
       : isEn
       ? `Satguru Kabir Saheb Vani (Ang ${verse.ang})`
       : `सतगुरु कबीर साहेब वाणी (अंग ${verse.ang})`;
@@ -130,10 +130,10 @@ export const DailyHukamnamaCard: React.FC<DailyHukamnamaCardProps> = ({
       ? `Daily Life Discipline:\n• ${discipline.vicharPoint}\n• ${discipline.aacharanPoint}`
       : `दैनिक जीवन में अनुशासन:\n• ${discipline.vicharPoint}\n• ${discipline.aacharanPoint}`;
     const footer = isPb
-      ? '।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।।'
+      ? '।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।। 🙏'
       : isEn
-      ? '|| Saheb Bandagi Saheb ||'
-      : '।। साहेब बंदगी साहेब ।।';
+      ? '|| Saheb Bandagi Saheb || 🙏'
+      : '।। साहेब बंदगी साहेब ।। 🙏';
 
     const shareText =
       `${header}\n${sub}\n\n` +

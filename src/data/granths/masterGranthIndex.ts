@@ -61,8 +61,8 @@ function sakhiToGranthVerse(s: Sakhi): GranthVerse {
 }
 
 export const SAKHI_SANGRAH_ANG_METADATA = [
-  { id: 'ang-1', title: { hi: 'गुरु को अंग', pb: 'ਗੁਰੂ ਕੋ ਅੰਗ', en: 'Guru Ko Ang (The Divine Master)' } },
-  { id: 'ang-2', count: 22, title: { hi: 'सतगुरु को अंग', pb: 'ਸਤਿਗੁਰੂ ਕੋ ਅੰਗ', en: 'Satguru Ko Ang (The True Master)' } },
+  { id: 'ang-1', title: { hi: 'गुरुदेव को अंग', pb: 'ਗੁਰਦੇਵ ਕੋ ਅੰਗ', en: 'Gurudev Ko Ang (The Divine Satguru)' } },
+  { id: 'ang-2', count: 22, title: { hi: 'सतगुरु को अंग', pb: 'ਸਤਗੁਰੂ ਕੋ ਅੰਗ', en: 'Satguru Ko Ang (The True Master)' } },
   { id: 'ang-3', title: { hi: 'गुरु पारख को अंग', pb: 'ਗੁਰੂ ਪਰਖ ਕੋ ਅੰਗ', en: 'Guru Parakh Ko Ang (Recognizing the Master)' } },
   { id: 'ang-4', title: { hi: 'गुरु शिष्य हेरा को अंग', pb: 'ਗੁਰੂ ਸਿੱਖ ਹੇਰਾ ਕੋ ਅੰਗ', en: 'Guru Shishya Hera Ko Ang (Disciple Bond)' } },
   { id: 'ang-5', title: { hi: 'निगुरा को अंग', pb: 'ਨਿਗੁਰਾ ਕੋ ਅੰਗ', en: 'Nigura Ko Ang (The Masterless)' } },
@@ -120,7 +120,7 @@ export const SAKHI_SANGRAH_ANG_METADATA = [
   { id: 'ang-57', title: { hi: 'नाम को अंग', pb: 'ਨਾਮ ਕੋ ਅੰਗ', en: 'Naam Ko Ang (The Holy Name)' } },
   { id: 'ang-58', title: { hi: 'सुमिरन-ध्यान को अंग', pb: 'ਸਿਮਰਨ-ਧਿਆਨ ਕੋ ਅੰਗ', en: 'Sumiran-Dhyan Ko Ang (Remembrance & Meditation)' } },
   { id: 'ang-59', title: { hi: 'समाधि को अंग', pb: 'ਸਮਾਧੀ ਕੋ ਅੰਗ', en: 'Samadhi Ko Ang (Absorption in Truth)' } },
-  { id: 'ang-60', title: { hi: 'पूर्ण मोक्ष को अंग', pb: 'ਪੂਰਨ ਮੋਛ ਕੋ ਅੰਗ', en: 'Purna Moksha Ko Ang (Ultimate Liberation)' } },
+  { id: 'ang-60', title: { hi: 'अबिहड़ को अंग', pb: 'ਅਬਿਹੜ ਕੋ ਅੰਗ', en: 'Abihad Ko Ang (The Imperishable Truth)' } },
 ];
 
 const SAKHI_SANGRAH_CHAPTER_STUBS: GranthChapter[] = SAKHI_SANGRAH_ANG_METADATA.map((ang, idx) => ({
@@ -149,7 +149,7 @@ export const SAKHI_SANGRAH_READER_MASTER_GRANTH_STUB: MasterGranth = {
   slug: 'sakhi-sangrah',
   title: {
     hi: 'सतगुरु कबीर साखी संग्रह',
-    pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਖੀ ਸੰਗ੍ਰਹਿ',
+    pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਖੀ ਸੰਗ੍ਰਹਿ',
     en: 'Satguru Kabir Sakhi Sangrah',
   },
   shortTitle: {
@@ -174,8 +174,8 @@ export const SAKHI_SANGRAH_READER_MASTER_GRANTH_STUB: MasterGranth = {
   },
   description: {
     hi: 'साखी संग्रह सतगुरु कबीर साहेब की वाणी का सर्वाधिक प्रामाणिक ६० अंगों का शोध संकलन है। इसमें ज्ञान, विवेक, गुरु-भक्ति, नीति और आत्म-साक्षात्कार के पदों का अद्भुत संगम है।',
-    pb: 'ਸਾਖੀ ਸੰਗ੍ਰਹਿ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਦਾ ੬੦ ਅੰਗਾਂ ਦਾ ਸਭ ਤੋਂ ਵੱਡਾ ਤੇ ਪ੍ਰਮਾਣਿਕ ਗ੍ਰੰਥ ਹੈ।',
-    en: "Sakhi Sangrah is the premier spiritual anthology preserving the saint's verses, couplets, and songs across all 60 thematic Angs.",
+    pb: 'ਸਾਖੀ ਸੰਗ੍ਰਹਿ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਦਾ ੬੦ ਅੰਗਾਂ ਦਾ ਸਭ ਤੋਂ ਵੱਡਾ ਤੇ ਪ੍ਰਮਾਣਿਕ ਗ੍ਰੰਥ ਹੈ।',
+    en: "Sakhi Sangrah is the premier spiritual anthology preserving the saint's verses, couplets, and songs across all 60 traditional Angas.",
   },
   chapters: SAKHI_SANGRAH_CHAPTER_STUBS,
 };
@@ -184,57 +184,112 @@ export const SAKHI_SANGRAH_READER_MASTER_GRANTH_STUB: MasterGranth = {
  * Lightweight catalog metadata (~5 KB). Zero verse bundles loaded at startup!
  */
 export const MASTER_GRANTH_CATALOG: MasterGranth[] = [
-  {
-    id: 'kabir-sagar-granth',
-    slug: 'kabir-sagar',
-    title: {
-      hi: 'कबीर सागर (समस्त सागर संग्रह)',
-      pb: 'ਕਬੀਰ ਸਾਗਰ (ਸਮੁੱਚਾ ਸਾਗਰ ਸੰਗ੍ਰਹਿ)',
-      en: 'Kabir Sagar (Ocean of Divine Wisdom)',
-    },
-    shortTitle: { hi: 'कबीर सागर', pb: 'ਕਬੀਰ ਸਾਗਰ', en: 'Kabir Sagar' },
-    subtitle: {
-      hi: 'अमरलोक रहस्य, सृष्टि उत्पत्ति एवं ज्ञान बोध संवाद',
-      pb: 'ਅਮਰਲੋਕ ਭੇਦ, ਸ੍ਰਿਸ਼ਟੀ ਰਚਨਾ ਤੇ ਗਿਆਨ ਬੋਧ',
-      en: 'Secrets of Amar Lok, Creation & Spiritual Dialogues',
-    },
-    category: 'mool-granth',
-    iconName: 'Compass',
-    bannerColor: 'from-amber-600 to-orange-700',
-    accentColor: 'text-amber-600',
-    totalChapters: 31,
-    estimatedHours: { hi: '३० घण्टे', pb: '੩੦ ਘੰਟੇ', en: '30 Hours' },
-    description: {
-      hi: 'कबीर सागर के ३१ दिव्य बोध एवं सागर अध्यायों का संग्रह।',
-      pb: 'ਕਬੀਰ ਸਾਗਰ ਦੇ ੩੧ ਪਾਵਨ ਬੋਧ ਤੇ ਸਾਗਰ ਅਧਿਆਏ।',
-      en: 'Collection of 31 sacred Bodh & Sagar chapters of Kabir Sagar.',
-    },
-    chapters: [],
-  },
+  SAKHI_SANGRAH_READER_MASTER_GRANTH_STUB,
   {
     id: 'bijak-granth',
     slug: 'bijak',
     title: {
-      hi: 'बीजक ग्रंथ (मूल वाणी)',
-      pb: 'ਬੀਜਕ ਗ੍ਰੰਥ (ਮੂਲ ਬਾਣੀ)',
-      en: 'Beejak Granth (The Canonical Essence)',
+      hi: 'श्री कबीर बीजक (मूल वाणी)',
+      pb: 'ਸ਼੍ਰੀ ਕਬੀਰ ਬੀਜਕ (ਮੂਲ ਬਾਣੀ)',
+      en: 'Sri Kabir Beejak (Canonical Scripture)',
     },
-    shortTitle: { hi: 'बीजक', pb: 'ਬੀਜਕ', en: 'Beejak' },
+    shortTitle: { hi: 'श्री कबीर बीजक', pb: 'ਸ਼੍ਰੀ ਕਬੀਰ ਬੀਜਕ', en: 'Sri Kabir Beejak' },
     subtitle: {
-      hi: 'रमैनी, सबद, साखी व ज्ञान चौंतीसा का प्रमाणिक संग्रह',
-      pb: 'ਰਮੈਣੀ, ਸਬਦ ਤੇ ਸਾਖੀਆਂ ਦਾ ਪ੍ਰਮਾਣਿਕ ਸੰਗ੍ਰਹਿ',
-      en: 'Ramaini, Shabad, Sakhi & Gyan Chautisa Collection',
+      hi: '११ मुख्य अंग — रमैनी, शबद, ज्ञान चौंतीसा, विप्रमतीसी, कहरा, बसंत, साखी आदि',
+      pb: '੧੧ ਮੁੱਖ ਅੰਗ — ਰਮੈਣੀ, ਸ਼ਬਦ, ਗਿਆਨ ਚੌਂਤੀਸਾ, ਕਹਰਾ, ਬਸੰਤ, ਸਾਖੀ ਆਦਿ',
+      en: '11 Main Sections — Ramaini, Shabad, Gyan Chautisa, Vipramatisi, Kahra, Basant, Sakhi etc.',
     },
     category: 'mool-granth',
     iconName: 'BookOpen',
     bannerColor: 'from-emerald-700 to-teal-800',
     accentColor: 'text-emerald-600',
-    totalChapters: 12,
+    totalChapters: 11,
     estimatedHours: { hi: '२५ घण्टे', pb: '੨੫ ਘੰਟੇ', en: '25 Hours' },
     description: {
-      hi: 'कबीर पंथ का मूल एवं सर्वाधिक प्रामाणिक ग्रंथ बीजक।',
+      hi: 'कबीर पंथ का मूल एवं सर्वाधिक प्रामाणिक ग्रंथ बीजक, जिसमें ११ पावन अंगों का प्रामाणिक संकलन है।',
       pb: 'ਕਬੀਰ ਪੰਥ ਦਾ ਮੂਲ ਅਤੇ ਸਰਬੋਤਮ ਪ੍ਰਮਾਣਿਕ ਗ੍ਰੰਥ ਬੀਜਕ।',
-      en: 'The primary canonical scripture of Kabir Panth.',
+      en: 'The premier canonical scripture of Kabir Panth preserving 11 essential sections.',
+    },
+    chapters: [],
+  },
+  {
+    id: 'kabir-sagar-granth',
+    slug: 'kabir-sagar',
+    title: {
+      hi: 'श्री कबीर सागर (समस्त सागर संग्रह)',
+      pb: 'ਸ਼੍ਰੀ ਕਬੀਰ ਸਾਗਰ (ਸਮੁੱਚਾ ਸਾਗਰ ਸੰਗ੍ਰਹਿ)',
+      en: 'Sri Kabir Sagar (Ocean of Divine Wisdom)',
+    },
+    shortTitle: { hi: 'श्री कबीर सागर', pb: 'ਸ਼੍ਰੀ ਕਬੀਰ ਸਾਗਰ', en: 'Sri Kabir Sagar' },
+    subtitle: {
+      hi: '४२ पावन सागर एवं बोध — सतगुरु कबीर साहेब व धनी धर्मदास साहेब पावन संवाद',
+      pb: '੪੨ ਪਾਵਨ ਸਾਗਰ ਤੇ ਬੋਧ — ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਤੇ ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਸੰਵਾਦ',
+      en: '42 Sacred Sagaras & Bodhs — Dialogues between Satguru Kabir Saheb and Dhani Dharmadas Saheb',
+    },
+    category: 'mool-granth',
+    iconName: 'Compass',
+    bannerColor: 'from-amber-600 to-orange-700',
+    accentColor: 'text-amber-600',
+    totalChapters: 42,
+    estimatedHours: { hi: '४२ घण्टे', pb: '੪੨ ਘੰਟੇ', en: '42 Hours' },
+    description: {
+      hi: 'श्री कबीर सागर के ४२ दिव्य बोध एवं सागर अध्यायों का प्रामाणिक संवाद संग्रह।',
+      pb: 'ਸ਼੍ਰੀ ਕਬੀਰ ਸਾਗਰ ਦੇ ੪੨ ਪਾਵਨ ਬੋਧ ਤੇ ਸਾਗਰ ਅਧਿਆਏ।',
+      en: 'Collection of all 42 sacred Bodh & Sagar chapters of Sri Kabir Sagar.',
+    },
+    chapters: [],
+  },
+  {
+    id: 'shabdawali-granth',
+    slug: 'shabdawali',
+    title: {
+      hi: 'सतगुरु कबीर शब्दावली (१० मुख्य प्रकरण)',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸ਼ਬਦਾਵਲੀ (੧੦ ਮੁੱਖ ਪ੍ਰਕਰਣ)',
+      en: 'Satguru Kabir Shabdavali (10 Thematic Sections)',
+    },
+    shortTitle: { hi: 'शब्दावली', pb: 'ਸ਼ਬਦਾਵਲੀ', en: 'Shabdavali' },
+    subtitle: {
+      hi: 'चेतावनी, प्रेम, विरह, ज्ञान एवं सुमिरन पदों का पावन रागबद्ध संग्रह',
+      pb: 'ਚੇਤਾਵਨੀ, ਪ੍ਰੇਮ, ਬਿਰਹਾ, ਗਿਆਨ ਅਤੇ ਸਿਮਰਨ ਪਦਾਂ ਦਾ ਪਾਵਨ ਸੰਗ੍ਰਹਿ',
+      en: 'Sacred Hymns of Awakening, Divine Love, Surati-Shabd Yoga & Satyanaam',
+    },
+    category: 'shabda',
+    iconName: 'Music',
+    bannerColor: 'from-amber-700 to-indigo-900',
+    accentColor: 'text-amber-700',
+    totalChapters: 10,
+    estimatedHours: { hi: '२० घण्टੇ', pb: '੨੦ ਘੰਟੇ', en: '20 Hours' },
+    description: {
+      hi: 'सतगुरु कबीर साहेब की पावन रागबद्ध शब्दावली व भक्ति पदों का अलौकिक संग्रह (१० मुख्य प्रकरण)।',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਪਾਵਨ ਰਾਗਬੱਧ ਸ਼ਬਦਾਵਲੀ ਤੇ ਭਗਤੀ ਪਦਾਂ ਦਾ ਦੈਵੀ ਸੰਗ੍ਰਹਿ।',
+      en: 'Devotional musical hymns and spiritual verses by Satguru Kabir Saheb across 10 vital thematic sections.',
+    },
+    chapters: [],
+  },
+  {
+    id: 'kabir-granthavali-granth',
+    slug: 'granthavali',
+    title: {
+      hi: 'सतगुरु कबीर ग्रंथावली (१२ मुख्य राग व अंग)',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਗ੍ਰੰਥਾਵਲੀ (੧੨ ਮੁੱਖ ਰਾਗ ਤੇ ਅੰਗ)',
+      en: 'Satguru Kabir Granthavali (12 Key Ragas & Sections)',
+    },
+    shortTitle: { hi: 'कबीर ग्रंथावली', pb: 'ਕਬੀਰ ਗ੍ਰੰਥਾਵਲੀ', en: 'Kabir Granthavali' },
+    subtitle: {
+      hi: 'राग-बद्ध पदावली, साखी एवं रमैनी का ऐतिहासिक शोध संकलन',
+      pb: 'ਰਾਗ-ਬੱਧ ਪਦਾਵਲੀ, ਸਾਖੀ ਅਤੇ ਰਮੈਣੀ ਦਾ ਪ੍ਰਮਾਣਿਕ ਸੰਗ੍ਰਹਿ',
+      en: 'Canonical Research Compilation of Ragas, Sakhis & Ramainis',
+    },
+    category: 'mool-granth',
+    iconName: 'Scroll',
+    bannerColor: 'from-amber-700 to-stone-800',
+    accentColor: 'text-amber-700',
+    totalChapters: 12,
+    estimatedHours: { hi: '२४ घण्टे', pb: '੨੪ ਘੰਟੇ', en: '24 Hours' },
+    description: {
+      hi: 'सतगुरु कबीर ग्रंथावली के १२ पावन अध्याय (राग गौड़ी, रामकली, आसा, सोरठि, भैरव, बिलावल, धनासरी, मारू, केदारा-सारंग, प्रभाती-बसंत, साखियाँ एवं रमैनियाँ)।',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਗ੍ਰੰਥਾਵਲੀ ਦੇ ੧੨ ਮੁੱਖ ਅਧਿਆਏ।',
+      en: '12 sacred chapters of Satguru Kabir Granthavali across classical ragas, sakhis, and ramainis.',
     },
     chapters: [],
   },
@@ -243,18 +298,18 @@ export const MASTER_GRANTH_CATALOG: MasterGranth[] = [
     slug: 'ulatbaasi',
     title: {
       hi: 'सतगुरु कबीर उलटबांसी ग्रन्थ (२५० गूढ़ पद)',
-      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਉਲਟਬਾਂਸੀ ਗ੍ਰੰਥ (੨੫੦ ਗੂੜ੍ਹ ਪਦ)',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਉਲਟਬਾਂਸੀ ਗ੍ਰੰਥ (੨੫੦ ਗੂੜ੍ਹ ਪਦ)',
       en: 'Satguru Kabir Ulatbaasi Granth (250 Mystic Inversions)',
     },
     shortTitle: {
       hi: 'सतगुरु कबीर उलटबांसी (२५० पद)',
-      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਉਲਟਬਾਂਸੀ (੨੫੦ ਪਦ)',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਉਲਟਬਾਂਸੀ (੨੫੦ ਪਦ)',
       en: 'Satguru Kabir Ulatbaasi (250 Verses)',
     },
     subtitle: {
-      hi: 'गूढ़ प्रतीक विद्या व पहेलियों का आध्यात्मिक भाष्य',
+      hi: 'गूढ़ आध्यात्मिक रहस्यों एवं प्रतीकात्मक ज्ञान दोहे (२५० पद)',
       pb: 'ਗੂੜ੍ਹ ਪ੍ਰਤੀਕ ਵਿੱਦਿਆ ਤੇ ਅਧਿਆਤਮਕ ਰਹੱਸ',
-      en: 'Mystical Symbolic Poetry & Paradoxical Revelations',
+      en: 'Mystical Symbolic Poetry & Paradoxical Revelations (250 Verses)',
     },
     category: 'rahasya',
     iconName: 'Sparkles',
@@ -263,67 +318,12 @@ export const MASTER_GRANTH_CATALOG: MasterGranth[] = [
     totalChapters: 10,
     estimatedHours: { hi: '१५ घण्टे', pb: '੧੫ ਘੰਟੇ', en: '15 Hours' },
     description: {
-      hi: '२५० गूढ़ उलटबांसी पदों का अर्थ सहित संकलन।',
+      hi: '२५० गूढ़ उलटबांसी पदों का अर्थ सहित प्रामाणिक संकलन।',
       pb: '੨੫੦ ਗੂੜ੍ਹ ਉਲਟਬਾਂਸੀ ਪਦਾਂ ਦਾ ਅਰਥਾਂ ਸਮੇਤ ਸੰਗ੍ਰਹਿ।',
-      en: '250 mystical Ulatbaasi paradox verses with spiritual meanings.',
+      en: '250 mystical Ulatbaasi paradox verses with spiritual commentary.',
     },
     chapters: [],
   },
-  {
-    id: 'shabdawali-granth',
-    slug: 'shabdawali',
-    title: {
-      hi: 'शब्दावली ग्रंथ (राग व पद संग्रह)',
-      pb: 'ਸ਼ਬਦਾਵਲੀ ਗ੍ਰੰਥ (ਰਾਗ ਤੇ ਪਦ ਸੰਗ੍ਰਹਿ)',
-      en: 'Shabdawali Granth (Sacred Hymns & Ragas)',
-    },
-    shortTitle: { hi: 'शब्दावली', pb: 'ਸ਼ਬਦਾਵਲੀ', en: 'Shabdawali' },
-    subtitle: {
-      hi: 'शास्त्रीय रागों में निबद्ध पावन भजन व पद',
-      pb: 'ਸ਼ਾਸਤਰੀ ਰਾਗਾਂ ਵਿੱਚ ਪਾਵਨ ਸ਼ਬਦ ਤੇ ਭਜਨ',
-      en: 'Devotional Hymns Set to Classical Ragas',
-    },
-    category: 'shabda',
-    iconName: 'Music',
-    bannerColor: 'from-rose-700 to-amber-700',
-    accentColor: 'text-rose-600',
-    totalChapters: 6,
-    estimatedHours: { hi: '१२ घण्टे', pb: '੧੨ ਘੰਟੇ', en: '12 Hours' },
-    description: {
-      hi: 'सत्संग व कीर्तन हेतु पावन शब्दावली संग्रह।',
-      pb: 'ਸਤਿਸੰਗ ਅਤੇ ਕੀਰਤਨ ਲਈ ਪਾਵਨ ਸ਼ਬਦਾਵਲੀ ਸੰਗ੍ਰਹਿ।',
-      en: 'Sacred Shabdawali verses for meditation and singing.',
-    },
-    chapters: [],
-  },
-  {
-    id: 'kabir-granthavali-granth',
-    slug: 'granthavali',
-    title: {
-      hi: 'कबीर ग्रंथावली (प्रामाणिक संकलन)',
-      pb: 'ਕਬੀਰ ਗ੍ਰੰਥਾਵਲੀ (ਪ੍ਰਮਾਣਿਕ ਸੰਗ੍ਰਹਿ)',
-      en: 'Kabir Granthavali (Canonical Collection)',
-    },
-    shortTitle: { hi: 'कबीर ग्रंथावली', pb: 'ਕਬੀਰ ਗ੍ਰੰਥਾਵਲੀ', en: 'Kabir Granthavali' },
-    subtitle: {
-      hi: 'साखी, पद एवं रमैनी प्रकरण — ५ पावन अंग संग्रह (स्लॉट #4)',
-      pb: 'ਸਾਖੀ, ਪਦ ਤੇ ਰਮੈਣੀ ਪ੍ਰਕਰਣ — ੫ ਪਾਵਨ ਅੰਗ ਸੰਗ੍ਰਹਿ (ਸਲੌਟ #4)',
-      en: 'Sakhis, Padas & Ramaini — 5 Sacred Chapters (Slot #4)',
-    },
-    category: 'mool-granth',
-    iconName: 'Scroll',
-    bannerColor: 'from-amber-700 to-stone-800',
-    accentColor: 'text-amber-700',
-    totalChapters: 0,
-    estimatedHours: { hi: '१५ घण्टे (५ अंग)', pb: '੧੫ ਘੰਟੇ (੫ ਅੰਗ)', en: '15 Hours (5 Angs)' },
-    description: {
-      hi: 'कबीर ग्रंथावली के ५ पावन अंग (गुरुदेव, सुमिरन, सांच, प्रेम-दया एवं बचन-विवेक) एवं प्रशासक डेटा इंजेक्टर स्लॉट #4।',
-      pb: 'ਕਬੀਰ ਗ੍ਰੰਥਾਵਲੀ ਦੇ ੫ ਪਾਵਨ ਅੰਗ ਅਤੇ ਐਡਮਿਨ ਡੇਟਾ ਇੰਜੈਕਟਰ ਸਲੌਟ #4।',
-      en: '5 sacred chapters of Kabir Granthavali plus Admin Data Injector Slot #4 support.',
-    },
-    chapters: [],
-  },
-  SAKHI_SANGRAH_READER_MASTER_GRANTH_STUB,
 ];
 
 const granthMemoryCache = new Map<string, MasterGranth>();
@@ -465,14 +465,63 @@ export async function loadMasterGranth(slug: string): Promise<MasterGranth> {
     }
   }
 
-  // Overlay / prepend admin-injected chapters for this Granth slot if present
+  // Overlay admin-injected chapters non-destructively while preserving canonical chapter order & existing verses
   const slotId = getSlotIdForGranthSlug(slug);
   if (slotId) {
     const injectedChapters = getInjectedGranthChapters(slotId);
     if (injectedChapters && injectedChapters.length > 0) {
-      const injectedIds = new Set(injectedChapters.map((c) => c.id));
-      const remainingBase = granth.chapters.filter((c) => !injectedIds.has(c.id));
-      const mergedChapters = [...injectedChapters, ...remainingBase];
+      const mergedBase = granth.chapters.map((baseCh) => ({
+        ...baseCh,
+        verses: [...(baseCh.verses || [])],
+      }));
+      const extraChapters: GranthChapter[] = [];
+
+      const findTargetChapterIndex = (inj: GranthChapter): number => {
+        const injKeys = [inj.id, inj.sectionId].filter(Boolean).map((s) => String(s).trim());
+        const byId = mergedBase.findIndex((bc) =>
+          injKeys.some((k) => bc.id === k || (bc.sectionId && bc.sectionId === k))
+        );
+        if (byId >= 0) return byId;
+
+        const normInjTitle = (inj.title?.hi || '').replace(/^\d+\.\s*/, '').trim().toLowerCase();
+        if (slug === 'bijak' && (normInjTitle.includes('बीजक महिमा') || normInjTitle.includes('bijak mahima'))) {
+          return 0; // Map legacy Bijak Mahima safely into #1 रमैनी
+        }
+        if (slug === 'sakhi-sangrah' && (normInjTitle.includes('गुरु को अंग') || normInjTitle.includes('गुरुदेव को अंग') || normInjTitle.includes('guru ko ang'))) {
+          return 0; // Map legacy Guru Ko Ang entries safely into #1 गुरुदेव को अंग
+        }
+        if (normInjTitle) {
+          const byTitle = mergedBase.findIndex((bc) => {
+            const normBase = (bc.title?.hi || '').replace(/^\d+\.\s*/, '').trim().toLowerCase();
+            return normBase === normInjTitle || normBase.includes(normInjTitle) || normInjTitle.includes(normBase);
+          });
+          if (byTitle >= 0) return byTitle;
+        }
+        if (slug === 'sakhi-sangrah' && (!inj.sectionId || inj.sectionId.startsWith('slot-2-sakhi-sec-'))) {
+          return 0; // Preserve legacy saved Sakhi entries safely inside 1. गुरुदेव को अंग (ang-1)
+        }
+        return -1;
+      };
+
+      injectedChapters.forEach((inj) => {
+        const targetIdx = findTargetChapterIndex(inj);
+        if (targetIdx >= 0) {
+          const target = mergedBase[targetIdx];
+          const injVerseIds = new Set(inj.verses.map((v) => String(v.id)));
+          const preservedBaseVerses = target.verses.filter((bv) => !injVerseIds.has(String(bv.id)));
+          mergedBase[targetIdx] = {
+            ...target,
+            verses: [...inj.verses, ...preservedBaseVerses],
+          };
+        } else {
+          extraChapters.push(inj);
+        }
+      });
+
+      const mergedChapters = [...mergedBase, ...extraChapters].map((ch, idx) => ({
+        ...ch,
+        chapterNumber: idx + 1,
+      }));
       granth = {
         ...granth,
         totalChapters: mergedChapters.length,
@@ -486,7 +535,7 @@ export async function loadMasterGranth(slug: string): Promise<MasterGranth> {
 }
 
 /**
- * Loads a single chapter inside a MasterGranth dynamically (crucial for Sakhi Sangrah's 37 Angs).
+ * Loads a single chapter inside a MasterGranth dynamically (crucial for Sakhi Sangrah's 60 Angas).
  */
 export async function loadMasterGranthChapter(granthSlug: string, chapterId: string): Promise<GranthChapter | null> {
   const granth = await loadMasterGranth(granthSlug);

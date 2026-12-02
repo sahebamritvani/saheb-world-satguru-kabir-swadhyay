@@ -1,9 +1,10 @@
-const CACHE_NAME = 'saheb-world-v1.3.2';
+const CACHE_NAME = 'saheb-world-v1.3.3';
 const urlsToCache = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
   '/manifest.json',
+  '/assets/aistudio/image_d117eedc_87c3cb27.jpg',
   '/Saheb_World_icon.jpg',
   '/favicon.ico',
   '/favicon-32x32.png',

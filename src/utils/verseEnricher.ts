@@ -53,9 +53,9 @@ export function enrichVerseWith5Steps(verse: GranthVerse, angTitleHi: string = '
   const contemplation = verse.contemplation && verse.contemplation.hi
     ? verse.contemplation
     : {
-        hi: `क्या मैं अपने दैनिक जीवन में "${firstLine}" की पावन शिक्षा का निष्ठा से चिंतन व पालन करता हूँ?`,
-        pb: hindiToPunjabiWordConverter(`क्या मैं अपने दैनिक जीवन में "${firstLine}" की पावन शिक्षा का निष्ठा से चिंतन व पालन करता हूँ?`),
-        en: `Do I contemplate and embody the holy wisdom of "${firstLine}" in my everyday life?`
+        hi: `क्या हम अपने दैनिक जीवन में "${firstLine}" की पावन शिक्षा का निष्ठा से चिंतन व पालन कर रहे हैं?`,
+        pb: hindiToPunjabiWordConverter(`क्या हम अपने दैनिक जीवन में "${firstLine}" की पावन शिक्षा का निष्ठा से चिंतन व पालन कर रहे हैं?`),
+        en: `Are we contemplating and embodying the holy wisdom of "${firstLine}" in our everyday life?`
       };
 
   // 4. Step 4: Practical Application (व्यावहारिक आचरण - theme-aware, zero static boilerplate)
@@ -71,9 +71,9 @@ export function enrichVerseWith5Steps(verse: GranthVerse, angTitleHi: string = '
   const samarpanPrayer = verse.samarpanPrayer && verse.samarpanPrayer.hi
     ? verse.samarpanPrayer
     : {
-        hi: `हे परम पूज्य सतगुरु देव! आपकी असीम दया से मुझे सत्य का ज्ञान प्राप्त हो। आपके पावन चरणों में मेरा अनंत वंदन है।`,
-        pb: hindiToPunjabiWordConverter(`हे परम पूज्य सतगुरु देव! आपकी असीम दया से मुझे सत्य का ज्ञान प्राप्त हो। आपके पावन चरणों में मेरा अनंत वंदन है।`),
-        en: `O Satguru! By Your infinite grace, may pure spiritual wisdom awaken within me. My humble salutations at Your lotus feet.`
+        hi: `हे परम पूज्य सतगुरु देव! आपकी असीम दया से हमें सत्य का ज्ञान प्राप्त हो। आपके पावन चरणों में हमारा अनंत वंदन है।`,
+        pb: hindiToPunjabiWordConverter(`हे परम पूज्य सतगुरु देव! आपकी असीम दया से हमें सत्य का ज्ञान प्राप्त हो। आपके पावन चरणों में हमारा अनंत वंदन है।`),
+        en: `O Satguru! By Your infinite grace, may pure spiritual wisdom awaken within us. Our humble salutations at Your lotus feet.`
       };
 
   // 6. Spiritual Essence (आध्यात्मिक सार — never identical to bhavarth)

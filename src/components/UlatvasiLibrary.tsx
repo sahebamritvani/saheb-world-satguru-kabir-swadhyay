@@ -912,7 +912,13 @@ const UlatvasiAccordionItem: React.FC<UlatvasiAccordionItemProps> = ({
 
   const handleCopy = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const copyText = `${displayTitle}\n\n${displayVerse}\n\n${language === 'hi' ? 'भावार्थ:' : language === 'pb' ? 'ਭਾਵਾਰਥ:' : 'Meaning:'}\n${displayDeepMeaning}\n\n।। सत्यनाम ।।`;
+    const footer =
+      language === 'pb'
+        ? '।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।। 🙏'
+        : language === 'en'
+        ? '|| Saheb Bandagi Saheb || 🙏'
+        : '।। साहेब बंदगी साहेब ।। 🙏';
+    const copyText = `🌹 ।। ${language === 'pb' ? 'ਸਤਯਨਾਮ' : language === 'en' ? 'Satyanaam' : 'सत्यनाम'} ।। 🌹\n\n${displayTitle}\n\n${displayVerse}\n\n${language === 'hi' ? 'भावार्थ:' : language === 'pb' ? 'ਭਾਵਾਰਥ:' : 'Meaning:'}\n${displayDeepMeaning}\n\n${footer}`;
     navigator.clipboard.writeText(copyText);
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2000);

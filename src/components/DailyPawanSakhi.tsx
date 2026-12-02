@@ -1963,10 +1963,10 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
                 </h3>
                 <span className="text-xs font-bold font-serif tabular-nums opacity-80" style={{ color: theme.sacredMaroon }}>
                   {language === 'pb'
-                    ? '· ੫੮ ਪਾਵਨ ਗ੍ਰੰਥ ਅਤੇ ਸਾਧਨਾ ਸਾਧਨ (ਸੰਪੂਰਨ ਸੰਗ੍ਰਹਿ)'
+                    ? `· ${ALL_DASHBOARD_CARDS.length} ਪਾਵਨ ਗ੍ਰੰਥ ਅਤੇ ਸਾਧਨਾ ਸਾਧਨ (ਸੰਪੂਰਨ ਸੰਗ੍ਰਹਿ)`
                     : language === 'en'
-                    ? '· 58 Sacred Granths & Sadhana Tools (Complete Library)'
-                    : '· ५८ पावन ग्रन्थ एवं साधना साधन (संपूर्ण संग्रह)'}
+                    ? `· ${ALL_DASHBOARD_CARDS.length} Sacred Granths & Sadhana Tools (Complete Library)`
+                    : `· ${ALL_DASHBOARD_CARDS.length} पावन ग्रन्थ एवं साधना साधन (संपूर्ण संग्रह)`}
                 </span>
               </div>
               <p className="text-xs mt-0.5 leading-relaxed" style={{ color: theme.textSecondary }}>

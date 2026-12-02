@@ -2138,7 +2138,15 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
   const handleCopyVerse = (verse: NitnemVersePair) => {
     const lines = (verse.lines[language] || verse.lines.hi).join('\n');
     const bhav = verse.bhavarth ? (verse.bhavarth[language] || verse.bhavarth.hi) : '';
-    const shareText = `।। सत्यनाम ।।\n\n${currentSection.title[language] || currentSection.title.hi}\n\n${lines}${bhav ? `\n\nभावार्थ:\n${bhav}` : ''}\n\n।। साहेब बंदगी साहेब ।।\n(SahebWorld App)`;
+    const header =
+      language === 'pb' ? '🌹 ।। ਸਤਯਨਾਮ ।। 🌹' : language === 'en' ? '🌹 || Satyanaam || 🌹' : '🌹 ।। सत्यनाम ।। 🌹';
+    const footer =
+      language === 'pb'
+        ? '।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।। 🙏'
+        : language === 'en'
+        ? '|| Saheb Bandagi Saheb || 🙏'
+        : '।। साहेब बंदगी साहेब ।। 🙏';
+    const shareText = `${header}\n\n${currentSection.title[language] || currentSection.title.hi}\n\n${lines}${bhav ? `\n\nभावार्थ:\n${bhav}` : ''}\n\n${footer}`;
     
     if (navigator.clipboard) {
       navigator.clipboard.writeText(shareText);
@@ -2150,7 +2158,15 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
   const handleShareVerse = async (verse: NitnemVersePair) => {
     const lines = (verse.lines[language] || verse.lines.hi).join('\n');
     const bhav = verse.bhavarth ? (verse.bhavarth[language] || verse.bhavarth.hi) : '';
-    const shareText = `।। सत्यनाम ।।\n\n${currentSection.title[language] || currentSection.title.hi}\n\n${lines}${bhav ? `\n\nभावार्थ:\n${bhav}` : ''}\n\n।। साहेब बंदगी साहेब ।।\n(SahebWorld App)`;
+    const header =
+      language === 'pb' ? '🌹 ।। ਸਤਯਨਾਮ ।। 🌹' : language === 'en' ? '🌹 || Satyanaam || 🌹' : '🌹 ।। सत्यनाम ।। 🌹';
+    const footer =
+      language === 'pb'
+        ? '।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।। 🙏'
+        : language === 'en'
+        ? '|| Saheb Bandagi Saheb || 🙏'
+        : '।। साहेब बंदगी साहेब ।। 🙏';
+    const shareText = `${header}\n\n${currentSection.title[language] || currentSection.title.hi}\n\n${lines}${bhav ? `\n\nभावार्थ:\n${bhav}` : ''}\n\n${footer}`;
     
     if (navigator.share) {
       try {

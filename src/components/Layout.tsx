@@ -1102,9 +1102,9 @@ export const Layout: React.FC<LayoutProps> = ({
           view: 'grantha',
           granthSlug: 'sakhi-sangrah',
           label: {
-            hi: 'साखी संग्रह ग्रन्थ (३७ अंग)',
-            pb: 'ਸਾਖੀ ਸੰਗ੍ਰਹਿ ਗ੍ਰੰਥ (੩੭ ਅੰਗ)',
-            en: 'Sakhi Sangrah (37 Angs)',
+            hi: 'साखी संग्रह ग्रन्थ (६० अंग)',
+            pb: 'ਸਾਖੀ ਸੰਗ੍ਰਹਿ ਗ੍ਰੰਥ (੬੦ ਅੰਗ)',
+            en: 'Sakhi Sangrah (60 Angs)',
           },
           icon: BookMarked,
         },
@@ -1214,17 +1214,6 @@ export const Layout: React.FC<LayoutProps> = ({
           icon: Atom,
         },
         {
-          keyId: 'slot-12-master-granth',
-          slotNumber: 12,
-          view: 'grantha',
-          label: {
-            hi: 'समग्र ग्रन्थालय (बीजक, कबीर सागर, साखी)',
-            pb: 'ਸਮੁੱਚੀ ਗ੍ਰੰਥਾਵਲੀ (ਬੀਜਕ, ਕਬੀਰ ਸਾਗਰ, ਸਾਖੀ)',
-            en: 'Sacred Granths (Bijak, Kabir Sagar)',
-          },
-          icon: Library,
-        },
-        {
           keyId: 'slot-13-daily-sakhi',
           slotNumber: 13,
           view: 'daily',
@@ -1311,28 +1300,6 @@ export const Layout: React.FC<LayoutProps> = ({
             en: 'Daily Contemplation',
           },
           icon: Feather,
-        },
-        {
-          keyId: 'slot-21-damakheda-index',
-          slotNumber: 21,
-          view: 'damakheda-index' as AppView,
-          label: {
-            hi: 'दामाखेड़ा ग्रन्थ-सूची व क्रम',
-            pb: 'ਦਾਮਾਖੇੜਾ ਗ੍ਰੰਥ-ਸੂਚੀ ਤੇ ਕ੍ਰਮ',
-            en: 'Damakheda Granth Index',
-          },
-          icon: BookMarked,
-        },
-        {
-          keyId: 'slot-22-bhajan-repository',
-          slotNumber: 22,
-          view: 'bhajan-repository' as AppView,
-          label: {
-            hi: 'दामाखेड़ा भजन व शबद संग्रह',
-            pb: 'ਦਾਮਾਖੇੜਾ ਭਜਨ ਤੇ ਸ਼ਬਦ ਸੰਗ੍ਰਹਿ',
-            en: 'Damakheda Bhajan Repository',
-          },
-          icon: Music,
         },
       ],
     },
@@ -1875,8 +1842,8 @@ export const Layout: React.FC<LayoutProps> = ({
                 title="Saheb World"
                 onClick={handleHeaderBrandTap}
               >
-                <div className="w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-full overflow-hidden shrink-0 shadow-2xs border border-amber-600/30">
-                  <img src="/Saheb_World_icon.jpg" alt="Saheb World" className="w-full h-full object-cover" />
+                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full overflow-hidden shrink-0 shadow-2xs border border-amber-600/35 bg-[#FFFDF8]">
+                  <img src="/assets/aistudio/image_d117eedc_87c3cb27.jpg" alt="Saheb World" className="w-full h-full object-contain" />
                 </div>
                 <span
                   style={{ color: theme.sacredMaroon }}
@@ -2720,10 +2687,10 @@ export const Layout: React.FC<LayoutProps> = ({
                     className="flex items-center gap-3 cursor-pointer select-none group"
                   >
                       <div 
-                        className="w-10 h-10 rounded-full border-2 shrink-0 group-hover:scale-105 transition shadow-sm overflow-hidden flex items-center justify-center bg-white" 
+                        className="w-10 h-10 rounded-full border-2 shrink-0 group-hover:scale-105 transition shadow-sm overflow-hidden flex items-center justify-center bg-[#FFFDF8]" 
                         style={{ borderColor: theme.accentGold }}
                       >
-                        <img src="/Saheb_World_icon.jpg" alt="Saheb World" className="w-full h-full object-cover" />
+                        <img src="/assets/aistudio/image_d117eedc_87c3cb27.jpg" alt="Saheb World" className="w-full h-full object-contain" />
                       </div>
                     <div className="flex flex-col">
                       <span className="font-black font-serif text-base leading-tight tracking-tight" style={{ color: theme.sacredMaroon }}>
@@ -3728,11 +3695,11 @@ export const Layout: React.FC<LayoutProps> = ({
                 >
                   {/* Realistic Android Home Screen Tile Preview */}
                   <div className="flex flex-col items-center justify-center gap-1.5">
-                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-[22px] overflow-hidden border-2 border-amber-600/50 bg-white shadow-lg flex items-center justify-center">
+                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-[22px] overflow-hidden border-2 border-amber-600/50 bg-[#FAF4E6] shadow-lg flex items-center justify-center">
                       <img
                         src="/pwa-maskable-512x512.png"
                         alt="Saheb World App Icon"
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-contain"
                       />
                     </div>
                     <span
@@ -4255,7 +4222,7 @@ export const Layout: React.FC<LayoutProps> = ({
               <img
                 src="/pwa-maskable-192x192.png"
                 alt="Saheb World"
-                className="w-10 h-10 rounded-xl border border-amber-500/35 shrink-0 bg-white object-cover"
+                className="w-10 h-10 rounded-xl border border-amber-500/35 shrink-0 bg-[#FAF4E6] object-contain"
               />
               <div className="min-w-0 text-left">
                 <p

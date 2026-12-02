@@ -32,7 +32,13 @@ export const ShabadShareModal: React.FC<ShabadShareModalProps> = ({
   const bhavarth = bhavarthObj ? (bhavarthObj[language] || bhavarthObj.hi) : '';
 
   const handleCopyCard = async () => {
-    const text = `🪷 ${sectionTitle} 🪷\n\n${lines.join('\n')}\n\n${bhavarth ? `भावार्थ:\n${bhavarth}\n\n` : ''}।। साहेब बंदगी साहेब ।।\n(SahebWorld - Satguru Kabir Saheb App)`;
+    const footer =
+      language === 'pb'
+        ? '।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।। 🙏'
+        : language === 'en'
+        ? '|| Saheb Bandagi Saheb || 🙏'
+        : '।। साहेब बंदगी साहेब ।। 🙏';
+    const text = `🌹 ।। सत्यनाम ।। 🌹\n${sectionTitle}\n\n${lines.join('\n')}\n\n${bhavarth ? `भावार्थ:\n${bhavarth}\n\n` : ''}${footer}`;
     try {
       if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
         await navigator.clipboard.writeText(text);
@@ -56,7 +62,13 @@ export const ShabadShareModal: React.FC<ShabadShareModalProps> = ({
   };
 
   const handleWebShare = async () => {
-    const text = `🪷 ${sectionTitle} 🪷\n\n${lines.join('\n')}\n\n${bhavarth ? `भावार्थ:\n${bhavarth}\n\n` : ''}।। साहेब बंदगी साहेब ।।\n(SahebWorld - Satguru Kabir Saheb App)`;
+    const footer =
+      language === 'pb'
+        ? '।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।। 🙏'
+        : language === 'en'
+        ? '|| Saheb Bandagi Saheb || 🙏'
+        : '।। साहेब बंदगी साहेब ।। 🙏';
+    const text = `🌹 ।। सत्यनाम ।। 🌹\n${sectionTitle}\n\n${lines.join('\n')}\n\n${bhavarth ? `भावार्थ:\n${bhavarth}\n\n` : ''}${footer}`;
     if (navigator.share) {
       try {
         await navigator.share({

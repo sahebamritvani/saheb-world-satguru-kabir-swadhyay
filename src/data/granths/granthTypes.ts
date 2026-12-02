@@ -7,14 +7,21 @@ export type LocalizedText = {
 };
 
 export interface GranthDialog {
+  role?: 'seeker' | 'satguru';
   speaker: LocalizedText;
   text: LocalizedText;
+  embeddedVerse?: {
+    hi: string[];
+    pb: string[];
+    en: string[];
+  };
 }
 
 export interface GranthVerse {
   id: number | string;
   type: 'doha' | 'chaupai' | 'pada' | 'ramaini' | 'shabad' | 'salok' | 'ulatbaasi' | 'sakhi' | 'chhand' | 'katha' | 'mangal' | 'aarti' | 'stuti' | 'vandana' | 'sortha';
   category?: 'Mulvani' | 'Ramaini' | 'Sabad' | 'Sakhi' | 'Prasang';
+  prasangPrishthabhumi?: LocalizedText;
   mulvani?: {
     hi: string[];
     pb: string[];

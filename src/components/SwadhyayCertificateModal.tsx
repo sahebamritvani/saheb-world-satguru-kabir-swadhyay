@@ -39,7 +39,7 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
   const [isDownloading, setIsDownloading] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
   const [isPrinting, setIsPrinting] = useState(false);
-  const [logoSrc, setLogoSrc] = useState<string>('/Saheb_World_icon.jpg');
+  const [logoSrc, setLogoSrc] = useState<string>('/assets/aistudio/image_d117eedc_87c3cb27.jpg');
   const [swaroopImgError, setSwaroopImgError] = useState(false);
   const [userName, setUserName] = useState<string>(() => {
     if (typeof window !== 'undefined') {
@@ -381,7 +381,7 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
                     >
                       <div
                         style={{ borderRadius: '50%', overflow: 'hidden' }}
-                        className="w-full h-full rounded-full overflow-hidden bg-white"
+                        className="w-full h-full rounded-full overflow-hidden bg-[#FFFDF8]"
                       >
                         <img
                           src={logoSrc}
@@ -395,7 +395,7 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
                               setSwaroopImgError(true);
                             }
                           }}
-                          className="w-full h-full object-cover scale-[1.12]"
+                          className="w-full h-full object-contain"
                         />
                       </div>
                     </div>

@@ -70,7 +70,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
         : 'साहेब वर्ल्ड (Saheb World)',
     appSubtitle:
       language === 'pb'
-        ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਸ੍ਵਾਧਿਆਇ ਅਤੇ ਨਿਤਨੇਮ ਗੁਟਕਾ ਸਾਹੇਬ'
+        ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਸ੍ਵਾਧਿਆਇ ਅਤੇ ਨਿਤਨੇਮ ਗੁਟਕਾ ਸਾਹੇਬ'
         : language === 'en'
         ? 'Satguru Kabir Saheb Swadhyay & Nitnem Gutka Saheb'
         : 'सतगुरु कबीर साहेब स्वाध्याय एवं नितनेम गुटका साहेब',
@@ -252,29 +252,59 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
       ctx.textAlign = 'center';
       ctx.fillStyle = sacredMaroon;
       ctx.font = 'bold 44px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif';
-      ctx.fillText(t.headerGreeting, width / 2, 145);
+      ctx.fillText(t.headerGreeting, width / 2, 130);
 
       // Divider Line
       ctx.strokeStyle = accentGold;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(width / 2 - 200, 175);
-      ctx.lineTo(width / 2 + 200, 175);
+      ctx.moveTo(width / 2 - 200, 155);
+      ctx.lineTo(width / 2 + 200, 155);
       ctx.stroke();
+
+      // 3b. Official 3D Trilingual Emblem Badge
+      try {
+        const logoImg = new Image();
+        logoImg.crossOrigin = 'anonymous';
+        logoImg.src = '/assets/aistudio/image_d117eedc_87c3cb27.jpg';
+        await new Promise((resolve) => {
+          logoImg.onload = resolve;
+          logoImg.onerror = resolve;
+        });
+        if (logoImg.complete && logoImg.naturalWidth > 0) {
+          const badgeR = 64;
+          const badgeCx = width / 2;
+          const badgeCy = 232;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(badgeCx, badgeCy, badgeR, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFDF8';
+          ctx.fill();
+          ctx.clip();
+          ctx.drawImage(logoImg, badgeCx - badgeR, badgeCy - badgeR, badgeR * 2, badgeR * 2);
+          ctx.restore();
+
+          ctx.beginPath();
+          ctx.arc(badgeCx, badgeCy, badgeR, 0, Math.PI * 2);
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = accentGold;
+          ctx.stroke();
+        }
+      } catch {}
 
       // 4. App Title & Subtitle
       ctx.fillStyle = '#2E1C0C';
-      ctx.font = 'bold 50px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif';
-      ctx.fillText(t.appTitle, width / 2, 255);
+      ctx.font = 'bold 48px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif';
+      ctx.fillText(t.appTitle, width / 2, 345);
 
       ctx.fillStyle = sacredMaroon;
-      ctx.font = 'bold 26px "Noto Sans Devanagari", "Noto Sans Gurmukhi", sans-serif';
-      ctx.fillText(t.appSubtitle, width / 2, 310);
+      ctx.font = 'bold 25px "Noto Sans Devanagari", "Noto Sans Gurmukhi", sans-serif';
+      ctx.fillText(t.appSubtitle, width / 2, 392);
 
       // 5. White QR Container Box with soft shadow
-      const qrBoxSize = 580;
+      const qrBoxSize = 540;
       const qrBoxX = (width - qrBoxSize) / 2;
-      const qrBoxY = 370;
+      const qrBoxY = 435;
 
       ctx.fillStyle = '#FFFFFF';
       ctx.strokeStyle = '#D97706';
@@ -417,6 +447,17 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
               {/* Header Greeting */}
               <div className="text-amber-800 dark:text-amber-300 font-serif font-bold text-xs tracking-wider">
                 {t.headerGreeting}
+              </div>
+
+              {/* Official 3D Trilingual Emblem Badge */}
+              <div className="flex justify-center my-2">
+                <div className="w-16 h-16 rounded-full border-2 border-amber-500/70 bg-[#FFFDF8] shadow-md overflow-hidden flex items-center justify-center">
+                  <img
+                    src="/assets/aistudio/image_d117eedc_87c3cb27.jpg"
+                    alt="Saheb World"
+                    className="w-full h-full object-contain"
+                  />
+                </div>
               </div>
 
               {/* Title & Subtitle */}

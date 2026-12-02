@@ -506,7 +506,7 @@ export const UnifiedDohaCard: React.FC<UnifiedDohaCardProps> = ({
                 {meaningText && (
                   <div className={`text-xs sm:text-sm ${activeFontClass} leading-relaxed text-stone-800 dark:text-stone-200`}>
                     <span className="font-bold text-amber-900 dark:text-amber-300 mr-1.5">
-                      {language === 'pb' ? 'ਭਾਵਾਰਥ:' : language === 'en' ? 'Meaning:' : 'भावार्थ:'}
+                      {language === 'pb' ? 'ਭਾਵਾਰਥ: ' : language === 'en' ? 'Meaning: ' : 'भावार्थ: '}
                     </span>
                     {meaningText}
                   </div>
@@ -515,7 +515,7 @@ export const UnifiedDohaCard: React.FC<UnifiedDohaCardProps> = ({
                 {lifeMessageText && (
                   <div className={`text-xs sm:text-sm ${activeFontClass} leading-relaxed text-amber-950 dark:text-amber-100`}>
                     <span className="font-bold text-amber-900 dark:text-amber-200 mr-1.5">
-                      🌟 {language === 'pb' ? 'ਜੀਵਨ ਸੰਦੇਸ਼:' : language === 'en' ? 'Life Message:' : 'जीवन संदेश:'}
+                      🌟 {language === 'pb' ? 'ਜੀਵਨ ਸੰਦੇਸ਼: ' : language === 'en' ? 'Life Message: ' : 'जीवन संदेश: '}
                     </span>
                     {lifeMessageText}
                   </div>

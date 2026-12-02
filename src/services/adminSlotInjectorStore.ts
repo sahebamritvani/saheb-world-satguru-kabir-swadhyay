@@ -469,38 +469,38 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
     id: 'slot-2-sakhi',
     slotNumber: 2,
     category: 'scriptures-darshan',
-    label: '#2: साखी संग्रह (शब्द को अंग)',
+    label: '#2: साखी संग्रह ग्रन्थ — ६० अंग',
     title: {
-      hi: '#2: साखी संग्रह (शब्द को अंग)',
-      pb: '#2: ਸਾਖੀ ਸੰਗ੍ਰਹਿ (ਸ਼ਬਦ ਕੋ ਅੰਗ)',
-      en: '#2: Sakhi Sangrah (Shabd Ko Ang & 37 Angs)',
+      hi: '#2: साखी संग्रह ग्रन्थ — ६० अंग',
+      pb: '#2: ਸਾਖੀ ਸੰਗ੍ਰਹਿ ਗ੍ਰੰਥ — ੬੦ ਅੰਗ',
+      en: '#2: Sakhi Sangrah (60 Traditional Angas)',
     },
     targetSlug: 'sakhi-sangrah',
     targetViews: ['daily', 'swadhyay', 'akhand-path'],
     nativeReaderHandled: true,
     description: {
-      hi: 'साखी संग्रह ग्रन्थ, अखंड पाठ व स्वाध्याय हेतु प्रमाणिक साखी/दोहा डेटा',
-      pb: 'ਸਾਖੀ ਸੰਗ੍ਰਹਿ, ਅਖੰਡ ਪਾਠ ਤੇ ਸਵਾਧਿਆਏ ਲਈ ਪ੍ਰਮਾਣਿਕ ਸਾਖੀਆਂ',
-      en: 'Sakhi Sangrah chapters & couplets for Granth, Akhand Path and Swadhyay readers',
+      hi: '१. गुरुदेव को अंग से ६०. अबिहड़ को अंग तक — ५-चरणीय पावन व्याख्या (शब्दार्थ, भावार्थ, दैनिक चिंतन, आचरण एवं समर्पण प्रार्थना) सहित',
+      pb: '੧. ਗੁਰਦੇਵ ਕੋ ਅੰਗ ਤੋਂ ੬੦. ਅਬਿਹੜ ਕੋ ਅੰਗ ਤੱਕ — ੫-ਚਰਣੀ ਪਾਵਨ ਵਿਆਖਿਆ ਸਹਿਤ',
+      en: 'All 60 Traditional Angas (1. Gurudev Ko Ang to 60. Abihad Ko Ang) with 5-stage commentary',
     },
   },
   {
     id: 'slot-3-bijak',
     slotNumber: 3,
     category: 'scriptures-darshan',
-    label: '#3: श्री कबीर बीजक',
+    label: '#3: श्री कबीर बीजक (११ मुख्य अंग)',
     title: {
-      hi: '#3: श्री कबीर बीजक',
-      pb: '#3: ਸ਼੍ਰੀ ਕਬੀਰ ਬੀਜਕ',
-      en: '#3: Sri Kabir Bijak Granth',
+      hi: '#3: श्री कबीर बीजक (११ मुख्य अंग)',
+      pb: '#3: ਸ਼੍ਰੀ ਕਬੀਰ ਬੀਜਕ (੧੧ ਮੁੱਖ ਅੰਗ)',
+      en: '#3: Sri Kabir Bijak (11 Canonical Sections)',
     },
     targetSlug: 'bijak',
     targetViews: ['grantha'],
     nativeReaderHandled: true,
     description: {
-      hi: 'रमैनी, सबद, साखी एवं ज्ञान चौंतीसा प्रकरण',
-      pb: 'ਰਮੈਣੀ, ਸਬਦ, ਸਾਖੀ ਅਤੇ ਗਿਆਨ ਚੌਂਤੀਸਾ',
-      en: 'Ramaini, Shabad, Sakhi & Gyan Chautisa sections',
+      hi: '११ मुख्य अंग (#1 रमैनी से #11 साखी तक) — बीजक महिमा सुरक्षित रखते हुए ५-चरणीय पावन व्याख्या',
+      pb: '੧੧ ਮੁੱਖ ਅੰਗ (#1 ਰਮੈਣੀ ਤੋਂ #11 ਸਾਖੀ ਤੱਕ) — ਬੀਜਕ ਮਹਿਮਾ ਸੁਰੱਖਿਅਤ ਰੱਖਦੇ ਹੋਏ ੫-ਚਰਣੀ ਵਿਆਖਿਆ',
+      en: '11 canonical sections (#1 Ramaini to #11 Sakhi) with 5-stage commentary preserving Bijak Mahima',
     },
   },
   {
@@ -526,19 +526,19 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
     id: 'slot-5-kabir-sagar',
     slotNumber: 5,
     category: 'scriptures-darshan',
-    label: '#5: कबीर सागर',
+    label: '#5: श्री कबीर सागर (४२ सागर-बोध)',
     title: {
-      hi: '#5: कबीर सागर',
-      pb: '#5: ਕਬੀਰ ਸਾਗਰ',
-      en: '#5: Kabir Sagar',
+      hi: '#5: श्री कबीर सागर (४२ सागर-बोध)',
+      pb: '#5: ਸ਼੍ਰੀ ਕਬੀਰ ਸਾਗਰ (੪੨ ਸਾਗਰ-ਬੋਧ)',
+      en: '#5: Sri Kabir Sagar (42 Sagars & Bodhs)',
     },
     targetSlug: 'kabir-sagar',
     targetViews: ['grantha'],
     nativeReaderHandled: true,
     description: {
-      hi: 'अमरलोक रहस्य, सृष्टि बोध एवं धर्मदास संवाद प्रकरण',
-      pb: 'ਅਮਰਲੋਕ ਭੇਦ, ਸ੍ਰਿਸ਼ਟੀ ਬੋਧ ਤੇ ਧਰਮਦਾਸ ਸੰਵਾਦ',
-      en: 'Bodh & Sagar dialogues of Satguru Kabir Saheb',
+      hi: 'सतगुरु कबीर साहेब व धनी धर्मदास साहेब के ४२ दिव्य सत्संग संवाद एवं जीवन सूत्र',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਤੇ ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਦੇ ੪੨ ਦਿਵਯ ਸਤਿਸੰਗ ਸੰਵਾਦ',
+      en: '42 sacred Satsang Samvad dialogues between Satguru Kabir Saheb and Dhani Dharmadas Saheb',
     },
   },
   {
@@ -1253,7 +1253,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
     targetViews: ['kabir-gyan-quiz'],
     description: {
       hi: 'सतगुरु कबीर साहेब एवं वंश परंपरा आधारित ६ प्रश्नों की परीक्षा व डिजिटल प्रमाण-पत्र',
-      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਤੇ ਵੰਸ਼ ਪਰੰਪਰਾ ਉੱਤੇ ੬ ਪ੍ਰਸ਼ਨਾਂ ਦੀ ਪ੍ਰੀਖਿਆ ਤੇ ਪ੍ਰਮਾਣ-ਪੱਤਰ',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਤੇ ਵੰਸ਼ ਪਰੰਪਰਾ ਉੱਤੇ ੬ ਪ੍ਰਸ਼ਨਾਂ ਦੀ ਪ੍ਰੀਖਿਆ ਤੇ ਪ੍ਰਮਾਣ-ਪੱਤਰ',
       en: 'Interactive 6-question Kabir philosophy quiz with digital certificate',
     },
   },
@@ -1271,7 +1271,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
     targetViews: ['vansh-bayalis'],
     description: {
       hi: 'धनी धर्मदास साहेब जी के प्रति सतगुरु कबीर साहेब का वरदान व ४२ वंशों की अटल महिमा',
-      pb: 'ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਪ੍ਰਤੀ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਾ ਵਰਦਾਨ ਤੇ ੪੨ ਵੰਸ਼ਾਂ ਦੀ ਮਹਿਮਾ',
+      pb: 'ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਪ੍ਰਤੀ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਾ ਵਰਦਾਨ ਤੇ ੪੨ ਵੰਸ਼ਾਂ ਦੀ ਮਹਿਮਾ',
       en: 'Complete 4-part guide on Vansh Bayalis sacred lineage & divine promise',
     },
   },
@@ -1292,27 +1292,27 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
     targetSlug: 'jantri',
     targetViews: ['jantri'],
     description: {
-      hi: 'पूर्णिमा, अमावस्या, संक्रांति, कबीर जयंती एवं पर्व तिथियाँ',
-      pb: 'ਪੂਰਨਮਾਸ਼ੀ, ਮੱਸਿਆ, ਸੰਗਰਾਂਦ ਤੇ ਪਾਵਨ ਤਿਥੀਆਂ',
-      en: 'Sacred lunar dates, festivals & Panth calendar events',
+      hi: 'पूर्णिमा (चौका-आरती), अमावस्या, संक्रांति, कबीर प्रकट दिवस एवं प्रमुख कबीर पर्व तिथियाँ',
+      pb: 'ਪੂਰਨਮਾਸ਼ੀ, ਮੱਸਿਆ, ਸੰਗਰਾਂਦ, ਕਬੀਰ ਪ੍ਰਗਟ ਦਿਵਸ ਤੇ ਪਾਵਨ ਤਿਥੀਆਂ',
+      en: 'Sacred lunar dates, Prakatya Divas, Purnima & Panth calendar events',
     },
   },
   {
     id: 'slot-44-sacred-ashrams',
     slotNumber: 44,
     category: 'exploration-tools',
-    label: '#44: सतगुरु पावन आश्रम व तीर्थ धाम',
+    label: '#44: सतगुरु स्थान व पावन धाम',
     title: {
-      hi: '#44: सतगुरु पावन आश्रम व तीर्थ धाम',
-      pb: '#44: ਸਤਿਗੁਰੂ ਪਾਵਨ ਆਸ਼ਰਮ ਤੇ ਤੀਰਥ ਅਸਥਾਨ',
+      hi: '#44: सतगुरु स्थान व पावन धाम',
+      pb: '#44: ਸਤਗੁਰੂ ਅਸਥਾਨ ਤੇ ਪਾਵਨ ਧਾਮ',
       en: '#44: Sacred Ashrams & Pilgrimages',
     },
     targetSlug: 'sacred-ashrams',
     targetViews: ['sacred-ashrams'],
     description: {
-      hi: 'लहरतारा, कबीर चौरा, मगहर, बांधवगढ़ व दामाखेड़ा धाम विवरण',
-      pb: 'ਲਹਿਰਤਾਰਾ, ਕਬੀਰ ਚੌਰਾ, ਮਗਹਰ ਤੇ ਦਾਮਾਖੇੜਾ ਧਾਮ ਵੇਰਵਾ',
-      en: 'Pilgrimage guides, histories & visiting details for Ashrams',
+      hi: 'लहरतारा, कबीर चौरा काशी, जगन्नाथ पुरी, मगहर, बांधवगढ़, कवर्धा व दामाखेड़ा धाम विवरण',
+      pb: 'ਲਹਿਰਤਾਰਾ, ਕਬੀਰ ਚੌਰਾ ਕਾਸ਼ੀ, ਜਗਨਨਾਥ ਪੁਰੀ, ਮਗਹਰ, ਬਾਂਧਵਗੜ੍ਹ, ਕਵਰਧਾ ਤੇ ਦਾਮਾਖੇੜਾ ਧਾਮ ਵੇਰਵਾ',
+      en: 'Pilgrimage guides, histories & visiting details for 7 historic Ashrams',
     },
   },
   {
@@ -2098,6 +2098,178 @@ export function getSampleJsonForSlot(slotId: AdminGranthSlotId): string {
     );
   }
 
+  if (slotId === 'slot-2-sakhi') {
+    return JSON.stringify(
+      [
+        {
+          id: 'sakhi-ang1-custom-1',
+          sectionId: 'ang-1',
+          type: 'sakhi',
+          title: '१. गुरुदेव को अंग • पावन साखी',
+          lines: [
+            '🌹।। सत्यनाम ।।🌹',
+            'सतगुरु की महिमा अनंत, अनंत किया उपगार ।',
+            'लोचन अनंत उघाड़िया, अनंत दिखावणहार ॥',
+            '।। साहेब बंदगी साहेब।।🙏',
+          ],
+          shabdarth: [
+            {
+              word: 'सतगुरु',
+              meaning: {
+                hi: 'सत्य का बोध कराने वाले समर्थ सतगुरु साहेब',
+                pb: 'ਸੱਚ ਦਾ ਬੋਧ ਕਰਾਉਣ ਵਾਲੇ ਸਮਰੱਥ ਸਤਗੁਰੂ ਸਾਹੇਬ',
+                en: 'The True Spiritual Master revealing Eternal Truth',
+              },
+            },
+            {
+              word: 'उपगार',
+              meaning: {
+                hi: 'निःस्वार्थ आध्यात्मिक उपकार और करुणा',
+                pb: 'ਨਿਸਵਾਰਥ ਰੂਹਾਨੀ ਉਪਕਾਰ ਅਤੇ ਕਿਰਪਾ',
+                en: 'Boundless selfless grace and spiritual upliftment',
+              },
+            },
+          ],
+          bhavarth:
+            'सतगुरु साहेब की महिमा अपार है, उन्होंने हम पर अनंत उपकार किए हैं। उन्होंने हमारे भीतर के ज्ञान-नेत्र खोल दिए, जिससे हमें अविनाशी सत्यनाम का दर्शन प्राप्त हुआ।',
+          contemplation:
+            'क्या हम प्रतिदिन कृतज्ञता के साथ सतगुरु साहेब के ज्ञान और विवेक को अपने जीवन में उतार रहे हैं?',
+          practicalApplication:
+            'आज हम अहंकार छोड़कर विनम्रता से सबका सम्मान करें और शांत चित्त से सत्यनाम का सुमिरन करें।',
+          samarpanPrayer:
+            'हे सतगुरु कबीर साहेब! हमारे अंतःकरण के ज्ञान-चक्षु सदा जागृत रखें और हमें अपने पावन सत्यनाम की शरण में रखें।',
+          englishTranslation:
+            'Infinite is the glory of Satguru Saheb, and boundless is His grace. He opened our inner eye of wisdom and revealed the eternal Satyanaam.',
+        },
+      ],
+      null,
+      2
+    );
+  }
+
+  if (slotId === 'slot-3-bijak') {
+    return JSON.stringify(
+      [
+        {
+          id: 'bijak-custom-ramaini-1',
+          sectionId: 'bijak-sec-1',
+          type: 'ramaini',
+          title: '१. रमैनी (८४ पद्य) • बीजक पावन वाणी',
+          lines: [
+            '🌹।। सत्यनाम ।।🌹',
+            'अंतर ज्योति शब्द प्रकासा, दुरमति दूरि भया भ्रम नासा ।',
+            'कहैं कबीर सुनो भाई साधो, सतगुरु चरण गहौ आराधो ॥',
+            '।। साहेब बंदगी साहेब।।🙏',
+          ],
+          shabdarth: [
+            {
+              word: 'अंतर ज्योति',
+              meaning: {
+                hi: 'हृदय के भीतर प्रकाशित आत्म-ज्ञान का दिव्य प्रकाश',
+                pb: 'ਹਿਰਦੇ ਅੰਦਰ ਪ੍ਰਕਾਸ਼ਿਤ ਆਤਮ-ਗਿਆਨ ਦੀ ਦਿਵਯ ਜੋਤਿ',
+                en: 'The divine inner light of spiritual awakening',
+              },
+            },
+            {
+              word: 'सत्यनाम',
+              meaning: {
+                hi: 'आदि-अनादि अविनाशी परमात्मा का सारनाम',
+                pb: 'ਆਦਿ-ਅਨਾਦਿ ਅਵਿਨਾਸ਼ੀ ਪਰਮਾਤਮਾ ਦਾ ਸਾਰਨਾਮ',
+                en: 'The imperishable Primordial True Name',
+              },
+            },
+          ],
+          bhavarth:
+            'सतगुरु कबीर साहेब हमें समझाते हैं कि जब हृदय में सत्यनाम का दिव्य शब्द प्रकाशित होता है, तब अज्ञान और भ्रम मिट जाते हैं। हमें निष्कपट भाव से सतगुरु साहेब के चरणों की शरण ग्रहण करनी चाहिए।',
+          contemplation:
+            'क्या हम बाहरी आडंबरों को छोड़कर अपने अंतर्मन में सत्यनाम के प्रकाश का अनुभव कर रहे हैं?',
+          practicalApplication:
+            'आज हम शांत मन से कुछ समय आत्म-चिंतन करें और प्रत्येक व्यवहार में सत्य व विनम्रता का पालन करें।',
+          samarpanPrayer:
+            'हे सतगुरु कबीर साहेब! हमारे अंतःकरण से समस्त भ्रम दूर कर हमें अपने सत्यनाम में सदा अटल रखें।',
+          englishTranslation:
+            'When the inner light of the True Word shines, delusion vanishes. Satguru Kabir Saheb counsels us to hold firmly to the shelter of the True Master and abide in Satyanaam.',
+        },
+      ],
+      null,
+      2
+    );
+  }
+
+  if (slotId === 'slot-5-kabir-sagar') {
+    return JSON.stringify(
+      [
+        {
+          id: 'ks-custom-gyan-1',
+          sectionId: 'ks-bodh-1',
+          type: 'katha',
+          title: '१. ज्ञान सागर • सृष्टि एवं हंस परिचय संवाद',
+          prasangPrishthabhumi:
+            'काशी में एक जिज्ञासु साधक सतगुरु कबीर साहेब के चरणों में बैठकर आत्मा के मूल स्वरूप और शांति के मार्ग के विषय में विनम्र प्रश्न पूछते हैं।',
+          dialogues: [
+            {
+              role: 'seeker',
+              speaker: {
+                hi: 'धनी धर्मदास साहेब (जिज्ञासा)',
+                pb: 'ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ (ਜਿਗਿਆਸਾ)',
+                en: 'Dhani Dharmadas Saheb (Seeker)',
+              },
+              text: {
+                hi: 'हे दयालु सतगुरु साहेब! यह जीव अनेक लोकों व कर्मों के बंधन में भटकता रहता है। हमें अपने निजस्वरूप और परम शांति के आधार का बोध कराइए।',
+                pb: 'ਹੇ ਦਿਆਲੂ ਸਤਗੁਰੂ ਸਾਹੇਬ! ਇਹ ਜੀਵ ਅਨੇਕ ਬੰਧਨਾਂ ਵਿੱਚ ਭਟਕਦਾ ਹੈ। ਸਾਨੂੰ ਆਪਣੇ ਨਿਜ-ਸਰੂਪ ਦਾ ਬੋਧ ਕਰਾਓ।',
+                en: 'O Compassionate Satguru Saheb! The soul wanders amidst worldly bonds. Kindly reveal our true origin and the pillar of supreme peace.',
+              },
+            },
+            {
+              role: 'satguru',
+              speaker: {
+                hi: 'सतगुरु कबीर साहेब (सतगुरु वाणी)',
+                pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ (ਸਤਗੁਰੂ ਬਾਣੀ)',
+                en: 'Satguru Kabir Saheb (Satguru Vani)',
+              },
+              text: {
+                hi: 'हे धर्मदास! यह जीव स्वयं अविनाशी सत्यपुरुष का अंश है। जब हम बाहरी भटकाव छोड़कर एक सत्यनाम का सुमिरन करते हैं, तो हमारा हृदय अमरलोक की शांति से जुड़ जाता है।',
+                pb: 'ਹੇ ਧਰਮਦਾਸ! ਇਹ ਜੀਵ ਅਵਿਨਾਸ਼ੀ ਸਤਯਪੁਰੁਸ਼ ਦਾ ਅੰਸ਼ ਹੈ। ਜਦੋਂ ਅਸੀਂ ਇੱਕ ਸਤਯਨਾਮ ਦਾ ਸਿਮਰਨ ਕਰਦੇ ਹਾਂ, ਤਾਂ ਹਿਰਦੇ ਵਿੱਚ ਸੱਚੀ ਸ਼ਾਂਤੀ ਪ੍ਰਗਟ ਹੁੰਦੀ ਹੈ।',
+                en: 'O Dharmadas! The soul is an eternal ray of Satyapurush. When we turn inward and meditate on the One Satyanaam, our heart awakens to lasting peace.',
+              },
+              embeddedVerse: {
+                hi: [
+                  '🌹।। सत्यनाम ।।🌹',
+                  'पाणी ही तै हिम भया, हिम ह्वै गया बिलाय ।',
+                  'जो कुछ था सोई भया, अब कछु कहा न जाय ॥',
+                  '।। साहेब बंदगी साहेब।।🙏',
+                ],
+                pb: [
+                  '🌹।। ਸਤਯਨਾਮ ।।🌹',
+                  'ਪਾਣੀ ਹੀ ਤੈ ਹਿਮ ਭਇਆ, ਹਿਮ ਹ੍ਵੈ ਗਇਆ ਬਿਲਾਇ ।',
+                  'ਜੋ ਕੁਛ ਥਾ ਸੋਈ ਭਇਆ, ਅਬ ਕਛੁ ਕਹਾ ਨ ਜਾਇ ॥',
+                  '।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ।।🙏',
+                ],
+                en: [
+                  'Water turns into ice, and ice melts back into water;',
+                  'What originally was, remains forever—beyond all words to express.',
+                ],
+              },
+            },
+          ],
+          saralBhavarth:
+            'जैसे बर्फ वास्तव में पानी ही है और पिघलकर पुनः पानी बन जाती है, वैसे ही हमारी आत्मा सत्यपुरुष का ही शुद्ध स्वरूप है। एक सत्यनाम के स्मरण से हमारा सारा भेद मिट जाता है।',
+          deepInsight:
+            'व्यावहारिक दृष्टांत: जैसे समुद्र की एक बूँद समुद्र से अलग दिखते हुए भी जल ही है, उसी प्रकार जब हम अपने अहंकार को विसर्जित कर प्रेम और दया अपनाते हैं, तब हमें सर्वत्र एक ही सत्य का दर्शन होता है।',
+          dailyDiscipline: {
+            title: 'हमारा आज का संकल्प',
+            actionStep:
+              'आज हम किसी से भी कठोर वचन नहीं बोलेंगे और प्रातः-सायं १५ मिनट शांत बैठकर सत्यनाम का सुमिरन करेंगे।',
+          },
+          englishTranslation:
+            'Just as ice melts back into water, the individual soul realizes its eternal unity with Satyapurush through loving remembrance of Satyanaam.',
+        },
+      ],
+      null,
+      2
+    );
+  }
+
   if (slotId === 'slot-1-nitnem') {
     return JSON.stringify(
       [
@@ -2456,6 +2628,179 @@ function extractExplicitEnglishMeaning(obj: Record<string, unknown>): string {
   return '';
 }
 
+function parseShabdarthToTriple(
+  rawShabdarth: unknown
+): GranthVerse['shabdarth'] | undefined {
+  if (!rawShabdarth) return undefined;
+  if (typeof rawShabdarth === 'object' && !Array.isArray(rawShabdarth)) {
+    const o = rawShabdarth as Record<string, unknown>;
+    const toPairs = (arr: unknown): { word: string; meaning: string }[] => {
+      if (!Array.isArray(arr)) return [];
+      return arr
+        .map((x) => {
+          if (x && typeof x === 'object') {
+            const xo = x as Record<string, unknown>;
+            const word = sanitizeSacredText(String(xo.word ?? xo.term ?? '')).trim();
+            const m = xo.meaning;
+            const meaning =
+              typeof m === 'string'
+                ? sanitizeSacredText(m).trim()
+                : m && typeof m === 'object'
+                ? sanitizeSacredText(String((m as Record<string, unknown>).hi ?? (m as Record<string, unknown>).en ?? '')).trim()
+                : '';
+            if (word && meaning) return { word, meaning };
+          }
+          return null;
+        })
+        .filter((x): x is { word: string; meaning: string } => x !== null);
+    };
+    const hi = toPairs(o.hi);
+    const pb = toPairs(o.pb);
+    const en = toPairs(o.en);
+    if (hi.length > 0 || pb.length > 0 || en.length > 0) {
+      return {
+        hi: hi.length > 0 ? hi : en,
+        pb: pb.length > 0 ? pb : hi.map((p) => ({ word: devanagariToGurmukhi(p.word), meaning: devanagariToGurmukhi(p.meaning) })),
+        en: en.length > 0 ? en : hi,
+      };
+    }
+    return undefined;
+  }
+
+  if (Array.isArray(rawShabdarth)) {
+    const hi: { word: string; meaning: string }[] = [];
+    const pb: { word: string; meaning: string }[] = [];
+    const en: { word: string; meaning: string }[] = [];
+    rawShabdarth.forEach((entry) => {
+      if (typeof entry === 'string') {
+        const idxColon = entry.indexOf(':');
+        if (idxColon > 0) {
+          const w = sanitizeSacredText(entry.slice(0, idxColon)).trim();
+          const rest = entry.slice(idxColon + 1).trim();
+          const parts = rest.split('|').map((s) => s.trim());
+          const mHi = sanitizeSacredText(parts[0] || rest);
+          const mPb = parts[1] || devanagariToGurmukhi(mHi);
+          const mEn = sanitizeEnglishSacredText(parts[2] || mHi);
+          if (w && mHi) {
+            hi.push({ word: w, meaning: mHi });
+            pb.push({ word: devanagariToGurmukhi(w), meaning: mPb });
+            en.push({ word: w, meaning: mEn });
+          }
+        }
+      } else if (entry && typeof entry === 'object') {
+        const eo = entry as Record<string, unknown>;
+        const word = sanitizeSacredText(String(eo.word ?? eo.term ?? '')).trim();
+        if (!word) return;
+        const m = eo.meaning;
+        if (typeof m === 'string') {
+          const mHi = sanitizeSacredText(m).trim();
+          hi.push({ word, meaning: mHi });
+          pb.push({ word: devanagariToGurmukhi(word), meaning: devanagariToGurmukhi(mHi) });
+          en.push({ word, meaning: mHi });
+        } else if (m && typeof m === 'object') {
+          const mo = m as Record<string, unknown>;
+          const mHi = sanitizeSacredText(String(mo.hi ?? mo.hindi ?? '')).trim();
+          const mPb = String(mo.pb ?? mo.pa ?? '').trim() || devanagariToGurmukhi(mHi);
+          const mEn = sanitizeEnglishSacredText(String(mo.en ?? mo.english ?? mHi)).trim();
+          hi.push({ word, meaning: mHi });
+          pb.push({ word: devanagariToGurmukhi(word), meaning: mPb });
+          en.push({ word, meaning: mEn });
+        }
+      }
+    });
+    if (hi.length > 0) {
+      return { hi, pb, en };
+    }
+  }
+
+  if (typeof rawShabdarth === 'string' && rawShabdarth.trim()) {
+    return parseShabdarthToTriple(
+      rawShabdarth
+        .split('\n')
+        .map((l) => l.trim())
+        .filter(Boolean)
+    );
+  }
+  return undefined;
+}
+
+function normalizeSanitizedLocalized(val: unknown): LocalizedText | undefined {
+  if (!val) return undefined;
+  const loc = toLocalizedText(val);
+  if (!loc.hi && !loc.pb && !loc.en) return undefined;
+  const cleanHi = loc.hi ? enforceCollectivePronouns(sanitizeSacredText(loc.hi), 'hi') : '';
+  const cleanPb =
+    loc.pb && loc.pb !== loc.hi
+      ? loc.pb
+      : devanagariToGurmukhi(cleanHi);
+  const cleanEn = loc.en ? sanitizeEnglishSacredText(loc.en) : cleanHi;
+  return {
+    hi: cleanHi,
+    pb: cleanPb,
+    en: cleanEn,
+  };
+}
+
+function normalizeDialoguesArray(rawDialogues: unknown): GranthVerse['dialogues'] | undefined {
+  if (!Array.isArray(rawDialogues) || rawDialogues.length === 0) return undefined;
+  const result: NonNullable<GranthVerse['dialogues']> = [];
+  rawDialogues.forEach((d) => {
+    if (!d || typeof d !== 'object') return;
+    const dobj = d as Record<string, unknown>;
+    const rawRole = String(dobj.role || '').toLowerCase();
+    const role: 'seeker' | 'satguru' =
+      rawRole === 'seeker' || rawRole === 'satguru'
+        ? (rawRole as 'seeker' | 'satguru')
+        : String(dobj.speaker || '').includes('कबीर')
+        ? 'satguru'
+        : 'seeker';
+    const defaultSpeaker =
+      role === 'satguru'
+        ? { hi: 'सतगुरु कबीर साहेब', pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ', en: 'Satguru Kabir Saheb' }
+        : { hi: 'धनी धर्मदास साहेब / जिज्ञासु', pb: 'ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ / ਜਿਗਿਆਸੂ', en: 'Dhani Dharmadas Saheb / Seeker' };
+    const speaker = dobj.speaker ? toLocalizedText(dobj.speaker) : defaultSpeaker;
+    speaker.hi = sanitizeSacredText(speaker.hi || defaultSpeaker.hi);
+    speaker.en = sanitizeEnglishSacredText(speaker.en || defaultSpeaker.en);
+
+    const text = normalizeSanitizedLocalized(dobj.text) || { hi: '', pb: '', en: '' };
+    let embeddedVerse: { hi: string[]; pb: string[]; en: string[] } | undefined;
+    if (dobj.embeddedVerse) {
+      const ev = dobj.embeddedVerse;
+      if (Array.isArray(ev) || typeof ev === 'string') {
+        const hi = toStringLines(ev).map((l) => sanitizeSacredText(l));
+        if (hi.length > 0) {
+          embeddedVerse = {
+            hi,
+            pb: hi.map((l) => devanagariToGurmukhi(l)),
+            en: hi,
+          };
+        }
+      } else if (ev && typeof ev === 'object') {
+        const evo = ev as Record<string, unknown>;
+        const hi = toStringLines(evo.hi ?? evo.hindi).map((l) => sanitizeSacredText(l));
+        const pb = toStringLines(evo.pb ?? evo.pa);
+        const en = toStringLines(evo.en ?? evo.english).map((l) => sanitizeEnglishSacredText(l));
+        if (hi.length > 0 || pb.length > 0 || en.length > 0) {
+          embeddedVerse = {
+            hi: hi.length > 0 ? hi : en,
+            pb: pb.length > 0 ? pb : hi.map((l) => devanagariToGurmukhi(l)),
+            en: en.length > 0 ? en : hi,
+          };
+        }
+      }
+    }
+    if (text.hi || embeddedVerse) {
+      result.push({
+        role,
+        speaker,
+        text,
+        ...(embeddedVerse ? { embeddedVerse } : {}),
+      });
+    }
+  });
+  return result.length > 0 ? result : undefined;
+}
+
 function normalizeRawVerseToGranthVerse(item: unknown, idx: number): GranthVerse | null {
   if (typeof item === 'string') {
     const lines = toStringLines(item);
@@ -2474,6 +2819,8 @@ function normalizeRawVerseToGranthVerse(item: unknown, idx: number): GranthVerse
   if (!item || typeof item !== 'object') return null;
   const obj = item as Record<string, unknown>;
   const lines = extractLocalizedLines(obj);
+  const dialogues = normalizeDialoguesArray(obj.dialogues);
+  const prasangPrishthabhumi = normalizeSanitizedLocalized(obj.prasangPrishthabhumi ?? obj.prasang);
   const bhavarthSource = obj.bhavarth ?? obj.context ?? obj.meaning ?? obj.saralBhavarth ?? obj.explanation ?? obj.description;
   const rawExplicitEnglish = extractExplicitEnglishMeaning(obj);
   const explicitEnglish = rawExplicitEnglish ? sanitizeEnglishSacredText(rawExplicitEnglish) : '';
@@ -2486,7 +2833,12 @@ function normalizeRawVerseToGranthVerse(item: unknown, idx: number): GranthVerse
     };
   }
 
-  if (lines.hi.length === 0 && !bhavarth?.hi && !explicitEnglish) return null;
+  const firstDialogueLine =
+    dialogues?.find((d) => d.embeddedVerse?.hi?.length)?.embeddedVerse?.hi?.[0] ||
+    dialogues?.[0]?.text?.hi ||
+    '';
+
+  if (lines.hi.length === 0 && !bhavarth?.hi && !explicitEnglish && !dialogues?.length) return null;
   const sanitizedHiLines = lines.hi.map((l) => sanitizeSacredText(l)).filter(Boolean);
   const finalLines =
     sanitizedHiLines.length > 0
@@ -2496,16 +2848,16 @@ function normalizeRawVerseToGranthVerse(item: unknown, idx: number): GranthVerse
         }
       : lines.hi.length > 0
       ? lines
-      : {
-          hi: [sanitizeSacredText(bhavarth?.hi || '') || explicitEnglish || ''],
-          pb: [bhavarth?.pb || explicitEnglish || ''],
-          en: [bhavarth?.en || explicitEnglish || ''],
+      : dialogues?.find((d) => d.embeddedVerse?.hi?.length)?.embeddedVerse || {
+          hi: [sanitizeSacredText(bhavarth?.hi || firstDialogueLine || '') || explicitEnglish || ''],
+          pb: [bhavarth?.pb || devanagariToGurmukhi(firstDialogueLine) || explicitEnglish || ''],
+          en: [bhavarth?.en || explicitEnglish || firstDialogueLine || ''],
         };
 
   if (bhavarth && bhavarth.hi) {
     bhavarth = {
       ...bhavarth,
-      hi: sanitizeSacredText(bhavarth.hi),
+      hi: enforceCollectivePronouns(sanitizeSacredText(bhavarth.hi), 'hi'),
       pb: bhavarth.pb && bhavarth.pb !== bhavarth.hi ? bhavarth.pb : devanagariToGurmukhi(sanitizeSacredText(bhavarth.hi)),
     };
   }
@@ -2521,18 +2873,52 @@ function normalizeRawVerseToGranthVerse(item: unknown, idx: number): GranthVerse
     (bhavarth?.en && bhavarth.en.trim() && bhavarth.en.trim() !== bhavarth.hi.trim() ? bhavarth.en.trim() : '');
   const resolvedEnglish = resolvedEnglishRaw ? sanitizeEnglishSacredText(resolvedEnglishRaw) : '';
 
+  const shabdarth = parseShabdarthToTriple(obj.shabdarth ?? obj.wordMeanings);
+  const saralBhavarth = obj.saralBhavarth ? normalizeSanitizedLocalized(obj.saralBhavarth) : bhavarth;
+  const deepInsight = normalizeSanitizedLocalized(obj.deepInsight);
+  const contemplation = normalizeSanitizedLocalized(obj.contemplation ?? obj.chintan);
+  const practicalApplication = normalizeSanitizedLocalized(obj.practicalApplication ?? obj.acharana);
+  const samarpanPrayer = normalizeSanitizedLocalized(obj.samarpanPrayer ?? obj.samarpan);
+  const spiritualEssence = normalizeSanitizedLocalized(obj.spiritualEssence);
+
+  let dailyDiscipline: GranthVerse['dailyDiscipline'] | undefined;
+  if (obj.dailyDiscipline && typeof obj.dailyDiscipline === 'object') {
+    const dd = obj.dailyDiscipline as Record<string, unknown>;
+    const ddTitle = normalizeSanitizedLocalized(dd.title ?? 'हमारा आज का संकल्प') || {
+      hi: 'हमारा आज का संकल्प',
+      pb: 'ਸਾਡਾ ਅੱਜ ਦਾ ਸੰਕਲਪ',
+      en: 'Our Daily Resolution',
+    };
+    const ddAction = normalizeSanitizedLocalized(dd.actionStep ?? dd.action ?? dd.text);
+    if (ddAction?.hi) {
+      dailyDiscipline = { title: ddTitle, actionStep: ddAction };
+    }
+  } else if (typeof obj.dailyDiscipline === 'string' && obj.dailyDiscipline.trim()) {
+    const actionLoc = normalizeSanitizedLocalized(obj.dailyDiscipline);
+    if (actionLoc?.hi) {
+      dailyDiscipline = {
+        title: { hi: 'हमारा आज का संकल्प', pb: 'ਸਾਡਾ ਅੱਜ ਦਾ ਸੰਕਲਪ', en: 'Our Daily Resolution' },
+        actionStep: actionLoc,
+      };
+    }
+  }
+
   return {
     id: (obj.id as string | number) ?? `injected-v-${idx + 1}`,
     type: rawType,
     lines: finalLines,
+    ...(prasangPrishthabhumi ? { prasangPrishthabhumi } : {}),
+    ...(dialogues ? { dialogues } : {}),
+    ...(shabdarth ? { shabdarth } : {}),
     bhavarth,
     ...(resolvedEnglish ? { englishTranslation: resolvedEnglish } : {}),
-    saralBhavarth: obj.saralBhavarth ? toLocalizedText(obj.saralBhavarth) : bhavarth,
-    deepInsight: obj.deepInsight ? toLocalizedText(obj.deepInsight) : undefined,
-    contemplation: obj.contemplation ? toLocalizedText(obj.contemplation) : undefined,
-    practicalApplication: obj.practicalApplication ? toLocalizedText(obj.practicalApplication) : undefined,
-    samarpanPrayer: obj.samarpanPrayer ? toLocalizedText(obj.samarpanPrayer) : undefined,
-    spiritualEssence: obj.spiritualEssence ? toLocalizedText(obj.spiritualEssence) : undefined,
+    ...(saralBhavarth ? { saralBhavarth } : {}),
+    ...(deepInsight ? { deepInsight } : {}),
+    ...(dailyDiscipline ? { dailyDiscipline } : {}),
+    ...(contemplation ? { contemplation } : {}),
+    ...(practicalApplication ? { practicalApplication } : {}),
+    ...(samarpanPrayer ? { samarpanPrayer } : {}),
+    ...(spiritualEssence ? { spiritualEssence } : {}),
   };
 }
 
@@ -2545,36 +2931,60 @@ export function getInjectedGranthChapters(slotId: AdminGranthSlotId): GranthChap
 
   let rawChapters: unknown[] = [];
   if (Array.isArray(parsed)) {
-    const looksLikeChapters = parsed.some(
-      (el) =>
-        el &&
-        typeof el === 'object' &&
-        (Array.isArray((el as Record<string, unknown>).verses) ||
-          'title' in (el as Record<string, unknown>) ||
-          'chapterNumber' in (el as Record<string, unknown>) ||
-          'name' in (el as Record<string, unknown>))
+    const hasSectionIds = parsed.some(
+      (el) => el && typeof el === 'object' && typeof (el as Record<string, unknown>).sectionId === 'string' && !Array.isArray((el as Record<string, unknown>).verses)
     );
-    if (looksLikeChapters) {
-      rawChapters = parsed;
+    if (hasSectionIds) {
+      // Group flat verse items by their sectionId so multiple injected verses stay inside their matching Bijak/Kabir Sagar chapter
+      const grouped = new Map<string, { sectionId?: string; items: Record<string, unknown>[] }>();
+      parsed.forEach((el, elIdx) => {
+        if (!el || typeof el !== 'object') return;
+        const obj = el as Record<string, unknown>;
+        const secId = typeof obj.sectionId === 'string' && obj.sectionId.trim() ? obj.sectionId.trim() : `${slotId}-sec-${elIdx + 1}`;
+        if (!grouped.has(secId)) grouped.set(secId, { sectionId: typeof obj.sectionId === 'string' ? obj.sectionId.trim() : undefined, items: [] });
+        grouped.get(secId)!.items.push(obj);
+      });
+      rawChapters = Array.from(grouped.entries()).map(([secId, grp]) => {
+        const first = grp.items[0];
+        return {
+          id: secId,
+          sectionId: grp.sectionId || secId,
+          title: first.sectionTitle ?? first.title ?? defaultTitle,
+          verses: grp.items,
+        };
+      });
     } else {
-      const verses = parsed
-        .map((v, i) => normalizeRawVerseToGranthVerse(v, i))
-        .filter((v): v is GranthVerse => v !== null);
-      if (verses.length === 0) return null;
-      return [
-        {
-          id: `${slotId}-ch-1`,
-          chapterNumber: 1,
-          title: defaultTitle,
-          subtitle: {
-            hi: `इंजेक्टेड डेटा (${verses.length} पद)`,
-            pb: `ਇੰਜੈਕਟਿਡ ਡੇਟਾ (${verses.length} ਪਦ)`,
-            en: `Injected Data (${verses.length} Verses)`,
+      const looksLikeChapters = parsed.some(
+        (el) =>
+          el &&
+          typeof el === 'object' &&
+          (Array.isArray((el as Record<string, unknown>).verses) ||
+            'title' in (el as Record<string, unknown>) ||
+            'chapterNumber' in (el as Record<string, unknown>) ||
+            'name' in (el as Record<string, unknown>))
+      );
+      if (looksLikeChapters) {
+        rawChapters = parsed;
+      } else {
+        const verses = parsed
+          .map((v, i) => normalizeRawVerseToGranthVerse(v, i))
+          .filter((v): v is GranthVerse => v !== null);
+        if (verses.length === 0) return null;
+        return [
+          {
+            id: `${slotId}-ch-1`,
+            chapterNumber: 1,
+            title: defaultTitle,
+            subtitle: {
+              hi: `इंजेक्टेड डेटा (${verses.length} पद)`,
+              pb: `ਇੰਜੈਕਟਿਡ ਡੇਟਾ (${verses.length} ਪਦ)`,
+              en: `Injected Data (${verses.length} Verses)`,
+            },
+            description: slotMeta?.description || defaultTitle,
+            verses,
           },
-          description: slotMeta?.description || defaultTitle,
-          verses,
-        },
-      ];
+        ];
+      }
     }
   } else if (typeof parsed === 'object') {
     const obj = parsed as Record<string, unknown>;
@@ -2591,7 +3001,8 @@ export function getInjectedGranthChapters(slotId: AdminGranthSlotId): GranthChap
       if (verses.length === 0) return null;
       return [
         {
-          id: String(obj.id || `${slotId}-ch-1`),
+          id: String(obj.id || obj.sectionId || `${slotId}-ch-1`),
+          ...(typeof obj.sectionId === 'string' && obj.sectionId.trim() ? { sectionId: obj.sectionId.trim() } : {}),
           chapterNumber: 1,
           title: obj.title ? toLocalizedText(obj.title) : defaultTitle,
           subtitle: obj.subtitle
@@ -2636,7 +3047,8 @@ export function getInjectedGranthChapters(slotId: AdminGranthSlotId): GranthChap
       }
       return [
         {
-          id: String(obj.id || `${slotId}-ch-1`),
+          id: String(obj.id || obj.sectionId || `${slotId}-ch-1`),
+          ...(typeof obj.sectionId === 'string' && obj.sectionId.trim() ? { sectionId: obj.sectionId.trim() } : {}),
           chapterNumber: 1,
           title: obj.title ? toLocalizedText(obj.title) : defaultTitle,
           subtitle: obj.subtitle
@@ -2716,7 +3128,7 @@ export function getInjectedGranthChapters(slotId: AdminGranthSlotId): GranthChap
         : undefined;
 
     chapters.push({
-      id: String(chObj.id || chCompositeKey || `${slotId}-ch-${idx + 1}`),
+      id: String(chObj.id || chSectionId || chCompositeKey || `${slotId}-ch-${idx + 1}`),
       ...(chSectionId ? { sectionId: chSectionId } : {}),
       ...(chCompositeKey ? { compositeKey: chCompositeKey } : {}),
       chapterNumber: typeof chObj.chapterNumber === 'number' ? chObj.chapterNumber : idx + 1,
@@ -2966,7 +3378,7 @@ export function getInjectedSakhis(): Sakhi[] {
           id: `injected-sakhi-${slotId}-${numId}`,
           number: numId,
           grantha: 'Sakhi Sangrah',
-          category: 'shabd-ko-ang',
+          category: ch.id || 'shabd-ko-ang',
           categoryTitle: ch.title,
           text: {
             hi: v.lines.hi.join('\n'),

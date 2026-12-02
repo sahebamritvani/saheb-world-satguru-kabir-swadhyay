@@ -49,7 +49,7 @@ export function formatCoupletIntoTwoLines(rawText: string, lang?: 'hi' | 'pb' | 
     // Try splitting by Devanagari single danda '।', or '|' (not followed by another danda)
     const dandaMatch = text.match(/^(.*?)([\।\|])(?!\s*[\।\|])\s*(.+)$/);
     if (dandaMatch && dandaMatch[1] && dandaMatch[3]) {
-      line1 = `${dandaMatch[1].trim()} ${dandaMatch[2]}`.trim();
+      line1 = `${dandaMatch[1].trim()}${dandaMatch[2]}`.trim();
       line2 = dandaMatch[3].trim();
     } else {
       // Try splitting by semicolon
@@ -85,6 +85,7 @@ export function formatCoupletIntoTwoLines(rawText: string, lang?: 'hi' | 'pb' | 
       .replace(/\s*\/\/+\s*$/, '')
       .replace(/\s*।।+\s*$/, '।')
       .replace(/\s*॥+\s*$/, '।')
+      .replace(/\s+([।|,;?!])$/, '$1')
       .trim();
 
     // If Devanagari or Gurmukhi and has no terminal punctuation, add '।'

@@ -57,11 +57,13 @@ interface NatureWallpaperEngineProps {
 export type WallpaperCategory = 'dhams' | 'gardens' | 'nature' | 'geometry';
 
 export type WallpaperPreset = 
-  // 🏛️ श्रेणी १: पावन धाम एवं तीर्थ स्थल (Sacred Kabir Dhams & Sthals)
+  // 🏛️ श्रेणी १: पावन स्थल एवं प्रतीक (Sacred Kabir Sthals & Emblems)
   | 'lahartara_pond'
   | 'maghar_dham'
   | 'kabir_chaura_kashi'
-  | 'damakheda_bandhavgarh'
+  | 'saheb_app_icon'
+  | 'bandhavgarh_forest'
+  | 'satlok_divya_dham'
   // 🌸 श्रेणी २: पुष्प उद्यान एवं कमल (Flowers & Sacred Gardens)
   | 'white_lotus_sanctuary'
   | 'parijat_rose_garden'
@@ -71,12 +73,12 @@ export type WallpaperPreset =
   // 💠 श्रेणी ४: दिव्य ज्यामितीय पैटर्न (Sacred Geometric Patterns)
   | 'ashtakamal_mandala'
   | 'royal_arch_lattice'
+  | 'royal_bhojpatra'
   // 📸 गैलरी से कस्टम चित्र
   | 'custom_photo'
   // Backwards-compatible aliases
-  | 'royal_bhojpatra'
+  | 'damakheda_bandhavgarh'
   | 'damakheda_darshan'
-  | 'bandhavgarh_forest'
   | 'jagannath_puri_math'
   | 'banyan_ghat'
   | 'saheb_icon_emblem'
@@ -95,6 +97,7 @@ export interface PresetItem {
   title: string;
   sub: string;
   imgSrc?: string;
+  useProceduralCanvas?: boolean;
   accent: string;
   previewGradient?: string;
 }
@@ -366,23 +369,62 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
       previewGradient: 'linear-gradient(135deg, #160904 0%, #39170A 50%, #682912 100%)',
     },
     {
-      id: 'damakheda_bandhavgarh',
+      id: 'saheb_app_icon',
       category: 'dhams',
       title:
         activeLang === 'pb'
-          ? 'ਦਾਮਾਖੇੜਾ ਤੇ ਬਾਂਧਵਗੜ੍ਹ ਧਾਮ'
+          ? 'Saheb World ਐਪ ਆਈਕਨ'
           : activeLang === 'en'
-          ? 'Damakheda & Bandhavgarh Dham'
-          : 'दामाखेड़ा व बान्धवगढ़ पावन धाम',
+          ? 'Saheb World App Emblem'
+          : 'Saheb World ऐप आइकन',
       sub:
         activeLang === 'pb'
-          ? 'ਸ਼ਵੇਤ ਮੰਦਿਰ ਸ਼ਿਖਰ ਤੇ ਸ਼ਾਂਤ ਪਰਬਤ'
+          ? '੩ਡੀ ਸੁਨਹਿਰੀ-ਸੰਗਮਰਮਰ ਤ੍ਰਿ-ਭਾਸ਼ੀ ਪ੍ਰਤੀਕ'
           : activeLang === 'en'
-          ? 'Majestic Temple Spires & Sacred Hills'
-          : 'भव्य श्वेत मंदिर शिखर, पावन ध्वजा व शांत पर्वत',
-      imgSrc: damakhedaDarshanWallpaper,
-      accent: '#FB923C',
-      previewGradient: 'linear-gradient(135deg, #1C0803 0%, #521607 50%, #9A3412 100%)',
+          ? 'Official 3D Trilingual Gold-Marble Emblem'
+          : '३डी स्वर्ण-संगमरमर त्रिभाषी पावन प्रतीक',
+      imgSrc: '/assets/aistudio/image_d117eedc_87c3cb27.jpg',
+      accent: '#FACC15',
+      previewGradient: 'linear-gradient(135deg, #2D0A0A 0%, #5C1910 50%, #B45309 100%)',
+    },
+    {
+      id: 'bandhavgarh_forest',
+      category: 'dhams',
+      title:
+        activeLang === 'pb'
+          ? 'ਬਾਂਧਵਗੜ੍ਹ ਪਾਵਨ ਸਾਧਨਾ ਅਸਥਲੀ'
+          : activeLang === 'en'
+          ? 'Bandhavgarh Sacred Sadhana Sthal'
+          : 'बांधवगढ़ पावन साधना स्थली',
+      sub:
+        activeLang === 'pb'
+          ? 'ਹਰੇ ਪਰਬਤ, ਪਾਵਨ ਬਰਗਦ ਤੇ ਧਿਆਨ ਤਪੋਵਨ'
+          : activeLang === 'en'
+          ? 'Lush Green Hills & Sacred Banyan Grove'
+          : 'हरित पर्वत श्रृंखला व पावन वट वृक्ष साधना तपोवन',
+      imgSrc: bandhavgarhHillWallpaper,
+      useProceduralCanvas: true,
+      accent: '#34D399',
+      previewGradient: 'linear-gradient(135deg, #041A12 0%, #0D3B26 50%, #14532D 100%)',
+    },
+    {
+      id: 'satlok_divya_dham',
+      category: 'dhams',
+      title:
+        activeLang === 'pb'
+          ? 'ਸਤਿਲੋਕ ਦਿਵਯ ਧਾਮ'
+          : activeLang === 'en'
+          ? 'Satlok Divine Abode'
+          : 'सत्यलोक दिव्य धाम',
+      sub:
+        activeLang === 'pb'
+          ? 'ਸੁਨਹਿਰੀ-ਕਰੀਮ ਪ੍ਰਕਾਸ਼ ਮੰਡਪ ਤੇ ਦਿਵਯ ਆਭਾ'
+          : activeLang === 'en'
+          ? 'Golden-Cream Celestial Light Pavilion'
+          : 'स्वर्णिम-क्रीम दिव्य प्रकाश मंडप व अनंत आभा',
+      useProceduralCanvas: true,
+      accent: '#F59E0B',
+      previewGradient: 'linear-gradient(135deg, #2B1704 0%, #92400E 50%, #FDE68A 100%)',
     },
 
     // 🌸 श्रेणी २: पुष्प उद्यान एवं कमल (Flowers & Sacred Gardens)
@@ -399,11 +441,11 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
         activeLang === 'pb'
           ? 'ਨਿਰਮਲ ਜਲ ਤੇ ਖਿੜੇ ਸ਼ਵੇਤ ਕਮਲ'
           : activeLang === 'en'
-          ? 'Pure Blooming Lotuses on Calm Water'
-          : 'मरकत-स्वर्ण जल पर प्रफुल्लित श्वेत कमल',
-      imgSrc: lightLotusWallpaper,
+          ? 'Pure White Blooming Lotuses on Calm Water'
+          : 'निर्मल सरोवर जल पर प्रफुल्लित शुद्ध श्वेत कमल',
+      useProceduralCanvas: true,
       accent: '#34D399',
-      previewGradient: 'linear-gradient(135deg, #021812 0%, #053326 50%, #0A513D 100%)',
+      previewGradient: 'linear-gradient(135deg, #04221C 0%, #073B30 50%, #0D5C4B 100%)',
     },
     {
       id: 'parijat_rose_garden',
@@ -416,13 +458,13 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : 'पारिजात व गुलाब उद्यान',
       sub:
         activeLang === 'pb'
-          ? 'ਤਾਜ਼ੇ ਗੁਲਾਬ ਤੇ ਪਾਰਿਜਾਤ ਫੁੱਲਾਂ ਦੀ ਆਭਾ'
+          ? 'ਸਿਤਾਰਾ-ਨੁਮਾ ਸ਼ਵੇਤ ਪਾਰਿਜਾਤ ਤੇ ਗੁਲਾਬ ਪੁਸ਼ਪ'
           : activeLang === 'en'
-          ? 'Fresh Jasmine, Marigold & Rose Border'
-          : 'ताज़े पारिजात, गेंदा व गुलाब पुष्पों की पावन माला',
-      imgSrc: lightFloralWallpaper,
+          ? 'Starry White Parijat & Crimson Rose Blossoms'
+          : 'ताज़े श्वेत पारिजात (हरसिंगार) व गुलाब पुष्पों की माला',
+      useProceduralCanvas: true,
       accent: '#E11D48',
-      previewGradient: 'linear-gradient(135deg, #220808 0%, #451010 50%, #5F1717 100%)',
+      previewGradient: 'linear-gradient(135deg, #1B070D 0%, #3B0D19 50%, #4A101E 100%)',
     },
 
     // 🌿 श्रेणी ३: शांत प्रकृति (Serene Nature)
@@ -522,25 +564,6 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
       previewGradient: 'linear-gradient(135deg, #FAF3E0 0%, #F5E6C4 50%, #EBD5A0 100%)',
     },
     {
-      id: 'damakheda_darshan',
-      category: 'dhams',
-      title:
-        activeLang === 'pb'
-          ? 'ਦਾਮਾਖੇੜਾ ਦਰਸ਼ਨ ਅਸਥਾਨ'
-          : activeLang === 'en'
-          ? 'Damakheda Paavan Darshan Sthal'
-          : 'दामाखेड़ा दर्शन स्थल',
-      sub:
-        activeLang === 'pb'
-          ? 'ਕਬੀਰ ਪੰਥ ਗੁਰੂ ਗੱਦੀ'
-          : activeLang === 'en'
-          ? 'Kabir Panth Guru Gaddi'
-          : 'कबीर पंथ गुरु गद्दी एवं दर्शन',
-      imgSrc: damakhedaDarshanWallpaper,
-      accent: '#F97316',
-      previewGradient: 'linear-gradient(135deg, #220804 0%, #59160A 50%, #9A2C11 100%)',
-    },
-    {
       id: 'banyan_ghat',
       category: 'nature',
       title: t.themeBanyanGhat,
@@ -627,7 +650,49 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
       } catch {
         isLoaded = false;
       }
-    } else if (presetObj.imgSrc) {
+    } else if (selectedPreset === 'saheb_app_icon') {
+      // Draw regal mandala background first, then center crisp circular 3D emblem uncropped
+      drawProceduralWallpaper('ashtakamal_mandala', ctx, width, height, accentColor);
+      isLoaded = true;
+      try {
+        const iconImg = new Image();
+        iconImg.crossOrigin = 'anonymous';
+        await new Promise<void>((resolve) => {
+          iconImg.onload = () => resolve();
+          iconImg.onerror = () => resolve();
+          iconImg.src = '/assets/aistudio/image_d117eedc_87c3cb27.jpg';
+        });
+        if (iconImg.complete && iconImg.naturalWidth > 0) {
+          const emblemR = Math.min(width, height) * 0.25;
+          const emblemCx = width / 2;
+          const emblemCy = aspectRatio === '9:16' ? height * 0.44 : height * 0.46;
+
+          ctx.save();
+          ctx.globalAlpha = 0.88;
+          ctx.beginPath();
+          ctx.arc(emblemCx, emblemCy, emblemR, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFDF8';
+          ctx.fill();
+          ctx.clip();
+          ctx.drawImage(
+            iconImg,
+            emblemCx - emblemR,
+            emblemCy - emblemR,
+            emblemR * 2,
+            emblemR * 2
+          );
+          ctx.restore();
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(emblemCx, emblemCy, emblemR + 4, 0, Math.PI * 2);
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = '#FACC15';
+          ctx.stroke();
+          ctx.restore();
+        }
+      } catch {}
+    } else if (presetObj.imgSrc && !presetObj.useProceduralCanvas) {
       try {
         const img = new Image();
         img.crossOrigin = 'anonymous';
@@ -705,7 +770,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
     ctx.fillStyle = accentColor;
     ctx.fillText(
       activeLang === 'pb'
-        ? 'ਬੰਦੀਛੋੜ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ'
+        ? 'ਬੰਦੀਛੋੜ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ'
         : activeLang === 'en'
         ? 'Bandichhod Satguru Kabir Saheb'
         : 'बंदीछोड़ सतगुरु कबीर साहेब',
@@ -929,14 +994,14 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
     // 8. FOOTER BRANDING (Clean unified localized footer strictly based on activeLang)
     const footerL1 =
       activeLang === 'pb'
-        ? 'ਸੌਜਨਯ: ਸਾਹਿਬ ਵਰਲਡ (Saheb World)'
+        ? 'ਸੌਜਨਯ: ਸਾਹੇਬ ਵਰਲਡ (Saheb World)'
         : activeLang === 'en'
         ? 'Courtesy: Saheb World'
         : 'सौजन्य: साहेब वर्ल्ड (Saheb World)';
 
     const footerL2 =
       activeLang === 'pb'
-        ? '।। ਸਾਹਿਬ ਬੰਦਗੀ ਸਾਹਿਬ ।। 🙏'
+        ? '।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।। 🙏'
         : activeLang === 'en'
         ? '|| Saheb Bandagi Saheb || 🙏'
         : '।। साहेब बंदगी साहेब ।। 🙏';
@@ -1154,10 +1219,10 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
 
           <p className="text-xs sm:text-base text-amber-100/90 max-w-3xl leading-relaxed">
             {activeLang === 'pb'
-              ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀਆਂ ਪਾਵਨ ਸਾਖੀਆਂ, ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਦੇ ਸਲੋਕ ਅਤੇ ਸਤਯਨਾਮ ਮਹਾਂਮੰਤਰ ਦੇ ਕੁਦਰਤੀ ਵਾਲਪੇਪਰ ਤਿਆਰ ਕਰੋ। ਮੋਬਾਈਲ (9:16), ਡੀਪੀ (1:1) ਤੇ ਡੈਸਕਟਾਪ (16:9) ਲਈ HD ਡਾਊਨਲੋਡ ਕਰੋ।'
+              ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀਆਂ ਪਾਵਨ ਸਾਖੀਆਂ, ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਦੇ ਸਲੋਕ ਅਤੇ ਸਤਯਨਾਮ ਮਹਾਂਮੰਤਰ ਦੇ ਕੁਦਰਤੀ ਵਾਲਪੇਪਰ ਤਿਆਰ ਕਰੋ। ਮੋਬਾਈਲ (9:16), ਡੀਪੀ (1:1) ਤੇ ਡੈਸਕਟਾਪ (16:9) ਲਈ HD ਡਾਊਨਲੋਡ ਕਰੋ।'
               : activeLang === 'en'
               ? 'Create HD nature wallpapers of Satguru Kabir Saheb Sacred Sakhis, Sri Guru Granth Sahib Saloks, and Satyanaam Mantra for Mobile Lockscreen (9:16), DP (1:1), or Desktop (16:9).'
-              : 'सतगुरु कबीर साहेब की पावन साखियों, श्री गुरु ग्रंथ साहब के सलोक एवं सत्यनाम महामंत्र के प्राकृतिक वॉलपेपर तैयार करें। मोबाइल लॉक-स्क्रीन (9:16), प्रोफाइल डीपी (1:1) व डेस्कटॉप (16:9) के लिए HD डाउनलोड करें।'}
+              : 'सतगुरु कबीर साहेब की पावन साखियों, श्री गुरु ग्रंथ साहिब के सलोक एवं सत्यनाम महामंत्र के प्राकृतिक वॉलपेपर तैयार करें। मोबाइल लॉक-स्क्रीन (9:16), प्रोफाइल डीपी (1:1) व डेस्कटॉप (16:9) के लिए HD डाउनलोड करें।'}
           </p>
         </div>
       </div>
@@ -1304,16 +1369,26 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
                       }`}
                     >
                       {/* Visual Thumbnail */}
-                      <div
-                        className="w-12 h-12 rounded-xl shrink-0 border border-white/20 shadow-inner overflow-hidden flex items-center justify-center bg-black/40"
-                        style={{
-                          backgroundImage: preset.imgSrc
-                            ? `url(${preset.imgSrc})`
-                            : preset.previewGradient,
-                          backgroundSize: 'cover',
-                          backgroundPosition: 'center',
-                        }}
-                      />
+                      {preset.id === 'saheb_app_icon' && preset.imgSrc ? (
+                        <div className="w-12 h-12 rounded-full shrink-0 border-2 border-amber-500/60 shadow-inner overflow-hidden flex items-center justify-center bg-[#FFFDF8]">
+                          <img
+                            src={preset.imgSrc}
+                            alt={preset.title}
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                      ) : (
+                        <div
+                          className="w-12 h-12 rounded-xl shrink-0 border border-white/20 shadow-inner overflow-hidden flex items-center justify-center bg-black/40"
+                          style={{
+                            backgroundImage: preset.imgSrc
+                              ? `url(${preset.imgSrc})`
+                              : preset.previewGradient,
+                            backgroundSize: 'cover',
+                            backgroundPosition: 'center',
+                          }}
+                        />
+                      )}
 
                       <div className="min-w-0 flex-1 pr-6">
                         <strong className="block text-xs font-serif font-bold text-amber-950 dark:text-amber-100 truncate">

@@ -192,7 +192,7 @@ export const DailySadhanaGoal: React.FC<DailySadhanaGoalProps> = ({
           </h2>
           <p className="text-xs opacity-75" style={{ color: theme.textSecondary }}>
             {isHi
-              ? 'स्वाध्याय, ध्यान, सुमिरन व नित्यम का दैनिक संकल्प एवं प्रगति'
+              ? 'स्वाध्याय, ध्यान, सुमिरन व नितनेम का दैनिक संकल्प एवं प्रगति'
               : isPb
               ? 'ਸਵਾਧਿਆਏ, ਧਿਆਨ, ਸਿਮਰਨ ਤੇ ਨਿਤਨੇਮ ਦਾ ਰੋਜ਼ਾਨਾ ਸੰਕਲਪ ਅਤੇ ਪ੍ਰਗਤੀ'
               : 'Track your daily devotional commitment and spiritual discipline'}
@@ -249,7 +249,7 @@ export const DailySadhanaGoal: React.FC<DailySadhanaGoalProps> = ({
               {isHi
                 ? 'सतगुरु आशीर्वाद: आज का पावन साधना संकल्प पूर्ण हुआ!'
                 : isPb
-                ? 'ਸਤਿਗੁਰੂ ਅਸ਼ੀਰਵਾਦ: ਅੱਜ ਦਾ ਪਾਵਨ ਸਾਧਨਾ ਸੰਕਲਪ ਪੂਰਾ ਹੋਇਆ!'
+                ? 'ਸਤਗੁਰੂ ਅਸ਼ੀਰਵਾਦ: ਅੱਜ ਦਾ ਪਾਵਨ ਸਾਧਨਾ ਸੰਕਲਪ ਪੂਰਾ ਹੋਇਆ!'
                 : 'Satguru Blessings: Daily Sadhana goals fully achieved!'}
             </span>
           </div>
@@ -339,14 +339,14 @@ export const DailySadhanaGoal: React.FC<DailySadhanaGoalProps> = ({
                 onClick={() => updateProgress('dhyanMinutesDone', -5)}
                 className="px-2 py-1 rounded-lg border text-xs hover:bg-black/5 cursor-pointer"
               >
-                -5m
+                {isHi ? '-5 मि.' : isPb ? '-5 ਮਿੰ.' : '-5m'}
               </button>
               <button
                 type="button"
                 onClick={() => updateProgress('dhyanMinutesDone', 5)}
                 className="px-2 py-1 rounded-lg border text-xs font-bold hover:bg-black/5 cursor-pointer"
               >
-                +5m
+                {isHi ? '+5 मि.' : isPb ? '+5 ਮਿੰ.' : '+5m'}
               </button>
             </div>
 
@@ -427,7 +427,7 @@ export const DailySadhanaGoal: React.FC<DailySadhanaGoalProps> = ({
               </div>
               <div>
                 <h4 className="font-bold text-sm font-serif" style={{ color: theme.textPrimary }}>
-                  {isHi ? 'नित्यम गुटका व आरती पाठ' : isPb ? 'ਨਿਤਨੇਮ ਗੁਟਕਾ ਤੇ ਆਰਤੀ ਪਾਠ' : 'Daily Nitnem & Aarti'}
+                  {isHi ? 'नितनेम गुटका व आरती पाठ' : isPb ? 'ਨਿਤਨੇਮ ਗੁਟਕਾ ਤੇ ਆਰਤੀ ਪਾਠ' : 'Daily Nitnem & Aarti'}
                 </h4>
                 <span className="text-[11px] opacity-70">
                   {progress.nitnemDone
