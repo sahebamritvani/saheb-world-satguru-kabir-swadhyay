@@ -1203,27 +1203,32 @@ export function drawProceduralWallpaper(
       break;
     case 'white_lotus_sanctuary':
     case 'light_lotus':
+    case 'golden_lotus_aura':
       drawWhiteLotusSanctuaryArt(ctx, width, height, accentColor);
       break;
     case 'parijat_rose_garden':
     case 'light_floral_geometric':
+    case 'parijat_rain':
       drawParijatRoseGardenArt(ctx, width, height, accentColor);
       break;
     case 'brahma_muhurta_dawn':
     case 'dawn_mountain':
     case 'banyan_ghat':
     case 'golden_autumn':
+    case 'golden_sunrays':
       drawBrahmaMuhurtaDawnArt(ctx, width, height, accentColor);
       break;
     case 'moonlit_serenity':
     case 'sacred_river':
     case 'sunset_sky':
     case 'emerald_forest':
+    case 'emerald_lake':
       drawMoonlitSerenityArt(ctx, width, height, accentColor);
       break;
     case 'ashtakamal_mandala':
     case 'saheb_icon_emblem':
     case 'royal_bhojpatra':
+    case 'satyanaam_light_mandala':
       drawAshtakamalMandalaArt(ctx, width, height, accentColor);
       break;
     case 'royal_arch_lattice':

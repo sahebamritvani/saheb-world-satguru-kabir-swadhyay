@@ -46,8 +46,8 @@ export const DailyHukamnamaView: React.FC<DailyHukamnamaViewProps> = ({
   onOpenWallpaperEngine
 }) => {
   const { theme, isDarkMode } = useAppTheme();
-  const [currentDate, setCurrentDate] = useState<Date>(new Date());
-  const [verse, setVerse] = useState<SggsKabirVerse>(() => getDailyHukamnama(new Date()));
+  const [currentDate, setCurrentDate] = useState<Date>(() => new Date(2026, 11, 1));
+  const [verse, setVerse] = useState<SggsKabirVerse>(() => getDailyHukamnama(new Date(2026, 11, 1)));
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [copiedScript, setCopiedScript] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'vani' | 'shabdarth' | 'bhavarth' | 'anushasan'>('vani');

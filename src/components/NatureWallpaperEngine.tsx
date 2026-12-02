@@ -106,11 +106,11 @@ export const SACRED_WALLPAPER_CATEGORIES: {
 }[] = [
   {
     id: 'dhams',
-    icon: '🏛️',
+    icon: '✨',
     title: {
-      hi: 'पावन धाम एवं तीर्थ स्थल',
-      pb: 'ਪਾਵਨ ਧਾਮ ਤੇ ਤੀਰਥ ਅਸਥਾਨ',
-      en: 'Sacred Kabir Dhams & Sthals',
+      hi: 'पावन स्थल एवं प्रतीक',
+      pb: 'ਪਾਵਨ ਅਸਥਾਨ ਤੇ ਪ੍ਰਤੀਕ',
+      en: 'Sacred Sthals & Emblems',
     },
   },
   {
@@ -166,9 +166,13 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
   });
 
   const [aspectRatio, setAspectRatio] = useState<'1:1' | '9:16' | '16:9'>('9:16');
-  const [textMode, setTextMode] = useState<'sakhi' | 'sggs' | 'custom'>(
+  const [textMode, setTextMode] = useState<'sakhi' | 'sggs' | 'custom' | 'none'>(
     initialHukamnama?.verse ? 'sggs' : 'sakhi'
   );
+  const [customImageFit, setCustomImageFit] = useState<'fit' | 'fill'>('fit');
+  const [customZoom, setCustomZoom] = useState<number>(1.0);
+  const [customOffsetX, setCustomOffsetX] = useState<number>(0);
+  const [customOffsetY, setCustomOffsetY] = useState<number>(0);
   const [selectedSakhiId, setSelectedSakhiId] = useState<string>(sakhisDatabase[0]?.id || 'sakhi-1');
   const [selectedSalokId, setSelectedSalokId] = useState<string>(
     initialHukamnama?.verse?.id || 'sggs-salok-1'
@@ -598,15 +602,25 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           let dx = 0;
           let dy = 0;
 
-          if (imgRatio > canvasRatio) {
-            dh = height;
-            dw = height * imgRatio;
-            dx = (width - dw) / 2;
+          if (customImageFit === 'fit') {
+            if (imgRatio > canvasRatio) {
+              dw = width * customZoom;
+              dh = (width / imgRatio) * customZoom;
+            } else {
+              dh = height * customZoom;
+              dw = (height * imgRatio) * customZoom;
+            }
           } else {
-            dw = width;
-            dh = width / imgRatio;
-            dy = (height - dh) / 2;
+            if (imgRatio > canvasRatio) {
+              dh = height * customZoom;
+              dw = (height * imgRatio) * customZoom;
+            } else {
+              dw = width * customZoom;
+              dh = (width / imgRatio) * customZoom;
+            }
           }
+          dx = (width - dw) / 2 + customOffsetX;
+          dy = (height - dh) / 2 + customOffsetY;
 
           ctx.drawImage(img, dx, dy, dw, dh);
         }

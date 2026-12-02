@@ -12,7 +12,8 @@ import {
   Compass, 
   Flower2, 
   Flame,
-  ArrowRight
+  ArrowRight,
+  ArrowLeft
 } from 'lucide-react';
 import { Language, SACRED_BRANDING } from '../types';
 import { useAppTheme } from '../theme/ThemeContext';
@@ -140,10 +141,11 @@ export const KarNainonDeedarModal: React.FC<KarNainonDeedarModalProps> = ({
 
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition-colors cursor-pointer text-gray-500"
-              title={language === 'pb' ? 'ਬੰਦ ਕਰੋ' : language === 'en' ? 'Close' : 'बंद करें'}
+              className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shrink-0 whitespace-nowrap"
+              title={language === 'pb' ? 'ਵਾਪਸ ਜਾਓ' : language === 'en' ? 'Go Back' : 'वापस जाएं'}
             >
-              <X className="w-5 h-5" />
+              <ArrowLeft size={16} className="shrink-0" />
+              <span>{language === 'pb' ? 'ਵਾਪਸ' : language === 'en' ? 'Back' : 'वापस'}</span>
             </button>
           </div>
         </div>
@@ -491,25 +493,17 @@ export const KarNainonDeedarModal: React.FC<KarNainonDeedarModalProps> = ({
           )}
         </div>
 
-        {/* Pinned Sacred Footer Bar + Close */}
+        {/* Pinned Sacred Footer Bar */}
         <div 
           style={{ backgroundColor: theme.stepActiveBg, borderColor: theme.cardBorder }}
-          className="px-4 py-2.5 border-t shrink-0 select-none flex items-center justify-between gap-3"
+          className="px-4 py-2.5 border-t shrink-0 select-none text-center"
         >
           <span 
             style={{ color: theme.sacredMaroon }}
-            className="text-xs sm:text-sm font-black font-serif tracking-wide truncate drop-shadow-2xs"
+            className="text-xs sm:text-sm font-black font-serif tracking-wide drop-shadow-2xs"
           >
             {exactBottom}
           </span>
-          <button
-            type="button"
-            onClick={onClose}
-            style={{ backgroundColor: theme.buttonPrimaryBg, color: theme.buttonPrimaryText }}
-            className="px-4 py-1.5 rounded-xl font-bold font-serif text-xs shadow-sm hover:opacity-90 transition cursor-pointer shrink-0"
-          >
-            {language === 'pb' ? 'ਬੰਦ ਕਰੋ' : language === 'en' ? 'Close' : 'बंद करें'}
-          </button>
         </div>
       </div>
     </div>
