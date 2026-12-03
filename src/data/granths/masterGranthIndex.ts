@@ -132,9 +132,9 @@ const SAKHI_SANGRAH_CHAPTER_STUBS: GranthChapter[] = SAKHI_SANGRAH_ANG_METADATA.
     en: `${idx + 1}. ${ang.title.en}`,
   },
   subtitle: {
-    hi: `${ang.title.hi} की पवित्र साखियाँ${ang.count ? ` (${ang.count} पद्य)` : ''}`,
-    pb: `${ang.title.pb} ਦੀਆਂ ਪਾਵਨ ਸਾਖੀਆਂ${ang.count ? ` (${ang.count} ਪਦ)` : ''}`,
-    en: `Sacred verses of ${ang.title.en}${ang.count ? ` (${ang.count} Verses)` : ''}`,
+    hi: `${ang.title.hi} की पवित्र साखियाँ`,
+    pb: `${ang.title.pb} ਦੀਆਂ ਪਾਵਨ ਸਾਖੀਆਂ`,
+    en: `Sacred verses of ${ang.title.en}`,
   },
   description: {
     hi: `इस अंग में ${ang.title.hi} से संबंधित पावन साखियाँ एवं बोध वचन संकलित हैं।`,

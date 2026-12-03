@@ -112,6 +112,24 @@
         "slotId": { "type": "string", "maxLength": 128 }
       },
       "required": ["updatedAt"]
+    },
+    "sadhanaProfile": {
+      "title": "Seeker Sadhana Profile",
+      "description": "Cloud-synced Sadhana Streak, Daily Minutes, and Badges for signed-in Saheb World seekers.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "maxLength": 160 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "streak": { "type": "integer" },
+        "dailyMinutes": { "type": "integer" },
+        "totalDays": { "type": "integer" },
+        "badgeLevel": { "type": "string", "enum": ["jigyasa", "sadhak", "hans"] },
+        "badgeLabel": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "displayName", "streak", "dailyMinutes", "badgeLevel", "updatedAt"]
     }
   },
   "firestore": {
@@ -146,6 +164,10 @@
     "/users/{userId}/searchHistory/{searchId}": {
       "schema": { "$ref": "#/entities/searchHistory" },
       "description": "Individual search query entries."
+    },
+    "/users/{userId}/sadhanaProfile/{profileId}": {
+      "schema": { "$ref": "#/entities/sadhanaProfile" },
+      "description": "Private cloud-synced Sadhana profile (streak, daily minutes, and seeker badge)."
     }
   }
 }

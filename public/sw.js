@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saheb-world-v1.3.4';
+const CACHE_NAME = 'saheb-world-v1.4.0';
 const urlsToCache = [
   '/',
   '/index.html',
@@ -7,7 +7,7 @@ const urlsToCache = [
   '/assets/aistudio/image_d117eedc_87c3cb27.jpg',
   '/Saheb_World_icon.jpg',
   '/favicon.ico',
-  '/favicon.svg',
+  '/favicon.png',
   '/icon-192.png',
   '/icon-512.png',
   '/favicon-32x32.png',

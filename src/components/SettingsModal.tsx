@@ -54,10 +54,15 @@ import {
 import { NityaVaniSettings } from './NityaVaniSettings';
 import { Language, ThemeMode, SACRED_BRANDING, ReaderCustomTheme, ReaderTarget, AppView } from '../types';
 import { translations } from '../data/translations';
-import { useAppTheme, GLOBAL_NATURE_PRESETS, FONT_STYLE_OPTIONS, getFontStyleOption } from '../theme/ThemeContext';
+import { useAppTheme, GLOBAL_NATURE_PRESETS, FONT_STYLE_OPTIONS, getFontStyleOption, LINE_HEIGHT_PRESETS } from '../theme/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { satyanaamAudio, speechReciter } from '../services/audioDhun';
 import { sacredHaptics } from '../services/haptics';
+import {
+  userHighlightService,
+  UserVerseHighlight,
+  HIGHLIGHTS_UPDATED_EVENT,
+} from '../services/sandhukkariGlossary';
 import {
   getReadingHistory,
   clearReadingHistory,
@@ -159,8 +164,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const t = translations[activeLang] || contextT;
 
   const [activeTab, setActiveTab] = useState<SettingsTabId>(initialTab);
-  const [suiteSubTab, setSuiteSubTab] = useState<'controls' | 'history'>('controls');
+  const [suiteSubTab, setSuiteSubTab] = useState<'controls' | 'history' | 'highlights'>('controls');
   const [historyItems, setHistoryItems] = useState<ReadingHistoryItem[]>([]);
+  const [savedHighlights, setSavedHighlights] = useState<UserVerseHighlight[]>(() =>
+    userHighlightService.getUnifiedHighlights()
+  );
   const [activeReaderTheme, setActiveReaderTheme] = useState<ReaderCustomTheme>(() => {
     try {
       return (localStorage.getItem('sahebworld_reader_theme') as ReaderCustomTheme) || 'mool';
@@ -569,8 +577,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     const unsubPinned = subscribeToPinnedAudio(() => {
       setPinnedStats(getTotalPinnedAudioStats());
     });
+    const syncHighlights = () => setSavedHighlights(userHighlightService.getUnifiedHighlights());
+    syncHighlights();
+    window.addEventListener(HIGHLIGHTS_UPDATED_EVENT, syncHighlights);
     return () => {
       window.removeEventListener('sahebworld:admin-auth-change', handleAuthChange);
+      window.removeEventListener(HIGHLIGHTS_UPDATED_EVENT, syncHighlights);
       unsubPortrait();
       unsubMedia();
       unsubPinned();
@@ -974,7 +986,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     speechReciter.setPitch(speechPitch);
     const testSampleText =
       activeLang === 'pb'
-        ? 'ਸਤਗੁਰੂ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਜੈ। ਸਤਯਨਾਮ ਹੀ ਸਾਰ ਸ਼ਬਦ ਹੈ।'
+        ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਜੈ। ਸਤਯਨਾਮ ਹੀ ਸਾਰ ਸ਼ਬਦ ਹੈ।'
         : activeLang === 'en'
         ? 'Hail Satguru Kabir Saheb. Satyanaam is the supreme essence of truth.'
         : 'सतगुरु कबीर साहेब की जय। सत्यनाम ही सार शब्द है।';
@@ -2573,33 +2585,37 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
               </div>
 
-              {/* Line Spacing */}
+              {/* Line Spacing (1x to 2x) */}
               <div className="space-y-2.5">
                 <h3 style={{ color: theme.accentGold }} className="text-xs font-bold uppercase tracking-wider flex items-center gap-2">
                   <Sliders className="w-4 h-4" />
                   <span>{t.lineSpacingTitle || 'Line Spacing'}</span>
                 </h3>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { height: 'small' as const, label: t.fontSmall },
-                    { height: 'medium' as const, label: t.fontMedium },
-                    { height: 'large' as const, label: t.fontLarge },
-                  ].map((h) => (
-                    <button
-                      key={h.height}
-                      type="button"
-                      onClick={() => setLineHeight(h.height)}
-                      style={{
-                        backgroundColor: lineHeight === h.height ? theme.accentGoldLight : theme.bgSecondary,
-                        borderColor: lineHeight === h.height ? theme.accentGold : theme.cardBorder,
-                        color: lineHeight === h.height ? theme.sacredMaroon : theme.textPrimary,
-                      }}
-                      className="py-2.5 px-3 rounded-xl border text-xs font-semibold transition text-center cursor-pointer"
-                    >
-                      {h.label}
-                    </button>
-                  ))}
-                </div>
+                <ul className="list-none m-0 p-0 grid grid-cols-5 gap-1.5">
+                  {LINE_HEIGHT_PRESETS.map((preset) => {
+                    const isSelected =
+                      lineHeight === preset.id ||
+                      (preset.id === '1x' && lineHeight === 'small') ||
+                      (preset.id === '1.5x' && lineHeight === 'medium') ||
+                      (preset.id === '2x' && lineHeight === 'large');
+                    return (
+                      <li key={preset.id} className="list-none">
+                        <button
+                          type="button"
+                          onClick={() => setLineHeight(preset.id)}
+                          style={{
+                            backgroundColor: isSelected ? theme.accentGoldLight : theme.bgSecondary,
+                            borderColor: isSelected ? theme.accentGold : theme.cardBorder,
+                            color: isSelected ? theme.sacredMaroon : theme.textPrimary,
+                          }}
+                          className="w-full py-2.5 px-1.5 rounded-xl border text-xs font-mono font-bold transition text-center cursor-pointer"
+                        >
+                          {preset.label}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
 
               {/* Content Width */}
@@ -2814,7 +2830,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {/* TAB 3: ADVANCED READING SUITE & HISTORY (उन्नत पाठ साधन व इतिहास) */}
           {activeTab === 'reading' && (
             <div className="space-y-5">
-              {/* Sub-tab Switcher: Controls vs Reading History */}
+              {/* Sub-tab Switcher: Controls vs Reading History vs Highlights */}
               <div
                 className="flex items-center p-1 rounded-2xl border gap-1"
                 style={{ backgroundColor: theme.bgSecondary, borderColor: theme.cardBorder }}
@@ -2830,10 +2846,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     borderColor: suiteSubTab === 'controls' ? theme.accentGold : 'transparent',
                     color: suiteSubTab === 'controls' ? theme.sacredMaroon : theme.textMuted,
                   }}
-                  className="flex-1 py-1.5 px-2.5 rounded-xl border font-serif font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                  className="flex-1 py-1.5 px-2 rounded-xl border font-serif font-bold text-xs transition flex items-center justify-center gap-1 cursor-pointer shadow-2xs min-w-0"
                 >
                   <Sliders className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">{isHi ? 'पठन साधन (Controls)' : isPb ? 'ਪਠਨ ਸਾਧਨ' : 'Controls'}</span>
+                  <span className="truncate">{isHi ? 'पठन साधन' : isPb ? 'ਪਠਨ ਸਾਧਨ' : 'Controls'}</span>
                 </button>
 
                 <button
@@ -2847,13 +2863,36 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     borderColor: suiteSubTab === 'history' ? theme.accentGold : 'transparent',
                     color: suiteSubTab === 'history' ? theme.sacredMaroon : theme.textMuted,
                   }}
-                  className="flex-1 py-1.5 px-2.5 rounded-xl border font-serif font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                  className="flex-1 py-1.5 px-2 rounded-xl border font-serif font-bold text-xs transition flex items-center justify-center gap-1 cursor-pointer shadow-2xs min-w-0"
                 >
                   <History className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">{isHi ? 'पठन इतिहास (Last 10)' : isPb ? 'ਪਠਨ ਇਤਿਹਾਸ' : 'History'}</span>
+                  <span className="truncate">{isHi ? 'इतिहास' : isPb ? 'ਇਤਿਹਾਸ' : 'History'}</span>
                   {historyItems.length > 0 && (
                     <span className="w-4 h-4 rounded-full bg-[#8B2500] text-white text-[9px] font-mono flex items-center justify-center font-bold shrink-0">
                       {historyItems.length}
+                    </span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    sacredHaptics.lightTap();
+                    setSavedHighlights(userHighlightService.getUnifiedHighlights());
+                    setSuiteSubTab('highlights');
+                  }}
+                  style={{
+                    backgroundColor: suiteSubTab === 'highlights' ? theme.cardBg : 'transparent',
+                    borderColor: suiteSubTab === 'highlights' ? theme.accentGold : 'transparent',
+                    color: suiteSubTab === 'highlights' ? theme.sacredMaroon : theme.textMuted,
+                  }}
+                  className="flex-1 py-1.5 px-2 rounded-xl border font-serif font-bold text-xs transition flex items-center justify-center gap-1 cursor-pointer shadow-2xs min-w-0"
+                >
+                  <Highlighter className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">{isHi ? 'हाइलाइट्स' : isPb ? 'ਹਾਈਲਾਈਟਸ' : 'Highlights'}</span>
+                  {savedHighlights.length > 0 && (
+                    <span className="w-4 h-4 rounded-full bg-amber-600 text-white text-[9px] font-mono flex items-center justify-center font-bold shrink-0">
+                      {savedHighlights.length}
                     </span>
                   )}
                 </button>
@@ -3110,26 +3149,34 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/70 dark:bg-zinc-900/60 border border-amber-500/20">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl bg-white/70 dark:bg-zinc-900/60 border border-amber-500/20">
                         <span className="text-[11px] font-serif font-bold truncate" style={{ color: theme.textPrimary }}>
                           {isPb ? 'ਲਾਈਨ ਦੂਰੀ' : isHi ? 'पंक्ति दूरी' : 'Spacing'}
                         </span>
-                        <div className="flex items-center gap-1 shrink-0">
-                          {(['small', 'medium', 'large'] as const).map((lh, idx) => (
-                            <button
-                              key={lh}
-                              type="button"
-                              onClick={() => setLineHeight(lh)}
-                              className={`min-h-[34px] px-2 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
-                                lineHeight === lh
-                                  ? 'bg-[#8B2500] text-white border-[#8B2500]'
-                                  : 'bg-transparent border-amber-500/25'
-                              }`}
-                            >
-                              {idx === 0 ? '1x' : idx === 1 ? '1.5x' : '2x'}
-                            </button>
-                          ))}
-                        </div>
+                        <ul className="list-none m-0 p-0 flex items-center gap-1 flex-wrap shrink-0">
+                          {LINE_HEIGHT_PRESETS.map((preset) => {
+                            const isSelected =
+                              lineHeight === preset.id ||
+                              (preset.id === '1x' && lineHeight === 'small') ||
+                              (preset.id === '1.5x' && lineHeight === 'medium') ||
+                              (preset.id === '2x' && lineHeight === 'large');
+                            return (
+                              <li key={preset.id} className="list-none">
+                                <button
+                                  type="button"
+                                  onClick={() => setLineHeight(preset.id)}
+                                  className={`min-h-[32px] px-2 rounded-lg text-[11px] font-mono font-bold border transition cursor-pointer ${
+                                    isSelected
+                                      ? 'bg-[#8B2500] text-white border-[#8B2500]'
+                                      : 'bg-transparent border-amber-500/25'
+                                  }`}
+                                >
+                                  {preset.label}
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ul>
                       </div>
                     </div>
                   </div>
@@ -3237,9 +3284,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     </div>
                   </div>
                 </div>
-              ) : (
+              ) : suiteSubTab === 'history' ? (
                 /* Reading History Sub-view */
-                <div className="space-y-3.5">
+                <div className="space-y-3.5 pb-24">
                   <div className="flex items-center justify-between border-b pb-2.5" style={{ borderColor: theme.borderOrnament }}>
                     <h4 style={{ color: theme.sacredMaroon }} className="font-serif font-bold text-xs uppercase tracking-wider flex items-center gap-1.5">
                       <History className="w-4 h-4 text-amber-600" />
@@ -3300,6 +3347,94 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           </span>
                         </div>
                       ))}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                /* My Sacred Highlights Sub-view */
+                <div className="space-y-3.5 pb-24">
+                  <div className="flex items-center justify-between border-b pb-2.5" style={{ borderColor: theme.borderOrnament }}>
+                    <h4 style={{ color: theme.sacredMaroon }} className="font-serif font-bold text-xs uppercase tracking-wider flex items-center gap-1.5">
+                      <Highlighter className="w-4 h-4 text-amber-600" />
+                      <span>{isHi ? 'मेरे पावन हाइलाइट्स' : isPb ? 'ਮੇਰੇ ਪਾਵਨ ਹਾਈਲਾਈਟਸ' : 'My Sacred Highlights'}</span>
+                    </h4>
+                    <span className="text-[11px] font-mono opacity-70">{savedHighlights.length}</span>
+                  </div>
+
+                  {savedHighlights.length === 0 ? (
+                    <div className="p-6 text-center space-y-2 border-2 border-dashed rounded-2xl" style={{ borderColor: theme.borderOrnament }}>
+                      <Highlighter className="w-7 h-7 mx-auto text-amber-500/50" />
+                      <p className="font-serif text-xs opacity-75">
+                        {isHi
+                          ? 'अभी कोई हाइलाइट सहेजा नहीं गया है। स्वाध्याय, नितनेम या ग्रंथ पढ़ते समय पद्य को हाइलाइट करने पर वे यहाँ दिखाई देंगे।'
+                          : isPb
+                          ? 'ਹਾਲੇ ਕੋਈ ਹਾਈਲਾਈਟ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਹੈ। ਗ੍ਰੰਥ ਜਾਂ ਨਿਤਨੇਮ ਪੜ੍ਹਦੇ ਸਮੇਂ ਹਾਈਲਾਈਟ ਕਰੋ।'
+                          : 'No saved highlights yet. Highlight verses while reading Nitnem, Swadhyay, or Granths to view them here.'}
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {savedHighlights.map((hl) => {
+                        const swatch =
+                          hl.color === 'green' ? '#10B981' : hl.color === 'yellow' ? '#FDE047' : '#F59E0B';
+                        return (
+                          <div
+                            key={`${hl.granthSlug}:${hl.verseId}`}
+                            className="p-3 rounded-2xl border flex items-start justify-between gap-2.5 shadow-xs"
+                            style={{ backgroundColor: theme.bgSecondary, borderColor: theme.borderOrnament }}
+                          >
+                            <div
+                              onClick={() => {
+                                sacredHaptics.lightTap();
+                                if (hl.granthSlug === 'nitnem') {
+                                  onNavigateView?.('nitnem-gutka');
+                                } else if (hl.granthSlug === 'swadhyay-sakhi') {
+                                  onNavigateView?.('swadhyay');
+                                } else {
+                                  window.dispatchEvent(
+                                    new CustomEvent('sahebworld_open_granth', { detail: { granthSlug: hl.granthSlug } })
+                                  );
+                                }
+                                handleCloseModal();
+                              }}
+                              className="flex-1 min-w-0 cursor-pointer space-y-1"
+                            >
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className="w-3 h-3 rounded-full shrink-0 border border-black/15"
+                                  style={{ backgroundColor: swatch }}
+                                />
+                                <span className="font-serif font-bold text-xs truncate" style={{ color: theme.sacredMaroon }}>
+                                  {hl.title || `${hl.granthSlug} · #${hl.verseId}`}
+                                </span>
+                              </div>
+                              {hl.snippet && (
+                                <p className="text-[11px] font-serif opacity-85 line-clamp-2 italic">
+                                  "{hl.snippet}"
+                                </p>
+                              )}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                sacredHaptics.lightTap();
+                                if (hl.granthSlug === 'swadhyay-sakhi') {
+                                  try {
+                                    localStorage.removeItem(`sahebworld_highlight_sakhi_${hl.verseId}`);
+                                  } catch {}
+                                }
+                                userHighlightService.removeHighlight(hl.verseId, hl.granthSlug);
+                                setSavedHighlights(userHighlightService.getUnifiedHighlights());
+                              }}
+                              className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-700 dark:text-red-300 cursor-pointer shrink-0"
+                              title={isHi ? 'हाइलाइट हटाएं' : isPb ? 'ਹਟਾਓ' : 'Remove'}
+                              aria-label="Remove highlight"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                 </div>

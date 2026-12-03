@@ -4,19 +4,19 @@ export const ULATBAASI_GRANTH: MasterGranth = {
   "id": "ulatbaasi-granth",
   "slug": "ulatbaasi",
   "title": {
-    "hi": "सतगुरु कबीर उलटबांसी ग्रन्थ (२५० गूढ़ पद)",
-    "pb": "ਸਤਿਗੁਰੂ ਕਬੀਰ ਉਲਟਬਾਂਸੀ ਗ੍ਰੰਥ (੨੫੦ ਗੂੜ੍ਹ ਪਦ)",
-    "en": "Satguru Kabir Ulatbaasi Granth (250 Mystic Inversions)"
+    "hi": "सतगुरु कबीर उलटबांसी ग्रन्थ",
+    "pb": "ਸਤਿਗੁਰੂ ਕਬੀਰ ਉਲਟਬਾਂਸੀ ਗ੍ਰੰਥ",
+    "en": "Satguru Kabir Ulatbaasi Granth"
   },
   "shortTitle": {
-    "hi": "सतगुरु कबीर उलटबांसी (२५० पद)",
-    "pb": "ਸਤਿਗੁਰੂ ਕਬੀਰ ਉਲਟਬਾਂਸੀ (੨੫੦ ਪਦ)",
-    "en": "Satguru Kabir Ulatbaasi (250 Verses)"
+    "hi": "सतगुरु कबीर उलटबांसी",
+    "pb": "ਸਤਿਗੁਰੂ ਕਬੀਰ ਉਲਟਬਾਂਸੀ",
+    "en": "Satguru Kabir Ulatbaasi"
   },
   "subtitle": {
-    "hi": "सतगुरु कबीर साहेब की अलौकिक उलटबांसियां विस्तृत यौगिक व आध्यात्मिक अर्थ सहित। गूढ़ दार्शनिक विरोधाभास, आध्यात्मिक पहेलियाँ एवं आंतरिक योग का संपूर्ण २५० पदों (५ अध्याय) का प्रामाणिक रहस्य उद्घाटन।",
-    "pb": "ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀਆਂ ਅਲੌਕਿਕ ਉਲਟਬਾਂਸੀਆਂ ਵਿਸਤ੍ਰਿਤ ਯੌਗਿਕ ਅਤੇ ਅਧਿਆਤਮਕ ਅਰਥ ਸਹਿਤ (੨੫੦ ਪਦ, ੫ ਅਧਿਆਇ)।",
-    "en": "Satguru Kabir Saheb's mystical inversions with detailed yogic & spiritual interpretations across 5 chapters (250 verses)."
+    "hi": "सतगुरु कबीर साहेब की अलौकिक उलटबांसियां विस्तृत यौगिक व आध्यात्मिक अर्थ सहित। गूढ़ दार्शनिक विरोधाभास, आध्यात्मिक पहेलियाँ एवं आंतरिक योग का प्रामाणिक रहस्य उद्घाटन।",
+    "pb": "ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀਆਂ ਅਲੌਕਿਕ ਉਲਟਬਾਂਸੀਆਂ ਵਿਸਤ੍ਰਿਤ ਯੌਗਿਕ ਅਤੇ ਅਧਿਆਤਮਕ ਅਰਥ ਸਹਿਤ।",
+    "en": "Satguru Kabir Saheb's mystical inversions with detailed yogic & spiritual interpretations."
   },
   "category": "rahasya",
   "iconName": "Sparkles",

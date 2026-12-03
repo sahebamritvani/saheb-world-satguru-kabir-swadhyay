@@ -478,12 +478,15 @@ export function buildThemeOneLineBlessing(sakhi: Sakhi, language: Language): str
   const prayer = sakhi.samarpanPrayer?.[language] || sakhi.samarpanPrayer?.hi || '';
   const firstPrayerSentence = prayer
     .replace(/साहेब बंदगी साहेब!?/gi, '')
+    .replace(/ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ!?/gi, '')
     .replace(/Saheb Bandagi Saheb!?/gi, '')
     .split(/[।.!?\n]/)[0]
     ?.trim();
 
-  if (firstPrayerSentence && firstPrayerSentence.length >= 16 && firstPrayerSentence.length <= 135) {
+  if (firstPrayerSentence && firstPrayerSentence.length >= 16 && firstPrayerSentence.length <= 260) {
     return language === 'hi' && !firstPrayerSentence.endsWith('।')
+      ? `${firstPrayerSentence}।`
+      : language === 'pb' && !firstPrayerSentence.endsWith('।')
       ? `${firstPrayerSentence}।`
       : firstPrayerSentence;
   }
@@ -736,7 +739,7 @@ export function getElevenStepSwadhyayData(sakhi: Sakhi, language: Language): Ele
           : '११. सतगुरु कबीर साहेब का पावन आशीर्वाद एवं प्रमाण-पत्र',
       subtitle:
         language === 'pb'
-          ? `ਸਾਖੀ #${sakhi.number} (${categoryTitle}) ਸ੍ਵਾਧਿਆਇ ਸੰਪੂਰਨਤਾ`
+          ? `ਸਾਖੀ #${sakhi.number} (${categoryTitle}) ਸਵਾਧਿਆਇ ਸੰਪੂਰਨਤਾ`
           : language === 'en'
           ? `Completion of 11-Step Study for Sakhi #${sakhi.number} (${categoryTitle})`
           : `साखी #${sakhi.number} (${categoryTitle}) एकादश-सोपान स्वाध्याय संपूर्णता`,
@@ -767,7 +770,7 @@ export function getElevenStepSwadhyayData(sakhi: Sakhi, language: Language): Ele
       oneLineBlessing,
       certificateActionLabel:
         language === 'pb'
-          ? 'ਸ੍ਵਾਧਿਆਇ ਪ੍ਰਮਾਣ-ਪੱਤਰ ਪ੍ਰਾਪਤ ਕਰੋ'
+          ? 'ਸਵਾਧਿਆਇ ਪ੍ਰਮਾਣ-ਪੱਤਰ ਪ੍ਰਾਪਤ ਕਰੋ'
           : language === 'en'
           ? 'View & Download Certificate'
           : 'पावन स्वाध्याय प्रमाण-पत्र प्राप्त करें',
@@ -776,7 +779,7 @@ export function getElevenStepSwadhyayData(sakhi: Sakhi, language: Language): Ele
       topHeader: SACRED_BRANDING.header[language] || SACRED_BRANDING.header.hi,
       certificationStatement:
         language === 'pb'
-          ? `ਇਹ ਪ੍ਰਮਾਣਿਤ ਕੀਤਾ ਜਾਂਦਾ ਹੈ ਕਿ [User Name] ਨੇ ਸਾਖੀ #${sakhi.number} ਦਾ ੧੧-ਚਰਣੀ ਸ੍ਵਾਧਿਆਇ ਸਫਲਤਾਪੂਰਵਕ ਸੰਪੰਨ ਕੀਤਾ।`
+          ? `ਇਹ ਪ੍ਰਮਾਣਿਤ ਕੀਤਾ ਜਾਂਦਾ ਹੈ ਕਿ [User Name] ਨੇ ਸਾਖੀ #${sakhi.number} ਦਾ ੧੧-ਚਰਣੀ ਸਵਾਧਿਆਇ ਸਫਲਤਾਪੂਰਵਕ ਸੰਪੰਨ ਕੀਤਾ।`
           : language === 'en'
           ? `This certifies that [User Name] has successfully completed the 11-Step Swadhyay of Sakhi #${sakhi.number}.`
           : `यह प्रमाणित किया जाता है कि [User Name] ने साखी #${sakhi.number} का ११-चरणीय स्वाध्याय सफलतापूर्वक पूर्ण किया।`,
@@ -784,7 +787,7 @@ export function getElevenStepSwadhyayData(sakhi: Sakhi, language: Language): Ele
       oneLineBlessing,
       footerBrand:
         language === 'pb'
-          ? 'ਸਾਹੇਬ ਵਰਲਡ • ਪਾਵਨ ਸ੍ਵਾਧਿਆਇ ਮੰਚ'
+          ? 'ਸਾਹੇਬ ਵਰਲਡ • ਪਾਵਨ ਸਵਾਧਿਆਇ ਮੰਚ'
           : language === 'en'
           ? 'Saheb World • Sacred Swadhyay Sanctuary'
           : 'साहेब वर्ल्ड • पावन स्वाध्याय मंच',

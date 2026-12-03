@@ -70,7 +70,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
         : 'साहेब वर्ल्ड (Saheb World)',
     appSubtitle:
       language === 'pb'
-        ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਸ੍ਵਾਧਿਆਇ ਅਤੇ ਨਿਤਨੇਮ ਗੁਟਕਾ ਸਾਹੇਬ'
+        ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਸਵਾਧਿਆਇ ਅਤੇ ਨਿਤਨੇਮ ਗੁਟਕਾ ਸਾਹੇਬ'
         : language === 'en'
         ? 'Satguru Kabir Saheb Swadhyay & Nitnem Gutka Saheb'
         : 'सतगुरु कबीर साहेब स्वाध्याय एवं नितनेम गुटका साहेब',
@@ -127,7 +127,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
   // Pre-formatted share invite text
   const shareMessageText =
     language === 'pb'
-      ? `${t.headerGreeting}\n\n*${t.appTitle}*\n${t.appSubtitle}\n\nਪਾਵਨ ਕਬੀਰ ਬਾਣੀ, ਦੈਨਿਕ ਹੁਕਮਨਾਮਾ, ਨਿਤਨੇਮ ਗੁਟਕਾ ਸਾਹੇਬ ਅਤੇ ਕਬੀਰ ਬੀਜਕ ਦਾ ਸੰਪੂਰਣ ਆਧਿਆਤਮਿਕ ਮੰਚ।\n\n📲 ਹੁਣੇ ਪਧਾਰੋ ਅਤੇ ਸ੍ਵਾਧਿਆਇ ਕਰੋ:\n${APP_URL}\n\nਸੌਜਨਯ: ਸਾਹੇਬ ਵਰਲਡ (Saheb World)\n${t.bandagiFooter}`
+      ? `${t.headerGreeting}\n\n*${t.appTitle}*\n${t.appSubtitle}\n\nਪਾਵਨ ਕਬੀਰ ਬਾਣੀ, ਦੈਨਿਕ ਹੁਕਮਨਾਮਾ, ਨਿਤਨੇਮ ਗੁਟਕਾ ਸਾਹੇਬ ਅਤੇ ਕਬੀਰ ਬੀਜਕ ਦਾ ਸੰਪੂਰਣ ਆਧਿਆਤਮਿਕ ਮੰਚ।\n\n📲 ਹੁਣੇ ਪਧਾਰੋ ਅਤੇ ਸਵਾਧਿਆਇ ਕਰੋ:\n${APP_URL}\n\nਸੌਜਨਯ: ਸਾਹੇਬ ਵਰਲਡ (Saheb World)\n${t.bandagiFooter}`
       : language === 'en'
       ? `${t.headerGreeting}\n\n*${t.appTitle}*\n${t.appSubtitle}\n\nSacred Kabir Vani, Daily Hukamnama, Nitnem Gutka Saheb, and Kabir Bijak sanctuary.\n\n📲 Visit & Immerse in Swadhyay:\n${APP_URL}\n\nCourtesy: Saheb World\n${t.bandagiFooter}`
       : `${t.headerGreeting}\n\n*${t.appTitle}*\n${t.appSubtitle}\n\nपावन कबीर वाणी, दैनिक हुकमनामा, नितनेम गुटका साहेब एवं कबीर बीजक का सम्पूर्ण आध्यात्मिक मंच।\n\n📲 अभी पधारें एवं स्वाध्याय करें:\n${APP_URL}\n\nसौजन्य: साहेब वर्ल्ड (Saheb World)\n${t.bandagiFooter}`;

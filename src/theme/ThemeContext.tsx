@@ -1,6 +1,76 @@
 import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
 import styled, { ThemeProvider, createGlobalStyle } from 'styled-components';
-import { ThemeMode } from '../types';
+import { AppView, ThemeMode } from '../types';
+
+export const SAHAJ_CORE_VIEWS: AppView[] = [
+  'daily',
+  'nitnem-gutka',
+  'grantha',
+  'akhand-path',
+  'aarti-sanctuary',
+  'mantra-tracker',
+  'meditation-timer',
+];
+
+export type LineHeightOption =
+  | 'small'
+  | 'medium'
+  | 'large'
+  | '1x'
+  | '1.25x'
+  | '1.5x'
+  | '1.75x'
+  | '2x';
+
+export const LINE_HEIGHT_PRESETS: Array<{ id: '1x' | '1.25x' | '1.5x' | '1.75x' | '2x'; label: string }> = [
+  { id: '1x', label: '1x' },
+  { id: '1.25x', label: '1.25x' },
+  { id: '1.5x', label: '1.5x' },
+  { id: '1.75x', label: '1.75x' },
+  { id: '2x', label: '2x' },
+];
+
+export function resolveLineHeightNumeric(lh?: LineHeightOption | string | null): number {
+  switch (lh) {
+    case '1x':
+      return 1.35;
+    case '1.25x':
+      return 1.55;
+    case 'small':
+      return 1.65;
+    case '1.5x':
+    case 'medium':
+      return 1.85;
+    case '1.75x':
+      return 2.1;
+    case '2x':
+    case 'large':
+      return 2.35;
+    default:
+      return 1.85;
+  }
+}
+
+export function resolveLineHeightClass(lh?: LineHeightOption | string | null): string {
+  switch (lh) {
+    case '1x':
+      return 'leading-[1.35]';
+    case '1.25x':
+      return 'leading-[1.55]';
+    case 'small':
+      return 'leading-[1.65]';
+    case '1.5x':
+    case 'medium':
+      return 'leading-[1.85]';
+    case '1.75x':
+      return 'leading-[2.1]';
+    case '2x':
+    case 'large':
+      return 'leading-[2.35]';
+    default:
+      return 'leading-[1.85]';
+  }
+}
 import banyanGhatWallpaper from '../assets/images/clean_banyan_ghat_nature_1794927914606.jpg';
 import magharDhamWallpaper from '../assets/images/clean_maghar_dham_nature_1794927914335.jpg';
 import kabirChauraKashiWallpaper from '../assets/images/kabir_chaura_kashi_dham_1795824432847.jpg';
@@ -540,8 +610,8 @@ interface ThemeContextType {
   toggleDarkMode: () => void;
   fontSize: 'small' | 'normal' | 'medium' | 'large' | 'xlarge' | 'xl' | 'elderly';
   setFontSize: (size: 'small' | 'normal' | 'medium' | 'large' | 'xlarge' | 'xl' | 'elderly') => void;
-  lineHeight: 'small' | 'medium' | 'large';
-  setLineHeight: (height: 'small' | 'medium' | 'large') => void;
+  lineHeight: LineHeightOption;
+  setLineHeight: (height: LineHeightOption) => void;
   widthMode: 'narrow' | 'medium' | 'wide';
   setWidthMode: (mode: 'narrow' | 'medium' | 'wide') => void;
   fontFamily: 'serif' | 'sans';
@@ -682,14 +752,14 @@ export const SpiritualThemeProvider: React.FC<{ children: React.ReactNode }> = (
     return 'normal';
   });
 
-  const [lineHeight, setLineHeightState] = useState<'small' | 'medium' | 'large'>(() => {
+  const [lineHeight, setLineHeightState] = useState<LineHeightOption>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('sahebworld_lineheight');
-      if (saved && ['small', 'medium', 'large'].includes(saved)) {
-        return saved as 'small' | 'medium' | 'large';
+      if (saved && ['small', 'medium', 'large', '1x', '1.25x', '1.5x', '1.75x', '2x'].includes(saved)) {
+        return saved as LineHeightOption;
       }
     }
-    return 'medium';
+    return '1.5x';
   });
 
   const [widthMode, setWidthModeState] = useState<'narrow' | 'medium' | 'wide'>(() => {
@@ -750,7 +820,7 @@ export const SpiritualThemeProvider: React.FC<{ children: React.ReactNode }> = (
     }
   };
 
-  const setLineHeight = (height: 'small' | 'medium' | 'large') => {
+  const setLineHeight = (height: LineHeightOption) => {
     setLineHeightState(height);
     if (typeof window !== 'undefined') {
       localStorage.setItem('sahebworld_lineheight', height);

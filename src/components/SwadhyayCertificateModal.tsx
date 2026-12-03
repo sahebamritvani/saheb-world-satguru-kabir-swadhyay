@@ -14,8 +14,11 @@ import {
   generateCertificateCanvas,
   getCertificateFooterBrand,
   getCertificateTitle,
+  getCertificateSubtitle,
   loadLocalLogoAsBase64,
   printCertificateSafely,
+  SACRED_BLESSING_DOHA,
+  CERTIFICATE_TEXTS,
 } from '../services/certificateGenerator';
 
 const SEEKER_NAME_STORAGE_KEY = 'sahebworld_seeker_name';
@@ -179,14 +182,11 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
     sacredHaptics.mediumTap();
     setIsSharing(true);
 
-    const sacredHead = SACRED_BRANDING.header[language] || SACRED_BRANDING.header.hi;
-    const sacredFoot = SACRED_BRANDING.footer[language] || SACRED_BRANDING.footer.hi;
-    const shareText =
-      language === 'pb'
-        ? `${sacredHead}\n${certificateTitle}\nਇਹ ਪ੍ਰਮਾਣਿਤ ਕੀਤਾ ਜਾਂਦਾ ਹੈ ਕਿ ${formattedSeekerName} ਨੇ ਸਾਖੀ #${sakhi.number} (${localizedSourceLabel}) ਦਾ ੧੧-ਚਰਣੀ ਸ੍ਵਾਧਿਆਇ ਸਫਲਤਾਪੂਰਵਕ ਸੰਪੰਨ ਕੀਤਾ।\n\n"${activeMoolSakhi}"\n\n"${cleanBlessing}"\n${certificateFooterBrand}\n${sacredFoot}`
-        : language === 'en'
-        ? `${sacredHead}\n${certificateTitle}\nThis certifies that ${formattedSeekerName} has successfully completed the 11-Step Swadhyay of Sakhi #${sakhi.number} (${localizedSourceLabel}).\n\n"${activeMoolSakhi}"\n\n"${cleanBlessing}"\n${certificateFooterBrand}\n${sacredFoot}`
-        : `${sacredHead}\n${certificateTitle}\nयह प्रमाणित किया जाता है कि ${formattedSeekerName} ने साखी #${sakhi.number} (${localizedSourceLabel}) का ११-चरणीय स्वाध्याय सफलतापूर्वक पूर्ण किया।\n\n"${activeMoolSakhi}"\n\n"${cleanBlessing}"\n${certificateFooterBrand}\n${sacredFoot}`;
+    const certTitle = getCertificateTitle(language);
+    const certSubtitle = getCertificateSubtitle(language);
+    const doha = SACRED_BLESSING_DOHA[language] || SACRED_BLESSING_DOHA.hi;
+    const closing = CERTIFICATE_TEXTS.closingSalutation[language];
+    const shareText = `${CERTIFICATE_TEXTS.satyanaam[language]}\n${certTitle}\n${certSubtitle}\n\n${CERTIFICATE_TEXTS.preamble[language]}\n${formattedSeekerName}\n${CERTIFICATE_TEXTS.completion[language]}\n\n"${doha}"\n\n"${cleanBlessing}"\n\n${closing}`;
 
     try {
       const dataUrl = await captureCertificatePngDataUrl(2);
@@ -317,17 +317,17 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
 
           {/* Scrollable Middle Content (Compact sizing so full preview fits alongside download CTA) */}
           <div className="saheb-modal-body !p-2.5 sm:!p-3 space-y-2 custom-scrollbar">
-            {/* Compact Seeker Name Personalization Row */}
+            {/* Optional Seeker Name Field */}
             <div className="flex items-center gap-2">
               <label
                 htmlFor="certificate-seeker-name"
-                className="text-[11px] font-serif font-bold text-amber-900 dark:text-amber-300 shrink-0 whitespace-nowrap"
+                className="text-[11px] font-serif font-black text-[#6B1D1D] dark:text-amber-300 shrink-0 whitespace-nowrap"
               >
                 {language === 'pb'
-                  ? 'ਸਾਧਕ ਨਾਮ:'
+                  ? 'ਸਾਧਕ ਦਾ ਸ਼ੁਭ ਨਾਮ (ਵਿਕਲਪਿਕ):'
                   : language === 'en'
-                  ? 'Name:'
-                  : 'साधक नाम:'}
+                  ? "Seeker's Full Name (Optional):"
+                  : 'साधक का शुभ नाम (Optional):'}
               </label>
               <div className="relative flex-1 min-w-0">
                 <User className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -338,10 +338,10 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
                   onChange={(e) => handleUserNameChange(e.target.value)}
                   placeholder={
                     language === 'pb'
-                      ? 'ਆਪਣਾ ਨਾਮ ਲਿਖੋ'
+                      ? 'ਆਪਣਾ ਸ਼ੁਭ ਨਾਮ ਲਿਖੋ... (ਵਿਕਲਪਿਕ)'
                       : language === 'en'
-                      ? 'Enter your full name'
-                      : 'अपना शुभ नाम लिखें (जैसे: सुरेन्द्र सिंह)'
+                      ? "Enter Seeker's Full Name (Optional)"
+                      : 'अपना शुभ नाम लिखें... (वैकल्पिक)'
                   }
                   maxLength={60}
                   className="w-full min-h-[34px] pl-8 pr-2.5 py-1 rounded-xl border border-amber-500/40 bg-white/90 dark:bg-stone-900/70 text-xs font-serif font-bold text-stone-900 dark:text-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
@@ -349,132 +349,114 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
               </div>
             </div>
 
-            {/* Compact Certificate Content Frame — Royal Spiritual Scroll */}
+            {/* Royal Traditional Certificate Preview Card */}
             <div
               ref={certificateRef}
-              style={{ backgroundColor: '#FFFDF7', color: '#2C1E11' }}
-              className="certificate-print-area p-1.5 rounded-xl border-2 border-[#D97706] bg-gradient-to-b from-[#FFFDF7] via-[#FAF3E6] to-[#FFF7E8] text-[#2C1E11] shadow-inner relative"
+              style={{ backgroundColor: '#FFFDF8', color: '#2C1E11' }}
+              className="certificate-print-area p-2 rounded-2xl border-4 border-[#6B1D1D] bg-[#FFFDF8] text-[#2C1E11] shadow-2xl relative"
             >
-              <div className="px-3 py-2.5 rounded-lg border border-[#6B1D1D]/75 text-center space-y-2 relative overflow-hidden">
-                {/* Corner Decorative Ornaments */}
-                <div className="absolute top-1 left-1.5 text-[#D97706] text-xs select-none" aria-hidden="true">❖</div>
-                <div className="absolute top-1 right-1.5 text-[#D97706] text-xs select-none" aria-hidden="true">❖</div>
-                <div className="absolute bottom-1 left-1.5 text-[#D97706] text-xs select-none" aria-hidden="true">❖</div>
-                <div className="absolute bottom-1 right-1.5 text-[#D97706] text-xs select-none" aria-hidden="true">❖</div>
+              <div className="p-3 sm:p-4 rounded-xl border-2 border-[#D97706] text-center space-y-2.5 relative overflow-hidden bg-gradient-to-b from-[#FFFDF8] via-[#FAF5EA] to-[#FFFDF8]">
+                {/* 4 Red Rose Corner Ornaments (🌹) */}
+                <div className="absolute top-1.5 left-2 text-base sm:text-xl select-none pointer-events-none" aria-hidden="true">🌹</div>
+                <div className="absolute top-1.5 right-2 text-base sm:text-xl select-none pointer-events-none" aria-hidden="true">🌹</div>
+                <div className="absolute bottom-1.5 left-2 text-base sm:text-xl select-none pointer-events-none" aria-hidden="true">🌹</div>
+                <div className="absolute bottom-1.5 right-2 text-base sm:text-xl select-none pointer-events-none" aria-hidden="true">🌹</div>
 
-                {/* Single Centered Sacred Invocation + Official Title */}
-                <div className="text-center w-full space-y-0.5 pb-1.5 border-b border-[#D97706]/35">
-                  <p className="text-amber-800 font-serif font-black tracking-wide text-xs whitespace-nowrap">
-                    {SACRED_BRANDING.header[language] || SACRED_BRANDING.header.hi}
-                  </p>
-                  <h2 className="text-xs sm:text-sm font-black font-serif text-[#6B1D1D] tracking-wide leading-tight [word-break:keep-all] [overflow-wrap:break-word]">
-                    {certificateTitle}
-                  </h2>
-                </div>
-
-                {/* Official Saheb World Emblem (Compact Satguru Kabir Saheb Portrait) */}
-                <div className="flex justify-center">
-                  {!swaroopImgError ? (
-                    <div
-                      style={{ borderRadius: '50%', overflow: 'hidden' }}
-                      className="relative w-12 h-12 rounded-full p-0.5 bg-gradient-to-tr from-[#6B1D1D] via-[#D97706] to-amber-400 shadow-md ring-2 ring-amber-500/20"
-                    >
+                {/* Top Emblem & Header */}
+                <div className="text-center w-full space-y-1 pt-0.5">
+                  {/* Official Circular Golden Emblem */}
+                  <div className="flex justify-center mb-0.5">
+                    {!swaroopImgError ? (
                       <div
                         style={{ borderRadius: '50%', overflow: 'hidden' }}
-                        className="w-full h-full rounded-full overflow-hidden bg-[#FFFDF8]"
+                        className="relative w-12 h-12 rounded-full p-0.5 bg-gradient-to-tr from-[#6B1D1D] via-[#D97706] to-amber-400 shadow-md ring-2 ring-amber-500/30"
                       >
-                        <img
-                          src={logoSrc}
-                          alt="Satguru Kabir Saheb Logo"
-                          crossOrigin="anonymous"
+                        <div
                           style={{ borderRadius: '50%', overflow: 'hidden' }}
-                          onError={() => {
-                            if (logoSrc !== '/icon.png') {
-                              setLogoSrc('/icon.png');
-                            } else {
-                              setSwaroopImgError(true);
-                            }
-                          }}
-                          className="w-full h-full object-contain"
-                        />
+                          className="w-full h-full rounded-full overflow-hidden bg-[#FFFDF8]"
+                        >
+                          <img
+                            src={logoSrc}
+                            alt="Satguru Kabir Saheb Logo"
+                            crossOrigin="anonymous"
+                            style={{ borderRadius: '50%', overflow: 'hidden' }}
+                            onError={() => {
+                              if (logoSrc !== '/icon.png') {
+                                setLogoSrc('/icon.png');
+                              } else {
+                                setSwaroopImgError(true);
+                              }
+                            }}
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
                       </div>
-                    </div>
-                  ) : (
-                    <div
-                      style={{ borderRadius: '50%', overflow: 'hidden' }}
-                      className="w-12 h-12 rounded-full bg-gradient-to-tr from-[#6B1D1D] to-[#D97706] text-white flex items-center justify-center shadow-md border border-amber-300"
-                    >
-                      <Award className="w-6 h-6" />
-                    </div>
+                    ) : (
+                      <div
+                        style={{ borderRadius: '50%', overflow: 'hidden' }}
+                        className="w-12 h-12 rounded-full bg-gradient-to-tr from-[#6B1D1D] to-[#D97706] text-white flex items-center justify-center shadow-md border-2 border-amber-300"
+                      >
+                        <Award className="w-6 h-6" />
+                      </div>
+                    )}
+                  </div>
+
+                  <p className="text-amber-800 font-serif font-black tracking-widest text-xs sm:text-sm">
+                    {CERTIFICATE_TEXTS.satyanaam[language]}
+                  </p>
+                  <h2 className="text-sm sm:text-lg font-black font-serif text-[#6B1D1D] tracking-wide leading-tight">
+                    {getCertificateTitle(language)}
+                  </h2>
+                  <p className="text-[10px] sm:text-xs font-serif italic text-amber-900 font-semibold tracking-wide">
+                    {getCertificateSubtitle(language)}
+                  </p>
+                </div>
+
+                {/* Seeker Recognition Section */}
+                <div className="space-y-1 text-center font-serif px-1 sm:px-3">
+                  <p className="text-xs sm:text-sm font-semibold text-stone-800">
+                    {CERTIFICATE_TEXTS.preamble[language]}
+                  </p>
+                  <p className="text-lg sm:text-2xl font-black font-serif text-[#6B1D1D] tracking-wide py-0.5">
+                    {userName.trim() ? formatCertificateSeekerName(userName, language) : CERTIFICATE_TEXTS.defaultSeeker[language]}
+                  </p>
+                  <p className="text-xs sm:text-sm font-serif text-stone-900 max-w-xl mx-auto leading-relaxed">
+                    {CERTIFICATE_TEXTS.completion[language]}
+                  </p>
+                  {localizedSourceLabel && (
+                    <p className="text-[10px] font-sans font-bold text-[#78350F] pt-0.5">
+                      {localizedSourceLabel}
+                    </p>
                   )}
                 </div>
 
-                {/* Recipient Line & Localized Granth Source */}
-                <div className="space-y-1.5 text-center font-serif leading-snug px-0.5">
-                  <div className="space-y-0.5">
-                    <p className="text-xs font-bold text-[#2C1E11] [word-break:keep-all] [overflow-wrap:break-word]">
-                      {language === 'pb' ? (
-                        <>
-                          ਇਹ ਪ੍ਰਮਾਣਿਤ ਕੀਤਾ ਜਾਂਦਾ ਹੈ ਕਿ{' '}
-                          <span className="text-[#6B1D1D] underline decoration-[#D97706]/80 underline-offset-2 font-black">
-                            {formattedSeekerName}
-                          </span>{' '}
-                          ਨੇ ਸਾਖੀ #{sakhi.number} ਦਾ ੧੧-ਚਰਣੀ ਸ੍ਵਾਧਿਆਇ ਸਫਲਤਾਪੂਰਵਕ ਸੰਪੰਨ ਕੀਤਾ।
-                        </>
-                      ) : language === 'en' ? (
-                        <>
-                          This certifies that{' '}
-                          <span className="text-[#6B1D1D] underline decoration-[#D97706]/80 underline-offset-2 font-black">
-                            {formattedSeekerName}
-                          </span>{' '}
-                          has completed the 11-Step Swadhyay of Sakhi #{sakhi.number}.
-                        </>
-                      ) : (
-                        <>
-                          यह प्रमाणित किया जाता है कि{' '}
-                          <span className="text-[#6B1D1D] underline decoration-[#D97706]/80 underline-offset-2 font-black">
-                            {formattedSeekerName}
-                          </span>{' '}
-                          ने साखी #{sakhi.number} का ११-चरणीय स्वाध्याय सफलतापूर्वक पूर्ण किया।
-                        </>
-                      )}
-                    </p>
-                    <p className="text-[10px] font-sans font-bold text-[#6B1D1D]/85">
-                      {localizedSourceLabel}
-                    </p>
-                  </div>
-
-                  {/* Highlighted Sacred Original Sakhi Inner Box — Clean 2-Line Doha */}
-                  <div className="px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-[#D97706]/60 ring-1 ring-[#6B1D1D]/15 space-y-0.5 shadow-2xs">
-                    <p className="text-[10px] font-sans font-bold tracking-wider text-amber-900">
-                      {language === 'pb'
-                        ? '✦ ਪਾਵਨ ਮੂਲ ਸਾਖੀ ✦'
-                        : language === 'en'
-                        ? '✦ Sacred Original Sakhi ✦'
-                        : '✦ पावन मूल साखी ✦'}
-                    </p>
-                    <p className="font-serif font-bold text-xs sm:text-sm text-[#6B1D1D] whitespace-pre-line leading-snug [word-break:keep-all] [overflow-wrap:break-word]">
-                      {activeMoolSakhi || `साखी #${sakhi.number}`}
-                    </p>
-                  </div>
-
-                  {/* 1-Line Theme-Based Blessing & Date */}
-                  <p className="text-[11px] font-serif italic font-semibold text-[#5C2410] leading-tight px-0.5 line-clamp-2">
-                    &ldquo;{cleanBlessing}&rdquo;
+                {/* Golden-Bordered Verse Box */}
+                <div className="p-3 sm:p-4 rounded-2xl border-2 border-[#D97706] bg-[#FEF9EE] ring-1 ring-amber-500/20 text-center space-y-1 shadow-sm">
+                  <p className="text-[10px] sm:text-xs font-sans font-bold tracking-wider text-amber-900">
+                    {CERTIFICATE_TEXTS.verseBoxHeading[language]}
                   </p>
-
-                  <p className="text-[10px] font-sans font-semibold text-amber-950/80">
-                    {language === 'pb' ? `ਤਿਧੀ : ${formattedDate}` : language === 'en' ? `Date: ${formattedDate}` : `दिनांक: ${formattedDate}`}
+                  <p className="font-serif font-black text-xs sm:text-sm text-[#6B1D1D] whitespace-pre-line leading-relaxed [word-break:keep-all]">
+                    {SACRED_BLESSING_DOHA[language] || SACRED_BLESSING_DOHA.hi}
                   </p>
+                  {activeMoolSakhi && activeMoolSakhi !== (SACRED_BLESSING_DOHA[language] || SACRED_BLESSING_DOHA.hi) && (
+                    <p className="font-serif font-bold text-xs text-[#78350F] whitespace-pre-line leading-snug pt-0.5">
+                      {activeMoolSakhi}
+                    </p>
+                  )}
+                  {cleanBlessing && (
+                    <p className="text-[11px] sm:text-xs font-serif italic font-semibold text-[#5C2410] leading-relaxed pt-0.5">
+                      &ldquo;{cleanBlessing}&rdquo;
+                    </p>
+                  )}
                 </div>
 
-                {/* Bottom Footer - Strictly separated Brand + Closing Salutation */}
-                <div className="text-center w-full pt-1.5 border-t border-[#6B1D1D]/25 space-y-0.5">
-                  <p className="text-[10px] font-sans font-bold text-amber-900/90 tracking-wide">
-                    {certificateFooterBrand}
-                  </p>
-                  <span className="block font-bold font-serif text-[#6B1D1D] text-xs sm:text-sm tracking-wide">
-                    {SACRED_BRANDING.footer[language] || SACRED_BRANDING.footer.hi}
+                {/* Footer Row */}
+                <div className="pt-2 border-t border-[#6B1D1D]/25 flex items-center justify-between text-xs px-1">
+                  <span className="font-sans font-semibold text-amber-950/80 text-[10px] sm:text-xs">
+                    {language === 'pb' ? `ਤਿਧੀ : ${formattedDate}` : language === 'en' ? `Date: ${formattedDate}` : `दिनांक: ${formattedDate}`}
+                  </span>
+                  <span className="font-bold font-serif text-[#6B1D1D] text-xs sm:text-sm">
+                    {CERTIFICATE_TEXTS.closingSalutation[language]}
                   </span>
                 </div>
               </div>

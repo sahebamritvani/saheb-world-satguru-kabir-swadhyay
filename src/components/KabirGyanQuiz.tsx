@@ -189,7 +189,558 @@ const QUIZ_QUESTIONS: QuizQuestionItem[] = [
       en: 'Panth Shri Chudamani (Muktamani) Naam Saheb Ji, son of Dhani Dharmadas Saheb Ji and Mata Amini Devi, was the 1st Vanshacharya.',
     },
   },
+  {
+    id: 'q7-maghar-leela',
+    question: {
+      hi: 'सतगुरु कबीर साहेब ने किस स्थान पर सशरीर अंतर्ध्यान होकर अंधविश्वास का खंडन किया था?',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਨੇ ਕਿਸ ਅਸਥਾਨ ਉੱਤੇ ਸਸ਼ਰੀਰ ਅੰਤਰਧਿਆਨ ਹੋ ਕੇ ਵਹਿਮ-ਭਰਮ ਦਾ ਖੰਡਨ ਕੀਤਾ ਸੀ?',
+      en: 'At which sacred place did Satguru Kabir Saheb depart physically to dispel superstition?',
+    },
+    options: {
+      hi: ['मगहर (संत कबीर नगर)', 'प्रयागराज', 'मथुरा', 'द्वारका'],
+      pb: ['ਮਗਹਰ (ਸੰਤ ਕਬੀਰ ਨਗਰ)', 'ਪ੍ਰਯਾਗਰਾਜ', 'ਮਥੁਰਾ', 'ਦੁਆਰਕਾ'],
+      en: ['Maghar (Sant Kabir Nagar)', 'Prayagraj', 'Mathura', 'Dwarka'],
+    },
+    correctIndex: 0,
+    explanation: {
+      hi: 'लोगों का भ्रम मिटाने के लिए सतगुरु कबीर साहेब संवत १५७५ (सन् १५१८) में मगहर पधारे, जहाँ शरीर के स्थान पर सुगंधित पुष्प प्राप्त हुए।',
+      pb: 'ਲੋਕਾਂ ਦਾ ਭਰਮ ਮਿਟਾਉਣ ਲਈ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਸੰਮਤ ੧੫੭੫ (੧੫੧੮ ਈ.) ਵਿੱਚ ਮਗਹਰ ਪਧਾਰੇ, ਜਿੱਥੇ ਸਰੀਰ ਦੀ ਥਾਂ ਸੁਗੰਧਿਤ ਫੁੱਲ ਮਿਲੇ।',
+      en: 'To break blind superstition, Satguru Kabir Saheb travelled to Maghar in 1518 CE, leaving behind fragrant blossoms.',
+    },
+  },
+  {
+    id: 'q8-neeru-neema',
+    question: {
+      hi: 'लहरतारा सरोवर से कमल पुष्प पर विराजमान शिशु रूप कबीर साहेब को घर लाकर लालन-पालन किसने किया?',
+      pb: 'ਲਹਿਰਤਾਰਾ ਸਰੋਵਰ ਤੋਂ ਕਮਲ ਫੁੱਲ ਉੱਤੇ ਬਿਰਾਜਮਾਨ ਬਾਲ ਕਬੀਰ ਸਾਹੇਬ ਦਾ ਪਾਲਣ-ਪੋਸ਼ਣ ਕਿਸ ਨੇ ਕੀਤਾ?',
+      en: 'Who lovingly brought infant Kabir Saheb from the lotus at Lahartara and raised Him?',
+    },
+    options: {
+      hi: ['नीरू और नीमा जी', 'नंद और यशोदा जी', 'दशरथ और कौशल्या जी', 'लोई और कमाल जी'],
+      pb: ['ਨੀਰੂ ਅਤੇ ਨੀਮਾ ਜੀ', 'ਨੰਦ ਅਤੇ ਯਸ਼ੋਦਾ ਜੀ', 'ਦਸ਼ਰਥ ਅਤੇ ਕੌਸ਼ੱਲਿਆ ਜੀ', 'ਲੋਈ ਅਤੇ ਕਮਾਲ ਜੀ'],
+      en: ['Neeru and Neema Ji', 'Nanda and Yashoda Ji', 'Dasharatha and Kaushalya Ji', 'Loi and Kamal Ji'],
+    },
+    correctIndex: 0,
+    explanation: {
+      hi: 'काशी के बुनकर दंपत्ति नीरू और नीमा जी ने लहरतारा तालाब से कमल पर प्रकट बालक को गोद लिया था।',
+      pb: 'ਕਾਸ਼ੀ ਦੇ ਜੁਲਾਹਾ ਦੰਪਤੀ ਨੀਰੂ ਅਤੇ ਨੀਮਾ ਜੀ ਨੇ ਲਹਿਰਤਾਰਾ ਤਲਾਬ ਤੋਂ ਕਮਲ ਉੱਤੇ ਪ੍ਰਗਟ ਬਾਲਕ ਨੂੰ ਘਰ ਲਿਆਂਦਾ ਸੀ।',
+      en: 'The devout weaver couple Neeru and Neema Ji brought the luminous child from Lahartara pond home.',
+    },
+  },
+  {
+    id: 'q9-ramanand',
+    question: {
+      hi: 'काशी में लोक व्यवहार की मर्यादा हेतु सतगुरु कबीर साहेब ने किन्हें गुरु के रूप में स्वीकार किया?',
+      pb: 'ਕਾਸ਼ੀ ਵਿੱਚ ਲੋਕ ਵਿਵਹਾਰ ਦੀ ਮਰਿਆਦਾ ਲਈ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਨੇ ਕਿਸ ਨੂੰ ਗੁਰੂ ਰੂਪ ਵਿੱਚ ਸਵੀਕਾਰ ਕੀਤਾ?',
+      en: 'Whom did Satguru Kabir Saheb honor as His formal Guru in Kashi to exemplify humility?',
+    },
+    options: {
+      hi: ['स्वामी रामानंद जी', 'संत रैदास जी', 'गोस्वामी तुलसीदास जी', 'संत पीपा जी'],
+      pb: ['ਸਵਾਮੀ ਰਾਮਾਨੰਦ ਜੀ', 'ਸੰਤ ਰਵਿਦਾਸ ਜੀ', 'ਗੋਸਵਾਮੀ ਤੁਲਸੀਦਾਸ ਜੀ', 'ਸੰਤ ਪੀਪਾ ਜੀ'],
+      en: ['Swami Ramananda Ji', 'Sant Ravidas Ji', 'Goswami Tulsidas Ji', 'Sant Pipa Ji'],
+    },
+    correctIndex: 0,
+    explanation: {
+      hi: 'पंचगंगा घाट की सीढ़ियों पर स्वामी रामानंद जी से "राम-राम" महामंत्र ग्रहण कर कबीर साहेब ने गुरु-परंपरा का मान बढ़ाया।',
+      pb: 'ਪੰਚਗੰਗਾ ਘਾਟ ਦੀਆਂ ਪੌੜੀਆਂ ਤੇ ਸਵਾਮੀ ਰਾਮਾਨੰਦ ਜੀ ਤੋਂ ਉਪਦੇਸ਼ ਲੈ ਕੇ ਸਤਗੁਰੂ ਜੀ ਨੇ ਗੁਰੂ-ਪਰੰਪਰਾ ਦਾ ਸਤਿਕਾਰ ਵਧਾਇਆ।',
+      en: 'At Panchganga Ghat steps in Kashi, Satguru Kabir Saheb honored Swami Ramananda Ji as a formal Guru.',
+    },
+  },
+  {
+    id: 'q10-satyug-name',
+    question: {
+      hi: 'सतयुग में सतगुरु कबीर साहेब किस पावन नाम से प्रकट हुए थे?',
+      pb: 'ਸਤਯੁਗ ਵਿੱਚ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਕਿਸ ਪਾਵਨ ਨਾਮ ਨਾਲ ਪ੍ਰਗਟ ਹੋਏ ਸਨ?',
+      en: 'By which sacred name did Satguru Kabir Saheb manifest during Satya Yuga?',
+    },
+    options: {
+      hi: ['सत्सुकृत (सत्य सुकृत)', 'मुनींद्र', 'करुणामय', 'मंगलकारी'],
+      pb: ['ਸਤਸੁਕ੍ਰਿਤ (ਸਤਯ ਸੁਕ੍ਰਿਤ)', 'ਮੁਨੀਂਦਰ', 'ਕਰੁਣਾਮਯ', 'ਮੰਗਲਕਾਰੀ'],
+      en: ['Satsukrit (Satya Sukrit)', 'Munindra', 'Karunamaya', 'Mangalkari'],
+    },
+    correctIndex: 0,
+    explanation: {
+      hi: 'चारों युगों में प्राकट्य कथा के अनुसार सतयुग में "सत्सुकृत", त्रेता में "मुनींद्र", द्वापर में "करुणामय" और कलयुग में "कबीर" नाम से प्रकट हुए।',
+      pb: 'ਚਾਰੇ ਜੁੱਗਾਂ ਅਨੁਸਾਰ ਸਤਯੁਗ ਵਿੱਚ "ਸਤਸੁਕ੍ਰਿਤ", ਤ੍ਰੇਤਾ ਵਿੱਚ "ਮੁਨੀਂਦਰ", ਦੁਆਪਰ ਵਿੱਚ "ਕਰੁਣਾਮਯ" ਅਤੇ ਕਲਯੁਗ ਵਿੱਚ "ਕਬੀਰ" ਨਾਮ ਪ੍ਰਸਿੱਧ ਹੋਏ।',
+      en: 'Across the four Yugas, Satguru manifested as Satsukrit (Satya), Munindra (Treta), Karunamaya (Dvapara), and Kabir (Kali).',
+    },
+  },
+  {
+    id: 'q11-treta-name',
+    question: {
+      hi: 'त्रेतायुग में सतगुरु कबीर साहेब का पावन प्राकट्य नाम क्या था?',
+      pb: 'ਤ੍ਰੇਤਾਯੁਗ ਵਿੱਚ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਾ ਪਾਵਨ ਪ੍ਰਕਾਸ਼ ਨਾਮ ਕੀ ਸੀ?',
+      en: 'What was Satguru Kabir Saheb’s manifestation name in Treta Yuga?',
+    },
+    options: {
+      hi: ['मुनींद्र साहेब', 'सत्सुकृत साहेब', 'करुणामय साहेब', 'गौरखनाथ'],
+      pb: ['ਮੁਨੀਂਦਰ ਸਾਹੇਬ', 'ਸਤਸੁਕ੍ਰਿਤ ਸਾਹੇਬ', 'ਕਰੁਣਾਮਯ ਸਾਹੇਬ', 'ਗੋਰਖਨਾਥ'],
+      en: ['Munindra Saheb', 'Satsukrit Saheb', 'Karunamaya Saheb', 'Gorakhnath'],
+    },
+    correctIndex: 0,
+    explanation: {
+      hi: 'त्रेतायुग में वे "मुनींद्र" नाम से प्रकट होकर सत्यनाम एवं अमरलोक का संदेश देते हैं।',
+      pb: 'ਤ੍ਰੇਤਾਯੁਗ ਵਿੱਚ ਆਪ ਜੀ "ਮੁਨੀਂਦਰ" ਨਾਮ ਨਾਲ ਪ੍ਰਗਟ ਹੋ ਕੇ ਸਤਯਨਾਮ ਦਾ ਸੰਦੇਸ਼ ਦਿੰਦੇ ਹਨ।',
+      en: 'In Treta Yuga, He appeared as Munindra Saheb to impart the path of Satyanaam.',
+    },
+  },
+  {
+    id: 'q12-bijak-chapters',
+    question: {
+      hi: 'कबीर पंथ के मूल एवं प्रामाणिक ग्रन्थ "श्री कबीर बीजक" के प्रमुख अंग कौन-से हैं?',
+      pb: 'ਕਬੀਰ ਪੰਥ ਦੇ ਮੂਲ ਗ੍ਰੰਥ "ਸ਼੍ਰੀ ਕਬੀਰ ਬੀਜਕ" ਦੇ ਮੁੱਖ ਅੰਗ ਕਿਹੜੇ ਹਨ?',
+      en: 'Which of these are the core canonical sections of "Sri Kabir Bijak"?',
+    },
+    options: {
+      hi: ['रमैनी, सबद एवं साखी', 'ऋग्वेद एवं यजुर्वेद', 'गीता व महाभारत', 'रामायण व सुंदरकांड'],
+      pb: ['ਰਮੈਣੀ, ਸਬਦ ਅਤੇ ਸਾਖੀ', 'ਰਿਗਵੇਦ ਤੇ ਯਜੁਰਵੇਦ', 'ਗੀਤਾ ਤੇ ਮਹਾਭਾਰਤ', 'ਰਾਮਾਇਣ ਤੇ ਸੁੰਦਰਕਾਂਡ'],
+      en: ['Ramaini, Shabad & Sakhi', 'Rigveda & Yajurveda', 'Gita & Mahabharata', 'Ramayana & Sundarkand'],
+    },
+    correctIndex: 0,
+    explanation: {
+      hi: 'श्री कबीर बीजक में मुख्यतः रमैनी, सबद, ज्ञान चौंतीसा, विप्रमतीसी, कहरा, बसंत, साखी आदि ११ पावन अंग संकलित हैं।',
+      pb: 'ਸ਼੍ਰੀ ਕਬੀਰ ਬੀਜਕ ਵਿੱਚ ਰਮੈਣੀ, ਸਬਦ, ਗਿਆਨ ਚੌਂਤੀਸਾ, ਵਿਪ੍ਰਮਤੀਸੀ, ਕਹਰਾ, ਬਸੰਤ ਤੇ ਸਾਖੀ ਆਦਿ ੧੧ ਅੰਗ ਹਨ।',
+      en: 'Sri Kabir Bijak preserves 11 canonical sections anchored by Ramaini, Shabad, and Sakhi.',
+    },
+  },
+  {
+    id: 'q13-sggs-bani',
+    question: {
+      hi: 'श्री गुरु ग्रंथ साहिब जी में भक्त (सतगुरु) कबीर साहेब के कितने शबद एवं सलोक संकलित हैं?',
+      pb: 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਵਿੱਚ ਭਗਤ (ਸਤਗੁਰੂ) ਕਬੀਰ ਸਾਹੇਬ ਜੀ ਦੇ ਕਿੰਨੇ ਸ਼ਬਦ ਤੇ ਸਲੋਕ ਦਰਜ ਹਨ?',
+      en: 'How many Shabads and Saloks of Kabir Saheb are enshrined in Sri Guru Granth Sahib Ji?',
+    },
+    options: {
+      hi: ['२२७ शबद एवं २४३ सलोक', '५० शबद एवं १० सलोक', '१० शबद एवं २० सलोक', '५०० शबद एवं १०० सलोक'],
+      pb: ['੨੨੭ ਸ਼ਬਦ ਅਤੇ ੨੪੩ ਸਲੋਕ', '੫੦ ਸ਼ਬਦ ਅਤੇ ੧੦ ਸਲੋਕ', '੧੦ ਸ਼ਬਦ ਅਤੇ ੨੦ ਸਲੋਕ', '੫੦੦ ਸ਼ਬਦ ਅਤੇ ੧੦੦ ਸਲੋਕ'],
+      en: ['227 Shabads and 243 Saloks', '50 Shabads and 10 Saloks', '10 Shabads and 20 Saloks', '500 Shabads and 100 Saloks'],
+    },
+    correctIndex: 0,
+    explanation: {
+      hi: 'श्री गुरु ग्रंथ साहिब जी के १७ पावन रागों में कबीर साहेब जी के २२७ शबद तथा २४३ सलोक (और बावन अखरी) सुशोभित हैं।',
+      pb: 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਦੇ ੧੭ ਰਾਗਾਂ ਵਿੱਚ ਕਬੀਰ ਸਾਹੇਬ ਜੀ ਦੇ ੨੨੭ ਸ਼ਬਦ ਤੇ ੨੪੩ ਸਲੋਕ ਦਰਜ ਹਨ।',
+      en: 'Sri Guru Granth Sahib Ji preserves 227 Shabads across 17 Raags along with 243 Saloks and Bavan Akhari.',
+    },
+  },
+  {
+    id: 'q14-saheb-bandagi',
+    question: {
+      hi: 'कबीर पंथ में साधक-साधु परस्पर मिलने पर कौन-सा पावन अभिवादन करते हैं?',
+      pb: 'ਕਬੀਰ ਪੰਥ ਵਿੱਚ ਸਾਧਕ ਆਪਸ ਵਿੱਚ ਮਿਲਣ ਤੇ ਕਿਹੜਾ ਪਾਵਨ ਸਤਿਕਾਰ ਬੋਲਦੇ ਹਨ?',
+      en: 'What is the sacred greeting exchanged among devotees in the Kabir Panth?',
+    },
+    options: {
+      hi: ['साहेब बंदगी साहेब (सत्यनाम)', 'शुभ रात्रि', 'अलविदा', 'नमो नारायण केवल'],
+      pb: ['ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ (ਸਤਯਨਾਮ)', 'ਸ਼ੁਭ ਰਾਤਰੀ', 'ਅਲਵਿਦਾ', 'ਕੇਵਲ ਨਮਸਤੇ'],
+      en: ['Saheb Bandagi Saheb (Satyanaam)', 'Good Night', 'Farewell', 'Only Greetings'],
+    },
+    correctIndex: 0,
+    explanation: {
+      hi: '"सत्यनाम" और "साहेब बंदगी साहेब" प्रत्येक घट में विराजमान सत्यपुरुष परमात्मा के प्रति विनम्र वंदना है।',
+      pb: '"ਸਤਯਨਾਮ" ਅਤੇ "ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ" ਹਰ ਘਟ ਵਿੱਚ ਵੱਸਦੇ ਸਤਪੁਰਸ਼ ਪਰਮਾਤਮਾ ਨੂੰ ਨਿਮਰ ਵੰਦਨਾ ਹੈ।',
+      en: '"Satyanaam" and "Saheb Bandagi Saheb" honor the indwelling Supreme Spirit in every being.',
+    },
+  },
+  {
+    id: 'q15-anurag-sagar',
+    question: {
+      hi: 'श्री कबीर सागर का कौन-सा प्रसिद्ध ग्रंथ सृष्टि रचना और अमरलोक संवाद पर केंद्रित है?',
+      pb: 'ਸ਼੍ਰੀ ਕਬੀਰ ਸਾਗਰ ਦਾ ਕਿਹੜਾ ਪ੍ਰਸਿੱਧ ਭਾਗ ਸ੍ਰਿਸ਼ਟੀ ਰਚਨਾ ਤੇ ਅਮਰਲੋਕ ਸੰਵਾਦ ਉੱਤੇ ਆਧਾਰਿਤ ਹੈ?',
+      en: 'Which celebrated text of Sri Kabir Sagar focuses on creation and Amar Lok dialogues?',
+    },
+    options: {
+      hi: ['अनुराग सागर', 'मेघदूत', 'पंचतंत्र', 'अर्थशास्त्र'],
+      pb: ['ਅਨੁਰਾਗ ਸਾਗਰ', 'ਮੇਘਦੂਤ', 'ਪੰਚਤੰਤਰ', 'ਅਰਥਸ਼ਾਸਤਰ'],
+      en: ['Anurag Sagar', 'Meghaduta', 'Panchatantra', 'Arthashastra'],
+    },
+    correctIndex: 0,
+    explanation: {
+      hi: 'अनुराग सागर में धनी धर्मदास साहेब जी के प्रश्नों के उत्तर में सतगुरु कबीर साहेब ने सत्यलोक व सृष्टि रचना का गूढ़ रहस्य बताया है।',
+      pb: 'ਅਨੁਰਾਗ ਸਾਗਰ ਵਿੱਚ ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਜੀ ਦੇ ਪ੍ਰਸ਼ਨਾਂ ਦੇ ਉੱਤਰ ਵਿੱਚ ਸਤਗੁਰੂ ਜੀ ਨੇ ਸਤਲੋਕ ਤੇ ਸ੍ਰਿਸ਼ਟੀ ਦਾ ਰਹੱਸ ਸਮਝਾਇਆ ਹੈ।',
+      en: 'Anurag Sagar records the profound dialogue with Dhani Dharmadas Ji on cosmology and Satyalok.',
+    },
+  },
+  {
+    id: 'q16-sakhi-sangrah-angs',
+    question: {
+      hi: 'सतगुरु कबीर साखी संग्रह के प्रथम अंग (अध्याय १) का पावन नाम क्या है?',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਖੀ ਸੰਗ੍ਰਹਿ ਦੇ ਪਹਿਲੇ ਅੰਗ (ਅਧਿਆਏ ੧) ਦਾ ਪਾਵਨ ਨਾਮ ਕੀ ਹੈ?',
+      en: 'What is the opening chapter (Anga 1) of Satguru Kabir Sakhi Sangrah?',
+    },
+    options: {
+      hi: ['गुरुदेव को अंग', 'माया को अंग', 'क्रोध को अंग', 'भेष को अंग'],
+      pb: ['ਗੁਰਦੇਵ ਕੋ ਅੰਗ', 'ਮਾਇਆ ਕੋ ਅੰਗ', 'ਕ੍ਰੋਧ ਕੋ ਅੰਗ', 'ਭੇਖ ਕੋ ਅੰਗ'],
+      en: ['Gurudev Ko Ang', 'Maya Ko Ang', 'Krodh Ko Ang', 'Bhesh Ko Ang'],
+    },
+    correctIndex: 0,
+    explanation: {
+      hi: 'साखी संग्रह का आरंभ "१. गुरुदेव को अंग" से होता है क्योंकि गुरु-कृपा के बिना आत्मज्ञान संभव नहीं।',
+      pb: 'ਸਾਖੀ ਸੰਗ੍ਰਹਿ ਦੀ ਸ਼ੁਰੂਆਤ "੧. ਗੁਰਦੇਵ ਕੋ ਅੰਗ" ਤੋਂ ਹੁੰਦੀ ਹੈ ਕਿਉਂਕਿ ਗੁਰੂ ਕਿਰਪਾ ਬਿਨਾਂ ਆਤਮ-ਗਿਆਨ ਨਹੀਂ ਮਿਲਦਾ।',
+      en: 'Sakhi Sangrah opens with "Gurudev Ko Ang", emphasizing that inner awakening begins with Satguru grace.',
+    },
+  },
+  {
+    id: 'q17-sixteenth-acharya',
+    question: {
+      hi: 'दामाखेड़ा धर्मनगर गद्दी के १६वें भावी वंशाचार्य युवराज कौन हैं?',
+      pb: 'ਦਾਮਾਖੇੜਾ ਧਰਮਨਗਰ ਗੱਦੀ ਦੇ ੧੬ਵੇਂ ਭਾਵੀ ਵੰਸ਼ਾਚਾਰੀਆ ਯੁਵਰਾਜ ਕੌਣ ਹਨ?',
+      en: 'Who is the 16th prospective Vanshacharya Yuvraj of Damakheda Dharmanagar?',
+    },
+    options: {
+      hi: [
+        'युवराज श्री उदितमुनि नाम साहेब जी',
+        'उग्र नाम साहेब जी',
+        'गृन्धमुनि नाम साहेब जी',
+        'चूड़ामणि नाम साहेब जी',
+      ],
+      pb: [
+        'ਯੁਵਰਾਜ ਸ੍ਰੀ ਉਦਿਤਮੁਨੀ ਨਾਮ ਸਾਹੇਬ ਜੀ',
+        'ਉਗਰ ਨਾਮ ਸਾਹੇਬ ਜੀ',
+        'ਗ੍ਰਿੰਧਮੁਨੀ ਨਾਮ ਸਾਹੇਬ ਜੀ',
+        'ਚੂੜਾਮਣੀ ਨਾਮ ਸਾਹੇਬ ਜੀ',
+      ],
+      en: [
+        'Yuvraj Shri Uditmuni Naam Saheb Ji',
+        'Ugra Naam Saheb Ji',
+        'Grindhmuni Naam Saheb Ji',
+        'Chudamani Naam Saheb Ji',
+      ],
+    },
+    correctIndex: 0,
+    explanation: {
+      hi: '१६वें भावी वंशाचार्य युवराज श्री उदितमुनि नाम साहेब जी वर्तमान आचार्य श्री के मार्गदर्शन में पंथ की सेवा कर रहे हैं।',
+      pb: '੧੬ਵੇਂ ਭਾਵੀ ਵੰਸ਼ਾਚਾਰੀਆ ਯੁਵਰਾਜ ਸ੍ਰੀ ਉਦਿਤਮੁਨੀ ਨਾਮ ਸਾਹੇਬ ਜੀ ਵਰਤਮਾਨ ਆਚਾਰਯ ਸ੍ਰੀ ਦੀ ਅਗਵਾਈ ਵਿੱਚ ਸੇਵਾ ਨਿਭਾ ਰਹੇ ਹਨ।',
+      en: 'Yuvraj Shri Uditmuni Naam Saheb Ji serves as the 16th prospective Vanshacharya at Damakheda.',
+    },
+  },
+  {
+    id: 'q18-panchamrit-neem',
+    question: {
+      hi: 'कबीर पंथ की सात्विक जीवन-शैली के "पंचामृत नेम / मुख्य नियमों" में क्या अनिवार्य है?',
+      pb: 'ਕਬੀਰ ਪੰਥ ਦੀ ਸਾਤਵਿਕ ਜੀਵਨ-ਸ਼ੈਲੀ ਦੇ ਮੁੱਖ ਨਿਯਮਾਂ ਵਿੱਚ ਕੀ ਲਾਜ਼ਮੀ ਹੈ?',
+      en: 'Which core principle is essential in Kabir Panth’s Satvik Panchamrit discipline?',
+    },
+    options: {
+      hi: [
+        'पूर्ण शाकाहार, नशामुक्ति, सत्य, दया एवं अहिंसा',
+        'रात्रि जागरण केवल भोज के लिए',
+        'बाहरी आडंबर एवं दिखावा',
+        'पशु बलि व तामसिक भोजन',
+      ],
+      pb: [
+        'ਪੂਰਨ ਸ਼ਾਕਾਹਾਰ, ਨਸ਼ਾਮੁਕਤੀ, ਸੱਚ, ਦਇਆ ਤੇ ਅਹਿੰਸਾ',
+        'ਕੇਵਲ ਬਾਹਰੀ ਦਿਖਾਵਾ',
+        'ਪਸ਼ੂ ਬਲੀ',
+        'ਤਾਮਸਿਕ ਭੋਜਨ',
+      ],
+      en: [
+        'Pure vegetarianism, de-addiction, truth, compassion & non-violence',
+        'External show without inner purity',
+        'Animal sacrifice',
+        'Tamasic habits',
+      ],
+    },
+    correctIndex: 0,
+    explanation: {
+      hi: 'सतगुरु कबीर साहेब ने जीव-हिंसा व नशे का कठोर निषेध कर सात्विक आहार, दया, सत्य और नाम-सिमरन को अनिवार्य बताया है।',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਨੇ ਜੀਵ-ਹਿੰਸਾ ਅਤੇ ਨਸ਼ੇ ਦਾ ਤਿਆਗ ਕਰਕੇ ਸਾਤਵਿਕ ਆਹਾਰ, ਦਇਆ, ਸੱਚ ਅਤੇ ਸਿਮਰਨ ਦਾ ਉਪਦੇਸ਼ ਦਿੱਤਾ ਹੈ।',
+      en: 'Satguru Kabir Saheb strictly forbade violence and intoxicants, teaching pure vegetarianism, compassion, and Simran.',
+    },
+  },
+  {
+    id: 'q19-kabir-chaura-kashi',
+    question: {
+      hi: 'वाराणसी में सतगुरु कबीर साहेब की पावन साधना एवं उपदेश स्थली कौन-सी है?',
+      pb: 'ਵਾਰਾਣਸੀ ਵਿੱਚ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਾ ਪਾਵਨ ਸਾਧਨਾ ਤੇ ਉਪਦੇਸ਼ ਅਸਥਾਨ ਕਿਹੜਾ ਹੈ?',
+      en: 'Which historic Math in Varanasi marks Satguru Kabir Saheb’s sacred meditation and teaching seat?',
+    },
+    options: {
+      hi: ['कबीर चौरा मूलगादी मठ (काशी)', 'सारनाथ स्तूप', 'कोणार्क मंदिर', 'खजुराहो'],
+      pb: ['ਕਬੀਰ ਚੌਰਾ ਮੂਲਗਾਦੀ ਮਠ (ਕਾਸ਼ੀ)', 'ਸਾਰਨਾਥ ਸਤੂਪ', 'ਕੋਣਾਰਕ ਮੰਦਰ', 'ਖਜੁਰਾਹੋ'],
+      en: ['Kabir Chaura Moolgadi Math (Kashi)', 'Sarnath Stupa', 'Konark Temple', 'Khajuraho'],
+    },
+    correctIndex: 0,
+    explanation: {
+      hi: 'कबीर चौरा मूलगादी मठ (वाराणसी) वह पावन स्थली है जहाँ सतगुरु कबीर साहेब ने जीवन भर साधना एवं सत्य-उपदेश दिया।',
+      pb: 'ਕਬੀਰ ਚੌਰਾ ਮੂਲਗਾਦੀ ਮਠ (ਵਾਰਾਣਸੀ) ਉਹ ਪਾਵਨ ਅਸਥਾਨ ਹੈ ਜਿੱਥੇ ਸਤਗੁਰੂ ਜੀ ਨੇ ਸਾਧਨਾ ਤੇ ਸੱਚ ਦਾ ਉਪਦੇਸ਼ ਦਿੱਤਾ।',
+      en: 'Kabir Chaura Moolgadi Math in Kashi is the revered historic site of Satguru’s lifelong preaching.',
+    },
+  },
+  {
+    id: 'q20-jagannath-puri',
+    question: {
+      hi: 'समुद्र की लहरों को शांत कर मानव कल्याण की लीला सतगुरु कबीर साहेब ने किस मठ स्थान पर रची थी?',
+      pb: 'ਸਮੁੰਦਰ ਦੀਆਂ ਲਹਿਰਾਂ ਨੂੰ ਸ਼ਾਂਤ ਕਰਕੇ ਕਲਿਆਣ ਦੀ ਲੀਲ੍ਹਾ ਸਤਗੁਰੂ ਜੀ ਨੇ ਕਿਸ ਮਠ ਅਸਥਾਨ ਤੇ ਰਚੀ ਸੀ?',
+      en: 'At which seaside Math did Satguru Kabir Saheb miraculously calm the ocean waves?',
+    },
+    options: {
+      hi: ['कबीर चौरा मठ, जगन्नाथ पुरी (ओडिशा)', 'हल्दीघाटी', 'कुरुक्षेत्र', 'नालंदा'],
+      pb: ['ਕਬੀਰ ਚੌਰਾ ਮਠ, ਜਗਨਨਾਥ ਪੁਰੀ (ਓਡੀਸ਼ਾ)', 'ਹਲਦੀਘਾਟੀ', 'ਕੁਰੂਕਸ਼ੇਤਰ', 'ਨਾਲੰਦਾ'],
+      en: ['Kabir Chaura Math, Jagannath Puri (Odisha)', 'Haldighati', 'Kurukshetra', 'Nalanda'],
+    },
+    correctIndex: 0,
+    explanation: {
+      hi: 'जगन्नाथ पुरी में समुद्र के प्रकोप से मंदिर और नगर की रक्षा हेतु सतगुरु कबीर साहेब ने कबीर चौरा मठ (स्वर्गद्वार के निकट) में दिव्य लीला की थी।',
+      pb: 'ਜਗਨਨਾਥ ਪੁਰੀ ਵਿੱਚ ਸਮੁੰਦਰ ਦੇ ਪ੍ਰਕੋਪ ਤੋਂ ਰਕਸ਼ਾ ਲਈ ਸਤਗੁਰੂ ਜੀ ਨੇ ਕਬੀਰ ਚੌਰਾ ਮਠ ਵਿਖੇ ਦਿਵਯ ਲੀਲ੍ਹਾ ਕੀਤੀ ਸੀ।',
+      en: 'At Kabir Chaura Math in Jagannath Puri, Satguru halted the surging ocean to protect the shrine and town.',
+    },
+  },
+  {
+    id: 'q21-purnima-divas',
+    question: {
+      hi: 'प्रतिवर्ष किस पावन तिथि को "सतगुरु कबीर प्रकट दिवस" विश्व भर में मनाया जाता है?',
+      pb: 'ਹਰ ਸਾਲ ਕਿਸ ਪਾਵਨ ਤਿਥੀ ਨੂੰ "ਸਤਗੁਰੂ ਕਬੀਰ ਪ੍ਰਗਟ ਦਿਵਸ" ਮਨਾਇਆ ਜਾਂਦਾ ਹੈ?',
+      en: 'On which sacred lunar day is "Satguru Kabir Prakatya Divas" celebrated annually?',
+    },
+    options: {
+      hi: ['ज्येष्ठ शुक्ल पूर्णिमा', 'कार्तिक अमावस्या', 'माघ कृष्ण चतुर्थी', 'चैत्र प्रतिपदा'],
+      pb: ['ਜੇਠ ਸੁਦੀ ਪੂਰਨਮਾਸ਼ੀ', 'ਕੱਤਕ ਮੱਸਿਆ', 'ਮਾਘ ਕ੍ਰਿਸ਼ਨ ਚੌਥ', 'ਚੇਤ ਏਕਮ'],
+      en: ['Jyeshtha Shukla Purnima', 'Kartik Amavasya', 'Magha Krishna Chaturthi', 'Chaitra Pratipada'],
+    },
+    correctIndex: 0,
+    explanation: {
+      hi: 'ज्येष्ठ शुक्ल पूर्णिमा को लहरतारा सरोवर में सतगुरु कबीर साहेब का प्राकट्य हुआ था।',
+      pb: 'ਜੇਠ ਸੁਦੀ ਪੂਰਨਮਾਸ਼ੀ ਨੂੰ ਲਹਿਰਤਾਰਾ ਸਰੋਵਰ ਵਿਖੇ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪ੍ਰਗਟ ਹੋਏ ਸਨ।',
+      en: 'Jyeshtha Shukla Purnima commemorates Satguru Kabir Saheb’s manifestation on a lotus at Lahartara.',
+    },
+  },
+  {
+    id: 'q22-bandhavgarh',
+    question: {
+      hi: 'सतगुरु कबीर साहेब ने धनी धर्मदास साहेब जी को प्रथम दर्शन व तत्वोपदेश किस क्षेत्र में दिया था?',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਨੇ ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਜੀ ਨੂੰ ਪਹਿਲੇ ਦਰਸ਼ਨ ਤੇ ਉਪਦੇਸ਼ ਕਿਸ ਖੇਤਰ ਵਿੱਚ ਦਿੱਤੇ?',
+      en: 'In which historic region did Satguru Kabir Saheb reveal supreme truth to Dhani Dharmadas Saheb Ji?',
+    },
+    options: {
+      hi: ['बांधवगढ़ एवं अमरकंटक क्षेत्र', 'कामरूप', 'बद्रिकाश्रम', 'रामेश्वरम'],
+      pb: ['ਬਾਂਧਵਗੜ੍ਹ ਅਤੇ ਅਮਰਕੰਟਕ ਖੇਤਰ', 'ਕਾਮਰੂਪ', 'ਬਦ੍ਰਿਕਾਸ਼੍ਰਮ', 'ਰਾਮੇਸ਼ਵਰਮ'],
+      en: ['Bandhavgarh & Amarkantak Region', 'Kamrup', 'Badrikashram', 'Rameswaram'],
+    },
+    correctIndex: 0,
+    explanation: {
+      hi: 'बांधवगढ़ (मध्य प्रदेश) धनी धर्मदास साहेब जी की कर्मभूमि और कबीर पंथ की प्रारंभिक गद्दी रही है।',
+      pb: 'ਬਾਂਧਵਗੜ੍ਹ (ਮੱਧ ਪ੍ਰਦੇਸ਼) ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਜੀ ਦੀ ਕਰਮਭੂਮੀ ਅਤੇ ਮੁੱਢਲੀ ਗੱਦੀ ਰਹੀ ਹੈ।',
+      en: 'Bandhavgarh in Madhya Pradesh was the sacred seat of Dhani Dharmadas Saheb Ji.',
+    },
+  },
+  {
+    id: 'q23-kawardha',
+    question: {
+      hi: 'छत्तीसगढ़ की किस पावन स्थली में गुरु गद्दी कवर्धा का ऐतिहासिक आश्रम स्थापित है?',
+      pb: 'ਛੱਤੀਸਗੜ੍ਹ ਦੇ ਕਿਸ ਪਾਵਨ ਅਸਥਾਨ ਤੇ ਗੁਰੂ ਗੱਦੀ ਕਵਰਧਾ ਦਾ ਇਤਿਹਾਸਕ ਆਸ਼ਰਮ ਹੈ?',
+      en: 'Which historic town in Chhattisgarh served as a major Vanshacharya seat before Damakheda?',
+    },
+    options: {
+      hi: ['कवर्धा (कबीरधाम)', 'बस्तर', 'कोरबा', 'रायगढ़'],
+      pb: ['ਕਵਰਧਾ (ਕਬੀਰਧਾਮ)', 'ਬਸਤਰ', 'ਕੋਰਬਾ', 'ਰਾਏਗੜ੍ਹ'],
+      en: ['Kawardha (Kabirdham)', 'Bastar', 'Korba', 'Raigarh'],
+    },
+    correctIndex: 0,
+    explanation: {
+      hi: 'कवर्धा (कबीरधाम) कई पीढ़ियों तक वंश बयालीस की पावन आचार्य गद्दी रहा, जिसके उपरांत १२वें वंशाचार्य दामाखेड़ा पधारे।',
+      pb: 'ਕਵਰਧਾ (ਕਬੀਰਧਾਮ) ਕਈ ਪੀੜ੍ਹੀਆਂ ਤੱਕ ਵੰਸ਼ ਬਿਆਲੀ ਦੀ ਗੱਦੀ ਰਿਹਾ, ਜਿਸ ਤੋਂ ਬਾਅਦ ੧੨ਵੇਂ ਵੰਸ਼ਾਚਾਰੀਆ ਦਾਮਾਖੇੜਾ ਪਧਾਰੇ।',
+      en: 'Kawardha (Kabirdham) served as the revered Acharya seat prior to Damakheda.',
+    },
+  },
+  {
+    id: 'q24-doha-guru-govind',
+    question: {
+      hi: '"गुरु गोबिंद दोऊ खड़े, काके लागू पाँय। बलिहारी गुरु आपने..." साखी का मुख्य भाव क्या है?',
+      pb: '"ਗੁਰੂ ਗੋਬਿੰਦ ਦੋਊ ਖੜੇ, ਕਾਕੇ ਲਾਗੂ ਪਾਂਇ..." ਸਾਖੀ ਦਾ ਮੁੱਖ ਭਾਵ ਕੀ ਹੈ?',
+      en: 'What is the core lesson of the couplet "Guru Gobind dou khade..."?',
+    },
+    options: {
+      hi: [
+        'सतगुरु का स्थान सर्वोपरि है क्योंकि वे ही परमात्मा का परिचय कराते हैं',
+        'दोनों से दूरी बनाए रखना चाहिए',
+        'केवल धन संग्रह करना श्रेष्ठ है',
+        'गुरु और शास्त्र व्यर्थ हैं',
+      ],
+      pb: [
+        'ਸਤਗੁਰੂ ਦਾ ਦਰਜਾ ਸਭ ਤੋਂ ਉੱਚਾ ਹੈ ਕਿਉਂਕਿ ਉਹੀ ਪਰਮਾਤਮਾ ਨਾਲ ਮਿਲਾਉਂਦੇ ਹਨ',
+        'ਦੋਵਾਂ ਤੋਂ ਦੂਰ ਰਹਿਣਾ ਚਾਹੀਦਾ ਹੈ',
+        'ਕੇਵਲ ਧਨ ਜੋੜਨਾ ਸ਼੍ਰੇਸ਼ਠ ਹੈ',
+        'ਗੁਰੂ ਦੀ ਲੋੜ ਨਹੀਂ',
+      ],
+      en: [
+        'Satguru holds the highest reverence for revealing the Divine Truth',
+        'One should avoid both',
+        'Wealth is higher than wisdom',
+        'Teachers are unnecessary',
+      ],
+    },
+    correctIndex: 0,
+    explanation: {
+      hi: 'सच्चे सतगुरु ही अज्ञान का अंधकार मिटाकर सत्यपुरुष का मार्ग दिखाते हैं, अतः वे प्रथम वंदनीय हैं।',
+      pb: 'ਸੱਚੇ ਸਤਗੁਰੂ ਹੀ ਅਗਿਆਨ ਮਿਟਾ ਕੇ ਸਤਪੁਰਸ਼ ਦਾ ਰਾਹ ਦਿਖਾਉਂਦੇ ਹਨ, ਇਸ ਲਈ ਉਹ ਪਹਿਲਾਂ ਵੰਦਨੀਕ ਹਨ।',
+      en: 'The true Satguru dispels ignorance and points the soul to God, earning foremost reverence.',
+    },
+  },
+  {
+    id: 'q25-bura-jo-dekhan',
+    question: {
+      hi: '"बुरा जो देखन मैं चला, बुरा न मिलिया कोय" साखी साधक को किस आत्म-निरीक्षण की सीख देती है?',
+      pb: '"ਬੁਰਾ ਜੋ ਦੇਖਨ ਮੈਂ ਚਲਾ, ਬੁਰਾ ਨ ਮਿਲਿਆ ਕੋਇ" ਸਾਖੀ ਕਿਸ ਆਤਮ-ਨਿਰੀਖਣ ਦੀ ਸਿੱਖਿਆ ਦਿੰਦੀ ਹੈ?',
+      en: 'What self-reflection does "Bura jo dekhan main chala..." teach every seeker?',
+    },
+    options: {
+      hi: [
+        'दूसरों के दोष देखने के बजाय स्वयं के मन की शुद्धि करना',
+        'संसार की निरंतर निंदा करना',
+        'केवल बाहरी यात्रा करना',
+        'क्रोध को बढ़ावा देना',
+      ],
+      pb: [
+        'ਦੂਜਿਆਂ ਦੇ ਔਗੁਣ ਵੇਖਣ ਦੀ ਬਜਾਏ ਆਪਣੇ ਮਨ ਨੂੰ ਸ਼ੁੱਧ ਕਰਨਾ',
+        'ਸੰਸਾਰ ਦੀ ਨਿੰਦਾ ਕਰਨਾ',
+        'ਬਾਹਰੀ ਯਾਤਰਾ ਕਰਨਾ',
+        'ਕ੍ਰੋਧ ਵਧਾਉਣਾ',
+      ],
+      en: [
+        'Purify your own mind instead of judging faults in others',
+        'Constantly criticize the world',
+        'Only travel externally',
+        'Nurture anger',
+      ],
+    },
+    correctIndex: 0,
+    explanation: {
+      hi: 'जब साधक अपने भीतर झाँकता है तो पाता है कि समस्त सुधार की शुरुआत अपने ही मन को शुद्ध करने से होती है।',
+      pb: 'ਜਦੋਂ ਸਾਧਕ ਆਪਣੇ ਅੰਦਰ ਝਾਤੀ ਮਾਰਦਾ ਹੈ ਤਾਂ ਸਮਝਦਾ ਹੈ ਕਿ ਸੁਧਾਰ ਦੀ ਸ਼ੁਰੂਆਤ ਆਪਣੇ ਮਨ ਦੀ ਸ਼ੁੱਧੀ ਤੋਂ ਹੁੰਦੀ ਹੈ।',
+      en: 'Looking inward reveals that true transformation starts by purifying one’s own heart.',
+    },
+  },
+  {
+    id: 'q26-ulatbaasi-kambal',
+    question: {
+      hi: 'उलटबांसी वाणी "बरसे कंबल, भींजे पानी" में "कंबल" और "पानी" किसके प्रतीक हैं?',
+      pb: 'ਉਲਟਬਾਂਸੀ ਬਾਣੀ "ਬਰਸੇ ਕੰਬਲ, ਭੀਂਜੇ ਪਾਣੀ" ਵਿੱਚ "ਕੰਬਲ" ਤੇ "ਪਾਣੀ" ਕਿਸ ਦੇ ਪ੍ਰਤੀਕ ਹਨ?',
+      en: 'In the Ulatbaasi verse "Barse kambal, bheenje paani", what do Blanket and Water symbolize?',
+    },
+    options: {
+      hi: [
+        'कंबल = परमात्मा की कृपा-वर्षा, पानी = शांत मन व बुद्धि',
+        'कंबल = ठंड, पानी = बाढ़',
+        'कंबल = ऊन का व्यापार, पानी = समुद्र',
+        'कोई रहस्य नहीं, केवल मौसम का वर्णन',
+      ],
+      pb: [
+        'ਕੰਬਲ = ਪਰਮਾਤਮਾ ਦੀ ਕਿਰਪਾ, ਪਾਣੀ = ਸ਼ਾਂਤ ਮਨ ਤੇ ਬੁੱਧੀ',
+        'ਕੰਬਲ = ਸਰਦੀ, ਪਾਣੀ = ਹੜ੍ਹ',
+        'ਕੰਬਲ = ਵਪਾਰ, ਪਾਣੀ = ਸਮੁੰਦਰ',
+        'ਕੇਵਲ ਮੌਸਮ ਦਾ ਵਰਣਨ',
+      ],
+      en: [
+        'Blanket = Divine Grace, Water = Calm receptive mind',
+        'Woollen garment and floodwater',
+        'Textile trade and ocean',
+        'Plain weather forecast',
+      ],
+    },
+    correctIndex: 0,
+    explanation: {
+      hi: 'उलटबांसी गूढ़ प्रतीकात्मक शैली है जहाँ सतगुरु आध्यात्मिक सत्य को उल्टे लौकिक दृष्टांतों में व्यक्त करते हैं।',
+      pb: 'ਉਲਟਬਾਂਸੀ ਗੂੜ੍ਹ ਪ੍ਰਤੀਕ ਸ਼ੈਲੀ ਹੈ ਜਿੱਥੇ ਸਤਗੁਰੂ ਰੂਹਾਨੀ ਸੱਚ ਨੂੰ ਉਲਟੇ ਦ੍ਰਿਸ਼ਟਾਂਤਾਂ ਰਾਹੀਂ ਸਮਝਾਉਂਦੇ ਹਨ।',
+      en: 'Ulatbaasi uses striking paradoxes to express inner realization beyond literal logic.',
+    },
+  },
+  {
+    id: 'q27-kasturi-kundal',
+    question: {
+      hi: '"कस्तूरी कुंडल बसे, मृग ढूँढे बन माहि" साखी का सार क्या है?',
+      pb: '"ਕਸਤੂਰੀ ਕੁੰਡਲ ਬਸੇ, ਮ੍ਰਿਗ ਢੂੰਢੇ ਬਨ ਮਾਹਿ" ਸਾਖੀ ਦਾ ਸਾਰ ਕੀ ਹੈ?',
+      en: 'What is the essence of "Kasturi kundal base, mrig dhoondhe ban maahi"?',
+    },
+    options: {
+      hi: [
+        'परमात्मा हमारे ही घट के भीतर विराजमान हैं, उन्हें बाहर खोजना व्यर्थ है',
+        'हिरण जंगल में भोजन खोजता है',
+        'वन में इत्र की खेती होती है',
+        'केवल तीर्थयात्रा ही पर्याप्त है',
+      ],
+      pb: [
+        'ਪਰਮਾਤਮਾ ਸਾਡੇ ਹੀ ਹਿਰਦੇ ਅੰਦਰ ਵੱਸਦਾ ਹੈ, ਬਾਹਰ ਭਟਕਣਾ ਵਿਅਰਥ ਹੈ',
+        'ਹਿਰਨ ਜੰਗਲ ਵਿੱਚ ਭੋਜਨ ਲੱਭਦਾ ਹੈ',
+        'ਜੰਗਲ ਵਿੱਚ ਖੁਸ਼ਬੂ ਉਗਦੀ ਹੈ',
+        'ਕੇਵਲ ਬਾਹਰੀ ਯਾਤਰਾ ਕਾਫ਼ੀ ਹੈ',
+      ],
+      en: [
+        'The Divine resides within your own heart; outward wandering is futile',
+        'Deer search for food in forests',
+        'Perfume grows in trees',
+        'External travel alone suffices',
+      ],
+    },
+    correctIndex: 0,
+    explanation: {
+      hi: 'जैसे कस्तूरी मृग की नाभि में ही होती है, वैसे ही सत्यपुरुष परमात्मा प्रत्येक जीव के घट के भीतर वास करते हैं।',
+      pb: 'ਜਿਵੇਂ ਕਸਤੂਰੀ ਹਿਰਨ ਦੀ ਨਾਭੀ ਵਿੱਚ ਹੁੰਦੀ ਹੈ, ਤਿਵੇਂ ਹੀ ਪਰਮਾਤਮਾ ਹਰ ਜੀਵ ਦੇ ਅੰਦਰ ਵੱਸਦਾ ਹੈ।',
+      en: 'Just as musk lies within the deer’s own navel, the Supreme Spirit dwells inside every heart.',
+    },
+  },
+  {
+    id: 'q28-amarlok-goal',
+    question: {
+      hi: 'सतगुरु कबीर साहेब के अनुसार जीवात्मा का परम लक्ष्य "अमरलोक (सत्यलोक)" कैसे प्राप्त होता है?',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਅਨੁਸਾਰ ਜੀਵਾਤਮਾ ਦਾ ਪਰਮ ਲਕਸ਼ "ਅਮਰਲੋਕ (ਸਤਲੋਕ)" ਕਿਵੇਂ ਪ੍ਰਾਪਤ ਹੁੰਦਾ ਹੈ?',
+      en: 'According to Satguru Kabir Saheb, how does the soul attain the eternal realm "Amar Lok (Satyalok)"?',
+    },
+    options: {
+      hi: [
+        'सच्चे सतगुरु की शरण, सत्यनाम-सारशब्द सुमिरन एवं सात्विक जीवन से',
+        'केवल अहंकार और धन बढ़ाने से',
+        'कर्मकांड और जीव-हिंसा से',
+        'संसार से नफरत करने से',
+      ],
+      pb: [
+        'ਸੱਚੇ ਸਤਗੁਰੂ ਦੀ ਸ਼ਰਨ, ਸਤਯਨਾਮ-ਸਾਰਸ਼ਬਦ ਸਿਮਰਨ ਅਤੇ ਸਾਤਵਿਕ ਜੀਵਨ ਨਾਲ',
+        'ਕੇਵਲ ਹੰਕਾਰ ਅਤੇ ਧਨ ਵਧਾਉਣ ਨਾਲ',
+        'ਕਰਮਕਾਂਡ ਤੇ ਜੀਵ-ਹਿੰਸਾ ਨਾਲ',
+        'ਦੁਨੀਆ ਨਾਲ ਨਫ਼ਰਤ ਕਰਨ ਨਾਲ',
+      ],
+      en: [
+        'Through refuge in a true Satguru, Satyanaam Simran, and pure Satvik living',
+        'By increasing ego and material wealth',
+        'Through empty rituals and harm',
+        'By hating fellow beings',
+      ],
+    },
+    correctIndex: 0,
+    explanation: {
+      hi: 'समर्थ सतगुरु द्वारा प्रदत्त सत्यनाम-सारशब्द की निष्काम भक्ति और सात्विक आचरण ही अमरलोक का सीधा राजमार्ग है।',
+      pb: 'ਸਮਰੱਥ ਸਤਗੁਰੂ ਵੱਲੋਂ ਬਖ਼ਸ਼ੇ ਸਤਯਨਾਮ-ਸਾਰਸ਼ਬਦ ਦੇ ਸਿਮਰਨ ਅਤੇ ਸਾਤਵਿਕ ਆਚਰਣ ਨਾਲ ਹੀ ਅਮਰਲੋਕ ਪ੍ਰਾਪਤ ਹੁੰਦਾ ਹੈ।',
+      en: 'Sincere Satyanaam devotion under Satguru grace and pure living form the highway to Amar Lok.',
+    },
+  },
 ];
+
+const SESSION_QUESTION_COUNT = 25;
+
+function shuffleArray<T>(items: T[]): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function buildRandomizedQuizSession(): QuizQuestionItem[] {
+  const picked = shuffleArray(QUIZ_QUESTIONS).slice(0, Math.min(SESSION_QUESTION_COUNT, QUIZ_QUESTIONS.length));
+  return picked.map((q) => {
+    const indices = shuffleArray([0, 1, 2, 3]);
+    const newCorrectIndex = indices.indexOf(q.correctIndex);
+    return {
+      ...q,
+      options: {
+        hi: indices.map((i) => q.options.hi[i]),
+        pb: indices.map((i) => q.options.pb[i]),
+        en: indices.map((i) => q.options.en[i]),
+      },
+      correctIndex: newCorrectIndex >= 0 ? newCorrectIndex : 0,
+    };
+  });
+}
 
 const QUIZ_STORAGE_KEY = 'sahebworld_kabir_gyan_quiz_stats_v1';
 
@@ -224,6 +775,9 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
     return { seekerName: '', bestScore: 0, attempts: 0, lastScore: null };
   });
 
+  const [sessionQuestions, setSessionQuestions] = useState<QuizQuestionItem[]>(() =>
+    buildRandomizedQuizSession()
+  );
   const [currentIdx, setCurrentIdx] = useState(0);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [score, setScore] = useState(0);
@@ -236,12 +790,12 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
     } catch {}
   }, [stats]);
 
-  const currentQuestion = QUIZ_QUESTIONS[currentIdx];
+  const currentQuestion = sessionQuestions[currentIdx] || sessionQuestions[0];
 
   const ui = {
     hi: {
       title: 'कबीर ज्ञान प्रश्नोत्तरी',
-      subtitle: 'सतगुरु कबीर साहेब, धनी धर्मदास साहेब एवं वंश बयालीस परंपरा से जुड़े ६ प्रामाणिक प्रश्न।',
+      subtitle: 'सतगुरु कबीर साहेब, ग्रन्थों एवं वंश बयालीस परंपरा से जुड़े २५+ रैंडम प्रामाणिक प्रश्न।',
       questionLabel: 'प्रश्न',
       of: '/',
       bestScore: 'सर्वश्रेष्ठ स्कोर:',
@@ -257,12 +811,12 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
       nameLabel: 'प्रमाण-पत्र हेतु आपका नाम:',
       namePlaceholder: 'अपना शुभ नाम लिखें...',
       downloadCert: 'प्रमाण-पत्र डाउनलोड करें (PNG)',
-      retakeBtn: 'प्रश्नोत्तरी पुनः खेलें',
+      retakeBtn: 'नए प्रश्नों के साथ पुनः खेलें',
       defaultSeeker: 'श्रद्धालु साधक',
     },
     pb: {
       title: 'ਕਬੀਰ ਗਿਆਨ ਪ੍ਰਸ਼ਨੋਤਰੀ',
-      subtitle: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ, ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਅਤੇ ਵੰਸ਼ ਬਿਆਲੀ ਪਰੰਪਰਾ ਨਾਲ ਜੁੜੇ ੬ ਪ੍ਰਮਾਣਿਕ ਪ੍ਰਸ਼ਨ।',
+      subtitle: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ, ਗ੍ਰੰਥਾਂ ਅਤੇ ਵੰਸ਼ ਬਿਆਲੀ ਪਰੰਪਰਾ ਨਾਲ ਜੁੜੇ ੨੫+ ਰੈਂਡਮ ਪ੍ਰਮਾਣਿਕ ਪ੍ਰਸ਼ਨ।',
       questionLabel: 'ਪ੍ਰਸ਼ਨ',
       of: '/',
       bestScore: 'ਵਧੀਆ ਸਕੋਰ:',
@@ -278,12 +832,12 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
       nameLabel: 'ਪ੍ਰਮਾਣ-ਪੱਤਰ ਲਈ ਤੁਹਾਡਾ ਨਾਮ:',
       namePlaceholder: 'ਆਪਣਾ ਸ਼ੁਭ ਨਾਮ ਲਿਖੋ...',
       downloadCert: 'ਪ੍ਰਮਾਣ-ਪੱਤਰ ਡਾਊਨਲੋਡ ਕਰੋ (PNG)',
-      retakeBtn: 'ਦੁਬਾਰਾ ਖੇਡੋ',
+      retakeBtn: 'ਨਵੇਂ ਪ੍ਰਸ਼ਨਾਂ ਨਾਲ ਦੁਬਾਰਾ ਖੇਡੋ',
       defaultSeeker: 'ਸ਼ਰਧਾਲੂ ਸਾਧਕ',
     },
     en: {
       title: 'Kabir Gyan Spiritual Quiz',
-      subtitle: 'Test your knowledge with 6 authentic questions on Satguru Kabir Saheb, Dhani Dharmadas Ji, and the Vansh Bayalis lineage.',
+      subtitle: '25+ randomized authentic questions on Satguru Kabir Saheb, scriptures, and the Vansh Bayalis lineage.',
       questionLabel: 'Question',
       of: '/',
       bestScore: 'Best Score:',
@@ -299,7 +853,7 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
       nameLabel: 'Your Name on Certificate:',
       namePlaceholder: 'Enter your name...',
       downloadCert: 'Download Certificate (PNG)',
-      retakeBtn: 'Retake Quiz',
+      retakeBtn: 'Retake with Shuffled Questions',
       defaultSeeker: 'Devoted Seeker',
     },
   }[language];
@@ -317,7 +871,7 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
 
   const handleNext = () => {
     sacredHaptics.lightTap();
-    if (currentIdx + 1 < QUIZ_QUESTIONS.length) {
+    if (currentIdx + 1 < sessionQuestions.length) {
       setCurrentIdx((prev) => prev + 1);
       setSelectedIdx(null);
     } else {
@@ -333,6 +887,7 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
 
   const handleRestart = () => {
     sacredHaptics.mediumTap();
+    setSessionQuestions(buildRandomizedQuizSession());
     setCurrentIdx(0);
     setSelectedIdx(null);
     setScore(0);
@@ -402,7 +957,7 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
 
     ctx.fillStyle = '#FDE68A';
     ctx.font = 'bold 38px Georgia, "Noto Sans Devanagari", "Noto Sans Gurmukhi", serif';
-    ctx.fillText(`${ui.scoreLabel} ${score} / ${QUIZ_QUESTIONS.length}`, w / 2, 575);
+    ctx.fillText(`${ui.scoreLabel} ${score} / ${sessionQuestions.length}`, w / 2, 575);
 
     const dateStr = new Date().toLocaleDateString(
       language === 'hi' ? 'hi-IN' : language === 'pb' ? 'pa-IN' : 'en-US'
@@ -444,7 +999,7 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
             className="text-xs font-serif font-bold tabular-nums flex items-center gap-3"
           >
             <span>
-              {ui.bestScore} {stats.bestScore}/{QUIZ_QUESTIONS.length}
+              {ui.bestScore} {stats.bestScore}/{sessionQuestions.length}
             </span>
             <span aria-hidden="true">·</span>
             <span>
@@ -469,16 +1024,16 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs font-serif font-bold tabular-nums">
               <span style={{ color: isDarkMode ? '#FDE68A' : '#6B1D1D' }}>
-                {ui.questionLabel} {currentIdx + 1} {ui.of} {QUIZ_QUESTIONS.length}
+                {ui.questionLabel} {currentIdx + 1} {ui.of} {sessionQuestions.length}
               </span>
               <span style={{ color: theme.textSecondary }}>
-                {score} / {QUIZ_QUESTIONS.length}
+                {score} / {sessionQuestions.length}
               </span>
             </div>
             <div className="h-2 w-full rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
               <div
                 className="h-full bg-[#D97706] rounded-full transition-all duration-300"
-                style={{ width: `${((currentIdx + 1) / QUIZ_QUESTIONS.length) * 100}%` }}
+                style={{ width: `${((currentIdx + 1) / sessionQuestions.length) * 100}%` }}
               />
             </div>
           </div>
@@ -573,7 +1128,7 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
                   className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#6B1D1D] hover:bg-[#541515] text-white text-xs sm:text-sm font-serif font-bold flex items-center gap-2 shadow-sm transition cursor-pointer"
                 >
                   <span>
-                    {currentIdx + 1 < QUIZ_QUESTIONS.length ? ui.nextBtn : ui.finishBtn}
+                    {currentIdx + 1 < sessionQuestions.length ? ui.nextBtn : ui.finishBtn}
                   </span>
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -654,7 +1209,7 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
             </div>
 
             <div className="inline-block px-6 py-3 rounded-2xl bg-[#6B1D1D] border-2 border-[#D97706] text-amber-200 font-serif font-black text-xl sm:text-2xl tabular-nums">
-              {ui.scoreLabel} {score} / {QUIZ_QUESTIONS.length}
+              {ui.scoreLabel} {score} / {sessionQuestions.length}
             </div>
 
             <p className="text-xs font-serif font-bold text-[#6B1D1D] pt-2">

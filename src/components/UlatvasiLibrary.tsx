@@ -234,10 +234,10 @@ export const UlatvasiLibrary: React.FC<UlatvasiLibraryProps> = ({
           <BookOpen className="w-4 h-4" />
           <span>
             {currentLang === 'hi'
-              ? `📖 पावन उलटबांसी संग्रह (${mergedUlatvasiList.length > 250 ? mergedUlatvasiList.length : '२५०'} पद)`
+              ? '📖 पावन उलटबांसी संग्रह'
               : currentLang === 'pb'
-              ? `📖 ਉਲਟਬਾਂਸੀ ਸੰਗ੍ਰਹਿ (${mergedUlatvasiList.length})`
-              : `📖 Sacred ${mergedUlatvasiList.length} Paradoxes`}
+              ? '📖 ਉਲਟਬਾਂਸੀ ਸੰਗ੍ਰਹਿ'
+              : '📖 Sacred Paradoxes (Ulatbaasi)'}
           </span>
         </button>
         <button

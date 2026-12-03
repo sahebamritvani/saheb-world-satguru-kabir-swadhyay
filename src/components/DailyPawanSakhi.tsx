@@ -60,7 +60,7 @@ import { Sakhi, Language, SACRED_BRANDING, AppView, SggsKabirVerse } from '../ty
 import { formatCoupletString, formatCoupletIntoTwoLines } from '../utils/textSanitizer';
 import { SACRED_SHARE_TEMPLATE, buildStandardShareText } from '../services/shareTemplate';
 import { translations, formatSakhiShareText } from '../data/translations';
-import { useAppTheme } from '../theme/ThemeContext';
+import { useAppTheme, SAHAJ_CORE_VIEWS } from '../theme/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { speechReciter, satyanaamAudio } from '../services/audioDhun';
 import { STARTER_SAKHIS, loadFullSakhisModule } from '../data/sakhiStarterData';
@@ -567,6 +567,21 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
   const filteredDashboardCards = useMemo(() => {
     const q = dashboardCardSearch.trim().toLowerCase();
     return ALL_DASHBOARD_CARDS.filter((card) => {
+      if (isSahajMode) {
+        const mappedView =
+          card.action.kind === 'view'
+            ? card.action.view
+            : card.action.kind === 'akhand-path'
+            ? 'akhand-path'
+            : card.action.kind === 'meditation-timer'
+            ? 'meditation-timer'
+            : card.action.kind === 'daily-anchor'
+            ? 'daily'
+            : null;
+        if (!mappedView || !SAHAJ_CORE_VIEWS.includes(mappedView)) {
+          return false;
+        }
+      }
       if (dashboardCategoryFilter !== 'all' && card.categoryId !== dashboardCategoryFilter) {
         return false;
       }
@@ -588,7 +603,7 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [dashboardCardSearch, dashboardCategoryFilter]);
+  }, [dashboardCardSearch, dashboardCategoryFilter, isSahajMode]);
 
   const handleLaunchDashboardCard = (card: DashboardFeatureCard) => {
     sacredHaptics.lightTap();
@@ -611,7 +626,18 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
       return;
     }
 
-    if (isSahajMode) setIsSahajMode(false);
+    const launchedView =
+      action.kind === 'view'
+        ? action.view
+        : action.kind === 'akhand-path'
+        ? 'akhand-path'
+        : action.kind === 'meditation-timer'
+        ? 'meditation-timer'
+        : null;
+
+    if (isSahajMode && (!launchedView || !SAHAJ_CORE_VIEWS.includes(launchedView))) {
+      setIsSahajMode(false);
+    }
 
     if (action.kind === 'view') {
       if (onNavigateView) onNavigateView(action.view);
@@ -1139,10 +1165,10 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
               </h4>
               <p className="text-[0.6875rem] opacity-90 mt-0.5 truncate" style={{ color: theme.textSecondary }}>
                 {language === 'pb'
-                  ? 'ਅਜੇ ਕੇਵਲ ਦੈਨਿਕ ਸਾਖੀ ਤੇ ਸੁਮਿਰਨ ਵਿਖਾਈ ਦੇ ਰਹੇ ਹਨ।'
+                  ? '੭ ਨਿੱਤ ਸਾਧਨਾ ਅੰਗ: ਦੈਨਿਕ ਸਾਖੀ, ਨਿਤਨੇਮ, ਗ੍ਰੰਥਾਵਲੀ, ਅਖੰਡ ਪਾਠ, ਆਰਤੀ, ਮੰਤਰ ਤੇ ਧਿਆਨ।'
                   : language === 'en'
-                  ? 'Currently only Daily Sakhi and Sumiran are visible.'
-                  : 'अभी केवल दैनिक साखी और सुमिरन दिखाई दे रहे हैं।'}
+                  ? '7 Daily Sadhana Essentials: Daily Sakhi, Nitnem, Granths, Akhand Path, Aarti, Mantra & Meditation.'
+                  : '७ नित्य साधना अंग: दैनिक साखी, नितनेम, ग्रन्थालय, अखंड पाठ, आरती, मंत्र व ध्यान।'}
               </p>
             </div>
           </div>
@@ -1760,7 +1786,7 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
             <div className="p-3 rounded-xl bg-black/5 dark:bg-white/5 border border-amber-500/10 space-y-1.5">
               <div className="flex items-center justify-between text-xs font-bold">
                 <span style={{ color: theme.textSecondary }}>
-                  {language === 'hi' ? 'दैनिक साखी १०-चरण अध्ययन:' : language === 'pb' ? 'ਦੈਨਿਕ ਸਾਖੀ ੧੦-ਚਰਣ ਅਧਿਐਨ:' : 'Daily Sakhi 10-Step Swadhyay:'}
+                  {language === 'hi' ? 'दैनिक साखी ११-चरण अध्ययन:' : language === 'pb' ? 'ਦੈਨਿਕ ਸਾਖੀ ੧੧-ਚਰਣ ਅਧਿਐਨ:' : 'Daily Sakhi 11-Step Swadhyay:'}
                 </span>
                 <span className="text-amber-600 font-sans">
                   {swadhyayStats.currentSakhiSteps}/10 {language === 'hi' ? 'चरण' : language === 'pb' ? 'ਚਰਣ' : 'Steps'} ({swadhyayStats.currentSakhiSteps * 10}%)
@@ -1862,7 +1888,7 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
               </h3>
               <p className="text-xs leading-relaxed" style={{ color: theme.textSecondary }}>
                 {language === 'pb'
-                  ? 'ਸੰਤ ਸ਼ਿਰੋਮਣੀ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਾਵਨ ਸ੍ਵਾਧਿਆਇ ਮਿਸ਼ਨ'
+                  ? 'ਸੰਤ ਸ਼ਿਰੋਮਣੀ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਾਵਨ ਸਵਾਧਿਆਇ ਮਿਸ਼ਨ'
                   : language === 'en'
                   ? 'Sant Shiromani Satguru Kabir Saheb Sacred Swadhyay Mission'
                   : 'संत शिरोमणि सतगुरु कबीर साहेब पावन स्वाध्याय मिशन'}
@@ -1980,17 +2006,27 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
           </div>
 
           <div className="flex items-center flex-wrap gap-2 shrink-0 self-end sm:self-center">
-            {isSahajMode && (
-              <button
-                type="button"
-                onClick={() => setIsSahajMode(false)}
-                style={{ backgroundColor: theme.buttonPrimaryBg, color: theme.buttonPrimaryText }}
-                className="min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm hover:scale-105 transition cursor-pointer shrink-0 whitespace-nowrap"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>{language === 'pb' ? 'ਪੂਰਨ ਦਰਸ਼ਨ ਚਾਲੂ ਕਰੋ' : language === 'en' ? 'Enable Full View' : 'पूर्ण दर्शन चालू करें'}</span>
-              </button>
-            )}
+            <button
+              type="button"
+              id="dashboard-quick-sahaj-toggle-btn"
+              onClick={() => {
+                sacredHaptics.lightTap();
+                setIsSahajMode(!isSahajMode);
+              }}
+              style={{
+                backgroundColor: isSahajMode ? theme.buttonPrimaryBg : theme.bgSecondary,
+                borderColor: isSahajMode ? theme.buttonPrimaryBg : theme.cardBorder,
+                color: isSahajMode ? theme.buttonPrimaryText : theme.sacredMaroon,
+              }}
+              className="min-h-[40px] px-3.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 shadow-xs hover:scale-105 transition cursor-pointer shrink-0 whitespace-nowrap"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>
+                {isSahajMode
+                  ? (language === 'pb' ? 'ਸਹਿਜ ਮੋਡ ON' : language === 'en' ? 'Sahaj Mode ON' : 'सहज मोड ON')
+                  : (language === 'pb' ? 'ਸਹਿਜ ਮੋਡ' : language === 'en' ? 'Sahaj Mode' : 'सहज मोड')}
+              </span>
+            </button>
 
             {!isFeaturesSectionCollapsed && (
               <button

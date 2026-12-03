@@ -119,6 +119,66 @@ export const QuoteCardModal: React.FC<QuoteCardModalProps> = ({
       bg: '#220804',
       text: '#FFEDD5',
     },
+    {
+      id: 'neeru_teela_entrance',
+      label: cardLanguage === 'pb' ? 'ਕਬੀਰ ਕਾ ਘਰ — ਨੀਰੂ ਟੀਲਾ' : cardLanguage === 'en' ? "Kabir's Abode — Neeru Teela" : 'कबीर का घर — नीरू टीला',
+      bg: '#1A0D08',
+      text: '#FFFDF7',
+    },
+    {
+      id: 'kabirchaura_charan_paduka',
+      label: cardLanguage === 'pb' ? 'ਆਦਿ ਮੂਲਗੱਦੀ — ਚਰਨ ਪਾਦੁਕਾ' : cardLanguage === 'en' ? 'Adi Mool Gadi — Charan Paduka' : 'आदि मूलगादी — चरण पादुका',
+      bg: '#1C1205',
+      text: '#FFFDF7',
+    },
+    {
+      id: 'maghar_sunset_samadhi',
+      label: cardLanguage === 'pb' ? 'ਮਗਹਰ ਧਾਮ — ਸੁਨਹਿਰੀ ਸੰਧਿਆ' : cardLanguage === 'en' ? 'Maghar Dham — Golden Sunset' : 'मगहर धाम — स्वर्णिम संध्या',
+      bg: '#240A02',
+      text: '#FFFDF7',
+    },
+    {
+      id: 'kabirchaura_campus_shikhara',
+      label: cardLanguage === 'pb' ? 'ਕਬੀਰ ਚੌਰਾ ਮਠ — ਮੂਲਗੱਦੀ' : cardLanguage === 'en' ? 'Kabir Chaura Math Campus' : 'कबीर चौरा मठ — मूलगादी',
+      bg: '#03141F',
+      text: '#FFFDF7',
+    },
+    {
+      id: 'kabir_mandir_satsang_garbhagriha',
+      label: cardLanguage === 'pb' ? 'ਸ੍ਰੀ ਕਬੀਰ ਮੰਦਿਰ — ਗਰਭਗ੍ਰਹਿ' : cardLanguage === 'en' ? 'Sri Kabir Mandir Sanctum' : 'श्री कबीर मंदिर — गर्भगृह',
+      bg: '#1C1508',
+      text: '#FFFDF7',
+    },
+    {
+      id: 'kabir_samadhi_shrine_floral',
+      label: cardLanguage === 'pb' ? 'ਪਾਵਨ ਸਮਾਧੀ ਅਸਥਾਨ' : cardLanguage === 'en' ? 'Holy Samadhi Shrine' : 'पावन समाधि स्थल',
+      bg: '#1F1008',
+      text: '#FFFDF7',
+    },
+    {
+      id: 'kabir_inner_sanctum_door',
+      label: cardLanguage === 'pb' ? 'ਮੂਲ ਸਮਾਧੀ — ਅੰਦਰੂਨੀ ਕਕਸ਼' : cardLanguage === 'en' ? 'Inner Sanctum Samadhi' : 'मूल समाधि — अंतःकक्ष',
+      bg: '#021B12',
+      text: '#FFFDF7',
+    },
+    {
+      id: 'tapovan_golden_sunrise_banyan',
+      label: cardLanguage === 'pb' ? 'ਤਪੋਵਨ ਪ੍ਰਭਾਤ — ਮਹਾਬਰਗਦ' : cardLanguage === 'en' ? 'Tapovan Dawn — Great Banyan' : 'तपोवन प्रभात — महावट',
+      bg: '#241103',
+      text: '#FFFDF7',
+    },
+    {
+      id: 'divine_banyan_portal_light',
+      label: cardLanguage === 'pb' ? 'ਦਿਵਯ ਬਰਗਦ — ਪ੍ਰਕਾਸ਼ ਦੁਆਰ' : cardLanguage === 'en' ? 'Sacred Banyan Portal' : 'दिव्य वट वृक्ष — प्रकाश द्वार',
+      bg: '#051A0E',
+      text: '#FFFDF7',
+    },
+    {
+      id: 'sacred_hillside_nature_grove',
+      label: cardLanguage === 'pb' ? 'ਪਵਿੱਤਰ ਪਹਾੜੀ ਤੇ ਉਪਵਨ' : cardLanguage === 'en' ? 'Sacred Hillside Meadow' : 'पवित्र गिरिकंदरा व उपवन',
+      bg: '#041724',
+      text: '#FFFDF7',
+    },
   ] as const;
 
   const shareTextContent = formatSakhiShareText(

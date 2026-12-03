@@ -64,12 +64,22 @@ export type WallpaperPreset =
   | 'saheb_app_icon'
   | 'bandhavgarh_forest'
   | 'satlok_divya_dham'
+  | 'neeru_teela_entrance'
+  | 'kabirchaura_charan_paduka'
+  | 'maghar_sunset_samadhi'
+  | 'kabirchaura_campus_shikhara'
+  | 'kabir_mandir_satsang_garbhagriha'
+  | 'kabir_samadhi_shrine_floral'
+  | 'kabir_inner_sanctum_door'
   // 🌸 श्रेणी २: पुष्प उद्यान एवं कमल (Flowers & Sacred Gardens)
   | 'white_lotus_sanctuary'
   | 'parijat_rose_garden'
   // 🌿 श्रेणी ३: शांत प्रकृति (Serene Nature)
   | 'brahma_muhurta_dawn'
   | 'moonlit_serenity'
+  | 'tapovan_golden_sunrise_banyan'
+  | 'divine_banyan_portal_light'
+  | 'sacred_hillside_nature_grove'
   // 💠 श्रेणी ४: दिव्य ज्यामितीय पैटर्न (Sacred Geometric Patterns)
   | 'ashtakamal_mandala'
   | 'royal_arch_lattice'
@@ -409,6 +419,139 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
       previewGradient: 'linear-gradient(135deg, #041A12 0%, #0D3B26 50%, #14532D 100%)',
     },
     {
+      id: 'neeru_teela_entrance',
+      category: 'dhams',
+      title:
+        activeLang === 'pb'
+          ? 'ਕਬੀਰ ਕਾ ਘਰ — ਨੀਰੂ ਟੀਲਾ'
+          : activeLang === 'en'
+          ? "Kabir's Abode — Neeru Teela"
+          : 'कबीर का घर — नीरू टीला',
+      sub:
+        activeLang === 'pb'
+          ? 'ਪ੍ਰਾਚੀਨ ਇਤਿਹਾਸਕ ਪ੍ਰਵੇਸ਼ ਦੁਆਰ, ਕਬੀਰ ਚੌਰਾ ਕਾਸ਼ੀ'
+          : activeLang === 'en'
+          ? 'Ancient Heritage Gateway, Kabir Chaura Kashi'
+          : 'प्राचीन ऐतिहासिक प्रवेश द्वार, कबीर चौरा काशी',
+      imgSrc: '/assets/aistudio/images__14__4622c227.jpeg',
+      accent: '#F59E0B',
+      previewGradient: 'linear-gradient(135deg, #1A0D08 0%, #451E10 50%, #8C3E1E 100%)',
+    },
+    {
+      id: 'kabirchaura_charan_paduka',
+      category: 'dhams',
+      title:
+        activeLang === 'pb'
+          ? 'ਆਦਿ ਮੂਲਗੱਦੀ ਕਬੀਰ ਚੌਰਾ — ਚਰਨ ਪਾਦੁਕਾ'
+          : activeLang === 'en'
+          ? 'Adi Mool Gadi Kabir Chaura — Charan Paduka'
+          : 'आदि मूलगादी कबीर चौरा — चरण पादुका',
+      sub:
+        activeLang === 'pb'
+          ? 'ਪਾਵਨ ਚਰਨ ਪਾਦੁਕਾ, ਸੰਗਮਰਮਰ ਮਹਿਰਾਬ ਤੇ ਸਰੂਪ'
+          : activeLang === 'en'
+          ? 'Holy Charan Paduka & Divine Marble Shrine'
+          : 'पावन चरण पादुका, संगमरमर मेहराब व स्वरूप',
+      imgSrc: '/assets/aistudio/satguru-kabir-mandir-kabirchaura-math-adi-mul-gadi-kabir-chaura-varanasi-temples-HRpGPP9lJX_3c3b6e26.jpg',
+      accent: '#FBBF24',
+      previewGradient: 'linear-gradient(135deg, #1C1205 0%, #4D320C 50%, #B87C21 100%)',
+    },
+    {
+      id: 'maghar_sunset_samadhi',
+      category: 'dhams',
+      title:
+        activeLang === 'pb'
+          ? 'ਮਗਹਰ ਧਾਮ — ਸੁਨਹਿਰੀ ਸੰਧਿਆ ਪ੍ਰਾਂਗਣ'
+          : activeLang === 'en'
+          ? 'Maghar Dham — Golden Sunset Sanctuary'
+          : 'मगहर धाम — स्वर्णिम संध्या प्रांगण',
+      sub:
+        activeLang === 'pb'
+          ? 'ਪਵਿੱਤਰ ਕਮਲ ਸਰੋਵਰ, ਸ਼ਵੇਤ ਮੰਦਿਰ ਤੇ ਸਮਾਧੀ'
+          : activeLang === 'en'
+          ? 'Sacred Lotus Pond, White Shrines & Sunset Rays'
+          : 'पवित्र कमल सरोवर, श्वेत मंदिर व समाधि',
+      imgSrc: '/assets/aistudio/clean_maghar_dham_nature_1794955298410_2cef22f0_9b083189.jpg',
+      accent: '#F97316',
+      previewGradient: 'linear-gradient(135deg, #240A02 0%, #5E1F0B 50%, #D95A1E 100%)',
+    },
+    {
+      id: 'kabirchaura_campus_shikhara',
+      category: 'dhams',
+      title:
+        activeLang === 'pb'
+          ? 'ਕਬੀਰ ਚੌਰਾ ਮਠ — ਮੂਲਗੱਦੀ ਪਰਿਸਰ'
+          : activeLang === 'en'
+          ? 'Kabir Chaura Math Campus, Kashi'
+          : 'कबीर चौरा मठ — मूलगादी परिसर',
+      sub:
+        activeLang === 'pb'
+          ? 'ਇਤਿਹਾਸਕ ਸ਼ਵੇਤ ਸ਼ਿਖਰ, ਪ੍ਰਾਂਗਣ ਤੇ ਪਾਵਨ ਤਪੋਭੂਮੀ'
+          : activeLang === 'en'
+          ? 'Historic Shikhara, Sacred Courtyard & Ashram'
+          : 'ऐतिहासिक श्वेत शिखर, प्रांगण व कबीर तपोभूमि',
+      imgSrc: '/assets/aistudio/images__6__c9461543.jpeg',
+      accent: '#38BDF8',
+      previewGradient: 'linear-gradient(135deg, #03141F 0%, #0C344E 50%, #196495 100%)',
+    },
+    {
+      id: 'kabir_mandir_satsang_garbhagriha',
+      category: 'dhams',
+      title:
+        activeLang === 'pb'
+          ? 'ਸ੍ਰੀ ਕਬੀਰ ਮੰਦਿਰ — ਸਤਿਸੰਗ ਗਰਭਗ੍ਰਹਿ'
+          : activeLang === 'en'
+          ? 'Sri Kabir Mandir Sacred Sanctum'
+          : 'श्री कबीर मंदिर — सत्संग गर्भगृह',
+      sub:
+        activeLang === 'pb'
+          ? 'ਸਤਿਨਾਮ ਬੰਦੀਛੋੜ ਪਾਵਨ ਦਰਬਾਰ ਤੇ ਸਤਿਸੰਗ ਮੰਡਪ'
+          : activeLang === 'en'
+          ? 'Satyanaam Bandichhod Sacred Darbar'
+          : 'सत्यनाम बंदीछोड़ पावन दरबार व सत्संग मंडप',
+      imgSrc: '/assets/aistudio/images__10__1006637f.jpeg',
+      accent: '#FACC15',
+      previewGradient: 'linear-gradient(135deg, #1C1508 0%, #4A3A16 50%, #A6802C 100%)',
+    },
+    {
+      id: 'kabir_samadhi_shrine_floral',
+      category: 'dhams',
+      title:
+        activeLang === 'pb'
+          ? 'ਸ੍ਰੀ ਸਤਗੁਰੂ ਕਬੀਰ ਪਾਵਨ ਸਮਾਧੀ ਅਸਥਾਨ'
+          : activeLang === 'en'
+          ? 'Satguru Kabir Sacred Samadhi Shrine'
+          : 'श्री सतगुरु कबीर पावन समाधि स्थल',
+      sub:
+        activeLang === 'pb'
+          ? 'ਪੁਸ਼ਪ ਅਰਪਨ, ਅਖੰਡ ਦੀਪ ਤੇ ਦਿਵਯ ਪਾਵਨ ਛਤਰ'
+          : activeLang === 'en'
+          ? 'Sacred Floral Shrine, Eternal Lamp & Chhatra'
+          : 'पुष्प अर्पण, अखंड दीप व दिव्य पावन छत्र',
+      imgSrc: '/assets/aistudio/images__16__db904e5f.jpeg',
+      accent: '#F59E0B',
+      previewGradient: 'linear-gradient(135deg, #1F1008 0%, #4D2614 50%, #9E4F28 100%)',
+    },
+    {
+      id: 'kabir_inner_sanctum_door',
+      category: 'dhams',
+      title:
+        activeLang === 'pb'
+          ? 'ਮੂਲ ਸਮਾਧੀ ਅਸਥਾਨ — ਅੰਦਰੂਨੀ ਕਕਸ਼'
+          : activeLang === 'en'
+          ? 'Inner Sanctum Holy Samadhi'
+          : 'मूल समाधि स्थल — अंतःकक्ष',
+      sub:
+        activeLang === 'pb'
+          ? 'ਪੁਸ਼ਪਹਾਰ ਸੁਸੱਜਿਤ ਪਾਵਨ ਸਮਾਧੀ ਤੇ ਦਰਸ਼ਨ'
+          : activeLang === 'en'
+          ? 'Sacred Floral Garlanded Samadhi & Darshan'
+          : 'पुष्पहार सुसज्जित पावन समाधि व दर्शन',
+      imgSrc: '/assets/aistudio/images__13__6f4412f5.jpeg',
+      accent: '#34D399',
+      previewGradient: 'linear-gradient(135deg, #021B12 0%, #063F2C 50%, #107A57 100%)',
+    },
+    {
       id: 'satlok_divya_dham',
       category: 'dhams',
       title:
@@ -488,22 +631,61 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
       previewGradient: 'linear-gradient(135deg, #100726 0%, #2D1148 50%, #B45309 100%)',
     },
     {
-      id: 'moonlit_serenity',
+      id: 'tapovan_golden_sunrise_banyan',
       category: 'nature',
       title:
         activeLang === 'pb'
-          ? 'ਚੰਦਰਮਾ ਤੇ ਸ਼ਾਂਤ ਨਿਰਝਰ'
+          ? 'ਤਪੋਵਨ ਪ੍ਰਭਾਤ — ਸੁਨਹਿਰੀ ਦਰਿਆ ਤੇ ਮਹਾਬਰਗਦ'
           : activeLang === 'en'
-          ? 'Moonlit Serenity'
-          : 'चंद्रमा व शांत निर्झर',
+          ? 'Tapovan Dawn — Sacred River & Great Banyan'
+          : 'तपोवन प्रभात — स्वर्णिम सरिता व महावट',
       sub:
         activeLang === 'pb'
-          ? 'ਚਾਨਣੀ ਰਾਤ, ਸ਼ਾਂਤ ਪਾਣੀ ਤੇ ਚਮਕਦੇ ਤਾਰੇ'
+          ? 'ਸੁਨਹਿਰੀ ਕਿਰਨਾਂ, ਤੈਰਦੇ ਕਮਲ ਤੇ ਪਾਵਨ ਤੀਰਥ ਘਾਟ'
           : activeLang === 'en'
-          ? 'Peaceful Moonlit Night over Still Waters'
-          : 'चांदनी रात, शांत जल, मंद तारे व रजत किरणें',
-      accent: '#7DD3FC',
-      previewGradient: 'linear-gradient(135deg, #010614 0%, #05132B 50%, #0C2248 100%)',
+          ? 'Golden River Lotus Ghat with Ancient Banyan'
+          : 'स्वर्ण किरणें, तैरते कमल व पावन तीर्थ घाट',
+      imgSrc: '/assets/aistudio/divine_sunrise_wallpaper_ff1927bd.jpg',
+      accent: '#FACC15',
+      previewGradient: 'linear-gradient(135deg, #241103 0%, #63320B 50%, #E08226 100%)',
+    },
+    {
+      id: 'divine_banyan_portal_light',
+      category: 'nature',
+      title:
+        activeLang === 'pb'
+          ? 'ਦਿਵਯ ਬਰਗਦ — ਪ੍ਰਕਾਸ਼ ਦੁਆਰ'
+          : activeLang === 'en'
+          ? 'Sacred Banyan Portal of Light'
+          : 'दिव्य वट वृक्ष — प्रकाश द्वार',
+      sub:
+        activeLang === 'pb'
+          ? 'ਪ੍ਰਾਚੀਨ ਜਟਾ-ਜਾਲ, ਦਿਵਯ ਜੋਤ ਤੇ ਸ਼ਾਂਤ ਜੰਗਲ'
+          : activeLang === 'en'
+          ? 'Mystic Banyan Archway with Radiant Golden Glow'
+          : 'प्राचीन जटा-जाल, दिव्य ज्योति व शांत वन',
+      imgSrc: '/assets/aistudio/clean_scenic_wallpaper_45a1ec25.jpg',
+      accent: '#34D399',
+      previewGradient: 'linear-gradient(135deg, #051A0E 0%, #0F4225 50%, #207D49 100%)',
+    },
+    {
+      id: 'sacred_hillside_nature_grove',
+      category: 'nature',
+      title:
+        activeLang === 'pb'
+          ? 'ਪਵਿੱਤਰ ਪਹਾੜੀ ਤੇ ਉਪਵਨ'
+          : activeLang === 'en'
+          ? 'Sacred Hillside & Blooming Meadow'
+          : 'पवित्र गिरिकंदरा व उपवन',
+      sub:
+        activeLang === 'pb'
+          ? 'ਹਰਿਆਵਲ, ਪੀਲੇ ਫੁੱਲ, ਸ਼ਾਂਤ ਅਸਮਾਨ ਤੇ ਨਿਰਮਲ ਪਵਨ'
+          : activeLang === 'en'
+          ? 'Lush Green Hills & Wild Yellow Flowers'
+          : 'हरियाली, पीत पुष्प, शांत गगन व निर्मल पवन',
+      imgSrc: '/assets/aistudio/images__12__363de244.jpeg',
+      accent: '#38BDF8',
+      previewGradient: 'linear-gradient(135deg, #041724 0%, #0A3654 50%, #156B9E 100%)',
     },
 
     // 💠 श्रेणी ४: दिव्य ज्यामितीय पैटर्न (Sacred Geometric Patterns)
@@ -734,290 +916,297 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
       drawProceduralWallpaper(selectedPreset, ctx, width, height, accentColor);
     }
 
-    // 2. High-Contrast Gentle Readability Vignette
-    drawReadabilityVignette(ctx, width, height, overlayOpacity);
+    if (textMode !== 'none') {
+      // 2. High-Contrast Gentle Readability Vignette
+      drawReadabilityVignette(ctx, width, height, overlayOpacity);
 
-    // 3. Ornate Golden Outer Frames
-    if (showCornerOrnaments) {
-      ctx.strokeStyle = accentColor;
-      ctx.lineWidth = 6;
-      ctx.strokeRect(36, 36, width - 72, height - 72);
+      // 3. Ornate Golden Outer Frames
+      if (showCornerOrnaments) {
+        ctx.strokeStyle = accentColor;
+        ctx.lineWidth = 6;
+        ctx.strokeRect(36, 36, width - 72, height - 72);
 
-      ctx.lineWidth = 2;
-      ctx.strokeRect(48, 48, width - 96, height - 96);
-
-      const drawOrnament = (x: number, y: number) => {
-        ctx.beginPath();
-        ctx.arc(x, y, 12, 0, Math.PI * 2);
-        ctx.fillStyle = accentColor;
-        ctx.fill();
-        ctx.strokeStyle = '#000000';
         ctx.lineWidth = 2;
-        ctx.stroke();
-      };
-      drawOrnament(36, 36);
-      drawOrnament(width - 36, 36);
-      drawOrnament(36, height - 36);
-      drawOrnament(width - 36, height - 36);
-    }
+        ctx.strokeRect(48, 48, width - 96, height - 96);
 
-    // 4. HEADER BRANDING (TOP)
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 36px "Noto Serif Devanagari", "Gurmukhi MN", Georgia, serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(SACRED_BRANDING.header[activeLang], width / 2, height * 0.08);
-
-    ctx.font = 'bold 26px "Noto Serif Devanagari", "Gurmukhi MN", Georgia, serif';
-    ctx.fillStyle = accentColor;
-    ctx.fillText(
-      activeLang === 'pb'
-        ? 'ਬੰਦੀਛੋੜ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ'
-        : activeLang === 'en'
-        ? 'Bandichhod Satguru Kabir Saheb'
-        : 'बंदीछोड़ सतगुरु कबीर साहेब',
-      width / 2,
-      height * 0.125
-    );
-
-    ctx.strokeStyle = accentColor;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(width / 2 - 180, height * 0.145);
-    ctx.lineTo(width / 2 + 180, height * 0.145);
-    ctx.stroke();
-
-    // 5. TEXT CONTENT SELECTION & PREPARATION
-    let verseText = '';
-    let bhavarthText = '';
-    let categoryBadge = '';
-
-    const cleanColophonText = (txt: string) => {
-      return txt
-        .replace(/॥\s*(?:ਸਲੋਕ|सलोक|Salok)\s*(?:ਭਗਤ|भगत|Bhagat)\s*(?:ਕਬੀਰ|कबीर|Kabir)\s*(?:ਜੀਉ|जीउ|Jio)\s*(?:ਕੇ|के|Ke)\s*(?:ਸਮਾਪਤ|समाप्त|Samaapat)\s*॥/gi, '')
-        .replace(/\(ਸਮਾਪਤ\)|\(समाप्त\)/gi, '')
-        .trim();
-    };
-
-    if (textMode === 'sakhi') {
-      const rawSakhiText = currentSakhi.text[activeLang] || currentSakhi.text.hi;
-      const [l1, l2] = formatCoupletIntoTwoLines(rawSakhiText, activeLang);
-      verseText = cleanColophonText([l1, l2].filter(Boolean).join('\n'));
-      bhavarthText = ensureSatguruKabirSaheb(currentSakhi.bhavarth[activeLang] || currentSakhi.bhavarth.hi);
-      const sakhiLabel = activeLang === 'pb' ? 'ਸਾਖੀ' : activeLang === 'en' ? 'Sakhi' : 'साखी';
-      categoryBadge = `${sakhiLabel} #${currentSakhi.number} • ${currentSakhi.grantha}`;
-    } else if (textMode === 'sggs') {
-      const lines =
-        activeLang === 'pb'
-          ? currentSalok.moolGurmukhi
-          : activeLang === 'en' && currentSalok.moolRoman?.length
-          ? currentSalok.moolRoman
-          : currentSalok.moolDevanagari;
-      const joined = lines.join('\n');
-      const [l1, l2] = formatCoupletIntoTwoLines(joined, activeLang);
-      const formatted = (l1 && l2) ? `${l1}\n${l2}` : lines.join('\n');
-      verseText = cleanColophonText(formatted);
-      bhavarthText = currentSalok.bhavarth[activeLang] || currentSalok.bhavarth.hi;
-      const angLabel = activeLang === 'pb' ? 'ਅੰਗ' : activeLang === 'en' ? 'Ang' : 'अंग';
-      categoryBadge = `${currentSalok.title[activeLang] || currentSalok.title.hi} • ${angLabel} ${currentSalok.ang}`;
-    } else {
-      const [l1, l2] = formatCoupletIntoTwoLines(customText.trim(), activeLang);
-      const formatted = (l1 && l2) ? `${l1}\n${l2}` : customText.trim();
-      verseText = cleanColophonText(formatted);
-      bhavarthText = customBhavarth.trim();
-      categoryBadge =
-        customTitle.trim() ||
-        (activeLang === 'pb' ? 'ਪਾਵਨ ਕਬੀਰ ਬਾਣੀ' : activeLang === 'en' ? 'Sacred Kabir Vani' : 'पावन कबीर वाणी');
-    }
-
-    // Badge Title
-    ctx.fillStyle = accentColor;
-    ctx.font = 'bold 24px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif';
-    ctx.fillText(categoryBadge, width / 2, height * 0.20);
-
-    // 6. MAIN VERSE TEXT (CENTER) with strict 2 lines & auto-fit horizontal scaling
-    const rawLines = verseText
-      .split('\n')
-      .map((l) => l.trim())
-      .filter(Boolean);
-    const isLongPassage = rawLines.length > 3;
-    const baseVerseFontSize = isLongPassage
-      ? Math.max(22, Math.min(verseFontSize, 32))
-      : verseFontSize;
-
-    const maxVerseWidth = width - 140;
-
-    // Auto-fit check: smoothly scale down font size so every line fits horizontally
-    let effectiveVerseFontSize = baseVerseFontSize;
-    for (let testSize = baseVerseFontSize; testSize >= 20; testSize -= 1) {
-      ctx.font = `bold italic ${testSize}px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif`;
-      const allFit = rawLines.every((l) => ctx.measureText(l).width <= maxVerseWidth);
-      if (allFit) {
-        effectiveVerseFontSize = testSize;
-        break;
-      }
-      effectiveVerseFontSize = testSize;
-    }
-
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = `bold italic ${effectiveVerseFontSize}px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif`;
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
-    ctx.shadowBlur = 12;
-
-    const wrappedVerseLines: string[] = [];
-    rawLines.forEach((rawLine) => {
-      if (ctx.measureText(rawLine).width <= maxVerseWidth) {
-        wrappedVerseLines.push(rawLine);
-      } else {
-        const words = rawLine.split(/\s+/);
-        let cur = '';
-        words.forEach((w) => {
-          const test = cur ? `${cur} ${w}` : w;
-          if (ctx.measureText(test).width > maxVerseWidth && cur) {
-            wrappedVerseLines.push(cur);
-            cur = w;
-          } else {
-            cur = test;
-          }
-        });
-        if (cur) wrappedVerseLines.push(cur);
-      }
-    });
-
-    const maxVerseDisplayLines = aspectRatio === '9:16' ? 8 : 5;
-    const visibleVerseLines = wrappedVerseLines.slice(0, maxVerseDisplayLines);
-    const lineHeight = effectiveVerseFontSize * (visibleVerseLines.length > 4 ? 1.32 : 1.48);
-    let currentY = isLongPassage
-      ? (aspectRatio === '1:1' ? height * 0.23 : height * 0.255)
-      : (aspectRatio === '1:1' ? height * 0.25 : height * 0.28);
-    visibleVerseLines.forEach((ln) => {
-      ctx.fillText(ln, width / 2, currentY);
-      currentY += lineHeight;
-    });
-
-    // Attribution Line right below Doha
-    ctx.font = 'bold 22px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif';
-    ctx.fillStyle = accentColor;
-    ctx.fillText(SACRED_SHARE_TEMPLATE.attribution[activeLang], width / 2, currentY + 12);
-    currentY += 34;
-
-    ctx.shadowBlur = 0; // Reset shadow
-
-    // 7. GLASSMORPHIC BHAVARTH CARD BOX (LOWER HALF - 100% Dynamic Auto-Fit, Zero Clipping)
-    if (bhavarthText) {
-      currentY += 18;
-      const boxW = width - 150;
-      const boxX = 75;
-
-      // Localized Bhavarth Label
-      const bhavarthLabel =
-        activeLang === 'pb'
-          ? 'ਭਾਵਾਰਥ:'
-          : activeLang === 'en'
-          ? 'Essence:'
-          : 'भावार्थ:';
-
-      const footerLimit = height * 0.865;
-      const maxAllowedBoxH = Math.max(140, footerLimit - currentY);
-      const titleHeight = 44;
-      const topPadding = 20;
-      const bottomPadding = 20;
-
-      const bWords = bhavarthText.split(/\s+/).filter(Boolean);
-      let curBhavarthFontSize = bhavarthFontSize;
-      let bLines: string[] = [];
-      let bLineHeight = curBhavarthFontSize * 1.54;
-
-      // Auto-fit loop: dynamically scale down font size so 100% of the Bhavarth text fits safely without clipping
-      while (curBhavarthFontSize >= 14) {
-        ctx.font = `${curBhavarthFontSize}px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif`;
-        bLines = [];
-        let curLine = '';
-        for (const bw of bWords) {
-          const testLine = curLine ? `${curLine} ${bw}` : bw;
-          if (ctx.measureText(testLine).width > boxW - 56) {
-            if (curLine) bLines.push(curLine);
-            curLine = bw;
-          } else {
-            curLine = testLine;
-          }
-        }
-        if (curLine) bLines.push(curLine);
-
-        bLineHeight = curBhavarthFontSize * 1.54;
-        const totalContentH = topPadding + titleHeight + (bLines.length * bLineHeight) + bottomPadding;
-        if (totalContentH <= maxAllowedBoxH || curBhavarthFontSize <= 14) {
-          break;
-        }
-        curBhavarthFontSize -= 1;
+        const drawOrnament = (x: number, y: number) => {
+          ctx.beginPath();
+          ctx.arc(x, y, 12, 0, Math.PI * 2);
+          ctx.fillStyle = accentColor;
+          ctx.fill();
+          ctx.strokeStyle = '#000000';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        };
+        drawOrnament(36, 36);
+        drawOrnament(width - 36, 36);
+        drawOrnament(36, height - 36);
+        drawOrnament(width - 36, height - 36);
       }
 
-      const dynamicBoxH = topPadding + titleHeight + (bLines.length * bLineHeight) + bottomPadding;
-      const finalBoxH = Math.min(maxAllowedBoxH, Math.max(120, dynamicBoxH));
-      const boxY = currentY;
-
-      // Dark Glass Card Background
-      ctx.fillStyle = `rgba(12, 10, 8, ${glassCardOpacity})`;
-      ctx.strokeStyle = accentColor;
-      ctx.lineWidth = 2;
-
-      // Safe rounded rect
-      if (typeof ctx.roundRect === 'function') {
-        ctx.beginPath();
-        ctx.roundRect(boxX, boxY, boxW, finalBoxH, 20);
-        ctx.fill();
-        ctx.stroke();
-      } else {
-        ctx.fillRect(boxX, boxY, boxW, finalBoxH);
-        ctx.strokeRect(boxX, boxY, boxW, finalBoxH);
-      }
-
-      // Bhavarth Label
-      ctx.fillStyle = accentColor;
-      ctx.font = 'bold 24px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif';
+      // 4. HEADER BRANDING (TOP)
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 36px "Noto Serif Devanagari", "Gurmukhi MN", Georgia, serif';
       ctx.textAlign = 'center';
+      ctx.fillText(SACRED_BRANDING.header[activeLang], width / 2, height * 0.08);
+
+      ctx.font = 'bold 26px "Noto Serif Devanagari", "Gurmukhi MN", Georgia, serif';
+      ctx.fillStyle = accentColor;
       ctx.fillText(
-        bhavarthLabel,
+        activeLang === 'pb'
+          ? 'ਬੰਦੀਛੋੜ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ'
+          : activeLang === 'en'
+          ? 'Bandichhod Satguru Kabir Saheb'
+          : 'बंदीछोड़ सतगुरु कबीर साहेब',
         width / 2,
-        boxY + topPadding + 22
+        height * 0.125
       );
 
-      // Bhavarth Lines
-      ctx.fillStyle = '#FEF08A';
-      ctx.font = `${curBhavarthFontSize}px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif`;
+      ctx.strokeStyle = accentColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(width / 2 - 180, height * 0.145);
+      ctx.lineTo(width / 2 + 180, height * 0.145);
+      ctx.stroke();
 
-      let bY = boxY + topPadding + titleHeight + (curBhavarthFontSize * 0.7);
-      bLines.forEach((bl) => {
-        ctx.fillText(bl.trim(), width / 2, bY);
-        bY += bLineHeight;
-      });
-    }
+      // 5. TEXT CONTENT SELECTION & PREPARATION
+      let verseText = '';
+      let bhavarthText = '';
+      let categoryBadge = '';
 
-    // 8. FOOTER BRANDING (Clean unified localized footer strictly based on activeLang)
-    if (showBranding) {
-      const footerL1 =
+      const cleanColophonText = (txt: string) => {
+        return txt
+          .replace(/॥\s*(?:ਸਲੋਕ|सलोक|Salok)\s*(?:ਭਗਤ|भगत|Bhagat)\s*(?:ਕਬੀਰ|कबीर|Kabir)\s*(?:ਜੀਉ|जीउ|Jio)\s*(?:ਕੇ|के|Ke)\s*(?:ਸਮਾਪਤ|समाप्त|Samaapat)\s*॥/gi, '')
+          .replace(/\(ਸਮਾਪਤ\)|\(समाप्त\)/gi, '')
+          .trim();
+      };
+
+      if (textMode === 'sakhi') {
+        const rawSakhiText = currentSakhi.text[activeLang] || currentSakhi.text.hi;
+        const [l1, l2] = formatCoupletIntoTwoLines(rawSakhiText, activeLang);
+        verseText = cleanColophonText([l1, l2].filter(Boolean).join('\n'));
+        bhavarthText = ensureSatguruKabirSaheb(currentSakhi.bhavarth[activeLang] || currentSakhi.bhavarth.hi);
+        const sakhiLabel = activeLang === 'pb' ? 'ਸਾਖੀ' : activeLang === 'en' ? 'Sakhi' : 'साखी';
+        categoryBadge = `${sakhiLabel} #${currentSakhi.number} • ${currentSakhi.grantha}`;
+      } else if (textMode === 'sggs') {
+        const lines =
+          activeLang === 'pb'
+            ? currentSalok.moolGurmukhi
+            : activeLang === 'en' && currentSalok.moolRoman?.length
+            ? currentSalok.moolRoman
+            : currentSalok.moolDevanagari;
+        const joined = lines.join('\n');
+        const [l1, l2] = formatCoupletIntoTwoLines(joined, activeLang);
+        const formatted = (l1 && l2) ? `${l1}\n${l2}` : lines.join('\n');
+        verseText = cleanColophonText(formatted);
+        bhavarthText = currentSalok.bhavarth[activeLang] || currentSalok.bhavarth.hi;
+        const angLabel = activeLang === 'pb' ? 'ਅੰਗ' : activeLang === 'en' ? 'Ang' : 'अंग';
+        categoryBadge = `${currentSalok.title[activeLang] || currentSalok.title.hi} • ${angLabel} ${currentSalok.ang}`;
+      } else if (textMode === 'custom') {
+        const [l1, l2] = formatCoupletIntoTwoLines(customText.trim(), activeLang);
+        const formatted = (l1 && l2) ? `${l1}\n${l2}` : customText.trim();
+        verseText = formatted ? cleanColophonText(formatted) : '';
+        bhavarthText = customBhavarth.trim();
+        categoryBadge = customTitle.trim();
+      }
+
+      // Badge Title (only if categoryBadge is provided)
+      if (categoryBadge) {
+        ctx.fillStyle = accentColor;
+        ctx.font = 'bold 24px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif';
+        ctx.fillText(categoryBadge, width / 2, height * 0.20);
+      }
+
+      // 6. MAIN VERSE TEXT (CENTER) with strict 2 lines & auto-fit horizontal scaling
+      const rawLines = verseText
+        .split('\n')
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      let currentY = (aspectRatio === '1:1' ? height * 0.25 : height * 0.28);
+
+      if (rawLines.length > 0) {
+        const isLongPassage = rawLines.length > 3;
+        const baseVerseFontSize = isLongPassage
+          ? Math.max(22, Math.min(verseFontSize, 32))
+          : verseFontSize;
+
+        const maxVerseWidth = width - 140;
+
+        // Auto-fit check: smoothly scale down font size so every line fits horizontally
+        let effectiveVerseFontSize = baseVerseFontSize;
+        for (let testSize = baseVerseFontSize; testSize >= 20; testSize -= 1) {
+          ctx.font = `bold italic ${testSize}px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif`;
+          const allFit = rawLines.every((l) => ctx.measureText(l).width <= maxVerseWidth);
+          if (allFit) {
+            effectiveVerseFontSize = testSize;
+            break;
+          }
+          effectiveVerseFontSize = testSize;
+        }
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `bold italic ${effectiveVerseFontSize}px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif`;
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
+        ctx.shadowBlur = 12;
+
+        const wrappedVerseLines: string[] = [];
+        rawLines.forEach((rawLine) => {
+          if (ctx.measureText(rawLine).width <= maxVerseWidth) {
+            wrappedVerseLines.push(rawLine);
+          } else {
+            const words = rawLine.split(/\s+/);
+            let cur = '';
+            words.forEach((w) => {
+              const test = cur ? `${cur} ${w}` : w;
+              if (ctx.measureText(test).width > maxVerseWidth && cur) {
+                wrappedVerseLines.push(cur);
+                cur = w;
+              } else {
+                cur = test;
+              }
+            });
+            if (cur) wrappedVerseLines.push(cur);
+          }
+        });
+
+        const maxVerseDisplayLines = aspectRatio === '9:16' ? 8 : 5;
+        const visibleVerseLines = wrappedVerseLines.slice(0, maxVerseDisplayLines);
+        const lineHeight = effectiveVerseFontSize * (visibleVerseLines.length > 4 ? 1.32 : 1.48);
+        currentY = isLongPassage
+          ? (aspectRatio === '1:1' ? height * 0.23 : height * 0.255)
+          : (aspectRatio === '1:1' ? height * 0.25 : height * 0.28);
+        visibleVerseLines.forEach((ln) => {
+          ctx.fillText(ln, width / 2, currentY);
+          currentY += lineHeight;
+        });
+
+        // Attribution Line right below Doha
+        ctx.font = 'bold 22px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif';
+        ctx.fillStyle = accentColor;
+        ctx.fillText(SACRED_SHARE_TEMPLATE.attribution[activeLang], width / 2, currentY + 12);
+        currentY += 34;
+
+        ctx.shadowBlur = 0; // Reset shadow
+      }
+
+      // 7. GLASSMORPHIC BHAVARTH CARD BOX (LOWER HALF - 100% Dynamic Auto-Fit, Zero Clipping)
+      if (bhavarthText) {
+        currentY += 18;
+        const boxW = width - 150;
+        const boxX = 75;
+
+        // Localized Bhavarth Label
+        const bhavarthLabel =
+          activeLang === 'pb'
+            ? 'ਭਾਵਾਰਥ:'
+            : activeLang === 'en'
+            ? 'Essence:'
+            : 'भावार्थ:';
+
+        const footerLimit = height * 0.865;
+        const maxAllowedBoxH = Math.max(140, footerLimit - currentY);
+        const titleHeight = 44;
+        const topPadding = 20;
+        const bottomPadding = 20;
+
+        const bWords = bhavarthText.split(/\s+/).filter(Boolean);
+        let curBhavarthFontSize = bhavarthFontSize;
+        let bLines: string[] = [];
+        let bLineHeight = curBhavarthFontSize * 1.54;
+
+        // Auto-fit loop: dynamically scale down font size so 100% of the Bhavarth text fits safely without clipping
+        while (curBhavarthFontSize >= 14) {
+          ctx.font = `${curBhavarthFontSize}px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif`;
+          bLines = [];
+          let curLine = '';
+          for (const bw of bWords) {
+            const testLine = curLine ? `${curLine} ${bw}` : bw;
+            if (ctx.measureText(testLine).width > boxW - 56) {
+              if (curLine) bLines.push(curLine);
+              curLine = bw;
+            } else {
+              curLine = testLine;
+            }
+          }
+          if (curLine) bLines.push(curLine);
+
+          bLineHeight = curBhavarthFontSize * 1.54;
+          const totalContentH = topPadding + titleHeight + (bLines.length * bLineHeight) + bottomPadding;
+          if (totalContentH <= maxAllowedBoxH || curBhavarthFontSize <= 14) {
+            break;
+          }
+          curBhavarthFontSize -= 1;
+        }
+
+        const dynamicBoxH = topPadding + titleHeight + (bLines.length * bLineHeight) + bottomPadding;
+        const finalBoxH = Math.min(maxAllowedBoxH, Math.max(120, dynamicBoxH));
+        const boxY = currentY;
+
+        // Dark Glass Card Background
+        ctx.fillStyle = `rgba(12, 10, 8, ${glassCardOpacity})`;
+        ctx.strokeStyle = accentColor;
+        ctx.lineWidth = 2;
+
+        // Safe rounded rect
+        if (typeof ctx.roundRect === 'function') {
+          ctx.beginPath();
+          ctx.roundRect(boxX, boxY, boxW, finalBoxH, 20);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          ctx.fillRect(boxX, boxY, boxW, finalBoxH);
+          ctx.strokeRect(boxX, boxY, boxW, finalBoxH);
+        }
+
+        // Bhavarth Label
+        ctx.fillStyle = accentColor;
+        ctx.font = 'bold 24px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(
+          bhavarthLabel,
+          width / 2,
+          boxY + topPadding + 22
+        );
+
+        // Bhavarth Lines
+        ctx.fillStyle = '#FEF08A';
+        ctx.font = `${curBhavarthFontSize}px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif`;
+
+        let bY = boxY + topPadding + titleHeight + (curBhavarthFontSize * 0.7);
+        bLines.forEach((bl) => {
+          ctx.fillText(bl.trim(), width / 2, bY);
+          bY += bLineHeight;
+        });
+      }
+
+      // 8. FOOTER BRANDING (Clean unified localized footer strictly based on activeLang)
+      if (showBranding) {
+        const footerL1 =
+          activeLang === 'pb'
+            ? 'ਸੌਜਨਯ: ਸਾਹੇਬ ਵਰਲਡ (Saheb World)'
+            : activeLang === 'en'
+            ? 'Courtesy: Saheb World'
+            : 'सौजन्य: साहेब वर्ल्ड (Saheb World)';
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = accentColor;
+        ctx.font = 'bold 22px "Noto Sans Devanagari", "Noto Sans Gurmukhi", sans-serif';
+        ctx.fillText(footerL1, width / 2, height * 0.89);
+      }
+
+      const footerL2 =
         activeLang === 'pb'
-          ? 'ਸੌਜਨਯ: ਸਾਹੇਬ ਵਰਲਡ (Saheb World)'
+          ? '।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।। 🙏'
           : activeLang === 'en'
-          ? 'Courtesy: Saheb World'
-          : 'सौजन्य: साहेब वर्ल्ड (Saheb World)';
+          ? '|| Saheb Bandagi Saheb || 🙏'
+          : '।। साहेब बंदगी साहेब ।। 🙏';
 
       ctx.textAlign = 'center';
-      ctx.fillStyle = accentColor;
-      ctx.font = 'bold 22px "Noto Sans Devanagari", "Noto Sans Gurmukhi", sans-serif';
-      ctx.fillText(footerL1, width / 2, height * 0.89);
+      ctx.font = 'bold 26px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(footerL2, width / 2, height * 0.935);
     }
-
-    const footerL2 =
-      activeLang === 'pb'
-        ? '।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।। 🙏'
-        : activeLang === 'en'
-        ? '|| Saheb Bandagi Saheb || 🙏'
-        : '।। साहेब बंदगी साहेब ।। 🙏';
-
-    ctx.textAlign = 'center';
-    ctx.font = 'bold 26px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif';
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillText(footerL2, width / 2, height * 0.935);
 
     // Save canvas as Blob URL for immediate preview
     canvas.toBlob(
@@ -1111,7 +1300,9 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
             ? formatCoupletString(autoCorrectSacredText(currentSakhi.text[activeLang] || currentSakhi.text.hi))
             : textMode === 'sggs'
             ? (activeLang === 'pb' ? currentSalok.moolGurmukhi : currentSalok.moolDevanagari).join('\n')
-            : customText;
+            : textMode === 'custom'
+            ? customText
+            : '';
 
         const shareText =
           textMode === 'sakhi'
@@ -1122,6 +1313,8 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
                 meaning: currentSakhi.bhavarth[activeLang] || currentSakhi.bhavarth.hi,
                 sakhiNumber: currentSakhi.number,
               })
+            : textMode === 'none'
+            ? `${SACRED_SHARE_TEMPLATE.header[activeLang]}\n\n${SACRED_SHARE_TEMPLATE.footer[activeLang]}`
             : `${SACRED_SHARE_TEMPLATE.header[activeLang]}\n\n${currentVerseText}\n${SACRED_SHARE_TEMPLATE.attribution[activeLang]}\n\n${SACRED_SHARE_TEMPLATE.footer[activeLang]}`;
 
         const status = await downloadOrShareImage(
@@ -1492,11 +1685,11 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
             </label>
 
             {/* Sub-tabs for text source */}
-            <div className="flex gap-1.5 p-1 rounded-2xl bg-black/5 dark:bg-black/30 border border-amber-500/20">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-2xl bg-black/5 dark:bg-black/30 border border-amber-500/20">
               <button
                 type="button"
                 onClick={() => setTextMode('sakhi')}
-                className={`flex-1 py-2 px-2 rounded-xl font-bold text-xs transition cursor-pointer ${
+                className={`py-2 px-2 rounded-xl font-bold text-xs transition cursor-pointer text-center ${
                   textMode === 'sakhi' ? 'bg-[#8B2500] text-white shadow-xs' : 'text-gray-700 dark:text-gray-300'
                 }`}
               >
@@ -1506,7 +1699,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
               <button
                 type="button"
                 onClick={() => setTextMode('sggs')}
-                className={`flex-1 py-2 px-2 rounded-xl font-bold text-xs transition cursor-pointer ${
+                className={`py-2 px-2 rounded-xl font-bold text-xs transition cursor-pointer text-center ${
                   textMode === 'sggs' ? 'bg-[#8B2500] text-white shadow-xs' : 'text-gray-700 dark:text-gray-300'
                 }`}
               >
@@ -1516,13 +1709,38 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
               <button
                 type="button"
                 onClick={() => setTextMode('custom')}
-                className={`flex-1 py-2 px-2 rounded-xl font-bold text-xs transition cursor-pointer ${
+                className={`py-2 px-2 rounded-xl font-bold text-xs transition cursor-pointer text-center ${
                   textMode === 'custom' ? 'bg-[#8B2500] text-white shadow-xs' : 'text-gray-700 dark:text-gray-300'
                 }`}
               >
                 {activeLang === 'pb' ? '✏️ ਖੁਦ ਦਾ ਪਾਠ' : activeLang === 'en' ? '✏️ Custom Text' : '✏️ स्वयं का पाठ'}
               </button>
+
+              <button
+                type="button"
+                onClick={() => setTextMode('none')}
+                className={`py-2 px-2 rounded-xl font-bold text-xs transition cursor-pointer text-center ${
+                  textMode === 'none' ? 'bg-[#8B2500] text-white shadow-xs' : 'text-gray-700 dark:text-gray-300'
+                }`}
+              >
+                {activeLang === 'pb' ? '🚫 ਬਿਨਾਂ ਪਾਠ' : activeLang === 'en' ? '🚫 Text-Free HD' : '🚫 बिना पाठ (साफ़ चित्र)'}
+              </button>
             </div>
+
+            {textMode === 'none' && (
+              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-900 dark:text-amber-200">
+                <p className="font-bold flex items-center gap-1.5">
+                  <span>✨</span>
+                  <span>
+                    {activeLang === 'pb'
+                      ? 'ਸਾਫ਼ HD ਵਾਲਪੇਪਰ ਮੋਡ: ਬਿਨਾਂ ਕਿਸੇ ਪਾਠ, ਵਿਗਨੇਟ ਜਾਂ ਵਾਟਰਮਾਰਕ ਦੇ ਸ਼ੁੱਧ ਚਿੱਤਰ।'
+                      : activeLang === 'en'
+                      ? 'Text-Free HD Mode: 100% clean wallpaper without text, vignettes, or watermarks.'
+                      : 'साफ़ HD वॉलपेपर मोड: बिना किसी पाठ, विग्नेट अथवा वॉटरमार्क के १००% शुद्ध चित्र डाउनलोड होगा।'}
+                  </span>
+                </p>
+              </div>
+            )}
 
             {/* Dropdown / Selector based on active textMode */}
             {textMode === 'sakhi' && (
@@ -1578,11 +1796,12 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
               <div className="space-y-2">
                 <div>
                   <label className="block text-[11px] font-bold text-amber-900 dark:text-amber-300 mb-1">
-                    {activeLang === 'pb' ? 'ਸਿਰਲੇਖ (Header Label):' : activeLang === 'en' ? 'Header Label:' : 'शीर्षक (Header Label):'}
+                    {activeLang === 'pb' ? 'ਸਿਰਲੇਖ (Header Label - ਵਿਕਲਪਿਕ):' : activeLang === 'en' ? 'Header Label (Optional):' : 'शीर्षक (Header Label - ऐच्छिक):'}
                   </label>
                   <input
                     type="text"
                     value={customTitle}
+                    placeholder={activeLang === 'pb' ? 'ਖਾਲੀ ਛੱਡੋ ਜਾਂ ਸਿਰਲੇਖ ਲਿਖੋ...' : activeLang === 'en' ? 'Leave blank or enter title...' : 'खाली छोड़ें या शीर्षक लिखें...'}
                     onChange={(e) => setCustomTitle(e.target.value)}
                     className="w-full p-2 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-zinc-900 text-amber-950 dark:text-amber-100 font-serif text-xs"
                   />
@@ -1590,11 +1809,12 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-amber-900 dark:text-amber-300 mb-1">
-                    {activeLang === 'pb' ? 'ਮੂਲ ਸਾਖੀ / ਦੋਹਾ (2 ਸਤਰਾਂ):' : activeLang === 'en' ? 'Original Sakhi / Couplet (2 lines):' : 'मूल साखी / दोहा (2 पंक्तियाँ):'}
+                    {activeLang === 'pb' ? 'ਮੂਲ ਸਾਖੀ / ਦੋਹਾ (2 ਸਤਰਾਂ - ਵਿਕਲਪਿਕ):' : activeLang === 'en' ? 'Original Sakhi / Couplet (Optional):' : 'मूल साखी / दोहा (2 पंक्तियाँ - ऐच्छिक):'}
                   </label>
                   <textarea
                     rows={2}
                     value={customText}
+                    placeholder={activeLang === 'pb' ? 'ਖਾਲੀ ਛੱਡੋ ਜਾਂ ਮੂਲ ਪਾਠ ਲਿਖੋ...' : activeLang === 'en' ? 'Leave blank or enter text...' : 'खाली छोड़ें या मूल पाठ लिखें...'}
                     onChange={(e) => setCustomText(e.target.value)}
                     className="w-full p-2 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-zinc-900 text-amber-950 dark:text-amber-100 font-serif text-xs"
                   />
@@ -1602,11 +1822,12 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
 
                 <div>
                   <label className="block text-[11px] font-bold text-amber-900 dark:text-amber-300 mb-1">
-                    {activeLang === 'pb' ? 'ਭਾਵਾਰਥ (Spiritual Essence):' : activeLang === 'en' ? 'Spiritual Essence:' : 'भावार्थ (Spiritual Essence):'}
+                    {activeLang === 'pb' ? 'ਭਾਵਾਰਥ (Spiritual Essence - ਵਿਕਲਪਿਕ):' : activeLang === 'en' ? 'Spiritual Essence (Optional):' : 'भावार्थ (Spiritual Essence - ऐच्छिक):'}
                   </label>
                   <textarea
                     rows={2}
                     value={customBhavarth}
+                    placeholder={activeLang === 'pb' ? 'ਖਾਲੀ ਛੱਡੋ ਜਾਂ ਭਾਵਾਰਥ ਲਿਖੋ...' : activeLang === 'en' ? 'Leave blank or enter essence...' : 'खाली छोड़ें या भावार्थ लिखें...'}
                     onChange={(e) => setCustomBhavarth(e.target.value)}
                     className="w-full p-2 rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-zinc-900 text-amber-950 dark:text-amber-100 font-serif text-xs"
                   />

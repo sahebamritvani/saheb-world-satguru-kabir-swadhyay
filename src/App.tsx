@@ -5,7 +5,7 @@
  */
 
 import React, { useState, useEffect, useMemo, Suspense, lazy } from 'react';
-import { SpiritualThemeProvider, useAppTheme } from './theme/ThemeContext';
+import { SpiritualThemeProvider, useAppTheme, SAHAJ_CORE_VIEWS } from './theme/ThemeContext';
 import { LanguageProvider, useLanguage, getScriptDirection } from './context/LanguageContext';
 import { Layout } from './components/Layout';
 import { DailyPawanSakhi } from './components/DailyPawanSakhi';
@@ -27,6 +27,7 @@ import {
   hydrateAdminSlotsFromIndexedDB,
 } from './services/adminSlotInjectorStore';
 import { isAdminAuthenticated } from './services/adminAuth';
+import { processPendingGoogleRedirectResult } from './services/seekerProfileService';
 
 const SwadhyayReader = lazy(() => import('./components/SwadhyayReader').then(m => ({ default: m.SwadhyayReader })));
 const AkhandPath = lazy(() => import('./components/AkhandPath').then(m => ({ default: m.AkhandPath })));
@@ -102,6 +103,7 @@ function MainApp() {
 
   // Silent automatic version check & reload listener for new Vercel deployments
   useEffect(() => {
+    processPendingGoogleRedirectResult().catch(() => {});
     return initAutoUpdateListeners();
   }, []);
 
@@ -223,8 +225,8 @@ function MainApp() {
     console.log(`[Navigation] Navigating to view: ${view}`);
     stopTransientSacredAudio();
     ambientAudio.stop();
-    // If user explicitly selects any other feature, disable Sahaj mode so it opens cleanly
-    if (isSahajMode && view !== 'daily' && view !== 'meditation-timer') {
+    // Keep Sahaj Mode active across the 7 core daily Sadhana views; disable only when opening non-Sahaj tools
+    if (isSahajMode && !SAHAJ_CORE_VIEWS.includes(view)) {
       setIsSahajMode(false);
     }
     setCurrentView(view);

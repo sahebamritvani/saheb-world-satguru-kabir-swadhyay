@@ -23,6 +23,9 @@ import {
   ChevronDown,
   ChevronUp,
   MessageCircle,
+  ArrowUp,
+  ArrowDown,
+  Zap,
 } from 'lucide-react';
 import { Language } from '../types';
 import { useAppTheme } from '../theme/ThemeContext';
@@ -46,8 +49,11 @@ import {
   injectSlotJson,
   purgeAllInjectedSlots,
   purgeSingleInjectedSlot,
+  recoverNitnemSlotData,
+  sortItemsAscending,
   validateAdminSlotJson,
 } from '../services/adminSlotInjectorStore';
+import { executeSmartMultiSlotPaste } from '../services/smartPasteParser';
 import {
   sanitizeSacredText,
   sanitizeEnglishSacredText,
@@ -89,6 +95,7 @@ type CmsMode = 'easy' | 'raw';
 
 interface EasyHindiItem {
   id?: string;
+  order?: number;
   sectionId?: string;
   compositeKey?: string;
   title: string;
@@ -195,7 +202,7 @@ function parseJsonToEasyItems(raw: string): EasyHindiItem[] {
       else if (Array.isArray(obj.items)) arr = obj.items;
     }
 
-    return arr
+    const mapped: EasyHindiItem[] = arr
       .filter((el): el is Record<string, unknown> => Boolean(el && typeof el === 'object'))
       .map((item, idx) => {
         const title = extractTitleString(item.title ?? item.name ?? item.heading, idx);
@@ -232,11 +239,13 @@ function parseJsonToEasyItems(raw: string): EasyHindiItem[] {
             : bhavarthObj && typeof bhavarthObj.en === 'string' && bhavarthObj.en.trim() !== bhavarth.trim()
             ? bhavarthObj.en
             : '';
+        const orderNum = Number(item.order ?? item.index ?? item.chapterNumber ?? item.number);
         const extra: Record<string, unknown> = {};
         for (const [k, v] of Object.entries(item)) {
           if (
             ![
               'id',
+              'order',
               'sectionId',
               'sectionScope',
               'compositeKey',
@@ -262,6 +271,7 @@ function parseJsonToEasyItems(raw: string): EasyHindiItem[] {
         }
         return {
           id: typeof item.id === 'string' && item.id.trim() ? item.id.trim() : undefined,
+          ...(Number.isFinite(orderNum) && orderNum > 0 ? { order: orderNum } : {}),
           sectionId: typeof item.sectionId === 'string' && item.sectionId.trim() ? item.sectionId.trim() : undefined,
           compositeKey:
             typeof item.compositeKey === 'string' && item.compositeKey.trim()
@@ -274,13 +284,15 @@ function parseJsonToEasyItems(raw: string): EasyHindiItem[] {
           extra: Object.keys(extra).length > 0 ? extra : undefined,
         };
       });
+    return sortItemsAscending(mapped);
   } catch {
     return [];
   }
 }
 
 function compileEasyItemsToJson(items: EasyHindiItem[], slotId?: AdminGranthSlotId): string {
-  const normalized = items.map((it) => {
+  const orderedItems = sortItemsAscending(items);
+  const normalized = orderedItems.map((it) => {
     const cleanTitle = sanitizeSacredText(it.title).trim();
     const cleanLines = it.lines
       .map((l) => sanitizeSacredText(l).trim())
@@ -296,6 +308,7 @@ function compileEasyItemsToJson(items: EasyHindiItem[], slotId?: AdminGranthSlot
 
     return {
       ...(it.id ? { id: it.id } : {}),
+      ...(typeof it.order === 'number' && Number.isFinite(it.order) ? { order: it.order } : {}),
       ...(scope ? { sectionId: scope } : it.sectionId ? { sectionId: it.sectionId } : {}),
       ...(compositeKey ? { compositeKey } : {}),
       title: cleanTitle,
@@ -728,6 +741,9 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
   const [actionError, setActionError] = useState<string | null>(null);
   const [showPurgeConfirm, setShowPurgeConfirm] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [showSmartPasteBox, setShowSmartPasteBox] = useState<boolean>(false);
+  const [smartPasteInput, setSmartPasteInput] = useState<string>('');
+  const [isSmartSaving, setIsSmartSaving] = useState<boolean>(false);
 
   const formCardRef = useRef<HTMLDivElement>(null);
   const titleInputRef = useRef<HTMLInputElement>(null);
@@ -1539,6 +1555,20 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     );
   };
 
+  const handleMoveLoadedSggsItem = async (idx: number, direction: -1 | 1) => {
+    const swapIdx = idx + direction;
+    if (swapIdx < 0 || swapIdx >= sggsItemsList.length) return;
+    const reordered = [...sggsItemsList];
+    const tmp = reordered[idx];
+    reordered[idx] = reordered[swapIdx];
+    reordered[swapIdx] = tmp;
+    const normalized = reordered.map((it, i) => ({
+      ...it,
+      extra: { ...(it.extra || {}), order: i + 1 },
+    }));
+    await persistSggsItems(normalized, '✓ क्रम अद्यतन किया गया!');
+  };
+
   const persistUlatbansiOverrides = async (
     nextSparseItems: UlatbansiSlot6Item[],
     successMsg: string
@@ -2266,6 +2296,68 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     );
   };
 
+  const handleMoveLoadedItem = async (idx: number, direction: -1 | 1) => {
+    const swapIdx = idx + direction;
+    if (swapIdx < 0 || swapIdx >= itemsList.length) return;
+    const cloned = [...itemsList];
+    const temp = cloned[idx];
+    cloned[idx] = cloned[swapIdx];
+    cloned[swapIdx] = temp;
+    const normalized = cloned.map((it, i) => ({ ...it, order: i + 1 }));
+    await persistEasyItems(normalized, '✓ पाठ का क्रम सफलतापूर्वक व्यवस्थित किया गया!');
+  };
+
+  const handleSetLoadedItemOrder = async (idx: number, newOrderValue: number) => {
+    if (!Number.isFinite(newOrderValue) || newOrderValue < 1) return;
+    const nextItems = itemsList.map((it, i) => (i === idx ? { ...it, order: Math.round(newOrderValue) } : it));
+    await persistEasyItems(nextItems, `✓ क्रम संख्या #${Math.round(newOrderValue)} पर व्यवस्थित किया गया!`);
+  };
+
+  const handleRunSmartPaste = async () => {
+    setActionError(null);
+    setIsSmartSaving(true);
+    try {
+      const res = await executeSmartMultiSlotPaste(smartPasteInput, selectedSlotId);
+      if (!res.ok) {
+        setActionError(res.errorHi || 'स्मार्ट पेस्ट सहेजने में त्रुटि हुई।');
+        return;
+      }
+      refreshStatuses();
+      const targetAfter = res.slotsTouched[0] || selectedSlotId;
+      if (targetAfter !== selectedSlotId) {
+        setSelectedSlotId(targetAfter);
+      } else {
+        const refreshedRaw = getSlotRawJson(selectedSlotId);
+        setJsonInput(refreshedRaw);
+        setItemsList(parseJsonToEasyItems(refreshedRaw));
+        if (isSggsSlot) setSggsItemsList(parseSggsJsonToItems(refreshedRaw, selectedSlotId));
+        if (isUlatbansiSlot) setUlatbansiOverridesList(parseSlot6RawToItems(refreshedRaw));
+      }
+      setSmartPasteInput('');
+      setShowSmartPasteBox(false);
+      showSuccessToast(res.summaryHi);
+    } finally {
+      setIsSmartSaving(false);
+    }
+  };
+
+  const handleRecoverNitnemData = async () => {
+    setActionError(null);
+    setIsSaving(true);
+    try {
+      const res = await recoverNitnemSlotData();
+      refreshStatuses();
+      if (selectedSlotId === 'slot-1-nitnem') {
+        const refreshedRaw = getSlotRawJson('slot-1-nitnem');
+        setJsonInput(refreshedRaw);
+        setItemsList(parseJsonToEasyItems(refreshedRaw));
+      }
+      showSuccessToast(res.messageHi);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const handleCancelEdit = () => {
     setEditingIndex(null);
     setEditingId(undefined);
@@ -2824,6 +2916,70 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
             )}
           </div>
 
+          {/* ⚡ 1-CLICK SMART PASTE BOX + NITNEM RECOVERY BAR */}
+          <div className="rounded-2xl border-2 border-amber-500/45 bg-gradient-to-br from-amber-500/10 to-orange-500/5 overflow-hidden shadow-xs">
+            <div className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setShowSmartPasteBox((p) => !p)}
+                className="flex items-center gap-2 text-left cursor-pointer min-w-0 flex-1"
+              >
+                <Zap className="w-4 h-4 text-amber-600 shrink-0" />
+                <span className="text-xs sm:text-sm font-black font-serif text-[#8B2500] dark:text-amber-200 truncate">
+                  ⚡ १-क्लिक स्मार्ट पेस्ट बॉक्स (मोबाइल के लिए सभी {totalSlots} स्लॉट्स हेतु)
+                </span>
+                {showSmartPasteBox ? (
+                  <ChevronUp className="w-4 h-4 text-amber-700 shrink-0" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-amber-700 shrink-0" />
+                )}
+              </button>
+
+              {selectedSlotId === 'slot-1-nitnem' && (
+                <button
+                  type="button"
+                  onClick={handleRecoverNitnemData}
+                  disabled={isSaving}
+                  className="px-2.5 py-1 rounded-lg border border-emerald-600/45 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-900 dark:text-emerald-200 text-[11px] font-bold font-serif cursor-pointer flex items-center gap-1 shrink-0"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  <span>नितनेम डेटा रिकवरी</span>
+                </button>
+              )}
+            </div>
+
+            {showSmartPasteBox && (
+              <div className="px-3.5 pb-3.5 pt-2 border-t border-amber-500/25 space-y-2.5">
+                <p className="text-[11px] font-serif opacity-90 leading-relaxed">
+                  एक साथ अनेक पदों या अलग-अलग स्लॉट्स की सामग्री पेस्ट करें (`===NEXT===` से अलग करें; `[SLOT: slot-1-nitnem]` या `[ANG]`, `[TITLE_HI]`, `[TITLE_PA]`, `[TITLE_EN]`, `[GURMUKHI]`, `[DEVANAGARI]`, `[ROMAN]`, `[SHABDARTH]`, `[BHAVARTH]`, `[CHINTAN]`, `[ACHARAN]`, `[SAMARPAN]` टैग्स स्वतः पहचाने जाएंगे — क्रम सदैव #1, #2, #3 आरोही रहेगा):
+                </p>
+                <textarea
+                  rows={6}
+                  value={smartPasteInput}
+                  onChange={(e) => setSmartPasteInput(e.target.value)}
+                  placeholder={`[SLOT: ${selectedSlotId}]\n[ORDER: 1]\n[TITLE_HI: मंगलाचरण वंदना]\n[DEVANAGARI]\nसतगुरु कबीर साहेब बंदगी...\n[BHAVARTH]\nसतगुरु के चरणों में वंदना...\n===NEXT===\n[SLOT: slot-sggs-1]\n[ANG: 323]\n[TITLE_HI: राग सिरी राग कबीर वाणी]\n...`}
+                  style={{
+                    backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                    borderColor: theme.cardBorder,
+                    color: theme.textPrimary,
+                  }}
+                  className="w-full p-3 rounded-xl border text-xs font-mono leading-relaxed outline-none focus:ring-2 focus:ring-amber-500/40 resize-y"
+                />
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    disabled={isSmartSaving || !smartPasteInput.trim()}
+                    onClick={handleRunSmartPaste}
+                    className="min-h-[42px] px-4 py-2 rounded-xl bg-[#8B2500] hover:bg-amber-700 text-white text-xs sm:text-sm font-bold font-serif flex items-center gap-1.5 shadow-sm transition cursor-pointer disabled:opacity-50"
+                  >
+                    <Sparkles className="w-4 h-4 shrink-0" />
+                    <span>{isSmartSaving ? 'सहेजा जा रहा है...' : '✨ जादुई रूप से सभी स्लॉट्स में सेव करें'}</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
           {/* Mode Toggle Tabs: Default = आसान हिंदी लेखन मोड */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 flex-wrap">
@@ -3301,7 +3457,25 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                             {sItem.moolDevanagari[0] || sItem.moolGurmukhi[0] || sItem.moolRoman[0]}
                           </p>
                         </div>
-                        <div className="flex items-center gap-2 shrink-0">
+                        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            disabled={sIdx === 0 || isSaving}
+                            onClick={() => handleMoveLoadedSggsItem(sIdx, -1)}
+                            title="ऊपर ले जाएं (Move Up)"
+                            className="min-h-[34px] w-8 rounded-lg border border-amber-500/35 hover:bg-amber-500/15 flex items-center justify-center cursor-pointer disabled:opacity-35"
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={sIdx === sggsItemsList.length - 1 || isSaving}
+                            onClick={() => handleMoveLoadedSggsItem(sIdx, 1)}
+                            title="नीचे ले जाएं (Move Down)"
+                            className="min-h-[34px] w-8 rounded-lg border border-amber-500/35 hover:bg-amber-500/15 flex items-center justify-center cursor-pointer disabled:opacity-35"
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" />
+                          </button>
                           <button
                             type="button"
                             onClick={() => handleEditLoadedSggsItem(sIdx)}
@@ -4683,7 +4857,44 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                           )}
                         </div>
 
-                        <div className="flex items-center gap-2 shrink-0">
+                        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                          <input
+                            type="number"
+                            min={1}
+                            title="क्रम संख्या बदलें (Edit Order #)"
+                            defaultValue={item.order || realIdx + 1}
+                            key={`ord-${item.id || realIdx}-${item.order || realIdx + 1}`}
+                            onBlur={(e) => {
+                              const val = Number(e.target.value);
+                              if (Number.isFinite(val) && val >= 1 && val !== (item.order || realIdx + 1)) {
+                                handleSetLoadedItemOrder(realIdx, val);
+                              }
+                            }}
+                            style={{
+                              backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                              borderColor: theme.cardBorder,
+                              color: theme.textPrimary,
+                            }}
+                            className="w-12 h-8 px-1.5 rounded-lg border text-xs font-mono font-bold text-center outline-none"
+                          />
+                          <button
+                            type="button"
+                            disabled={realIdx === 0 || isSaving}
+                            onClick={() => handleMoveLoadedItem(realIdx, -1)}
+                            title="ऊपर ले जाएं (Move Up)"
+                            className="min-h-[34px] w-8 rounded-lg border border-amber-500/35 hover:bg-amber-500/15 flex items-center justify-center cursor-pointer disabled:opacity-35"
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={realIdx === itemsList.length - 1 || isSaving}
+                            onClick={() => handleMoveLoadedItem(realIdx, 1)}
+                            title="नीचे ले जाएं (Move Down)"
+                            className="min-h-[34px] w-8 rounded-lg border border-amber-500/35 hover:bg-amber-500/15 flex items-center justify-center cursor-pointer disabled:opacity-35"
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" />
+                          </button>
                           <button
                             type="button"
                             onClick={() => handleEditLoadedItem(realIdx)}

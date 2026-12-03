@@ -48,7 +48,7 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import { Language, SACRED_BRANDING, ReaderCustomTheme, ReaderFontSize, ReaderTarget, AppView } from '../types';
 import { translations, getVerseTypeLabel } from '../data/translations';
-import { useAppTheme, FONT_STYLE_OPTIONS } from '../theme/ThemeContext';
+import { useAppTheme, FONT_STYLE_OPTIONS, LINE_HEIGHT_PRESETS, resolveLineHeightClass } from '../theme/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { hindiToPunjabiWordConverter } from '../services/transliteration';
 import { MASTER_GRANTH_CATALOG, SAKHI_SANGRAH_ANG_METADATA, loadMasterGranth, loadMasterGranthChapter, clearMasterGranthCaches } from '../data/granths/masterGranthIndex';
@@ -65,6 +65,7 @@ import { ambientReaderAudio, DhunSoundType, speechReciter } from '../services/au
 import { sacredHaptics } from '../services/haptics';
 import { backgroundSync } from '../services/backgroundSync';
 import { FlowerBloomAnimation } from './FlowerBloomAnimation';
+import { FloatingAutoScrollBar } from './FloatingAutoScrollBar';
 import confetti from 'canvas-confetti';
 
 const NitnemGutkaReader = lazy(() =>
@@ -238,13 +239,8 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
     setGlobalFontSize(level);
   };
 
-  const getLineHeightClass = (lh: 'small' | 'medium' | 'large') => {
-    switch (lh) {
-      case 'small': return 'leading-[1.75]';
-      case 'medium': return 'leading-[1.95]';
-      case 'large': return 'leading-[2.2]';
-      default: return 'leading-[1.95]';
-    }
+  const getLineHeightClass = (lh: any) => {
+    return resolveLineHeightClass(lh);
   };
 
   const getWidthClass = (mode: 'narrow' | 'medium' | 'wide') => {
@@ -256,7 +252,23 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
     }
   };
 
-  const [targetPace, setTargetPace] = useState<ReaderTarget>(21);
+  const [targetPace, setTargetPace] = useState<ReaderTarget>(() => {
+    try {
+      const saved = Number(localStorage.getItem('sahebworld_target_pace'));
+      if (saved === 5 || saved === 11 || saved === 21 || saved === 51 || saved === 108) {
+        return saved;
+      }
+    } catch {}
+    return 21;
+  });
+  const [dailySakhisDone, setDailySakhisDone] = useState<number>(() => {
+    try {
+      const raw = localStorage.getItem(`sahebworld_sadhana_progress_${getTodayDateKey()}`);
+      return raw ? Number(JSON.parse(raw)?.sakhisDone || 0) : 0;
+    } catch {
+      return 0;
+    }
+  });
   const [showLineGuide, setShowLineGuide] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem('sahebworld_focus_ruler');
@@ -296,11 +308,25 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
         setShowLineGuide(ce.detail.active);
       }
     };
+    const syncGoalProgress = () => {
+      try {
+        const raw = localStorage.getItem(`sahebworld_sadhana_progress_${getTodayDateKey()}`);
+        setDailySakhisDone(raw ? Number(JSON.parse(raw)?.sakhisDone || 0) : 0);
+      } catch {}
+    };
+    const syncTargetPace = (e: Event) => {
+      const tgt = Number((e as CustomEvent).detail?.target || localStorage.getItem('sahebworld_target_pace') || 21);
+      if (tgt > 0) setTargetPace(tgt as ReaderTarget);
+    };
     window.addEventListener('sahebworld_bhavarth_changed', handleBhavarthChanged);
     window.addEventListener('sahebworld_focus_ruler_changed', handleFocusRulerChanged);
+    window.addEventListener(SADHANA_GOAL_EVENT, syncGoalProgress);
+    window.addEventListener('sahebworld_target_pace_changed', syncTargetPace as EventListener);
     return () => {
       window.removeEventListener('sahebworld_bhavarth_changed', handleBhavarthChanged);
       window.removeEventListener('sahebworld_focus_ruler_changed', handleFocusRulerChanged);
+      window.removeEventListener(SADHANA_GOAL_EVENT, syncGoalProgress);
+      window.removeEventListener('sahebworld_target_pace_changed', syncTargetPace as EventListener);
     };
   }, []);
 
@@ -326,12 +352,17 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
 
   // Auto-scroll, Page Flip & Special Script features
   const [isAutoPlaying, setIsAutoPlaying] = useState<boolean>(false);
-  const [autoScrollSpeed, setAutoScrollSpeed] = useState<0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 5>(1);
+  const [isAutoScrollPaused, setIsAutoScrollPaused] = useState<boolean>(false);
+  const [autoScrollSpeed, setAutoScrollSpeed] = useState<0.2 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 5>(1);
   const [isPageFlipMode, setIsPageFlipMode] = useState<boolean>(false);
   const [pageFlipIndex, setPageFlipIndex] = useState<number>(0);
   const [isLarivaarMode, setIsLarivaarMode] = useState<boolean>(false);
   const [isVisraamHighlightEnabled, setIsVisraamHighlightEnabled] = useState<boolean>(true);
   const autoPlayTimerRef = useRef<any>(null);
+
+  useEffect(() => {
+    if (!isAutoPlaying) setIsAutoScrollPaused(false);
+  }, [isAutoPlaying]);
 
   // Top Moveable Toolbar Quick Panel States
   const [activeQuickPanel, setActiveQuickPanel] = useState<'theme' | 'font' | 'highlighter' | 'autoscroll' | 'target' | 'dhun' | null>(null);
@@ -406,6 +437,13 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
   const [activeHighlightColor, setActiveHighlightColor] = useState<HighlightColor | null>(null);
   const [selectedGlossaryTerm, setSelectedGlossaryTerm] = useState<SandhukkariTerm | null>(null);
   const [userHighlights, setUserHighlights] = useState<Record<string, UserVerseHighlight>>(() => userHighlightService.getAll());
+  const [revealedUlatbaasiIds, setRevealedUlatbaasiIds] = useState<Record<string, boolean>>({});
+
+  const toggleUlatbaasiReveal = (verseId: string | number) => {
+    sacredHaptics.lightTap();
+    const key = String(verseId);
+    setRevealedUlatbaasiIds((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
 
   const handleToggleHighlight = (verseId: string | number, color: HighlightColor) => {
     sacredHaptics.lightTap();
@@ -413,7 +451,20 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
     if (existing === color) {
       userHighlightService.removeHighlight(verseId, selectedGranthSlug);
     } else {
-      userHighlightService.setHighlight(verseId, selectedGranthSlug, color);
+      const matchedVerse = currentChapter?.verses?.find((v) => String(v.id) === String(verseId));
+      const verseText = matchedVerse
+        ? (language === 'pb'
+            ? (matchedVerse.lines?.pb || matchedVerse.lines?.hi)
+            : language === 'en'
+            ? (matchedVerse.lines?.en || matchedVerse.lines?.hi)
+            : matchedVerse.lines?.hi)?.join(' ') || ''
+        : '';
+      const chTitle = currentChapter?.title?.[language] || currentChapter?.title?.hi || currentGranth?.title?.[language] || selectedGranthSlug;
+      userHighlightService.setHighlight(verseId, selectedGranthSlug, color, {
+        title: chTitle,
+        snippet: verseText.trim().slice(0, 140),
+        view: 'grantha',
+      });
     }
     setUserHighlights(userHighlightService.getAll());
   };
@@ -768,7 +819,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
     let pageFlipTimer: any = null;
     let lastTimestamp: number | null = null;
 
-    if (isAutoPlaying) {
+    if (isAutoPlaying && !isAutoScrollPaused) {
       if (isPageFlipMode) {
         const baseIntervalMs = 4500;
         const flipIntervalMs = Math.max(700, Math.round(baseIntervalMs / autoScrollSpeed));
@@ -810,7 +861,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
       if (pageFlipTimer) clearInterval(pageFlipTimer);
     };
-  }, [isAutoPlaying, autoScrollSpeed, isPageFlipMode, filteredVerses.length]);
+  }, [isAutoPlaying, isAutoScrollPaused, autoScrollSpeed, isPageFlipMode, filteredVerses.length]);
 
   // Keyboard navigation for page flip
   useEffect(() => {
@@ -1015,6 +1066,151 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
         );
       }
     } catch {}
+  };
+
+  const renderInteractiveUlatbaasiPanel = (verse: GranthVerse) => {
+    const vKey = String(verse.id);
+    const isRevealed = Boolean(revealedUlatbaasiIds[vKey]);
+    const analysis = generateUniqueUlatvasiAnalysis({
+      id: verse.id,
+      title: currentChapter?.title[language] || '',
+      verse: verse.lines[language]?.[0] || verse.lines.hi?.[0] || '',
+      literalParadox: verse.bhavarth?.[language] || verse.bhavarth?.hi || '',
+      language,
+    });
+    const shabdarthList = verse.shabdarth?.[language] || verse.shabdarth?.hi || [];
+
+    return (
+      <div className="mt-3 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-3 text-xs sm:text-sm font-serif">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5 border-amber-500/20">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
+            <span className="font-bold text-amber-800 dark:text-amber-200 tracking-wide text-xs">
+              {isRevealed
+                ? language === 'pb'
+                  ? '🔮 ਉਲਟਬਾਂਸੀ ਰਹੱਸ: ਅਧਿਆਤਮਕ ਕੁੰਜੀ'
+                  : language === 'en'
+                  ? '🔮 Ulatbaasi Inner Key & Symbol Decoder'
+                  : '🔮 उलटबांसी रहस्य: आध्यात्मिक कुंजी एवं प्रतीक विमर्श'
+                : language === 'pb'
+                ? '🧩 ਪਹਿਲਾਂ ਬੁਝਾਰਤ ਵਿਚਾਰੋ, ਫਿਰ ਰਹੱਸ ਖੋਲ੍ਹੋ'
+                : language === 'en'
+                ? '🧩 First Ponder the Paradox, Then Reveal the Inner Key'
+                : '🧩 पहले पहेली विचारें, फिर अंतर्मुखी रहस्य खोलें'}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleUlatbaasiReveal(verse.id);
+            }}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-xs ${
+              isRevealed
+                ? 'bg-black/10 dark:bg-white/10 text-amber-900 dark:text-amber-100 hover:bg-black/15'
+                : 'bg-[#8B2500] text-white hover:opacity-95 active:scale-95'
+            }`}
+          >
+            {isRevealed ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+            <span>
+              {isRevealed
+                ? language === 'pb'
+                  ? 'ਰਹੱਸ ਲੁਕਾਓ'
+                  : language === 'en'
+                  ? 'Hide Inner Key'
+                  : 'पहेली मोड़ें'
+                : language === 'pb'
+                ? 'ਰਹੱਸ ਖੋਲ੍ਹੋ (Reveal Key)'
+                : language === 'en'
+                ? 'Reveal Inner Key'
+                : 'रहस्य खोलें (Reveal Key)'}
+            </span>
+          </button>
+        </div>
+
+        {!isRevealed ? (
+          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 space-y-1.5">
+            <span className="font-bold text-rose-700 dark:text-rose-300 text-[0.6875rem] block">
+              {language === 'pb'
+                ? '👁️ ਬਾਹਰੀ ਉਲਟਾ ਦ੍ਰਿਸ਼ (ਚਿੰਤਨ ਸੰਕੇਤ):'
+                : language === 'en'
+                ? '👁️ Outer Paradox Clue (Contemplate First):'
+                : '👁️ बाह्य उल्टा दृश्य (पहले चिंतन करें):'}
+            </span>
+            <p className="leading-relaxed opacity-90 text-xs">{analysis.outerParadoxDeconstruction}</p>
+          </div>
+        ) : (
+          <div className="space-y-3 animate-fadeIn">
+            <div className="p-3 rounded-xl bg-amber-500/20 border border-amber-500/40 text-center">
+              <span className="text-[0.625rem] font-black uppercase tracking-wider text-amber-800 dark:text-amber-300 block mb-1">
+                ⚡ {language === 'pb' ? 'ਮੁੱਖ ਅਧਿਆਤਮਕ ਸੂਤਰ' : language === 'en' ? 'Core Reversal Formula' : 'मुख्य आध्यात्मिक सूत्र'}
+              </span>
+              <strong className="text-xs sm:text-sm font-black text-amber-900 dark:text-amber-100">
+                {analysis.mysticalReversalFormula}
+              </strong>
+            </div>
+
+            {shabdarthList.length > 0 && (
+              <div className="p-3 rounded-xl bg-white/60 dark:bg-black/25 border border-amber-500/25 space-y-1.5">
+                <span className="text-[0.6875rem] font-bold text-amber-800 dark:text-amber-300 block">
+                  🗝️ {language === 'pb' ? 'ਪ੍ਰਤੀਕ ਅਰਥ-ਕੋਸ਼:' : language === 'en' ? 'Symbolic Word Decoder:' : 'प्रतीकात्मक शब्दार्थ कुंजी:'}
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {shabdarthList.map((sh, sIdx) => (
+                    <span
+                      key={sIdx}
+                      className="px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-[11px]"
+                    >
+                      <strong className="text-amber-900 dark:text-amber-200">
+                        {language === 'pb' ? hindiToPunjabiWordConverter(sh.word) : sh.word}:
+                      </strong>{' '}
+                      {language === 'pb' ? hindiToPunjabiWordConverter(sh.meaning) : sh.meaning}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 space-y-1">
+                <span className="font-bold text-rose-700 dark:text-rose-300 text-[0.6875rem] block">
+                  {language === 'pb' ? '1. ਬਾਹਰੀ ਉਲਟਾ ਦ੍ਰਿਸ਼' : language === 'en' ? '1. Outer Paradox' : '१. बाह्य उल्टा दृश्य'}
+                </span>
+                <p className="leading-relaxed opacity-90 text-xs">{analysis.outerParadoxDeconstruction}</p>
+              </div>
+              <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 space-y-1">
+                <span className="font-bold text-emerald-700 dark:text-emerald-300 text-[0.6875rem] block">
+                  {language === 'pb' ? '2. ਅੰਤਰਮੁਖੀ ਰਹੱਸ' : language === 'en' ? '2. Esoteric Reversal' : '२. अंतर्मुखी आध्यात्मिक रहस्य'}
+                </span>
+                <p className="leading-relaxed opacity-90 text-xs">{analysis.esotericReversalAnalysis}</p>
+              </div>
+            </div>
+
+            {verse.bhavarth && (verse.bhavarth[language] || verse.bhavarth.hi) && (
+              <div className="p-3.5 rounded-xl bg-purple-500/10 border border-purple-500/30 space-y-1">
+                <div className="flex items-center gap-1.5 text-purple-800 dark:text-purple-300 font-bold text-xs">
+                  <Crown className="w-3.5 h-3.5" />
+                  <span>{language === 'pb' ? '🔮 ਗੂੜ੍ਹ ਭਾਵਾਰਥ (Inner Meaning):' : language === 'en' ? '🔮 Deep Spiritual Meaning:' : '🔮 गहन दार्शनिक एवं आंतरिक अर्थ:'}</span>
+                </div>
+                <p className="leading-relaxed opacity-95 text-xs sm:text-sm font-serif" style={{ color: themeStyle.text }}>
+                  {language === 'pb'
+                    ? hindiToPunjabiWordConverter(verse.bhavarth.pb || verse.bhavarth.hi)
+                    : (verse.bhavarth[language] || verse.bhavarth.hi)}
+                </p>
+              </div>
+            )}
+
+            <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 space-y-1">
+              <span className="font-bold text-blue-700 dark:text-blue-300 text-[0.6875rem] block">
+                🧭 {language === 'pb' ? 'ਸਾਧਕ ਲਈ ਮਾਰਗਦਰਸ਼ਨ' : language === 'en' ? 'Practical Sadhana Guidance' : 'साधक हेतु व्यावहारिक मार्गदर्शन'}
+              </span>
+              <p className="leading-relaxed opacity-90 text-xs">{analysis.practicalSadhanaGuidance}</p>
+            </div>
+          </div>
+        )}
+      </div>
+    );
   };
 
   const handleTriggerChapterCompletion = () => {
@@ -1494,30 +1690,81 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
               {language === 'pb'
                 ? `੬ ਮੁੱਖ ਗ੍ਰੰਥ • ${MASTER_GRANTH_CATALOG.reduce((acc, g) => acc + (g.chapters.length || g.totalChapters || 0), 0)}+ ਅੰਗ/ਅਧਿਆਇ`
                 : language === 'en'
-                ? `6 Main Granths • ${MASTER_GRANTH_CATALOG.reduce((acc, g) => acc + (g.chapters.length || g.totalChapters || 0), 0)}+ Angs/Chapters`
-                : `६ मुख्य ग्रन्थ • ${MASTER_GRANTH_CATALOG.reduce((acc, g) => acc + (g.chapters.length || g.totalChapters || 0), 0)}+ अंग/अध्याय`}
+                ? 'Master Scripture Sanctuary • 7 Core Scriptures'
+                : 'समस्त पावन ग्रन्थालय • ७ मुख्य ग्रन्थ'}
             </div>
           </div>
 
-          {/* Granth Grid Containers: All 6 Sacred Scriptures */}
+          {/* Granth Grid Containers: Slot #1 Nitnem + 6 Core Scriptures */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {/* Slot #1: Nitnem Gutka Saheb Card inside Master Bookshelf */}
+            <div
+              id="granth-card-nitnem-gutka"
+              role="button"
+              tabIndex={0}
+              onClick={() => {
+                sacredHaptics.lightTap();
+                setSelectedGranthSlug('nitnem-gutka');
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  sacredHaptics.lightTap();
+                  setSelectedGranthSlug('nitnem-gutka');
+                }
+              }}
+              style={{
+                backgroundColor: selectedGranthSlug === 'nitnem-gutka' ? theme.stepActiveBg : themeStyle.card,
+                borderColor: selectedGranthSlug === 'nitnem-gutka' ? theme.accentGold : themeStyle.border,
+                color: themeStyle.text,
+              }}
+              className="p-4 sm:p-5 rounded-2xl border-2 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] cursor-pointer flex flex-col justify-between h-full group relative overflow-hidden shadow-sm hover:shadow-md hover:border-amber-600"
+            >
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="px-2.5 py-0.5 rounded-full text-[0.625rem] sm:text-[0.6875rem] font-black border font-serif bg-amber-500/20 text-amber-800 border-amber-500/40">
+                    {language === 'pb' ? 'ਨਿੱਤ ਪਾਠ · Slot #1' : language === 'en' ? 'Daily Path · Slot #1' : 'नित्य पाठ · Slot #1'}
+                  </span>
+                  <BookOpen className="w-5 h-5 text-amber-600 group-hover:scale-110 transition-transform" aria-hidden="true" />
+                </div>
+                <div>
+                  <h3 style={{ color: theme.sacredMaroon }} className="text-base sm:text-lg font-black font-serif tracking-wide group-hover:text-amber-700 transition">
+                    {language === 'pb' ? 'ਨਿਤਨੇਮ ਗੁਟਕਾ ਸਾਹੇਬ' : language === 'en' ? 'Nitnem Gutka Saheb' : 'नितनेम गुटका साहेब'}
+                  </h3>
+                  <p className="text-[0.6875rem] sm:text-xs opacity-80 mt-1 line-clamp-2 font-serif leading-relaxed">
+                    {language === 'pb'
+                      ? 'ਪ੍ਰਭਾਤ, ਸੰਧਿਆ, ਗਾਇਤਰੀ, ਪੂਨੋ ਮਹਾਤਮਯ, ਚਾਲੀਸਾ, ਬਾਰਹਮਾਸੀ ਤੇ ਤੀਸਾ ਯੰਤਰ ਦਾ ਪਾਵਨ ਸੰਗ੍ਰਹਿ।'
+                      : language === 'en'
+                      ? 'Sacred 7-section daily prayer Gutka with Pothi reader & audio.'
+                      : 'प्रभात, संध्या, गायत्री, पूनो महात्म्य, चालीसा, बारहमासी एवं तीसा यंत्र का नित्य पाठ।'}
+                  </p>
+                </div>
+              </div>
+              <div style={{ borderColor: themeStyle.border }} className="mt-3.5 pt-2.5 border-t flex items-center justify-between text-[0.6875rem] font-bold">
+                <span className="text-amber-700 font-serif">
+                  {language === 'pb' ? 'ਨਿਤਨੇਮ ਖੋਲ੍ਹੋ' : language === 'en' ? 'Open Nitnem Vault' : 'नितनेम गुटका खोलें'}
+                </span>
+                <ChevronRight size={14} className="text-amber-700 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+              </div>
+            </div>
+
             {MASTER_GRANTH_CATALOG.map((granth) => {
               const isSelected = granth.slug === selectedGranthSlug;
               
               const getGranthTag = () => {
                 switch (granth.slug) {
                   case 'sakhi-sangrah':
-                    return { text: language === 'pb' ? '੬੦ ਅੰਗ ਸੰਗ੍ਰਹਿ' : language === 'en' ? '60 Sacred Angas' : '६० पावन अंग संग्रह', color: 'bg-amber-500/20 text-amber-800 border-amber-500/40' };
+                    return { text: language === 'pb' ? 'ਪਾਵਨ ਅੰਗ ਸੰਗ੍ਰਹਿ' : language === 'en' ? 'Sacred Angas' : 'पावन अंग संग्रह', color: 'bg-amber-500/20 text-amber-800 border-amber-500/40' };
                   case 'bijak':
-                    return { text: language === 'pb' ? '੧੧ ਮੁੱਖ ਅੰਗ' : language === 'en' ? '11 Main Sections' : '११ मुख्य अंग', color: 'bg-emerald-500/20 text-emerald-800 border-emerald-500/40' };
+                    return { text: language === 'pb' ? 'ਮੂਲ ਪ੍ਰਮਾਣਿਕ ਗ੍ਰੰਥ' : language === 'en' ? 'Canonical Scripture' : 'मूल प्रामाणिक ग्रन्थ', color: 'bg-emerald-500/20 text-emerald-800 border-emerald-500/40' };
                   case 'kabir-sagar':
-                    return { text: language === 'pb' ? '੪੨ ਸਾਗਰ ਤੇ ਬੋਧ' : language === 'en' ? '42 Sagaras & Bodhs' : '४२ पावन सागर एवं बोध', color: 'bg-amber-600/20 text-amber-900 border-amber-600/40' };
+                    return { text: language === 'pb' ? 'ਪਾਵਨ ਸਾਗਰ ਤੇ ਬੋਧ' : language === 'en' ? 'Sacred Sagar & Bodh' : 'पावन सागर एवं बोध', color: 'bg-amber-600/20 text-amber-900 border-amber-600/40' };
                   case 'shabdawali':
-                    return { text: language === 'pb' ? '੧੦ ਮੁੱਖ ਪ੍ਰਕਰਣ' : language === 'en' ? '10 Thematic Sections' : '१० मुख्य प्रकरण', color: 'bg-rose-500/20 text-rose-800 border-rose-500/40' };
+                    return { text: language === 'pb' ? 'ਰਾਗਬੱਧ ਸ਼ਬਦਾਵਲੀ' : language === 'en' ? 'Thematic Shabads' : 'रागबद्ध शब्दावली', color: 'bg-rose-500/20 text-rose-800 border-rose-500/40' };
                   case 'granthavali':
-                    return { text: language === 'pb' ? '੧੨ ਮੁੱਖ ਰਾਗ ਤੇ ਅੰਗ' : language === 'en' ? '12 Key Ragas & Sections' : '१२ मुख्य राग व अंग', color: 'bg-indigo-500/20 text-indigo-800 border-indigo-500/40' };
+                    return { text: language === 'pb' ? 'ਮੁੱਖ ਰਾਗ ਤੇ ਅੰਗ' : language === 'en' ? 'Ragas & Sakhis' : 'मुख्य राग व अंग', color: 'bg-indigo-500/20 text-indigo-800 border-indigo-500/40' };
                   case 'ulatbaasi':
-                    return { text: language === 'pb' ? '੨੫੦ ਗੂੜ੍ਹ ਪਦ' : language === 'en' ? '250 Mystic Verses' : '२५० गूढ़ पद', color: 'bg-purple-500/20 text-purple-800 border-purple-500/40' };
+                    return { text: language === 'pb' ? 'ਗੂੜ੍ਹ ਰਹੱਸ ਪਦ' : language === 'en' ? 'Mystic Inversions' : 'गूढ़ रहस्य पहेली', color: 'bg-purple-500/20 text-purple-800 border-purple-500/40' };
                   default:
                     return { text: language === 'pb' ? 'ਪਵਿੱਤਰ ਗ੍ਰੰਥ' : language === 'en' ? 'Holy Granth' : 'पवित्र ग्रन्थ', color: 'bg-amber-500/20 text-amber-800 border-amber-500/40' };
                 }
@@ -2045,9 +2292,10 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                 <span>{language === 'pb' ? '← ਗ੍ਰੰਥਾਵਲੀ ਮੁੱਖ ਦੁਆਰ' : language === 'en' ? '← Bookshelf Hub' : '← ग्रन्थालय मुख्य द्वार'}</span>
               </button>
 
-              {/* Quick Switcher Pills for all 6 Sacred Granthas */}
+              {/* Quick Switcher Pills for Nitnem + 6 Sacred Granthas */}
               <div className="flex items-center gap-1.5 overflow-x-auto py-1 px-1 custom-scrollbar w-full sm:w-auto">
                 {[
+                  { slug: 'nitnem-gutka', hi: 'नितनेम गुटका', pb: 'ਨਿਤਨੇਮ ਗੁਟਕਾ', en: 'Nitnem Gutka' },
                   { slug: 'sakhi-sangrah', hi: 'साखी संग्रह', pb: 'ਸਾਖੀ ਸੰਗ੍ਰਹਿ', en: 'Sakhi Sangrah' },
                   { slug: 'bijak', hi: 'श्री कबीर बीजक', pb: 'ਸ਼੍ਰੀ ਕਬੀਰ ਬੀਜਕ', en: 'Sri Kabir Beejak' },
                   { slug: 'kabir-sagar', hi: 'श्री कबीर सागर', pb: 'ਸ਼੍ਰੀ ਕਬੀਰ ਸਾਗਰ', en: 'Sri Kabir Sagar' },
@@ -2129,7 +2377,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
               >
                 {filteredChapters.map((ch) => (
                   <option key={ch.id} value={ch.id}>
-                    {ch.title[language]} ({ch.verses.length} पद्य)
+                    {ch.title[language]}
                   </option>
                 ))}
               </select>
@@ -2164,7 +2412,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
             <div className="pt-3 border-t border-dashed flex flex-wrap items-center justify-between gap-3" style={{ borderColor: themeStyle.border }}>
               <div className="flex items-center gap-2 text-xs font-serif font-bold text-amber-700 dark:text-amber-300">
                 <Sparkles className="w-4 h-4 text-amber-500 animate-spin" />
-                <span>{language === 'hi' ? '✨ सभी २५० उलटबांसियों का 3D गेमिंग प्रश्नोत्तरी अनुभव उपलब्ध है' : language === 'en' ? '✨ Interactive 3D Gaming Quiz & Quest Available' : '✨ ਸਾਰੀਆਂ 250 ਉਲਟਬਾਂਸੀਆਂ ਦੀ 3D ਗੇਮਿੰਗ ਪ੍ਰਸ਼ਨਾਵਲੀ ਉਪਲਬਧ ਹੈ'}</span>
+                <span>{language === 'hi' ? '✨ समस्त उलटबांसियों का 3D गेमिंग प्रश्नोत्तरी अनुभव उपलब्ध है' : language === 'en' ? '✨ Interactive 3D Gaming Quiz & Quest Available' : '✨ ਸਾਰੀਆਂ ਉਲਟਬਾਂਸੀਆਂ ਦੀ 3D ਗੇਮਿੰਗ ਪ੍ਰਸ਼ਨਾਵਲੀ ਉਪਲਬਧ ਹੈ'}</span>
               </div>
               {onSelectView && (
                 <button
@@ -2546,9 +2794,9 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                         <Scroll className="w-4 h-4 text-amber-600" />
                         <span>
                           {language === 'pb'
-                            ? '੪੨ ਪਾਵਨ ਸਾਗਰ ਅਤੇ ਬੋਧ ਅਧਿਆਇ (42 Chapters)'
+                            ? '੪੨ ਪਾਵਨ ਸਾਗਰ ਅਤੇ ਬੋਧ ਅਧਿਆਇ'
                             : language === 'en'
-                            ? '42 Sacred Sagar & Bodh Chapters'
+                            ? 'Sacred Sagar & Bodh Chapters'
                             : '४२ पावन सागर एवं बोध निर्देशिका'}
                         </span>
                       </h4>
@@ -3073,7 +3321,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
               title={language === 'pb' ? 'ਦੈਨਿਕ ਟੀਚਾ' : language === 'en' ? 'Daily Target' : 'दैनिक लक्ष्य'}
             >
               <Target className="w-3.5 h-3.5 text-amber-600" />
-              <span className="text-[0.6875rem] font-mono">{targetPace}</span>
+              <span className="text-[0.6875rem] font-mono">{dailySakhisDone}/{targetPace}</span>
             </button>
 
             {/* Interlinear View Toggle */}
@@ -3325,14 +3573,10 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-black/10 dark:border-white/10">
-                  {/* Line Spacing Controls */}
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  {/* Line Spacing Controls (1x - 2x) */}
+                  <div className="flex flex-wrap items-center gap-1.5 list-none">
                     <span className="font-bold text-amber-700 mr-1">{language === 'pb' ? 'ਲਾਈਨ ਅੰਤਰਾਲ:' : language === 'en' ? 'Line Spacing:' : 'पंक्ति अंतराल:'}</span>
-                    {[
-                      { id: 'small' as const, label: language === 'pb' ? 'ਘੱਟ' : language === 'en' ? 'Compact' : 'कॉम्पैक्ट' },
-                      { id: 'medium' as const, label: language === 'pb' ? 'ਸੰਤੁਲਿਤ' : language === 'en' ? 'Balanced' : 'संतुलित' },
-                      { id: 'large' as const, label: language === 'pb' ? 'ਖੁੱਲ੍ਹਾ' : language === 'en' ? 'Spacious' : 'विस्तृत' },
-                    ].map((lh) => (
+                    {LINE_HEIGHT_PRESETS.map((lh) => (
                       <button
                         key={lh.id}
                         type="button"
@@ -3341,7 +3585,12 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                           setLineHeight(lh.id);
                         }}
                         className={`min-h-[38px] sm:min-h-[30px] px-2.5 py-1 rounded-lg font-bold text-xs transition cursor-pointer ${
-                          lineHeight === lh.id ? 'bg-[#8B2500] text-white shadow-xs' : 'bg-black/5 hover:bg-black/10'
+                          lineHeight === lh.id ||
+                          (lh.id === '1.25x' && lineHeight === 'small') ||
+                          (lh.id === '1.5x' && lineHeight === 'medium') ||
+                          (lh.id === '2x' && lineHeight === 'large')
+                            ? 'bg-[#8B2500] text-white shadow-xs'
+                            : 'bg-black/5 hover:bg-black/10'
                         }`}
                       >
                         {lh.label}
@@ -3485,13 +3734,23 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
             {/* Target Pace Panel */}
             {activeQuickPanel === 'target' && (
               <div className="flex flex-wrap items-center gap-2 w-full">
-                <span className="font-bold text-amber-700 mr-1">{language === 'pb' ? 'ਦੈਨਿਕ ਪਾਠ ਟੀਚਾ:' : language === 'en' ? 'Daily Reading Target:' : 'दैनिक पठन लक्ष्य:'}</span>
+                <span className="font-bold text-amber-700 mr-1">
+                  {language === 'pb'
+                    ? `ਦੈਨਿਕ ਪਾਠ ਟੀਚਾ (${dailySakhisDone}/${targetPace}):`
+                    : language === 'en'
+                    ? `Daily Reading Goal (${dailySakhisDone}/${targetPace}):`
+                    : `दैनिक पठन लक्ष्य (${dailySakhisDone}/${targetPace}):`}
+                </span>
                 {([5, 11, 21, 51, 108] as ReaderTarget[]).map((tgt) => (
                   <button
                     key={tgt}
                     onClick={() => {
                       sacredHaptics.lightTap();
                       setTargetPace(tgt);
+                      try {
+                        localStorage.setItem('sahebworld_target_pace', String(tgt));
+                        window.dispatchEvent(new CustomEvent('sahebworld_target_pace_changed', { detail: { target: tgt } }));
+                      } catch {}
                     }}
                     className={`px-3 py-1 rounded-lg font-bold text-xs transition cursor-pointer ${
                       targetPace === tgt ? 'bg-[#8B2500] text-white shadow-xs' : 'bg-black/5 hover:bg-black/10'
@@ -4667,79 +4926,8 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                         </>
                       )}
 
-                      {/* Dynamic Ulatvasi Esoteric Essence Analysis */}
-                      {selectedGranthSlug === 'ulatbaasi' && (() => {
-                        const analysis = generateUniqueUlatvasiAnalysis({
-                          id: verse.id,
-                          title: currentChapter?.title[language] || '',
-                          verse: verse.lines[language]?.[0] || '',
-                          literalParadox: verse.bhavarth?.[language] || verse.bhavarth?.hi || '',
-                          language
-                        });
-
-                        return (
-                          <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-3 text-xs sm:text-sm font-serif">
-                            <div className="flex items-center gap-2 border-b pb-2 border-amber-500/20">
-                              <Sparkles className="w-4 h-4 text-amber-600 animate-spin" />
-                              <span className="font-bold text-amber-800 dark:text-amber-200 uppercase tracking-wider text-xs">
-                                {language === 'hi' ? '🔮 उलटबांसी रहस्य: आध्यात्मिक सार विश्लेषण' : language === 'pb' ? '🔮 ਉਲਟਬਾਂਸੀ ਰਹੱਸ: ਅਧਿਆਤਮਕ ਤੱਤ ਵਿਸ਼ਲੇਸ਼ਣ' : '🔮 Mystical Reversal: Esoteric Essence Analysis'}
-                              </span>
-                            </div>
-
-                            {/* Formula Bar */}
-                            <div className="p-3 rounded-xl bg-amber-500/20 border border-amber-500/40 text-center">
-                              <span className="text-[0.625rem] font-black uppercase tracking-wider text-amber-800 dark:text-amber-300 block mb-1">
-                                ⚡ {language === 'hi' ? 'मुख्य आध्यात्मिक सूत्र' : language === 'pb' ? 'ਮੁੱਖ ਅਧਿਆਤਮਕ ਸੂਤਰ' : 'Core Reversal Formula'}
-                              </span>
-                              <strong className="text-xs sm:text-sm font-black text-amber-900 dark:text-amber-100">
-                                {analysis.mysticalReversalFormula}
-                              </strong>
-                            </div>
-
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 space-y-1">
-                                <span className="font-bold text-rose-700 dark:text-rose-300 text-[0.6875rem] block">
-                                  {language === 'hi' ? '1. बाह्य उल्टा दृश्य (इंद्रिय भ्रम)' : language === 'pb' ? '1. ਬਾਹਰੀ ਉਲਟਾ ਦ੍ਰਿਸ਼' : '1. Outer Paradox'}
-                                </span>
-                                <p className="leading-relaxed opacity-90 text-xs">
-                                  {analysis.outerParadoxDeconstruction}
-                                </p>
-                              </div>
-
-                              <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 space-y-1">
-                                <span className="font-bold text-emerald-700 dark:text-emerald-300 text-[0.6875rem] block">
-                                  {language === 'hi' ? '2. अंतर्मुखी उलटबांसी रहस्य (आत्मज्ञान)' : language === 'pb' ? '2. ਅੰਤਰਮੁਖੀ ਰਹੱਸ' : '2. Esoteric Reversal'}
-                                </span>
-                                <p className="leading-relaxed opacity-90 text-xs">
-                                  {analysis.esotericReversalAnalysis}
-                                </p>
-                              </div>
-                            </div>
-
-                            {/* Deep Esoteric & Yogic Meaning Box */}
-                            <div className="p-3.5 rounded-xl bg-purple-500/10 border border-purple-500/30 space-y-1">
-                              <div className="flex items-center gap-1.5 text-purple-800 dark:text-purple-300 font-bold text-xs">
-                                <Crown className="w-3.5 h-3.5" />
-                                <span>{language === 'hi' ? '🔮 गहन दार्शनिक एवं आंतरिक योगार्थ (Deep Meaning):' : language === 'pb' ? '🔮 ਗੂੜ੍ਹ ਦਾਰਸ਼ਨਿਕ ਅਤੇ ਯੋਗ ਅਰਥ (Deep Meaning):' : '🔮 Deep Esoteric & Yogic Meaning:'}</span>
-                              </div>
-                              <p className="leading-relaxed opacity-95 text-xs sm:text-sm font-serif" style={{ color: themeStyle.text }}>
-                                {language === 'hi'
-                                  ? `सतगुरु कबीर साहेब इस उलटबांसी पद के माध्यम से समझाते हैं कि जब तक साधक की सुरति बाह्य प्रपंच और माया के जाल में उलझी रहती है, तब तक वह सत्यनाम और आत्म-स्वरूप से अनजान रहता है। इस पद का आंतरिक योगार्थ यह है कि प्राण और अपान की गति को उलटकर सुषुम्ना मार्ग से ब्रह्मरंध्र (दसम द्वार) की ओर यात्रा करनी होती है। यही उलटबांसी का सच्चा आंतरिक रहस्य है।`
-                                  : analysis.esotericReversalAnalysis}
-                              </p>
-                            </div>
-
-                            <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 space-y-1">
-                              <span className="font-bold text-blue-700 dark:text-blue-300 text-[0.6875rem] block">
-                                🧭 {language === 'hi' ? 'साधक हेतु व्यावहारिक साधना मार्गदर्शन' : language === 'pb' ? 'ਸਾਧਕ ਲਈ ਮਾਰਗਦਰਸ਼ਨ' : 'Practical Sadhana Guidance'}
-                              </span>
-                              <p className="leading-relaxed opacity-90 text-xs">
-                                {analysis.practicalSadhanaGuidance}
-                              </p>
-                            </div>
-                          </div>
-                        );
-                      })()}
+                      {/* Dynamic Ulatvasi Esoteric Essence Analysis (Riddle First -> Tap to Reveal) */}
+                      {selectedGranthSlug === 'ulatbaasi' && renderInteractiveUlatbaasiPanel(verse)}
                     </div>
 
                     {/* Verse Bottom Highlights & Quick Controls */}
@@ -5419,8 +5607,9 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                       )}
                     </div>
 
-                    {/* Word Meanings (शब्दार्थ) & Detailed Bhavarth (भावार्थ) */}
-                    {isMeaningVisible(verse.id) && (
+                    {/* Word Meanings (शब्दार्थ) & Detailed Bhavarth (भावार्थ) — hidden in Riddle-First Ulatbaasi until revealed */}
+                    {isMeaningVisible(verse.id) &&
+                      (selectedGranthSlug !== 'ulatbaasi' || Boolean(revealedUlatbaasiIds[String(verse.id)])) && (
                       <div className="space-y-3 pt-1">
                         {(() => {
                           const shabdarthList = verse.shabdarth?.[language] || verse.shabdarth?.hi || [];
@@ -5466,6 +5655,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                         )}
                       </div>
                     )}
+                    {selectedGranthSlug === 'ulatbaasi' && renderInteractiveUlatbaasiPanel(verse)}
                   </>
                 )}
 
@@ -5641,15 +5831,27 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
         onClose={() => setShowCompletionModal(false)}
         language={language}
         title={
-          language === 'pb' ? 'ਅਧਿਆਏ ਸੁਆਧਿਆਏ ਪੂਰਾ ਹੋਇਆ' :
+          language === 'pb' ? 'ਅਧਿਆਏ ਸਵਾਧਿਆਇ ਪੂਰਾ ਹੋਇਆ' :
           language === 'en' ? 'Chapter Study Completed' :
           'अध्याय स्वाध्याय पूर्ण'
         }
         message={
-          language === 'pb' ? 'ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ! ਅੱਜ ਤੁਸੀਂ ਜੀਵਨ ਦੇ ਇੱਕ ਨਵੇਂ ਸੱਤ ਦਾ ਸੁਆਧਿਆਇ ਪੂਰਾ ਕੀਤਾ। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ 🙏' :
+          language === 'pb' ? 'ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ! ਅੱਜ ਤੁਸੀਂ ਜੀਵਨ ਦੇ ਇੱਕ ਨਵੇਂ ਸੱਤ ਦਾ ਸਵਾਧਿਆਇ ਪੂਰਾ ਕੀਤਾ। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ 🙏' :
           language === 'en' ? 'Saheb Bandagi Saheb! Today you have completed the study of a new truth of life. Saheb Bandagi Saheb 🙏' :
           'साहेब बंदगी साहेब! आज आपने जीवन के एक नए सत्य का स्वाध्याय पूरा किया। साहेब बंदगी साहेब 🙏'
         }
+      />
+      <FloatingAutoScrollBar
+        isActive={isAutoPlaying}
+        isPaused={isAutoScrollPaused}
+        speed={autoScrollSpeed}
+        language={language}
+        onTogglePlayPause={() => setIsAutoScrollPaused((p) => !p)}
+        onChangeSpeed={(spd) => setAutoScrollSpeed(spd as 0.2 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 5)}
+        onClose={() => {
+          setIsAutoPlaying(false);
+          setIsAutoScrollPaused(false);
+        }}
       />
     </div>
   );

@@ -74,6 +74,7 @@ import {
 import { triggerSacredFlowerShower } from '../services/flowerShower';
 import {
   getHaziriState,
+  getTodayDateKey,
   isTodayNitnemDone,
   markNitnemSadhanaDone,
   subscribeToHaziri,
@@ -83,13 +84,14 @@ import {
 import { HaziriModal } from './HaziriModal';
 import { translations, getVerseTypeLabel } from '../data/translations';
 import { sacredHaptics } from '../services/haptics';
-import { useAppTheme, FONT_STYLE_OPTIONS } from '../theme/ThemeContext';
+import { useAppTheme, FONT_STYLE_OPTIONS, resolveLineHeightClass } from '../theme/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { speechReciter, ambientReaderAudio, DhunSoundType } from '../services/audioDhun';
 import { AmbientSoundPlayer } from './AmbientSoundPlayer';
 import { PothiFlipBook, PothiPageData } from './PothiFlipBook';
 import { ReadingModeSelector } from './ReadingModeSelector';
 import { useAutoScroll } from '../hooks/useAutoScroll';
+import { FloatingAutoScrollBar } from './FloatingAutoScrollBar';
 import { JaapMalaCounter } from './JaapMalaCounter';
 import { SandhukkariGlossaryModal } from './SandhukkariGlossaryModal';
 import { SacredMaryadaModal } from './SacredMaryadaModal';
@@ -546,9 +548,14 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
 
   // Auto-Advance / Auto-Scroll & Pure Vani (Sirf Vani Auto-Path)
   const [isAutoPlaying, setIsAutoPlaying] = useState<boolean>(false);
-  const [autoScrollSpeed, setAutoScrollSpeed] = useState<0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 5>(1);
+  const [isAutoScrollPaused, setIsAutoScrollPaused] = useState<boolean>(false);
+  const [autoScrollSpeed, setAutoScrollSpeed] = useState<0.2 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 5>(1);
   const [isPureVaniMode, setIsPureVaniMode] = useState<boolean>(false);
   const [isAudioPaused, setIsAudioPaused] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!isAutoPlaying) setIsAutoScrollPaused(false);
+  }, [isAutoPlaying]);
   const [pathContinuityMode, setPathContinuityMode] = useState<'full-path' | 'single-chapter'>(() => {
     try {
       const saved = localStorage.getItem('sahebworld_nitnem_path_continuity');
@@ -838,19 +845,46 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
   const [justCompletedHaziriPath, setJustCompletedHaziriPath] = useState<boolean>(false);
   const celebratedEndSectionsRef = useRef<Set<string>>(new Set());
 
+  const [dailySakhisDone, setDailySakhisDone] = useState<number>(() => {
+    try {
+      const raw = localStorage.getItem(`sahebworld_sadhana_progress_${getTodayDateKey()}`);
+      return raw ? Number(JSON.parse(raw)?.sakhisDone || 0) : 0;
+    } catch {
+      return 0;
+    }
+  });
+  const [dailyPaceTarget, setDailyPaceTarget] = useState<number>(() => {
+    try {
+      const saved = Number(localStorage.getItem('sahebworld_target_pace'));
+      return saved > 0 ? saved : 21;
+    } catch {
+      return 21;
+    }
+  });
+
   useEffect(() => {
     const syncSmart = () => setSmartRecommendation(getSmartNitnemRecommendation());
     const interval = window.setInterval(syncSmart, 60000);
     const syncHaziri = () => {
       setHaziriMarkedToday(isTodayNitnemDone());
       setHaziriStreak(getHaziriState().currentStreak);
+      try {
+        const raw = localStorage.getItem(`sahebworld_sadhana_progress_${getTodayDateKey()}`);
+        setDailySakhisDone(raw ? Number(JSON.parse(raw)?.sakhisDone || 0) : 0);
+      } catch {}
+    };
+    const syncPace = (e: Event) => {
+      const targetVal = Number((e as CustomEvent).detail?.target || localStorage.getItem('sahebworld_target_pace') || 21);
+      if (targetVal > 0) setDailyPaceTarget(targetVal);
     };
     const unsub = subscribeToHaziri(syncHaziri);
     window.addEventListener(SADHANA_GOAL_EVENT, syncHaziri);
+    window.addEventListener('sahebworld_target_pace_changed', syncPace as EventListener);
     return () => {
       window.clearInterval(interval);
       unsub();
       window.removeEventListener(SADHANA_GOAL_EVENT, syncHaziri);
+      window.removeEventListener('sahebworld_target_pace_changed', syncPace as EventListener);
     };
   }, []);
 
@@ -1576,7 +1610,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
   // Yield to audio-synced verse/line scroll when Full Bani recitation is active
   useAutoScroll({
     containerRef: isZenMode ? containerRef : smoothScrollRef,
-    isActive: isAutoPlaying && !isFullBaniAudioPlaying,
+    isActive: isAutoPlaying && !isAutoScrollPaused && !isFullBaniAudioPlaying,
     speedMultiplier: autoScrollSpeed,
     isPageFlipMode: isPageFlipMode,
     onPageFlipNext: () => {
@@ -1621,13 +1655,8 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
     }
   };
 
-  const getLineHeightClass = (lh: 'small' | 'medium' | 'large') => {
-    switch (lh) {
-      case 'small': return 'leading-[1.75]';
-      case 'medium': return 'leading-[1.95]';
-      case 'large': return 'leading-[2.2]';
-      default: return 'leading-[1.95]';
-    }
+  const getLineHeightClass = (lh: any) => {
+    return resolveLineHeightClass(lh);
   };
 
   const getWidthClass = (mode: 'narrow' | 'medium' | 'wide') => {
@@ -2127,9 +2156,18 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
   // Mark verse as read & progress update
   const handleMarkVerseRead = (vId: number | string) => {
     setReadVersesSet(prev => {
+      if (prev.has(vId)) return prev;
       const next = new Set(prev);
       next.add(vId);
       setReadingProgressCount(next.size);
+      try {
+        const storageKey = `sahebworld_sadhana_progress_${getTodayDateKey()}`;
+        const raw = localStorage.getItem(storageKey);
+        const prog = raw ? JSON.parse(raw) : { sakhisDone: 0, dhyanMinutesDone: 0, mantraDone: 0, nitnemDone: false };
+        prog.sakhisDone = (Number(prog.sakhisDone) || 0) + 1;
+        localStorage.setItem(storageKey, JSON.stringify(prog));
+        window.dispatchEvent(new CustomEvent(SADHANA_GOAL_EVENT, { detail: { sakhisDone: prog.sakhisDone } }));
+      } catch {}
       return next;
     });
   };
@@ -2315,28 +2353,25 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
         </div>
 
         <div className="flex items-center gap-1 sm:gap-2 shrink-0 ml-auto">
-          {/* Quick Language Switcher (Hindi / Punjabi / English) */}
-          <div
-            role="group"
-            aria-label="Nitnem Language"
-            className="flex items-center bg-black/25 rounded-xl p-0.5 border border-white/25 shrink-0"
+          {/* Index Quick Jump Button (replaces duplicate language switcher) */}
+          <button
+            type="button"
+            onClick={() => {
+              sacredHaptics.lightTap();
+              stopAllAudioPlayback();
+              setIsAutoPlaying(false);
+              setViewMode('selection');
+              setIsIndexSectionCollapsed(false);
+              window.setTimeout(() => {
+                document.getElementById('nitnem-master-index-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }, 80);
+            }}
+            className="min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/18 hover:bg-white/28 text-white border border-white/25 transition-all cursor-pointer flex items-center gap-1 text-[11px] sm:text-xs font-bold font-serif active:scale-95 whitespace-nowrap shrink-0"
+            title={language === 'pb' ? '੭-ਭਾਗ ਅਨੁਕ੍ਰਮਣਿਕਾ ਖੋਲ੍ਹੋ' : language === 'en' ? 'Open Nitnem Index' : 'नितनेम अनुक्रमणिका खोलें'}
           >
-            {(['hi', 'pb', 'en'] as Language[]).map((lng) => (
-              <button
-                key={lng}
-                type="button"
-                onClick={() => handleSwitchNitnemLanguage(lng)}
-                className={`min-h-[34px] px-2 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap cursor-pointer ${
-                  language === lng
-                    ? 'bg-white text-amber-900 shadow-xs'
-                    : 'text-white/85 hover:text-white hover:bg-white/10'
-                }`}
-                title={lng === 'hi' ? 'हिंदी (Hindi)' : lng === 'pb' ? 'ਪੰਜਾਬੀ (Gurmukhi)' : 'English'}
-              >
-                {lng === 'hi' ? 'हिंदी' : lng === 'pb' ? 'ਪੰਜਾਬੀ' : 'EN'}
-              </button>
-            ))}
-          </div>
+            <Layers size={14} className="shrink-0" />
+            <span>{language === 'pb' ? 'ਅਨੁਕ੍ਰਮਣਿਕਾ' : language === 'en' ? 'Index' : 'अनुक्रमणिका'}</span>
+          </button>
 
           {/* Sirf Vani (Auto-Scroll + Audio) Mode */}
           <button
@@ -2666,7 +2701,10 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
             </div>
 
             {/* 2. MASTER INDEX HEADER BAR (पावन अनुक्रमणिका व सूची) WITH V-SHAPE TOGGLE */}
-            <div className="bg-gradient-to-r from-[#7C1D00]/95 via-[#8B2500]/95 to-[#9A3412]/95 backdrop-blur-md text-white rounded-3xl p-4 sm:p-5 shadow-lg space-y-3 border border-amber-300/25">
+            <div
+              id="nitnem-master-index-section"
+              className="bg-gradient-to-r from-[#7C1D00]/95 via-[#8B2500]/95 to-[#9A3412]/95 backdrop-blur-md text-white rounded-3xl p-4 sm:p-5 shadow-lg space-y-3 border border-amber-300/25 scroll-mt-20"
+            >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center font-serif font-black text-lg text-amber-100 shadow-inner">
@@ -3365,28 +3403,20 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                           </button>
 
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            {/* Quick Language Switcher in Reading View */}
-                            <div
-                              role="group"
-                              aria-label="Nitnem Reading Language"
-                              className="flex items-center bg-amber-500/10 rounded-lg p-0.5 border border-amber-500/30 shrink-0"
+                            {/* Live Daily Reading Goal Pill */}
+                            <span
+                              className="px-2.5 py-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 text-[11px] font-bold flex items-center gap-1 whitespace-nowrap"
+                              title={language === 'pb' ? 'ਅੱਜ ਦਾ ਪਾਠ ਟੀਚਾ' : language === 'en' ? 'Today Reading Goal' : 'आज का पठन लक्ष्य'}
                             >
-                              {(['hi', 'pb', 'en'] as Language[]).map((lng) => (
-                                <button
-                                  key={lng}
-                                  type="button"
-                                  onClick={() => handleSwitchNitnemLanguage(lng)}
-                                  className={`min-h-[30px] px-2 py-0.5 rounded-md text-[11px] font-bold transition whitespace-nowrap cursor-pointer ${
-                                    language === lng
-                                      ? 'bg-[#8B2500] text-white shadow-xs'
-                                      : 'text-amber-900 dark:text-amber-200 hover:bg-amber-500/15'
-                                  }`}
-                                  title={lng === 'hi' ? 'हिंदी (Hindi)' : lng === 'pb' ? 'ਪੰਜਾਬੀ (Gurmukhi)' : 'English'}
-                                >
-                                  {lng === 'hi' ? 'हिंदी' : lng === 'pb' ? 'ਪੰਜਾਬੀ' : 'EN'}
-                                </button>
-                              ))}
-                            </div>
+                              <Target size={12} />
+                              <span>
+                                {language === 'pb'
+                                  ? `ਅੱਜ: ${dailySakhisDone}/${dailyPaceTarget}`
+                                  : language === 'en'
+                                  ? `Goal: ${dailySakhisDone}/${dailyPaceTarget}`
+                                  : `लक्ष्य: ${dailySakhisDone}/${dailyPaceTarget}`}
+                              </span>
+                            </span>
 
                             <button
                               type="button"
@@ -4936,6 +4966,18 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
         onTriggerFlowerShower={() => triggerSacredFlowerShower()}
       />
 
+      <FloatingAutoScrollBar
+        isActive={isAutoPlaying && !isFullBaniAudioPlaying}
+        isPaused={isAutoScrollPaused}
+        speed={autoScrollSpeed}
+        language={language}
+        onTogglePlayPause={() => setIsAutoScrollPaused((p) => !p)}
+        onChangeSpeed={(spd) => setAutoScrollSpeed(spd as 0.2 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 5)}
+        onClose={() => {
+          setIsAutoPlaying(false);
+          setIsAutoScrollPaused(false);
+        }}
+      />
     </div>
   );
 };

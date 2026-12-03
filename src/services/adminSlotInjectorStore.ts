@@ -469,11 +469,11 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
     id: 'slot-2-sakhi',
     slotNumber: 2,
     category: 'scriptures-darshan',
-    label: '#2: साखी संग्रह ग्रन्थ — ६० अंग',
+    label: '#2: साखी संग्रह ग्रन्थ',
     title: {
-      hi: '#2: साखी संग्रह ग्रन्थ — ६० अंग',
-      pb: '#2: ਸਾਖੀ ਸੰਗ੍ਰਹਿ ਗ੍ਰੰਥ — ੬੦ ਅੰਗ',
-      en: '#2: Sakhi Sangrah (60 Traditional Angas)',
+      hi: '#2: साखी संग्रह ग्रन्थ',
+      pb: '#2: ਸਾਖੀ ਸੰਗ੍ਰਹਿ ਗ੍ਰੰਥ',
+      en: '#2: Sakhi Sangrah',
     },
     targetSlug: 'sakhi-sangrah',
     targetViews: ['daily', 'swadhyay', 'akhand-path'],
@@ -481,18 +481,18 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
     description: {
       hi: '१. गुरुदेव को अंग से ६०. अबिहड़ को अंग तक — ५-चरणीय पावन व्याख्या (शब्दार्थ, भावार्थ, दैनिक चिंतन, आचरण एवं समर्पण प्रार्थना) सहित',
       pb: '੧. ਗੁਰਦੇਵ ਕੋ ਅੰਗ ਤੋਂ ੬੦. ਅਬਿਹੜ ਕੋ ਅੰਗ ਤੱਕ — ੫-ਚਰਣੀ ਪਾਵਨ ਵਿਆਖਿਆ ਸਹਿਤ',
-      en: 'All 60 Traditional Angas (1. Gurudev Ko Ang to 60. Abihad Ko Ang) with 5-stage commentary',
+      en: 'Traditional Angas (Gurudev Ko Ang to Abihad Ko Ang) with 5-stage commentary',
     },
   },
   {
     id: 'slot-3-bijak',
     slotNumber: 3,
     category: 'scriptures-darshan',
-    label: '#3: श्री कबीर बीजक (११ मुख्य अंग)',
+    label: '#3: श्री कबीर बीजक',
     title: {
-      hi: '#3: श्री कबीर बीजक (११ मुख्य अंग)',
-      pb: '#3: ਸ਼੍ਰੀ ਕਬੀਰ ਬੀਜਕ (੧੧ ਮੁੱਖ ਅੰਗ)',
-      en: '#3: Sri Kabir Bijak (11 Canonical Sections)',
+      hi: '#3: श्री कबीर बीजक',
+      pb: '#3: ਸ਼੍ਰੀ ਕਬੀਰ ਬੀਜਕ',
+      en: '#3: Sri Kabir Bijak',
     },
     targetSlug: 'bijak',
     targetViews: ['grantha'],
@@ -526,30 +526,30 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
     id: 'slot-5-kabir-sagar',
     slotNumber: 5,
     category: 'scriptures-darshan',
-    label: '#5: श्री कबीर सागर (४२ सागर-बोध)',
+    label: '#5: श्री कबीर सागर',
     title: {
-      hi: '#5: श्री कबीर सागर (४२ सागर-बोध)',
-      pb: '#5: ਸ਼੍ਰੀ ਕਬੀਰ ਸਾਗਰ (੪੨ ਸਾਗਰ-ਬੋਧ)',
-      en: '#5: Sri Kabir Sagar (42 Sagars & Bodhs)',
+      hi: '#5: श्री कबीर सागर',
+      pb: '#5: ਸ਼੍ਰੀ ਕਬੀਰ ਸਾਗਰ',
+      en: '#5: Sri Kabir Sagar',
     },
     targetSlug: 'kabir-sagar',
     targetViews: ['grantha'],
     nativeReaderHandled: true,
     description: {
-      hi: 'सतगुरु कबीर साहेब व धनी धर्मदास साहेब के ४२ दिव्य सत्संग संवाद एवं जीवन सूत्र',
-      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਤੇ ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਦੇ ੪੨ ਦਿਵਯ ਸਤਿਸੰਗ ਸੰਵਾਦ',
-      en: '42 sacred Satsang Samvad dialogues between Satguru Kabir Saheb and Dhani Dharmadas Saheb',
+      hi: 'सतगुरु कबीर साहेब व धनी धर्मदास साहेब के दिव्य सत्संग संवाद एवं जीवन सूत्र',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਤੇ ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਦੇ ਦਿਵਯ ਸਤਿਸੰਗ ਸੰਵਾਦ',
+      en: 'Sacred Satsang Samvad dialogues between Satguru Kabir Saheb and Dhani Dharmadas Saheb',
     },
   },
   {
     id: 'slot-6-ulatbaasi',
     slotNumber: 6,
     category: 'scriptures-darshan',
-    label: '#6: सतगुरु कबीर उलटबांसी (२५० पद)',
+    label: '#6: सतगुरु कबीर उलटबांसी',
     title: {
-      hi: '#6: सतगुरु कबीर उलटबांसी (२५० पद)',
-      pb: '#6: ਸਤਿਗੁਰੂ ਕਬੀਰ ਉਲਟਬਾਂਸੀ (੨੫੦ ਪਦ)',
-      en: '#6: Satguru Kabir Ulatbaasi (250 Verses)',
+      hi: '#6: सतगुरु कबीर उलटबांसी',
+      pb: '#6: ਸਤਿਗੁਰੂ ਕਬੀਰ ਉਲਟਬਾਂਸੀ',
+      en: '#6: Satguru Kabir Ulatbaasi',
     },
     targetSlug: 'ulatbaasi',
     targetViews: ['ulatvasi-library'],
@@ -601,11 +601,11 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
     id: 'slot-9-kar-nainon',
     slotNumber: 9,
     category: 'scriptures-darshan',
-    label: '#9: कर नैनों दीदार (३२ कड़ियाँ)',
+    label: '#9: कर नैनों दीदार',
     title: {
-      hi: '#9: कर नैनों दीदार (३२ कड़ियाँ)',
-      pb: '#9: ਕਰ ਨੈਨੋਂ ਦੀਦਾਰ (੩੨ ਕੜੀਆਂ)',
-      en: '#9: Kar Nainon Deedar (32 Verses)',
+      hi: '#9: कर नैनों दीदार',
+      pb: '#9: ਕਰ ਨੈਨੋਂ ਦੀਦਾਰ',
+      en: '#9: Kar Nainon Deedar',
     },
     targetSlug: 'kar-nainon-deedar',
     targetViews: ['nitnem-gutka'],
@@ -1864,6 +1864,201 @@ function countParsedItems(parsed: unknown): number {
   return Object.keys(obj).length > 0 ? 1 : 0;
 }
 
+const INDIC_DIGIT_MAP: Record<string, string> = {
+  '०': '0', '१': '1', '२': '2', '३': '3', '४': '4',
+  '५': '5', '६': '6', '७': '7', '८': '8', '९': '9',
+  '੦': '0', '੧': '1', '੨': '2', '੩': '3', '੪': '4',
+  '੫': '5', '੬': '6', '੭': '7', '੮': '8', '੯': '9',
+};
+
+export function toAsciiDigits(text: string): string {
+  return String(text || '').replace(/[०-९੦-੯]/g, (ch) => INDIC_DIGIT_MAP[ch] ?? ch);
+}
+
+export function extractNumericOrder(item: unknown, fallbackIdx = 0): number {
+  if (!item || typeof item !== 'object') return 100000 + fallbackIdx;
+  const obj = item as Record<string, unknown>;
+  const directKeys = ['order', 'index', 'sortOrder', 'chapterNumber', 'ang', 'number', 'sequence'];
+  for (const key of directKeys) {
+    const raw = obj[key];
+    if (typeof raw === 'number' && Number.isFinite(raw)) {
+      return raw;
+    }
+    if (typeof raw === 'string' && raw.trim()) {
+      const normalized = toAsciiDigits(raw).trim();
+      const match = normalized.match(/(\d+(?:\.\d+)?)/);
+      if (match) {
+        const val = Number(match[1]);
+        if (Number.isFinite(val) && val < 1000000000) return val;
+      }
+    }
+  }
+
+  // Extract leading number from title/name/heading (e.g. "1. गुरुदेव", "#12", "२. संध्या")
+  const titleCandidate = obj.title ?? obj.name ?? obj.heading ?? obj.titleHi;
+  let titleStr = '';
+  if (typeof titleCandidate === 'string') {
+    titleStr = titleCandidate;
+  } else if (titleCandidate && typeof titleCandidate === 'object' && !Array.isArray(titleCandidate)) {
+    const tObj = titleCandidate as Record<string, unknown>;
+    titleStr = String(tObj.hi ?? tObj.pb ?? tObj.en ?? '');
+  }
+  if (titleStr.trim()) {
+    const asciiTitle = toAsciiDigits(titleStr.trim());
+    const leadingMatch = asciiTitle.match(/^(?:#|अध्याय|भाग|अंग|क्रम|पृष्ठ|ang|slot|chapter)?\s*(\d+(?:\.\d+)?)/i);
+    if (leadingMatch) {
+      const val = Number(leadingMatch[1]);
+      if (Number.isFinite(val) && val < 1000000000) return val;
+    }
+  }
+
+  // Avoid treating epoch timestamps (>= 1e11) as item order
+  if (typeof obj.id === 'string' && obj.id.trim()) {
+    const idAscii = toAsciiDigits(obj.id.trim());
+    const idMatch = idAscii.match(/(?:^|[-_])(\d{1,5})(?:$|[-_])/);
+    if (idMatch) {
+      const val = Number(idMatch[1]);
+      if (Number.isFinite(val) && val < 100000) return 50000 + val;
+    }
+  }
+
+  return 100000 + fallbackIdx;
+}
+
+export function sortItemsAscending<T>(items: T[]): T[] {
+  return items
+    .map((item, idx) => ({ item, idx, order: extractNumericOrder(item, idx) }))
+    .sort((a, b) => (a.order !== b.order ? a.order - b.order : a.idx - b.idx))
+    .map((entry) => entry.item);
+}
+
+function sortSlotPayloadAscending(parsed: unknown): unknown {
+  if (Array.isArray(parsed)) {
+    return sortItemsAscending(parsed);
+  }
+  if (parsed && typeof parsed === 'object') {
+    const obj = parsed as Record<string, unknown>;
+    const copy = { ...obj };
+    if (Array.isArray(copy.chapters)) copy.chapters = sortItemsAscending(copy.chapters);
+    if (Array.isArray(copy.sections)) copy.sections = sortItemsAscending(copy.sections);
+    if (Array.isArray(copy.verses)) copy.verses = sortItemsAscending(copy.verses);
+    if (Array.isArray(copy.items)) copy.items = sortItemsAscending(copy.items);
+    return copy;
+  }
+  return parsed;
+}
+
+export async function recoverNitnemSlotData(): Promise<{
+  recovered: boolean;
+  itemCount: number;
+  messageHi: string;
+}> {
+  const slotId: AdminGranthSlotId = 'slot-1-nitnem';
+  let bestEnv: StoredSlotEnvelope | null = readEnvelope(slotId);
+
+  // Check IndexedDB and localStorage without wiping anything
+  const dbRef = await openAdminDb();
+  if (dbRef) {
+    try {
+      const idbEnv = await new Promise<StoredSlotEnvelope | null>((resolve) => {
+        const tx = dbRef.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get(slotId);
+        req.onsuccess = () => resolve((req.result as StoredSlotEnvelope) || null);
+        req.onerror = () => resolve(null);
+      });
+      if (idbEnv && typeof idbEnv.rawJson === 'string' && idbEnv.rawJson.trim()) {
+        if (!bestEnv || (idbEnv.itemCount || 0) >= (bestEnv.itemCount || 0)) {
+          bestEnv = idbEnv;
+        }
+      }
+    } catch {
+      // ignore
+    } finally {
+      dbRef.close();
+    }
+  }
+
+  // Also scan any legacy nitnem backup keys in localStorage safely
+  if (typeof window !== 'undefined') {
+    try {
+      for (let i = 0; i < window.localStorage.length; i++) {
+        const k = window.localStorage.key(i);
+        if (!k) continue;
+        if (k === getStorageKey(slotId) || k === 'sahebworld_nitnem_backup' || k === 'saheb_slot_nitnem') {
+          const raw = window.localStorage.getItem(k);
+          if (!raw) continue;
+          try {
+            const p = JSON.parse(raw);
+            const candidateRaw = typeof p === 'object' && p !== null && typeof p.rawJson === 'string' ? p.rawJson : raw;
+            const parsedCand = JSON.parse(candidateRaw);
+            const count = countParsedItems(parsedCand);
+            if (count > (bestEnv?.itemCount || 0)) {
+              bestEnv = { rawJson: candidateRaw, updatedAt: Date.now(), itemCount: count };
+            }
+          } catch {}
+        }
+      }
+    } catch {}
+  }
+
+  if (!bestEnv || !bestEnv.rawJson) {
+    return {
+      recovered: false,
+      itemCount: 0,
+      messageHi: 'स्लॉट #1 नितनेम गुटका साहेब के सभी अंतर्निहित पाठ सुरक्षित हैं (कोई रिकवरी आवश्यकता नहीं)।',
+    };
+  }
+
+  let normalizedRaw = bestEnv.rawJson;
+  try {
+    // Unwrap double-stringified envelopes if present
+    let parsedOnce = JSON.parse(normalizedRaw);
+    if (typeof parsedOnce === 'string') {
+      parsedOnce = JSON.parse(parsedOnce);
+      normalizedRaw = JSON.stringify(parsedOnce, null, 2);
+    }
+  } catch {}
+
+  const mig = migrateNitnemSlotRawJson(normalizedRaw);
+  const finalRaw = mig.migrated ? mig.rawJson : normalizedRaw;
+  let finalCount = bestEnv.itemCount || 1;
+  try {
+    const sorted = sortSlotPayloadAscending(JSON.parse(finalRaw));
+    const sortedJson = JSON.stringify(sorted, null, 2);
+    finalCount = countParsedItems(sorted);
+    const updatedEnv: StoredSlotEnvelope = {
+      rawJson: sortedJson,
+      updatedAt: Date.now(),
+      itemCount: finalCount,
+    };
+    memoryRawStore.set(slotId, updatedEnv);
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(getStorageKey(slotId), JSON.stringify(updatedEnv));
+      } catch {}
+    }
+    await idbPutSlot(slotId, updatedEnv);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent(ADMIN_SLOTS_UPDATED_EVENT, {
+          detail: { slotId, action: 'recover', itemCount: finalCount },
+        })
+      );
+    }
+    return {
+      recovered: true,
+      itemCount: finalCount,
+      messageHi: `✓ नितनेम गुटका साहेब के ${finalCount} सहेजे गए पाठ सफलतापूर्वक पुनः लोड व क्रमबद्ध किए गए!`,
+    };
+  } catch {
+    return {
+      recovered: false,
+      itemCount: finalCount,
+      messageHi: 'नितनेम डेटा सुरक्षित है।',
+    };
+  }
+}
+
 export function validateAdminSlotJson(rawText: string): JsonValidationResult {
   const trimmed = (rawText || '').trim();
   if (!trimmed) {
@@ -2404,6 +2599,11 @@ export async function injectSlotJson(
   }
 
   let normalizedRaw = rawJson.trim();
+  try {
+    const sortedObj = sortSlotPayloadAscending(JSON.parse(normalizedRaw));
+    normalizedRaw = JSON.stringify(sortedObj, null, 2);
+  } catch {}
+
   if (slotId === 'slot-1-nitnem') {
     const mig = migrateNitnemSlotRawJson(normalizedRaw);
     if (mig.migrated) {
@@ -2964,9 +3164,9 @@ export function getInjectedGranthChapters(slotId: AdminGranthSlotId): GranthChap
             'name' in (el as Record<string, unknown>))
       );
       if (looksLikeChapters) {
-        rawChapters = parsed;
+        rawChapters = sortItemsAscending(parsed);
       } else {
-        const verses = parsed
+        const verses = sortItemsAscending(parsed)
           .map((v, i) => normalizeRawVerseToGranthVerse(v, i))
           .filter((v): v is GranthVerse => v !== null);
         if (verses.length === 0) return null;
@@ -2975,11 +3175,7 @@ export function getInjectedGranthChapters(slotId: AdminGranthSlotId): GranthChap
             id: `${slotId}-ch-1`,
             chapterNumber: 1,
             title: defaultTitle,
-            subtitle: {
-              hi: `इंजेक्टेड डेटा (${verses.length} पद)`,
-              pb: `ਇੰਜੈਕਟਿਡ ਡੇਟਾ (${verses.length} ਪਦ)`,
-              en: `Injected Data (${verses.length} Verses)`,
-            },
+            subtitle: slotMeta?.description || defaultTitle,
             description: slotMeta?.description || defaultTitle,
             verses,
           },
@@ -2989,13 +3185,13 @@ export function getInjectedGranthChapters(slotId: AdminGranthSlotId): GranthChap
   } else if (typeof parsed === 'object') {
     const obj = parsed as Record<string, unknown>;
     if (Array.isArray(obj.chapters)) {
-      rawChapters = obj.chapters;
+      rawChapters = sortItemsAscending(obj.chapters);
     } else if (Array.isArray(obj.sections)) {
-      rawChapters = obj.sections;
+      rawChapters = sortItemsAscending(obj.sections);
     } else if (Array.isArray(obj.items)) {
-      rawChapters = obj.items;
+      rawChapters = sortItemsAscending(obj.items);
     } else if (Array.isArray(obj.verses)) {
-      const verses = obj.verses
+      const verses = sortItemsAscending(obj.verses)
         .map((v, i) => normalizeRawVerseToGranthVerse(v, i))
         .filter((v): v is GranthVerse => v !== null);
       if (verses.length === 0) return null;
@@ -3007,11 +3203,7 @@ export function getInjectedGranthChapters(slotId: AdminGranthSlotId): GranthChap
           title: obj.title ? toLocalizedText(obj.title) : defaultTitle,
           subtitle: obj.subtitle
             ? toLocalizedText(obj.subtitle)
-            : {
-                hi: `${verses.length} पद लोडेड`,
-                pb: `${verses.length} ਪਦ ਲੋਡ`,
-                en: `${verses.length} Verses Loaded`,
-              },
+            : (slotMeta?.description || defaultTitle),
           description: obj.description ? toLocalizedText(obj.description) : defaultTitle,
           verses,
         },
@@ -3135,11 +3327,7 @@ export function getInjectedGranthChapters(slotId: AdminGranthSlotId): GranthChap
       title,
       subtitle: chObj.subtitle
         ? toLocalizedText(chObj.subtitle)
-        : {
-            hi: `${verses.length} पावन पद`,
-            pb: `${verses.length} ਪਾਵਨ ਪਦ`,
-            en: `${verses.length} Entries`,
-          },
+        : (slotMeta?.description || title),
       description: chObj.description
         ? toLocalizedText(chObj.description)
         : chObj.context
@@ -3149,7 +3337,8 @@ export function getInjectedGranthChapters(slotId: AdminGranthSlotId): GranthChap
     });
   });
 
-  return chapters.length > 0 ? chapters : null;
+  const sortedChapters = sortItemsAscending(chapters);
+  return sortedChapters.length > 0 ? sortedChapters : null;
 }
 
 type NitnemMajorCategoryId = NonNullable<NitnemSection['majorCategoryId']>;
@@ -3655,7 +3844,7 @@ export function getInjectedSggsVerses(): SggsKabirVerse[] {
   const appendFromSlot = (slotId: AdminGranthSlotId, forcedChapterNum: number | null) => {
     const parsed = getSlotParsedData(slotId);
     if (!parsed) return;
-    const rawEntries = extractSggsRawEntries(parsed);
+    const rawEntries = sortItemsAscending(extractSggsRawEntries(parsed));
     rawEntries.forEach((raw, idx) => {
       const normalized = normalizeRawToSggsVerse(raw, slotId, forcedChapterNum, idx);
       if (!normalized) return;

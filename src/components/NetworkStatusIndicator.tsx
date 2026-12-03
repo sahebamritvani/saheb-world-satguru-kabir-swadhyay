@@ -42,7 +42,7 @@ export const NetworkStatusIndicator: React.FC<NetworkStatusIndicatorProps> = ({ 
   const localizedMessages = {
     offlineTitle: {
       hi: 'ऑफलाइन स्वाध्याय मोड सक्रिय',
-      pb: 'ਔਫਲਾਈਨ ਸੁਆਧਿਆਏ ਮੋਡ ਚਾਲੂ',
+      pb: 'ਔਫਲਾਈਨ ਸਵਾਧਿਆਇ ਮੋਡ ਚਾਲੂ',
       en: 'Offline Swadhyay Mode Active'
     },
     offlineDesc: {

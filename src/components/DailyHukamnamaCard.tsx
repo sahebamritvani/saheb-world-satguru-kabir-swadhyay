@@ -190,15 +190,9 @@ export const DailyHukamnamaCard: React.FC<DailyHukamnamaCardProps> = ({
               <span style={{ color: theme.sacredMaroon }} className="font-serif font-black text-sm sm:text-base">
                 {isPb ? '☬ ਦੈਨਿਕ ਹੁਕਮਨਾਮਾ' : isEn ? '☬ Daily Hukamnama' : '☬ पावन दैनिक हुकमनामा'}
               </span>
-              <span
-                style={{ backgroundColor: theme.stepActiveBg, color: theme.sacredMaroon, borderColor: theme.cardBorder }}
-                className="text-[10px] px-2 py-0.5 rounded-full font-bold border"
-              >
-                {isPb ? '12:00 AM ਸਵੈ-ਪਰਿਵਰਤਨ' : isEn ? 'Auto-updates 12:00 AM' : '12:00 AM स्वतः परिवर्तन'}
-              </span>
             </div>
             <p className="text-[11px] font-serif text-amber-950/80 dark:text-amber-200/80 font-bold">
-              {isPb ? 'ਸਤਿਗੁਰੂ ਬੰਦੀਛੋੜ ਕਬੀਰ ਸਾਹੇਬ ਦਾ ਅੱਜ ਦਾ ਫ਼ੁਰਮਾਨ' : isEn ? "Today's Sacred Decree of Satguru Bandichhor Kabir Saheb" : 'सतगुरु बंदीछोड़ कबीर साहेब का आज का फरमान'}
+              {isPb ? 'बंदीछोड़ सतगुरु कबीर साहेब का आज का फरमान' : isEn ? "Bandichhor Satguru Kabir Saheb's Today's Decree" : 'बंदीछोड़ सतगुरु कबीर साहेब का आज का फरमान'}
             </p>
             <p style={{ color: theme.textSecondary }} className="text-xs font-serif">
               {isPb ? 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ' : isEn ? 'Sri Guru Granth Sahib Ji' : 'श्री गुरु ग्रंथ साहिब जी'} •{' '}

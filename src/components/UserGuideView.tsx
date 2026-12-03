@@ -206,7 +206,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({
           },
           {
             stepNum: 'ਚਰਣ ੧੧',
-            heading: 'ਸਵਾਧਿਆਏ ਸਿੱਧੀ ਪ੍ਰਮਾਣ-ਪੱਤਰ (Digital Certificate)',
+            heading: 'ਸਵਾਧਿਆਇ ਸਿੱਧੀ ਪ੍ਰਮਾਣ-ਪੱਤਰ (Digital Certificate)',
             desc: '੧੧ ਚਰਣ ਸੰਪੂਰਨ ਹੋਣ \'ਤੇ ਆਪਣੇ ਨਾਮ ਦਾ ਡਿਜੀਟਲ ਪ੍ਰਮਾਣ-ਪੱਤਰ ਡਾਊਨਲੋਡ ਕਰੋ।'
           }
         ],
@@ -249,7 +249,7 @@ export const UserGuideView: React.FC<UserGuideViewProps> = ({
           {
             stepNum: 'Step 8',
             heading: 'Parallel Verses (Cross-References)',
-            desc: 'Comparative study with Guru Granth Sahib, Kabir Bijak, and Anurag Sagar.'
+            desc: 'Comparative study with Sri Guru Granth Sahib, Kabir Bijak, and Anurag Sagar.'
           },
           {
             stepNum: 'Step 9',

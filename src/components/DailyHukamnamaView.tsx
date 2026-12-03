@@ -297,7 +297,7 @@ export const DailyHukamnamaView: React.FC<DailyHukamnamaViewProps> = ({
             {isPb ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਾਵਨ ਬਾਣੀ ਹੁਕਮਨਾਮਾ' : isEn ? 'Satguru Kabir Saheb Sacred Vani Hukamnama' : 'सतगुरु कबीर साहेब पावन वाणी हुकमनामा'}
           </h1>
           <p className="text-xs sm:text-sm font-serif font-bold text-amber-200">
-            {isPb ? 'ਸਤਿਗੁਰੂ ਬੰਦੀਛੋੜ ਕਬੀਰ ਸਾਹੇਬ ਦਾ ਅੱਜ ਦਾ ਫ਼ੁਰਮਾਨ' : isEn ? "Today's Sacred Decree of Satguru Bandichhor Kabir Saheb" : 'सतगुरु बंदीछोड़ कबीर साहेब का आज का फरमान'}
+            {isPb ? 'बंदीछोड़ सतगुरु कबीर साहेब का आज का फरमान' : isEn ? "Bandichhor Satguru Kabir Saheb's Today's Decree" : 'बंदीछोड़ सतगुरु कबीर साहेब का आज का फरमान'}
           </p>
 
           <p className="text-xs sm:text-sm text-amber-100/90 font-serif max-w-2xl leading-relaxed">
@@ -335,10 +335,10 @@ export const DailyHukamnamaView: React.FC<DailyHukamnamaViewProps> = ({
             className="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35"
           >
             {isPb
-              ? '✓ 12:00 AM ਸਵੈ-ਪਰਿਵਰਤਨ (ਅਣਦੁਹਰਾਇਆ)'
+              ? '✓ ਨਿੱਤ ਨਵਾਂ ਪਾਵਨ ਫ਼ੁਰਮਾਨ'
               : isEn
-              ? '✓ Auto-updates 12:00 AM (No Repetition)'
-              : '✓ 12:00 AM स्वतः परिवर्तन (अनावृत्ति)'}
+              ? '✓ Daily Sacred Decree'
+              : '✓ नित्य पावन फरमान'}
           </span>
 
           {onOpenWallpaperEngine && (

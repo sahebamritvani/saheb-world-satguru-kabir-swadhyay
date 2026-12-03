@@ -525,7 +525,7 @@ export const AkhandPath: React.FC<AkhandPathProps> = ({
 
     text += `========================================================\n`;
     text += `${exactBottom}\n`;
-    text += `${language === 'hi' ? 'साहेब वर्ल्ड - सतगुरु कबीर साहेब स्वाध्याय ऐप' : language === 'pb' ? 'ਸਾਹੇਬ ਵਰਲਡ - ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਸਵਾਧਿਆਏ ਐਪ' : 'Saheb World - Satguru Kabir Saheb Swadhyay'}\n`;
+    text += `${language === 'hi' ? 'साहेब वर्ल्ड - सतगुरु कबीर साहेब स्वाध्याय ऐप' : language === 'pb' ? 'ਸਾਹੇਬ ਵਰਲਡ - ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਸਵਾਧਿਆਇ ਐਪ' : 'Saheb World - Satguru Kabir Saheb Swadhyay'}\n`;
 
     return text;
   };
@@ -736,18 +736,18 @@ export const AkhandPath: React.FC<AkhandPathProps> = ({
         {/* Top Header Row with Title, Primary Actions & Explicit Close Button */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex-1 min-w-[240px]">
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <span
+                style={{ backgroundColor: rc.accentLight, color: rc.maroon, borderColor: rc.borderOrnament }}
+                className="px-2.5 py-0.5 rounded-lg border text-[11px] font-mono font-black tracking-wide shrink-0"
+              >
+                {language === 'pb' ? 'ਸਲਾਟ #15' : language === 'hi' ? 'स्लॉट #15' : 'Slot #15'}
+              </span>
               <h2 className="text-xl sm:text-2xl font-bold font-serif" style={{ color: rc.text }}>
                 {t.akhandPathTitle}
               </h2>
-              <span 
-                style={{ backgroundColor: rc.accentLight, color: rc.maroon }}
-                className="px-2 py-0.5 rounded-full text-[11px] font-bold"
-              >
-                {filteredSakhis.length} {language === 'pb' ? 'ਸਾਖੀਆਂ' : language === 'en' ? 'Sakhis' : 'साखियाँ'}
-              </span>
             </div>
-            <p style={{ color: rc.textSecondary }} className="text-xs sm:text-sm">
+            <p style={{ color: rc.textSecondary }} className="text-xs sm:text-sm leading-relaxed mt-1">
               {t.akhandPathSubtitle}
             </p>
           </div>
@@ -760,10 +760,10 @@ export const AkhandPath: React.FC<AkhandPathProps> = ({
               type="button"
               onClick={() => {
                 const msg = language === 'pb' 
-                  ? `ਸਮਸਤ ੩੭੫ ਸਾਖੀਆਂ (੧-੩੧ ਬੈਚ) ਆਟੋ-ਕਰੈਕਟ ਤਕਨਾਲੋਜੀ ਦੁਆਰਾ ਸ਼ੁੱਧ ਪਾਠ ਵਿੱਚ ਉਪਲਬਧ ਹਨ।`
+                  ? `ਸਮੁੱਚੀਆਂ ਪਾਵਨ ਸਾਖੀਆਂ ਆਟੋ-ਕਰੈਕਟ ਤਕਨਾਲੋਜੀ ਦੁਆਰਾ ਸ਼ੁੱਧ ਪਾਠ ਵਿੱਚ ਉਪਲਬਧ ਹਨ।`
                   : language === 'en'
-                  ? `All 375 Sakhis auto-corrected & verified in pure text format.`
-                  : `समस्त ३७५ साखियाँ (१-३१ बैच) ऑटो-करेक्ट तकनीक द्वारा शुद्ध पाठ रूप में परिमार्जित हैं।`;
+                  ? `All sacred Sakhis are auto-corrected & verified in pure text format.`
+                  : `समस्त पावन साखियाँ ऑटो-करेक्ट तकनीक द्वारा शुद्ध पाठ रूप में परिमार्जित हैं।`;
                 setRefreshToast(msg);
                 setTimeout(() => setRefreshToast(null), 4000);
               }}
@@ -1113,7 +1113,7 @@ export const AkhandPath: React.FC<AkhandPathProps> = ({
                   <button
                     key={size}
                     type="button"
-                    onClick={() => setLocalFontSize(size as any)}
+                    onClick={() => handleSetLocalFontSize(size as any)}
                     style={{
                       backgroundColor: localFontSize === size ? rc.accent : 'transparent',
                       color: localFontSize === size ? '#FFFFFF' : rc.textSecondary,
@@ -1215,7 +1215,7 @@ export const AkhandPath: React.FC<AkhandPathProps> = ({
         dragConstraints={{ left: 0, right: 0 }}
         dragElastic={0.2}
         onDragEnd={handleFramerMotionDragEnd}
-        className="p-4 sm:p-6 space-y-6 flex-1 min-h-[65vh] overflow-y-auto divide-y touch-pan-y"
+        className="p-4 sm:p-6 pb-24 space-y-6 flex-1 min-h-[65vh] overflow-y-auto divide-y touch-pan-y"
         style={{ borderColor: rc.borderOrnament }}
       >
         {filteredSakhis.length === 0 ? (

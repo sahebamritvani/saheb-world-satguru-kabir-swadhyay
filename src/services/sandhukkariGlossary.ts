@@ -663,9 +663,13 @@ export interface UserVerseHighlight {
   granthSlug: string;
   color: HighlightColor;
   timestamp: number;
+  snippet?: string;
+  title?: string;
+  view?: string;
 }
 
 const HIGHLIGHTS_STORAGE_KEY = 'sahebworld_user_highlights';
+export const HIGHLIGHTS_UPDATED_EVENT = 'sahebworld_highlights_updated';
 
 export const userHighlightService = {
   getAll(): Record<string, UserVerseHighlight> {
@@ -678,7 +682,12 @@ export const userHighlightService = {
     }
   },
 
-  setHighlight(verseId: string | number, granthSlug: string, color: HighlightColor): void {
+  setHighlight(
+    verseId: string | number,
+    granthSlug: string,
+    color: HighlightColor,
+    meta?: { snippet?: string; title?: string; view?: string }
+  ): void {
     if (typeof window === 'undefined') return;
     try {
       const all = this.getAll();
@@ -688,8 +697,12 @@ export const userHighlightService = {
         granthSlug,
         color,
         timestamp: Date.now(),
+        ...(meta?.snippet ? { snippet: meta.snippet } : all[key]?.snippet ? { snippet: all[key].snippet } : {}),
+        ...(meta?.title ? { title: meta.title } : all[key]?.title ? { title: all[key].title } : {}),
+        ...(meta?.view ? { view: meta.view } : all[key]?.view ? { view: all[key].view } : {}),
       };
       localStorage.setItem(HIGHLIGHTS_STORAGE_KEY, JSON.stringify(all));
+      window.dispatchEvent(new CustomEvent(HIGHLIGHTS_UPDATED_EVENT));
     } catch (e) {
       console.warn('Error saving highlight:', e);
     }
@@ -702,6 +715,7 @@ export const userHighlightService = {
       const key = `${granthSlug}:${verseId}`;
       delete all[key];
       localStorage.setItem(HIGHLIGHTS_STORAGE_KEY, JSON.stringify(all));
+      window.dispatchEvent(new CustomEvent(HIGHLIGHTS_UPDATED_EVENT));
     } catch (e) {
       console.warn('Error removing highlight:', e);
     }
@@ -711,5 +725,36 @@ export const userHighlightService = {
     const all = this.getAll();
     const item = all[`${granthSlug}:${verseId}`];
     return item ? item.color : null;
+  },
+
+  getUnifiedHighlights(): UserVerseHighlight[] {
+    if (typeof window === 'undefined') return [];
+    const map: Record<string, UserVerseHighlight> = { ...this.getAll() };
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key) continue;
+        if (key.startsWith('sahebworld_highlight_sakhi_')) {
+          const sakhiNum = key.replace('sahebworld_highlight_sakhi_', '').trim();
+          const val = localStorage.getItem(key);
+          if (val && val !== 'none') {
+            const mappedColor: HighlightColor =
+              val === 'emerald' ? 'green' : val === 'gold' ? 'yellow' : 'saffron';
+            const unifiedKey = `swadhyay-sakhi:${sakhiNum}`;
+            if (!map[unifiedKey]) {
+              map[unifiedKey] = {
+                verseId: sakhiNum,
+                granthSlug: 'swadhyay-sakhi',
+                color: mappedColor,
+                timestamp: Date.now(),
+                title: `स्वाध्याय साखी #${sakhiNum}`,
+                view: 'swadhyay',
+              };
+            }
+          }
+        }
+      }
+    } catch {}
+    return Object.values(map).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
   },
 };

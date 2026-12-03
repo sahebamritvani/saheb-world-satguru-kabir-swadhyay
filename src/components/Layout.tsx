@@ -64,7 +64,8 @@ import {
   Maximize2,
   Minimize2,
   Database,
-  Type
+  Type,
+  UserCheck
 } from 'lucide-react';
 import { OPEN_ADMIN_INJECTOR_EVENT } from '../services/adminSlotInjectorStore';
 import { isAdminAuthenticated } from '../services/adminAuth';
@@ -72,11 +73,13 @@ import { motion, AnimatePresence } from 'motion/react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Language, AppView, SACRED_BRANDING, Sakhi } from '../types';
 import { translations } from '../data/translations';
+import { SAHAJ_CORE_VIEWS } from '../theme/ThemeContext';
 import { AboutDisclaimerModal, AboutDisclaimerSection } from './AboutDisclaimerModal';
 import { KarNainonDeedarModal } from './KarNainonDeedarModal';
 import { SantoShabdaiShabdModal } from './SantoShabdaiShabdModal';
 import { LanguageDiagnostics } from './LanguageDiagnostics';
 import { AdminLoginModal } from './AdminLoginModal';
+import { SeekerProfileModal } from './SeekerProfileModal';
 import { ShareAppModal } from './ShareAppModal';
 import { SahebAssistantModal } from './SahebAssistantModal';
 
@@ -141,6 +144,7 @@ export const Layout: React.FC<LayoutProps> = ({
   });
   const [isAdmin, setIsAdmin] = useState<boolean>(() => isAdminAuthenticated());
   const [showAdminLoginModal, setShowAdminLoginModal] = useState(false);
+  const [showSeekerProfileModal, setShowSeekerProfileModal] = useState(false);
   const [showSahebAssistantModal, setShowSahebAssistantModal] = useState(false);
   const brandTapTimestampsRef = useRef<number[]>([]);
 
@@ -1102,9 +1106,9 @@ export const Layout: React.FC<LayoutProps> = ({
           view: 'grantha',
           granthSlug: 'sakhi-sangrah',
           label: {
-            hi: 'साखी संग्रह ग्रन्थ (६० अंग)',
-            pb: 'ਸਾਖੀ ਸੰਗ੍ਰਹਿ ਗ੍ਰੰਥ (੬੦ ਅੰਗ)',
-            en: 'Sakhi Sangrah (60 Angs)',
+            hi: 'साखी संग्रह ग्रन्थ',
+            pb: 'ਸਾਖੀ ਸੰਗ੍ਰਹਿ ਗ੍ਰੰਥ',
+            en: 'Sakhi Sangrah',
           },
           icon: BookMarked,
         },
@@ -1149,9 +1153,9 @@ export const Layout: React.FC<LayoutProps> = ({
           slotNumber: 6,
           view: 'ulatvasi-library' as AppView,
           label: {
-            hi: 'सतगुरु कबीर उलटबांसी (२५० पद)',
-            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਉਲਟਬਾਂਸੀ (੨੫੦ ਪਦ)',
-            en: 'Satguru Kabir Ulatbaasi (250 Verses)',
+            hi: 'सतगुरु कबीर उलटबांसी',
+            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਉਲਟਬਾਂਸੀ',
+            en: 'Satguru Kabir Ulatbaasi',
           },
           icon: Sparkles,
         },
@@ -1184,9 +1188,9 @@ export const Layout: React.FC<LayoutProps> = ({
           view: 'nitnem-gutka' as AppView,
           modalEvent: 'sahebworld_open_kar_nainon_deedar',
           label: {
-            hi: 'कर नैनों दीदार (३२ कड़ियाँ)',
-            pb: 'ਕਰ ਨੈਨੋਂ ਦੀਦਾਰ (੩੨ ਕੜੀਆਂ)',
-            en: 'Kar Nainon Deedar (32 Verses)',
+            hi: 'कर नैनों दीदार',
+            pb: 'ਕਰ ਨੈਨੋਂ ਦੀਦਾਰ',
+            en: 'Kar Nainon Deedar',
           },
           icon: BookOpen,
         },
@@ -1212,6 +1216,17 @@ export const Layout: React.FC<LayoutProps> = ({
             en: 'Satyanaam & Saar Shabd',
           },
           icon: Atom,
+        },
+        {
+          keyId: 'slot-12-master-granth',
+          slotNumber: 12,
+          view: 'grantha',
+          label: {
+            hi: 'समग्र ग्रन्थालय (मास्टर लाइब्रेरी)',
+            pb: 'ਸਮੁੱਚੀ ਗ੍ਰੰਥਾਵਲੀ (ਮਾਸਟਰ ਲਾਇਬ੍ਰੇਰੀ)',
+            en: 'Master Granth Library Portal',
+          },
+          icon: Library,
         },
         {
           keyId: 'slot-13-daily-sakhi',
@@ -1275,7 +1290,7 @@ export const Layout: React.FC<LayoutProps> = ({
           label: {
             hi: 'पावन दैनिक हुकमनामा साहेब',
             pb: 'ਪਾਵਨ ਦੈਨਿਕ ਹੁਕਮਨਾਮਾ ਸਾਹੇਬ',
-            en: 'Daily Hukamnama (Guru Granth Sahib)',
+            en: 'Daily Hukamnama (Sri Guru Granth Sahib)',
           },
           icon: Scroll,
         },
@@ -1301,10 +1316,32 @@ export const Layout: React.FC<LayoutProps> = ({
           },
           icon: Feather,
         },
+        {
+          keyId: 'slot-21-damakheda-index',
+          slotNumber: 21,
+          view: 'damakheda-index' as AppView,
+          label: {
+            hi: 'दामाखेड़ा ग्रन्थ-सूची एवं नित्य क्रम',
+            pb: 'ਦਾਮਾਖੇੜਾ ਗ੍ਰੰਥ-ਸੂਚੀ ਤੇ ਨਿਤ ਕ੍ਰਮ',
+            en: 'Damakheda Granth Index',
+          },
+          icon: BookMarked,
+        },
+        {
+          keyId: 'slot-22-bhajan-repository',
+          slotNumber: 22,
+          view: 'bhajan-repository' as AppView,
+          label: {
+            hi: 'दामाखेड़ा पावन भजन व शबद संग्रह',
+            pb: 'ਦਾਮਾਖੇੜਾ ਪਾਵਨ ਭਜਨ ਤੇ ਸ਼ਬਦ ਸੰਗ੍ਰਹਿ',
+            en: 'Damakheda Bhajan & Shabad Repository',
+          },
+          icon: Music2,
+        },
       ],
     },
 
-    // २. साधना, सिमरन एवं पावन धुन (Slot #23 – #32, #56, #59)
+    // २. साधना, सिमरन एवं पावन धुन (Slot #23 – #32)
     {
       id: 'section-sadhana-simran-dhun',
       numberPrefix: { hi: '२.', pb: '੨.', en: '2.' },
@@ -1426,32 +1463,10 @@ export const Layout: React.FC<LayoutProps> = ({
           },
           icon: Play,
         },
-        {
-          keyId: 'slot-56-satvik-sankalp',
-          slotNumber: 56,
-          view: 'satvik-sankalp' as AppView,
-          label: {
-            hi: 'नशामुक्ति एवं सात्विक संकल्प ट्रैकर',
-            pb: 'ਨਸ਼ਾਮੁਕਤੀ ਤੇ ਸਾਤਵਿਕ ਸੰਕਲਪ ਟਰੈਕਰ',
-            en: 'De-addiction & Satvik Sankalp',
-          },
-          icon: ShieldCheck,
-        },
-        {
-          keyId: 'slot-59-satyanaam-panacea',
-          slotNumber: 59,
-          view: 'satyanaam-panacea' as AppView,
-          label: {
-            hi: 'सत्यनाम महा-औषधि',
-            pb: 'ਸਤਯਨਾਮ ਮਹਾ-ਔਸ਼ਧੀ',
-            en: 'Satyanaam Panacea',
-          },
-          icon: Sparkles,
-        },
       ],
     },
 
-    // ३. ज्ञान, बोध एवं जीवन चरित्र (Slot #33 – #42, #57, #58)
+    // ३. ज्ञान, बोध एवं जीवन चरित्र (Slot #33 – #42)
     {
       id: 'section-gyan-bodh-charitra-quiz',
       numberPrefix: { hi: '३.', pb: '੩.', en: '3.' },
@@ -1572,32 +1587,10 @@ export const Layout: React.FC<LayoutProps> = ({
           },
           icon: HelpCircle,
         },
-        {
-          keyId: 'slot-57-kabir-gyan-quiz',
-          slotNumber: 57,
-          view: 'kabir-gyan-quiz' as AppView,
-          label: {
-            hi: 'कबीर ज्ञान प्रश्नोत्तरी (प्रमाण-पत्र)',
-            pb: 'ਕਬੀਰ ਗਿਆਨ ਪ੍ਰਸ਼ਨੋਤਰੀ',
-            en: 'Kabir Gyan Spiritual Quiz',
-          },
-          icon: Trophy,
-        },
-        {
-          keyId: 'slot-58-vansh-bayalis',
-          slotNumber: 58,
-          view: 'vansh-bayalis' as AppView,
-          label: {
-            hi: 'वंश बयालीस की पावन महिमा',
-            pb: 'ਵੰਸ਼ ਬਿਆਲੀਸ ਦੀ ਪਾਵਨ ਮਹਿਮਾ',
-            en: 'Glory of Vansh Bayalis (42 Lineages)',
-          },
-          icon: Crown,
-        },
       ],
     },
 
-    // ४. आध्यात्मिक अन्वेषण एवं जंत्री (Slot #43 – #50, #55)
+    // ४. आध्यात्मिक अन्वेषण एवं जंत्री (Slot #43 – #50)
     {
       id: 'section-exploration-jantri-tools',
       numberPrefix: { hi: '४.', pb: '੪.', en: '4.' },
@@ -1696,6 +1689,20 @@ export const Layout: React.FC<LayoutProps> = ({
           },
           icon: Activity,
         },
+      ],
+    },
+
+    // ६. विशेष स्टूडियो, संकल्प एवं ज्ञान उत्सव (Slot #55 – #59)
+    {
+      id: 'section-special-studios-sankalp',
+      numberPrefix: { hi: '६.', pb: '੬.', en: '6.' },
+      title: {
+        hi: 'विशेष स्टूडियो, संकल्प एवं ज्ञान उत्सव',
+        pb: 'ਵਿਸ਼ੇਸ਼ ਸਟੂਡੀਓ, ਸੰਕਲਪ ਤੇ ਗਿਆਨ ਉਤਸਵ',
+        en: 'Special Studios, Vows & Quizzes',
+      },
+      icon: Sparkles,
+      items: [
         {
           keyId: 'slot-55-vani-card-maker',
           slotNumber: 55,
@@ -1706,6 +1713,50 @@ export const Layout: React.FC<LayoutProps> = ({
             en: 'Kabir Vani Card Maker',
           },
           icon: ImageIcon,
+        },
+        {
+          keyId: 'slot-56-satvik-sankalp',
+          slotNumber: 56,
+          view: 'satvik-sankalp' as AppView,
+          label: {
+            hi: 'नशामुक्ति एवं सात्विक संकल्प ट्रैकर',
+            pb: 'ਨਸ਼ਾਮੁਕਤੀ ਤੇ ਸਾਤਵਿਕ ਸੰਕਲਪ ਟਰੈਕਰ',
+            en: 'De-addiction & Satvik Sankalp',
+          },
+          icon: ShieldCheck,
+        },
+        {
+          keyId: 'slot-57-kabir-gyan-quiz',
+          slotNumber: 57,
+          view: 'kabir-gyan-quiz' as AppView,
+          label: {
+            hi: 'कबीर ज्ञान प्रश्नोत्तरी (प्रमाण-पत्र)',
+            pb: 'ਕਬੀਰ ਗਿਆਨ ਪ੍ਰਸ਼ਨੋਤਰੀ',
+            en: 'Kabir Gyan Spiritual Quiz',
+          },
+          icon: Trophy,
+        },
+        {
+          keyId: 'slot-58-vansh-bayalis',
+          slotNumber: 58,
+          view: 'vansh-bayalis' as AppView,
+          label: {
+            hi: 'वंश बयालीस की पावन महिमा',
+            pb: 'ਵੰਸ਼ ਬਿਆਲੀਸ ਦੀ ਪਾਵਨ ਮਹਿਮਾ',
+            en: 'Glory of Vansh Bayalis',
+          },
+          icon: Crown,
+        },
+        {
+          keyId: 'slot-59-satyanaam-panacea',
+          slotNumber: 59,
+          view: 'satyanaam-panacea' as AppView,
+          label: {
+            hi: 'सत्यनाम महा-औषधि',
+            pb: 'ਸਤਯਨਾਮ ਮਹਾ-ਔਸ਼ਧੀ',
+            en: 'Satyanaam Panacea',
+          },
+          icon: Sparkles,
         },
       ],
     },
@@ -1719,24 +1770,24 @@ export const Layout: React.FC<LayoutProps> = ({
     }))
   );
 
-  // In Sahaj Mode, filter down strictly to Daily Pawan Sakhi and Meditation Timer
+  // In Sahaj Mode, filter down strictly to the 7 Core Daily Sadhana Essentials
   const navItems = isSahajMode
-    ? [
-        { 
-          view: 'daily' as AppView, 
-          label: t.dailyTitle, 
-          icon: Sun 
-        },
-        { 
-          view: 'meditation-timer' as AppView, 
-          label: t.tabMeditationTimer, 
-          icon: Timer 
-        },
-      ]
+    ? allNavItems.filter((item) => SAHAJ_CORE_VIEWS.includes(item.view))
     : allNavItems;
 
+  const displayedSidebarSections = isSahajMode
+    ? sidebarSections
+        .map((sec) => ({
+          ...sec,
+          items: sec.items.filter(
+            (item) => SAHAJ_CORE_VIEWS.includes(item.view) && !item.granthSlug && !item.modalEvent
+          ),
+        }))
+        .filter((sec) => sec.items.length > 0)
+    : sidebarSections;
+
   const handleNavClick = (view: AppView) => {
-    if (isSahajMode && view !== 'daily' && view !== 'meditation-timer') {
+    if (isSahajMode && !SAHAJ_CORE_VIEWS.includes(view)) {
       setIsSahajMode(false);
     }
     onSelectView(view);
@@ -1781,7 +1832,40 @@ export const Layout: React.FC<LayoutProps> = ({
           >
             {exactTop}
           </span>
-          <div className="justify-self-end">
+          <div className="justify-self-end flex items-center gap-1.5">
+          {!pwaStandalone && !isAppInstalled && (
+            <button
+              type="button"
+              onClick={handleInstallClick}
+              style={{
+                borderColor: theme.accentGold,
+                backgroundColor: theme.cardBg,
+                color: theme.sacredMaroon,
+              }}
+              className="w-8 h-8 rounded-full border flex items-center justify-center shadow-2xs hover:scale-105 active:scale-95 transition cursor-pointer shrink-0"
+              title={language === 'pb' ? 'ਐਪ ਇੰਸਟਾਲ ਕਰੋ' : language === 'en' ? 'Install App' : 'ऐप इंस्टॉल करें'}
+              aria-label="Install App"
+            >
+              <Download className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              sacredHaptics.lightTap();
+              setShowSeekerProfileModal(true);
+            }}
+            style={{
+              borderColor: theme.accentGold,
+              backgroundColor: theme.cardBg,
+              color: theme.sacredMaroon,
+            }}
+            className="w-8 h-8 rounded-full border flex items-center justify-center shadow-2xs hover:scale-105 active:scale-95 transition cursor-pointer shrink-0"
+            title={language === 'pb' ? 'ਸਾਧਕ ਪ੍ਰੋਫ਼ਾਈਲ ਤੇ ਕਲਾਉਡ ਸਿੰਕ' : language === 'en' ? 'Seeker Profile & Cloud Sync' : 'साधक प्रोफ़ाइल व क्लाउड सिंक'}
+            aria-label="Seeker Profile"
+          >
+            <UserCheck className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" />
+          </button>
           <button
             type="button"
             onClick={exitAppFullscreen}
@@ -2124,18 +2208,18 @@ export const Layout: React.FC<LayoutProps> = ({
                 onClick={() => setShowKarNainonDeedarModal(true)}
                 className="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 transition-all flex items-center gap-1 cursor-pointer shadow-2xs text-[0.6875rem] font-bold font-serif text-amber-900 dark:text-amber-200 shrink-0"
                 title={language === 'pb' 
-                  ? 'ਕਰ ਨੈਨੋਂ ਦੀਦਾਰ ਮਹਲ ਮੇਂ ਪਿਆਰਾ ਹੈ (੩੨ ਕੜੀਆਂ - ਕਾਇਆ ਭੇਦ ਤੇ ਯੋਗ ਸਾਧਨਾ)' 
+                  ? 'ਕਰ ਨੈਨੋਂ ਦੀਦਾਰ ਮਹਲ ਮੇਂ ਪਿਆਰਾ ਹੈ (ਕਾਇਆ ਭੇਦ ਤੇ ਯੋਗ ਸਾਧਨਾ)' 
                   : language === 'en' 
-                  ? 'Kar Nainon Deedar (32 Verses - Inner Ascension)' 
-                  : 'कर नैनों दीदार महल में प्यारा है (३२ कड़ियाँ - काया भेद व योग साधना)'}
+                  ? 'Kar Nainon Deedar (Inner Ascension)' 
+                  : 'कर नैनों दीदार महल में प्यारा है (काया भेद व योग साधना)'}
               >
                 <Flower2 className="w-3 h-3 text-amber-600 dark:text-amber-300 animate-pulse" />
                 <span>
                   {language === 'pb' 
-                    ? 'ਕਰ ਨੈਨੋਂ ਦੀਦਾਰ (੩੨ ਕੜੀਆਂ)' 
+                    ? 'ਕਰ ਨੈਨੋਂ ਦੀਦਾਰ' 
                     : language === 'en' 
-                    ? 'Kar Nainon Deedar (32)' 
-                    : 'कर नैनों दीदार (३२ कड़ियाँ)'}
+                    ? 'Kar Nainon Deedar' 
+                    : 'कर नैनों दीदार'}
                 </span>
               </button>
 
@@ -2553,6 +2637,47 @@ export const Layout: React.FC<LayoutProps> = ({
                   );
                 })}
               </div>
+
+              {/* 11. 1-Tap Install App Circular Button */}
+              <button
+                type="button"
+                id="header-quick-install-circular-btn"
+                onClick={() => {
+                  if (bar3MovedDistance > 8) return;
+                  handleInstallClick();
+                }}
+                style={{
+                  borderColor: theme.accentGold,
+                  backgroundColor: theme.cardBg,
+                  color: theme.sacredMaroon,
+                }}
+                className="w-7 h-7 rounded-full border flex items-center justify-center transition cursor-pointer hover:scale-105 shadow-2xs shrink-0"
+                title={language === 'pb' ? '📲 ਐਪ ਇੰਸਟਾਲ ਕਰੋ' : language === 'en' ? '📲 Install App' : '📲 ऐप इंस्टॉल करें'}
+                aria-label="Install App"
+              >
+                <Download className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" />
+              </button>
+
+              {/* 12. Seeker Profile & Cloud Sync Circular Button */}
+              <button
+                type="button"
+                id="header-quick-seeker-profile-btn"
+                onClick={() => {
+                  if (bar3MovedDistance > 8) return;
+                  sacredHaptics.lightTap();
+                  setShowSeekerProfileModal(true);
+                }}
+                style={{
+                  borderColor: theme.accentGold,
+                  backgroundColor: theme.cardBg,
+                  color: theme.sacredMaroon,
+                }}
+                className="w-7 h-7 rounded-full border flex items-center justify-center transition cursor-pointer hover:scale-105 shadow-2xs shrink-0"
+                title={language === 'pb' ? '👤 ਸਾਧਕ ਪ੍ਰੋਫ਼ਾਈਲ ਤੇ ਕਲਾਉਡ ਸਿੰਕ' : language === 'en' ? '👤 Seeker Profile & Cloud Sync' : '👤 साधक प्रोफ़ाइल व क्लाउड सिंक'}
+                aria-label="Seeker Profile & Cloud Sync"
+              >
+                <UserCheck className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" />
+              </button>
             </div>
 
             {/* Right Move Arrow Button */}
@@ -2875,253 +3000,253 @@ export const Layout: React.FC<LayoutProps> = ({
                   </div>
                 )}
                 
-                {/* Sahaj Mode Alert Banner in Drawer if Active */}
-                {isSahajMode && (
-                  <div
-                    style={{
-                      backgroundColor: theme.accentGoldLight,
-                      borderColor: theme.accentGold,
-                      color: theme.sacredMaroon,
-                    }}
-                    className="p-3 rounded-2xl border flex flex-col gap-2 mb-3 shadow-2xs"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-amber-600 animate-pulse" />
-                        <span className="text-xs font-bold font-serif">{t.sahajModeBadge}</span>
-                      </div>
-                      <button
-                        onClick={() => setIsSahajMode(false)}
-                        className="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-bold text-[0.625rem] shadow-2xs cursor-pointer"
-                      >
-                        {language === 'pb' ? 'ਸਾਰੇ ਫੀਚਰਸ ਖੋਲ੍ਹੋ' : language === 'en' ? 'Show All Features' : 'सभी फीचर्स खोलें'}
-                      </button>
-                    </div>
-                    <p className="text-[0.625rem] opacity-85 leading-tight">
-                      {language === 'pb' 
-                        ? 'ਸਹਿਜ ਮੋਡ ਚਾਲੂ ਹੈ। ਹੇਠਾਂ ਦਿੱਤੇ ਕਿਸੇ ਵੀ ਫੀਚਰ ਤੇ ਟੈਪ ਕਰਕੇ ਉਸਨੂੰ ਤੁਰੰਤ ਖੋਲ੍ਹੋ।' 
+                {/* 1-Tap Sahaj Mode Pill Toggle in Drawer */}
+                <button
+                  type="button"
+                  id="sidebar-quick-sahaj-toggle"
+                  onClick={() => {
+                    sacredHaptics.lightTap();
+                    setIsSahajMode(!isSahajMode);
+                  }}
+                  style={{
+                    backgroundColor: isSahajMode ? theme.buttonPrimaryBg : theme.bgSecondary,
+                    borderColor: isSahajMode ? theme.buttonPrimaryBg : theme.cardBorder,
+                    color: isSahajMode ? theme.buttonPrimaryText : theme.sacredMaroon,
+                  }}
+                  className="w-full px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-2 mb-2.5 shadow-2xs transition cursor-pointer"
+                >
+                  <span className="flex items-center gap-2 text-xs font-serif font-bold min-w-0">
+                    <Sparkles className={`w-4 h-4 shrink-0 ${isSahajMode ? 'animate-pulse' : 'text-amber-600'}`} />
+                    <span className="truncate">
+                      {language === 'pb'
+                        ? 'ਸਹਿਜ ਮੋਡ (੭ ਨਿੱਤ ਸਾਧਨਾ)'
                         : language === 'en'
-                        ? 'Sahaj Mode active. Tap any feature below to explore.'
-                        : 'सहज मोड सक्रिय है। नीचे दी गई किसी भी सुविधा पर टैप करके उसे तुरंत खोलें।'}
-                    </p>
-                  </div>
-                )}
+                        ? 'Sahaj Mode (7 Essentials)'
+                        : 'सहज मोड (७ नित्य साधना)'}
+                    </span>
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-black/10 dark:bg-white/15 shrink-0">
+                    {isSahajMode ? 'ON' : 'OFF'}
+                  </span>
+                </button>
 
-                {/* ================= 5 ORDERED & HARMONIZED SECTIONS ================= */}
+                {/* ================= ORDERED & HARMONIZED SECTIONS ================= */}
                 <div className="space-y-4 pt-1">
-                  {sidebarSections.map((section) => {
-                    const isCollapsed = collapsedSections[section.id];
+                  {displayedSidebarSections
+                    .filter((sec) => sec.id !== 'section-special-studios-sankalp')
+                    .map((section) => {
+                      const isCollapsed = collapsedSections[section.id];
 
-                    return (
-                      <div 
-                        key={section.id} 
-                        className="rounded-2xl border p-2 shadow-2xs transition-all space-y-1.5"
-                        style={{
-                          backgroundColor: 'rgba(0,0,0,0.015)',
-                          borderColor: theme.cardBorder,
-                        }}
-                      >
-                        {/* Section Header Button */}
-                        <button
-                          type="button"
-                          onClick={() => toggleSectionCollapse(section.id)}
+                      return (
+                        <div 
+                          key={section.id} 
+                          className="rounded-2xl border p-2 shadow-2xs transition-all space-y-1.5"
                           style={{
-                            backgroundColor: theme.stepActiveBg,
-                            borderColor: theme.accentGold,
-                            color: theme.sacredMaroon,
+                            backgroundColor: 'rgba(0,0,0,0.015)',
+                            borderColor: theme.cardBorder,
                           }}
-                          className="w-full px-3 py-2 rounded-xl border flex items-center justify-between gap-2 shadow-2xs cursor-pointer select-none transition-all hover:brightness-95 group"
                         >
-                          <div className="flex items-center gap-2 text-left min-w-0">
-                            <span className="font-serif font-black text-amber-800 dark:text-amber-300 text-xs shrink-0 leading-relaxed">
-                              {section.numberPrefix[language] || section.numberPrefix.hi}
-                            </span>
-                            <span className="font-serif font-black text-xs sm:text-[0.8125rem] leading-relaxed py-0.5 break-words">
-                              {section.title[language] || section.title.hi}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <span className="text-[0.625rem] px-1.5 py-0.5 rounded-md font-bold bg-amber-500/15 border border-amber-500/30 text-amber-900 dark:text-amber-200 tabular-nums">
-                              {section.items.length}
-                            </span>
-                            {isCollapsed ? (
-                              <ChevronDown className="w-3.5 h-3.5 text-amber-700 transition-transform group-hover:scale-110" />
-                            ) : (
-                              <ChevronUp className="w-3.5 h-3.5 text-amber-700 transition-transform group-hover:scale-110" />
-                            )}
-                          </div>
-                        </button>
+                          {/* Section Header Button */}
+                          <button
+                            type="button"
+                            onClick={() => toggleSectionCollapse(section.id)}
+                            style={{
+                              backgroundColor: theme.stepActiveBg,
+                              borderColor: theme.accentGold,
+                              color: theme.sacredMaroon,
+                            }}
+                            className="w-full px-3 py-2 rounded-xl border flex items-center justify-between gap-2 shadow-2xs cursor-pointer select-none transition-all hover:brightness-95 group"
+                          >
+                            <div className="flex items-center gap-2 text-left min-w-0">
+                              <span className="font-serif font-black text-amber-800 dark:text-amber-300 text-xs shrink-0 leading-relaxed">
+                                {section.numberPrefix[language] || section.numberPrefix.hi}
+                              </span>
+                              <span className="font-serif font-black text-xs sm:text-[0.8125rem] leading-relaxed py-0.5 break-words">
+                                {section.title[language] || section.title.hi}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <span className="text-[0.625rem] px-1.5 py-0.5 rounded-md font-bold bg-amber-500/15 border border-amber-500/30 text-amber-900 dark:text-amber-200 tabular-nums">
+                                {section.items.length}
+                              </span>
+                              {isCollapsed ? (
+                                <ChevronDown className="w-3.5 h-3.5 text-amber-700 transition-transform group-hover:scale-110" />
+                              ) : (
+                                <ChevronUp className="w-3.5 h-3.5 text-amber-700 transition-transform group-hover:scale-110" />
+                              )}
+                            </div>
+                          </button>
 
-                        {/* Section Items */}
-                        {!isCollapsed && (
-                          <div className="space-y-1 pt-1">
-                            {section.items.map((item) => {
-                              const isActive =
-                                currentView === item.view &&
-                                !item.granthSlug &&
-                                !item.modalEvent &&
-                                item.keyId !== 'slot-42-prashnottari';
-                              const Icon = item.icon;
+                          {/* Section Items */}
+                          {!isCollapsed && (
+                            <div className="space-y-1 pt-1">
+                              {section.items.map((item) => {
+                                const isActive =
+                                  currentView === item.view &&
+                                  !item.granthSlug &&
+                                  !item.modalEvent &&
+                                  item.keyId !== 'slot-42-prashnottari';
+                                const Icon = item.icon;
 
-                              const activateSidebarItem = () => {
-                                sacredHaptics.lightTap();
-                                if (item.modalEvent) {
-                                  setIsSidebarOpen(false);
-                                  window.dispatchEvent(new CustomEvent(item.modalEvent));
-                                  return;
-                                }
-                                if (item.granthSlug) {
-                                  setIsSidebarOpen(false);
-                                  window.dispatchEvent(
-                                    new CustomEvent('sahebworld_open_granth', {
-                                      detail: { granthSlug: item.granthSlug },
-                                    })
+                                const activateSidebarItem = () => {
+                                  sacredHaptics.lightTap();
+                                  if (item.modalEvent) {
+                                    setIsSidebarOpen(false);
+                                    window.dispatchEvent(new CustomEvent(item.modalEvent));
+                                    return;
+                                  }
+                                  if (item.granthSlug) {
+                                    setIsSidebarOpen(false);
+                                    window.dispatchEvent(
+                                      new CustomEvent('sahebworld_open_granth', {
+                                        detail: { granthSlug: item.granthSlug },
+                                      })
+                                    );
+                                    return;
+                                  }
+                                  handleNavClick(item.view);
+                                };
+
+                                if (item.isDhunSpecial) {
+                                  return (
+                                    <div
+                                      key={item.keyId}
+                                      style={{
+                                        backgroundColor: isActive ? theme.stepActiveBg : isDhunPlaying ? 'rgba(245, 158, 11, 0.14)' : theme.cardBg,
+                                        borderColor: isActive ? theme.accentGold : isDhunPlaying ? '#F59E0B' : theme.cardBorder,
+                                      }}
+                                      className={`w-full p-2 rounded-xl flex items-center justify-between gap-2 transition-all border shadow-xs ${
+                                        isDhunPlaying ? 'ring-1.5 ring-amber-500/60' : ''
+                                      }`}
+                                    >
+                                      <button
+                                        type="button"
+                                        onClick={activateSidebarItem}
+                                        className="flex items-center gap-2.5 flex-1 text-left cursor-pointer select-none group min-w-0"
+                                        title="सत्यनाम पावन धुन कक्ष खोलें"
+                                      >
+                                        <div 
+                                          style={{
+                                            backgroundColor: isDhunPlaying ? '#8B4513' : theme.accentGoldLight,
+                                            color: isDhunPlaying ? '#FFFFFF' : theme.sacredMaroon
+                                          }}
+                                          className="p-1.5 rounded-lg shrink-0 transition-transform group-hover:scale-105 shadow-2xs"
+                                        >
+                                          <Volume2 className={`w-4 h-4 ${isDhunPlaying ? 'animate-pulse' : ''}`} />
+                                        </div>
+                                        <div className="flex flex-col min-w-0 flex-1">
+                                          <div className="flex items-center gap-1.5 flex-wrap">
+                                            <span 
+                                              style={{ color: theme.sacredMaroon }}
+                                              className="text-xs sm:text-[0.8125rem] font-black font-serif leading-snug py-0.5"
+                                            >
+                                              {item.label[language] || item.label.hi}
+                                            </span>
+                                            {item.slotNumber && (
+                                              <span
+                                                className="text-[0.5625rem] font-mono font-bold px-1.5 py-0.5 rounded-md border shrink-0 tabular-nums"
+                                                style={{
+                                                  backgroundColor: 'rgba(180, 83, 9, 0.08)',
+                                                  borderColor: 'rgba(217, 119, 6, 0.3)',
+                                                  color: theme.sacredMaroon,
+                                                }}
+                                              >
+                                                Slot #{item.slotNumber}
+                                              </span>
+                                            )}
+                                          </div>
+                                          <span className="text-[9.5px] text-amber-800/80 dark:text-amber-300/80 font-medium leading-snug">
+                                            {isDhunPlaying 
+                                              ? (language === 'pb' ? '● ਧੁਨ ਚਾਲੂ ਹੈ (Playing)' : language === 'en' ? '● Dhun is Playing' : '● पावन धुन सक्रिय है')
+                                              : (language === 'pb' ? 'ਅਖੰਡ ਸਤਯਨਾਮ ਧੁਨ' : language === 'en' ? 'Continuous Resonance' : 'अखंड सत्यनाम नाद')}
+                                          </span>
+                                        </div>
+                                      </button>
+
+                                      {/* Inline Quick Play / Pause Button */}
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          onToggleDhun();
+                                        }}
+                                        style={{
+                                          backgroundColor: isDhunPlaying ? theme.stepActiveBg : '#8B4513',
+                                          borderColor: isDhunPlaying ? theme.accentGold : 'transparent',
+                                          color: isDhunPlaying ? theme.sacredMaroon : '#FFFFFF',
+                                        }}
+                                        className="px-2 py-1 rounded-lg border text-[10.5px] font-bold font-serif flex items-center gap-1 shrink-0 hover:scale-105 transition-all shadow-xs cursor-pointer active:scale-95"
+                                        title={isDhunPlaying ? 'धुन रोकें (Pause Dhun)' : 'धुन प्रारंभ करें (Play Dhun)'}
+                                      >
+                                        {isDhunPlaying ? (
+                                          <>
+                                            <div className="flex items-end gap-[1px] h-2.5 w-2.5 justify-center">
+                                              <span className="w-[1.5px] bg-amber-600 rounded-full animate-[bounce_0.6s_infinite_alternate] h-full" />
+                                              <span className="w-[1.5px] bg-amber-700 rounded-full animate-[bounce_0.8s_infinite_alternate] h-2/3" />
+                                              <span className="w-[1.5px] bg-amber-500 rounded-full animate-[bounce_0.5s_infinite_alternate] h-4/5" />
+                                            </div>
+                                            <span>{language === 'pb' ? 'ਰੋਕੋ' : language === 'en' ? 'Pause' : 'रोकें'}</span>
+                                          </>
+                                        ) : (
+                                          <>
+                                            <Play className="w-2.5 h-2.5 fill-current" />
+                                            <span>{language === 'pb' ? 'ਚਲਾਓ' : language === 'en' ? 'Play' : 'चलाएं'}</span>
+                                          </>
+                                        )}
+                                      </button>
+                                    </div>
                                   );
-                                  return;
                                 }
-                                handleNavClick(item.view);
-                              };
 
-                              if (item.isDhunSpecial) {
                                 return (
-                                  <div
+                                  <button
                                     key={item.keyId}
+                                    type="button"
+                                    onClick={activateSidebarItem}
                                     style={{
-                                      backgroundColor: isActive ? theme.stepActiveBg : isDhunPlaying ? 'rgba(245, 158, 11, 0.14)' : theme.cardBg,
-                                      borderColor: isActive ? theme.accentGold : isDhunPlaying ? '#F59E0B' : theme.cardBorder,
+                                      backgroundColor: isActive ? theme.stepActiveBg : 'transparent',
+                                      borderColor: isActive ? theme.accentGold : 'transparent',
+                                      color: isActive ? theme.sacredMaroon : theme.textPrimary
                                     }}
-                                    className={`w-full p-2 rounded-xl flex items-center justify-between gap-2 transition-all border shadow-xs ${
-                                      isDhunPlaying ? 'ring-1.5 ring-amber-500/60' : ''
+                                    className={`w-full px-3 py-2 rounded-xl flex items-center gap-2 transition-all border text-left cursor-pointer group ${
+                                      isActive ? 'font-bold shadow-2xs' : 'border-transparent hover:bg-black/5 dark:hover:bg-white/5'
                                     }`}
                                   >
-                                    <button
-                                      type="button"
-                                      onClick={activateSidebarItem}
-                                      className="flex items-center gap-2.5 flex-1 text-left cursor-pointer select-none group min-w-0"
-                                      title="सत्यनाम पावन धुन कक्ष खोलें"
-                                    >
-                                      <div 
+                                    <div className={`p-1.5 rounded-lg shrink-0 transition-transform group-hover:scale-105 ${isActive ? 'bg-white/80 dark:bg-zinc-800 shadow-inner' : 'bg-black/5 dark:bg-white/5'}`}>
+                                      <Icon className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
+                                    </div>
+                                    <span className="text-xs sm:text-[12.5px] font-serif leading-snug py-0.5 flex-1 break-words">
+                                      {item.label[language] || item.label.hi}
+                                    </span>
+                                    {item.slotNumber && (
+                                      <span
+                                        className="text-[0.5625rem] font-mono font-bold px-1.5 py-0.5 rounded-md border shrink-0 tabular-nums"
                                         style={{
-                                          backgroundColor: isDhunPlaying ? '#8B4513' : theme.accentGoldLight,
-                                          color: isDhunPlaying ? '#FFFFFF' : theme.sacredMaroon
+                                          backgroundColor: isActive ? 'rgba(217, 119, 6, 0.16)' : 'rgba(180, 83, 9, 0.08)',
+                                          borderColor: 'rgba(217, 119, 6, 0.28)',
+                                          color: theme.sacredMaroon,
                                         }}
-                                        className="p-1.5 rounded-lg shrink-0 transition-transform group-hover:scale-105 shadow-2xs"
                                       >
-                                        <Volume2 className={`w-4 h-4 ${isDhunPlaying ? 'animate-pulse' : ''}`} />
-                                      </div>
-                                      <div className="flex flex-col min-w-0 flex-1">
-                                        <div className="flex items-center gap-1.5 flex-wrap">
-                                          <span 
-                                            style={{ color: theme.sacredMaroon }}
-                                            className="text-xs sm:text-[0.8125rem] font-black font-serif leading-snug py-0.5"
-                                          >
-                                            {item.label[language] || item.label.hi}
-                                          </span>
-                                          {item.slotNumber && (
-                                            <span
-                                              className="text-[0.5625rem] font-mono font-bold px-1.5 py-0.5 rounded-md border shrink-0 tabular-nums"
-                                              style={{
-                                                backgroundColor: 'rgba(180, 83, 9, 0.08)',
-                                                borderColor: 'rgba(217, 119, 6, 0.3)',
-                                                color: theme.sacredMaroon,
-                                              }}
-                                            >
-                                              Slot #{item.slotNumber}
-                                            </span>
-                                          )}
-                                        </div>
-                                        <span className="text-[9.5px] text-amber-800/80 dark:text-amber-300/80 font-medium leading-snug">
-                                          {isDhunPlaying 
-                                            ? (language === 'pb' ? '● ਧੁਨ ਚਾਲੂ ਹੈ (Playing)' : language === 'en' ? '● Dhun is Playing' : '● पावन धुन सक्रिय है')
-                                            : (language === 'pb' ? 'ਅਖੰਡ ਸਤਯਨਾਮ ਧੁਨ' : language === 'en' ? 'Continuous Resonance' : 'अखंड सत्यनाम नाद')}
-                                        </span>
-                                      </div>
-                                    </button>
-
-                                    {/* Inline Quick Play / Pause Button */}
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        onToggleDhun();
-                                      }}
-                                      style={{
-                                        backgroundColor: isDhunPlaying ? theme.stepActiveBg : '#8B4513',
-                                        borderColor: isDhunPlaying ? theme.accentGold : 'transparent',
-                                        color: isDhunPlaying ? theme.sacredMaroon : '#FFFFFF',
-                                      }}
-                                      className="px-2 py-1 rounded-lg border text-[10.5px] font-bold font-serif flex items-center gap-1 shrink-0 hover:scale-105 transition-all shadow-xs cursor-pointer active:scale-95"
-                                      title={isDhunPlaying ? 'धुन रोकें (Pause Dhun)' : 'धुन प्रारंभ करें (Play Dhun)'}
-                                    >
-                                      {isDhunPlaying ? (
-                                        <>
-                                          <div className="flex items-end gap-[1px] h-2.5 w-2.5 justify-center">
-                                            <span className="w-[1.5px] bg-amber-600 rounded-full animate-[bounce_0.6s_infinite_alternate] h-full" />
-                                            <span className="w-[1.5px] bg-amber-700 rounded-full animate-[bounce_0.8s_infinite_alternate] h-2/3" />
-                                            <span className="w-[1.5px] bg-amber-500 rounded-full animate-[bounce_0.5s_infinite_alternate] h-4/5" />
-                                          </div>
-                                          <span>{language === 'pb' ? 'ਰੋਕੋ' : language === 'en' ? 'Pause' : 'रोकें'}</span>
-                                        </>
-                                      ) : (
-                                        <>
-                                          <Play className="w-2.5 h-2.5 fill-current" />
-                                          <span>{language === 'pb' ? 'ਚਲਾਓ' : language === 'en' ? 'Play' : 'चलाएं'}</span>
-                                        </>
-                                      )}
-                                    </button>
-                                  </div>
+                                        Slot #{item.slotNumber}
+                                      </span>
+                                    )}
+                                    {!item.slotNumber && item.badge && (
+                                      <span className="text-[0.5625rem] px-1.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-900 dark:text-amber-200 font-bold shrink-0">
+                                        {item.badge[language] || item.badge.hi}
+                                      </span>
+                                    )}
+                                    {isActive && <div className="ml-0.5 w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />}
+                                  </button>
                                 );
-                              }
-
-                              return (
-                                <button
-                                  key={item.keyId}
-                                  type="button"
-                                  onClick={activateSidebarItem}
-                                  style={{
-                                    backgroundColor: isActive ? theme.stepActiveBg : 'transparent',
-                                    borderColor: isActive ? theme.accentGold : 'transparent',
-                                    color: isActive ? theme.sacredMaroon : theme.textPrimary
-                                  }}
-                                  className={`w-full px-3 py-2 rounded-xl flex items-center gap-2 transition-all border text-left cursor-pointer group ${
-                                    isActive ? 'font-bold shadow-2xs' : 'border-transparent hover:bg-black/5 dark:hover:bg-white/5'
-                                  }`}
-                                >
-                                  <div className={`p-1.5 rounded-lg shrink-0 transition-transform group-hover:scale-105 ${isActive ? 'bg-white/80 dark:bg-zinc-800 shadow-inner' : 'bg-black/5 dark:bg-white/5'}`}>
-                                    <Icon className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
-                                  </div>
-                                  <span className="text-xs sm:text-[12.5px] font-serif leading-snug py-0.5 flex-1 break-words">
-                                    {item.label[language] || item.label.hi}
-                                  </span>
-                                  {item.slotNumber && (
-                                    <span
-                                      className="text-[0.5625rem] font-mono font-bold px-1.5 py-0.5 rounded-md border shrink-0 tabular-nums"
-                                      style={{
-                                        backgroundColor: isActive ? 'rgba(217, 119, 6, 0.16)' : 'rgba(180, 83, 9, 0.08)',
-                                        borderColor: 'rgba(217, 119, 6, 0.28)',
-                                        color: theme.sacredMaroon,
-                                      }}
-                                    >
-                                      Slot #{item.slotNumber}
-                                    </span>
-                                  )}
-                                  {!item.slotNumber && item.badge && (
-                                    <span className="text-[0.5625rem] px-1.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-900 dark:text-amber-200 font-bold shrink-0">
-                                      {item.badge[language] || item.badge.hi}
-                                    </span>
-                                  )}
-                                  {isActive && <div className="ml-0.5 w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
 
                   {/* ५. मार्गदर्शिका, परिचय एवं नीतियां (Collapsible Drawer Category: Slot #51 – #54) */}
-                  {(() => {
+                  {!isSahajMode && (() => {
                     const infoSectionId = 'section-guide-about-policies';
                     const isInfoCollapsed = collapsedSections[infoSectionId];
                     const infoItems: Array<{
@@ -3263,6 +3388,99 @@ export const Layout: React.FC<LayoutProps> = ({
                       </div>
                     );
                   })()}
+
+                  {/* ६. विशेष स्टूडियो, संकल्प एवं ज्ञान उत्सव (Slot #55 – #59) */}
+                  {displayedSidebarSections
+                    .filter((sec) => sec.id === 'section-special-studios-sankalp')
+                    .map((section) => {
+                      const isCollapsed = collapsedSections[section.id];
+                      return (
+                        <div
+                          key={section.id}
+                          className="rounded-2xl border p-2 shadow-2xs transition-all space-y-1.5"
+                          style={{
+                            backgroundColor: 'rgba(0,0,0,0.015)',
+                            borderColor: theme.cardBorder,
+                          }}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => toggleSectionCollapse(section.id)}
+                            style={{
+                              backgroundColor: theme.stepActiveBg,
+                              borderColor: theme.accentGold,
+                              color: theme.sacredMaroon,
+                            }}
+                            className="w-full px-3 py-2 rounded-xl border flex items-center justify-between gap-2 shadow-2xs cursor-pointer select-none transition-all hover:brightness-95 group"
+                          >
+                            <div className="flex items-center gap-2 text-left min-w-0">
+                              <span className="font-serif font-black text-amber-800 dark:text-amber-300 text-xs shrink-0 leading-relaxed">
+                                {section.numberPrefix[language] || section.numberPrefix.hi}
+                              </span>
+                              <span className="font-serif font-black text-xs sm:text-[0.8125rem] leading-relaxed py-0.5 break-words">
+                                {section.title[language] || section.title.hi}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <span className="text-[0.625rem] px-1.5 py-0.5 rounded-md font-bold bg-amber-500/15 border border-amber-500/30 text-amber-900 dark:text-amber-200 tabular-nums">
+                                {section.items.length}
+                              </span>
+                              {isCollapsed ? (
+                                <ChevronDown className="w-3.5 h-3.5 text-amber-700 transition-transform group-hover:scale-110" />
+                              ) : (
+                                <ChevronUp className="w-3.5 h-3.5 text-amber-700 transition-transform group-hover:scale-110" />
+                              )}
+                            </div>
+                          </button>
+                          {!isCollapsed && (
+                            <div className="space-y-1 pt-1">
+                              {section.items.map((item) => {
+                                const isActive = currentView === item.view && !item.granthSlug && !item.modalEvent;
+                                const Icon = item.icon;
+                                return (
+                                  <button
+                                    key={item.keyId}
+                                    type="button"
+                                    onClick={() => {
+                                      sacredHaptics.lightTap();
+                                      handleNavClick(item.view);
+                                    }}
+                                    style={{
+                                      backgroundColor: isActive ? theme.stepActiveBg : 'transparent',
+                                      borderColor: isActive ? theme.accentGold : 'transparent',
+                                      color: isActive ? theme.sacredMaroon : theme.textPrimary,
+                                    }}
+                                    className={`w-full px-3 py-2 rounded-xl flex items-center gap-2 transition-all border text-left cursor-pointer group ${
+                                      isActive ? 'font-bold shadow-2xs' : 'border-transparent hover:bg-black/5 dark:hover:bg-white/5'
+                                    }`}
+                                  >
+                                    <div className={`p-1.5 rounded-lg shrink-0 transition-transform group-hover:scale-105 ${isActive ? 'bg-white/80 dark:bg-zinc-800 shadow-inner' : 'bg-black/5 dark:bg-white/5'}`}>
+                                      <Icon className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
+                                    </div>
+                                    <span className="text-xs sm:text-[12.5px] font-serif leading-snug py-0.5 flex-1 break-words">
+                                      {item.label[language] || item.label.hi}
+                                    </span>
+                                    {item.slotNumber && (
+                                      <span
+                                        className="text-[0.5625rem] font-mono font-bold px-1.5 py-0.5 rounded-md border shrink-0 tabular-nums"
+                                        style={{
+                                          backgroundColor: isActive ? 'rgba(217, 119, 6, 0.16)' : 'rgba(180, 83, 9, 0.08)',
+                                          borderColor: 'rgba(217, 119, 6, 0.28)',
+                                          color: theme.sacredMaroon,
+                                        }}
+                                      >
+                                        Slot #{item.slotNumber}
+                                      </span>
+                                    )}
+                                    {isActive && <div className="ml-0.5 w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                 </div>
 
                 {/* Sahaj Mode Indicator in Sidebar */}
@@ -3302,21 +3520,36 @@ export const Layout: React.FC<LayoutProps> = ({
                 >
                   {exactBottom}
                 </div>
-                {isAdmin && (
+                <div className="flex flex-wrap items-center justify-center gap-3">
                   <button
                     type="button"
-                    id="sidebar-open-admin-injector-btn"
                     onClick={() => {
                       setIsSidebarOpen(false);
-                      window.dispatchEvent(new CustomEvent(OPEN_ADMIN_INJECTOR_EVENT));
+                      sacredHaptics.lightTap();
+                      setShowSeekerProfileModal(true);
                     }}
-                    style={{ color: theme.textMuted }}
-                    className="inline-flex items-center justify-center gap-1 text-[10px] font-serif opacity-75 hover:opacity-100 transition cursor-pointer"
+                    style={{ color: theme.sacredMaroon }}
+                    className="inline-flex items-center justify-center gap-1 text-[11px] font-bold font-serif opacity-90 hover:opacity-100 transition cursor-pointer"
                   >
-                    <Database className="w-3 h-3" />
-                    <span>{language === 'pb' ? 'ਪ੍ਰਸ਼ਾਸਕ ਟੂਲ' : language === 'en' ? 'Admin Tools' : 'प्रशासक टूल'}</span>
+                    <UserCheck className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" />
+                    <span>{language === 'pb' ? 'ਸਾਧਕ ਪ੍ਰੋਫ਼ਾਈਲ (Cloud Sync)' : language === 'en' ? 'Seeker Cloud Sync' : 'साधक प्रोफ़ाइल (क्लाउड सिंक)'}</span>
                   </button>
-                )}
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      id="sidebar-open-admin-injector-btn"
+                      onClick={() => {
+                        setIsSidebarOpen(false);
+                        window.dispatchEvent(new CustomEvent(OPEN_ADMIN_INJECTOR_EVENT));
+                      }}
+                      style={{ color: theme.textMuted }}
+                      className="inline-flex items-center justify-center gap-1 text-[10px] font-serif opacity-75 hover:opacity-100 transition cursor-pointer"
+                    >
+                      <Database className="w-3 h-3" />
+                      <span>{language === 'pb' ? 'ਪ੍ਰਸ਼ਾਸਕ ਟੂਲ' : language === 'en' ? 'Admin Tools' : 'प्रशासक टूल'}</span>
+                    </button>
+                  )}
+                </div>
               </div>
             </motion.div>
           </>
@@ -4284,6 +4517,12 @@ export const Layout: React.FC<LayoutProps> = ({
         onClose={() => setShowAdminLoginModal(false)}
         language={language}
         onOpenSettings={onOpenSettings}
+      />
+
+      <SeekerProfileModal
+        isOpen={showSeekerProfileModal}
+        onClose={() => setShowSeekerProfileModal(false)}
+        language={language}
       />
       </div>
 

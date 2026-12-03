@@ -52,7 +52,7 @@ import {
 import { Sakhi, Language, StudyStep, SACRED_BRANDING, ReaderCustomTheme, SiddhantNote, AccessibilitySettings, ReaderFontSize } from '../types';
 import { motion, AnimatePresence, PanInfo } from 'motion/react';
 import { translations, formatSakhiShareText, getLocalizedGranthaName } from '../data/translations';
-import { useAppTheme, FONT_STYLE_OPTIONS, getFontStyleOption } from '../theme/ThemeContext';
+import { useAppTheme, FONT_STYLE_OPTIONS, getFontStyleOption, resolveLineHeightClass } from '../theme/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { speechReciter, satyanaamAudio } from '../services/audioDhun';
 import { sakhisDatabase } from '../data/sakhis';
@@ -79,8 +79,10 @@ import { getAppUrlSync } from '../utils/url';
 import { ReadingModeSelector } from './ReadingModeSelector';
 import { PothiFlipBook, PothiPageData } from './PothiFlipBook';
 import { useAutoScroll } from '../hooks/useAutoScroll';
+import { FloatingAutoScrollBar } from './FloatingAutoScrollBar';
+import { getTodayDateKey, SADHANA_GOAL_EVENT } from '../services/haziriStore';
 import confetti from 'canvas-confetti';
-import { SANDHUKKARI_GLOSSARY, SandhukkariTerm } from '../services/sandhukkariGlossary';
+import { SANDHUKKARI_GLOSSARY, SandhukkariTerm, userHighlightService, HighlightColor } from '../services/sandhukkariGlossary';
 import { SmartGlossaryTooltip } from './SmartGlossaryTooltip';
 import { SmartGlossaryText } from './SmartGlossaryText';
 import { SandhukkariGlossaryModal } from './SandhukkariGlossaryModal';
@@ -207,6 +209,46 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
   const activeFontStyle: React.CSSProperties = {
     fontFamily: getFontStyleOption(fontStyle).stack,
   };
+  const [isAutoScrollPaused, setIsAutoScrollPaused] = useState<boolean>(false);
+  const [dailySakhisDone, setDailySakhisDone] = useState<number>(() => {
+    try {
+      const raw = localStorage.getItem(`sahebworld_sadhana_progress_${getTodayDateKey()}`);
+      return raw ? Number(JSON.parse(raw)?.sakhisDone || 0) : 0;
+    } catch {
+      return 0;
+    }
+  });
+  const [dailyPaceTarget, setDailyPaceTarget] = useState<number>(() => {
+    try {
+      const saved = Number(localStorage.getItem('sahebworld_target_pace'));
+      return saved > 0 ? saved : 21;
+    } catch {
+      return 21;
+    }
+  });
+
+  useEffect(() => {
+    if (!isAkhandScrollActive) setIsAutoScrollPaused(false);
+  }, [isAkhandScrollActive]);
+
+  useEffect(() => {
+    const syncProgress = () => {
+      try {
+        const raw = localStorage.getItem(`sahebworld_sadhana_progress_${getTodayDateKey()}`);
+        setDailySakhisDone(raw ? Number(JSON.parse(raw)?.sakhisDone || 0) : 0);
+      } catch {}
+    };
+    const syncPace = (e: Event) => {
+      const tgt = Number((e as CustomEvent).detail?.target || localStorage.getItem('sahebworld_target_pace') || 21);
+      if (tgt > 0) setDailyPaceTarget(tgt);
+    };
+    window.addEventListener(SADHANA_GOAL_EVENT, syncProgress);
+    window.addEventListener('sahebworld_target_pace_changed', syncPace as EventListener);
+    return () => {
+      window.removeEventListener(SADHANA_GOAL_EVENT, syncProgress);
+      window.removeEventListener('sahebworld_target_pace_changed', syncPace as EventListener);
+    };
+  }, []);
 
   // 2 Reference Sakhis (संदर्भ साखियाँ) rotating daily for comparative deep study
   const referenceSakhis = React.useMemo(() => {
@@ -1036,13 +1078,8 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
     setFontSize(size);
   };
 
-  const getLineHeightClass = (lh: 'small' | 'medium' | 'large') => {
-    switch (lh) {
-      case 'small': return 'leading-[1.7]';
-      case 'medium': return 'leading-[1.95]';
-      case 'large': return 'leading-[2.2]';
-      default: return 'leading-[1.95]';
-    }
+  const getLineHeightClass = (lh: any) => {
+    return resolveLineHeightClass(lh);
   };
 
   const getWidthClass = (mode: 'narrow' | 'medium' | 'wide') => {
@@ -1094,7 +1131,7 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
 
   useAutoScroll({
     containerRef: isZenMode ? zenContainerRef : null,
-    isActive: isAkhandScrollActive,
+    isActive: isAkhandScrollActive && !isAutoScrollPaused,
     speedMultiplier: typeof globalAutoScrollSpeed === 'number' && globalAutoScrollSpeed > 0 ? globalAutoScrollSpeed : (speedMultiplierMap[scrollSpeed] || 1.0),
     isPageFlipMode: isPageFlipMode,
     onPageFlipNext: () => {
@@ -1563,6 +1600,23 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
     setHighlightColor(color);
     if (typeof window !== 'undefined') {
       localStorage.setItem(`sahebworld_highlight_sakhi_${sakhi.number}`, color);
+    }
+    if (color === 'none') {
+      userHighlightService.removeHighlight(sakhi.number, 'swadhyay-sakhi');
+    } else {
+      const mappedColor: HighlightColor =
+        color === 'saffron' ? 'saffron' : color === 'emerald' ? 'green' : 'yellow';
+      const snippet =
+        (language === 'pb'
+          ? sakhi.text?.pb || sakhi.text?.hi
+          : language === 'en'
+          ? sakhi.text?.en || sakhi.text?.hi
+          : sakhi.text?.hi) || '';
+      userHighlightService.setHighlight(sakhi.number, 'swadhyay-sakhi', mappedColor, {
+        title: `${language === 'pb' ? 'ਸਾਖੀ' : language === 'en' ? 'Sakhi' : 'साखी'} #${sakhi.number}`,
+        snippet: String(snippet).trim().slice(0, 140),
+        view: 'swadhyay',
+      });
     }
     if (isBellEnabled) {
       try { satyanaamAudio.ringSacredBell(); } catch {}
@@ -2405,7 +2459,7 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
       {/* 11-Step Progress Bar & Stepper Tabs */}
       <div className="px-4 py-3 border-b border-zinc-100 dark:border-zinc-800">
         <div className="flex justify-between text-[0.625rem] font-bold mb-1.5 opacity-60">
-          <span>{language === 'hi' ? '११-चरणीय स्वाध्याय प्रगति' : language === 'pb' ? '੧੧-ਚਰਨੀ ਸੁਆਧਿਆਇ ਪ੍ਰਗਤੀ' : '11-Step Swadhyay Progress'}</span>
+          <span>{language === 'hi' ? '११-चरणीय स्वाध्याय प्रगति' : language === 'pb' ? '੧੧-ਚਰਣੀ ਸਵਾਧਿਆਇ ਪ੍ਰਗਤੀ' : '11-Step Swadhyay Progress'}</span>
           <span>{currentStep} / 11</span>
         </div>
         <div className="h-2 bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden">
@@ -2538,6 +2592,21 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
                 ✓ {language === 'pb' ? 'ਪੂਰਾ!' : language === 'en' ? 'Done!' : 'पूर्ण!'}
               </span>
             )}
+          </div>
+
+          {/* Live Daily Reading Goal Pill */}
+          <div
+            className="flex items-center gap-1 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 rounded-lg px-2 py-1 border border-emerald-500/25 text-[0.6875rem] font-bold whitespace-nowrap"
+            title={language === 'pb' ? 'ਅੱਜ ਦਾ ਸਵੈ-ਅਧਿਐਨ ਪਠਨ ਟੀਚਾ' : language === 'en' ? 'Today Swadhyay Reading Goal' : 'आज का स्वाध्याय पठन लक्ष्य'}
+          >
+            <span>🎯</span>
+            <span>
+              {language === 'pb'
+                ? `ਅੱਜ: ${dailySakhisDone}/${dailyPaceTarget}`
+                : language === 'en'
+                ? `Today: ${dailySakhisDone}/${dailyPaceTarget}`
+                : `आज: ${dailySakhisDone}/${dailyPaceTarget}`}
+            </span>
           </div>
         </div>
 
@@ -4139,7 +4208,7 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
                   >
                     <HeartHandshake className="w-4 h-4 text-amber-600" />
                     <span>
-                      {language === 'pb' ? 'ਸਵਾਧਿਆਏ ਸਮਰਪਣ ਕਰੋ' : language === 'en' ? 'Complete Swadhyay' : 'स्वाध्याय समर्पण करें'}
+                      {language === 'pb' ? 'ਸਵਾਧਿਆਇ ਸਮਰਪਣ ਕਰੋ' : language === 'en' ? 'Complete Swadhyay' : 'स्वाध्याय समर्पण करें'}
                     </span>
                   </button>
 
@@ -4842,6 +4911,22 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
         sakhi={sakhi}
         language={language}
         themeBlessing={elevenStepData.step11_blessingCertificate.oneLineBlessing}
+      />
+
+      <FloatingAutoScrollBar
+        isActive={isAkhandScrollActive}
+        isPaused={isAutoScrollPaused}
+        speed={typeof globalAutoScrollSpeed === 'number' && globalAutoScrollSpeed > 0 ? globalAutoScrollSpeed : (speedMultiplierMap[scrollSpeed] || 1)}
+        language={language}
+        onTogglePlayPause={() => setIsAutoScrollPaused((p) => !p)}
+        onChangeSpeed={(spd) => {
+          setAutoScrollSpeed(spd);
+          setScrollSpeed(`${spd}x`);
+        }}
+        onClose={() => {
+          setIsAkhandScrollActive(false);
+          setIsAutoScrollPaused(false);
+        }}
       />
     </div>
   );

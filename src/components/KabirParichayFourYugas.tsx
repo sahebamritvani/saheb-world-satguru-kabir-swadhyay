@@ -600,7 +600,7 @@ export const KabirParichayFourYugas: React.FC<KabirParichayFourYugasProps> = ({
                   </p>
                   <p className="text-sm sm:text-base font-serif font-black leading-relaxed" style={{ color: theme.textPrimary }}>
                     {language === 'pb' ? 'ਕੈਸੇ ਚਮਕੇ ਦਾਮਿਨੀ, ਗਗਨ ਬੀਚ ਲਹਰਾਏ।' : language === 'en' ? 'Kaise chamke damini, gagan beech lahraye.' : 'कैसे चमके दामिनी, गगन बीच लहराए।'}<br />
-                    {language === 'pb' ? 'ਐਸੇ ਹੀ ਸਦਗੁਰੂ ਨਜਰ, ਮੇਰੇ ਮਨ ਮੇਂ ਸਮਾਏ।।' : language === 'en' ? 'Aise hi Sadguru nazar, mere man mein samaye..' : 'ऐसे ही सद्गुरु नजर, मेरे मन में समाए।।'}
+                    {language === 'pb' ? 'ਐਸੇ ਹੀ ਸਤਿਗੁਰੂ ਨਜਰ, ਮੇਰੇ ਮਨ ਮੇਂ ਸਮਾਏ।।' : language === 'en' ? 'Aise hi Satguru nazar, mere man mein samaye..' : 'ऐसे ही सतगुरु नजर, मेरे मन में समाए।।'}
                   </p>
                   <p className="text-sm sm:text-base font-serif font-black leading-relaxed" style={{ color: theme.textPrimary }}>
                     {language === 'pb' ? 'ਨੀਮਾ ਜਲ ਪੀਨੇ ਗਈ, ਵਹਾਂ ਮਿਲੇ ਕਬੀਰ।' : language === 'en' ? 'Neema jal peene gayi, wahan mile Kabir.' : 'नीमा जल पीने गई, वहां मिले कबीर।'}<br />

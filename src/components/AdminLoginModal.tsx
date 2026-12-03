@@ -15,7 +15,8 @@ import {
 } from '../services/adminAuth';
 import { OPEN_ADMIN_INJECTOR_EVENT } from '../services/adminSlotInjectorStore';
 import { auth } from '../lib/firebase';
-import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
+import { signOut } from 'firebase/auth';
+import { signInWithGoogleSmart } from '../services/seekerProfileService';
 
 interface AdminLoginModalProps {
   isOpen: boolean;
@@ -81,14 +82,21 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
     setIsSigningIn(true);
     setStatusNotice(null);
     try {
-      const provider = new GoogleAuthProvider();
-      const res = await signInWithPopup(auth, provider);
+      const res = await signInWithGoogleSmart('admin');
+      if (res.redirected) {
+        setStatusNotice('Google व्यवस्थापक साइन-इन के लिए आगे बढ़ रहे हैं...');
+        return;
+      }
+      if (res.error) {
+        setStatusNotice(`साइन-इन सूचना: ${res.error}`);
+        return;
+      }
       const email = res.user?.email?.toLowerCase().trim();
       if (email === AUTHORIZED_ADMIN_EMAIL.toLowerCase()) {
         setAdminAuthenticated(true);
         setIsAdmin(true);
         setStatusNotice('✓ Google व्यवस्थापक साइन-इन सफल! (smongia76@gmail.com)');
-      } else {
+      } else if (email) {
         setStatusNotice(`⚠️ ईमेल (${email}) अधिकृत व्यवस्थापक (${AUTHORIZED_ADMIN_EMAIL}) से भिन्न है।`);
       }
     } catch (err: unknown) {

@@ -27,7 +27,7 @@ import {
 } from 'lucide-react';
 import { Language, SACRED_BRANDING, ReaderCustomTheme, ReaderFontSize, ReaderTarget, AppView } from '../types';
 import { translations } from '../data/translations';
-import { useAppTheme } from '../theme/ThemeContext';
+import { useAppTheme, LINE_HEIGHT_PRESETS } from '../theme/ThemeContext';
 import { sacredHaptics } from '../services/haptics';
 import { 
   getReadingHistory, 
@@ -836,6 +836,41 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
                 </div>
               </div>
 
+              {/* Line Spacing Selector (1x - 2x) */}
+              <div className="p-4 rounded-2xl border space-y-2.5" style={{ backgroundColor: theme.bgSecondary, borderColor: theme.borderOrnament }}>
+                <h4 style={{ color: theme.sacredMaroon }} className="font-serif font-bold text-xs uppercase tracking-wider flex items-center gap-2">
+                  <Sliders className="w-4 h-4 text-amber-600" />
+                  <span>{isHi ? 'पंक्ति अंतराल (Line Spacing)' : isPb ? 'ਲਾਈਨ ਅੰਤਰਾਲ' : 'Line Spacing'}</span>
+                </h4>
+                <ul className="list-none m-0 p-0 grid grid-cols-5 gap-1.5">
+                  {LINE_HEIGHT_PRESETS.map((preset) => {
+                    const isSelected =
+                      lineHeight === preset.id ||
+                      (preset.id === '1x' && lineHeight === 'small') ||
+                      (preset.id === '1.5x' && lineHeight === 'medium') ||
+                      (preset.id === '2x' && lineHeight === 'large');
+                    return (
+                      <li key={preset.id} className="list-none">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            sacredHaptics.lightTap();
+                            setLineHeight(preset.id);
+                          }}
+                          className={`w-full py-2 rounded-xl text-xs font-mono font-black border transition cursor-pointer ${
+                            isSelected
+                              ? 'bg-[#8B2500] text-white border-[#7C1D00] shadow-xs'
+                              : 'bg-white dark:bg-zinc-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-zinc-700'
+                          }`}
+                        >
+                          {preset.label}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+
               {/* Additional Themes & Presets (Compact) */}
               <div className="p-4 rounded-2xl border space-y-3" style={{ backgroundColor: theme.bgSecondary, borderColor: theme.borderOrnament }}>
                 <h4 style={{ color: theme.sacredMaroon }} className="font-serif font-bold text-xs uppercase tracking-wider flex items-center gap-2">
@@ -894,7 +929,7 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
           </div>
         ) : (
           /* Tab 2: Reading History (अन्तिम १० पठन इतिहास) */
-          <div className="saheb-modal-body space-y-4 overscroll-contain">
+          <div className="saheb-modal-body space-y-4 overscroll-contain pb-24">
             <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: theme.borderOrnament }}>
               <div className="flex items-center gap-2">
                 <History className="w-4 h-4 text-amber-600" />
