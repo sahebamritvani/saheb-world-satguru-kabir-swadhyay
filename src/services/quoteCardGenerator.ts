@@ -234,8 +234,9 @@ export async function generateQuoteCardCanvas(options: {
   ratio?: 'square' | 'portrait' | 'story' | '1:1' | '9:16' | '16:9' | string;
   design?: string;
   customText?: string;
+  showBranding?: boolean;
 }): Promise<GeneratedCardResult> {
-  const { sakhi, language, ratio = '1:1', design = 'royal_bhojpatra', customText } = options;
+  const { sakhi, language, ratio = '1:1', design = 'royal_bhojpatra', customText, showBranding = true } = options;
 
   let width = 1080;
   let height = 1080; // Default 1:1
@@ -320,36 +321,38 @@ export async function generateQuoteCardCanvas(options: {
   }
 
   // 3. Subtle circular Saheb World 3D emblem watermark (opacity: 0.08) + radial glow
-  const sunGrad = ctx.createRadialGradient(width / 2, height * 0.45, 20, width / 2, height * 0.45, 320);
-  sunGrad.addColorStop(0, 'rgba(217, 119, 6, 0.12)');
-  sunGrad.addColorStop(0.6, 'rgba(217, 119, 6, 0.04)');
-  sunGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-  ctx.fillStyle = sunGrad;
-  ctx.beginPath();
-  ctx.arc(width / 2, height * 0.45, 320, 0, Math.PI * 2);
-  ctx.fill();
+  if (showBranding) {
+    const sunGrad = ctx.createRadialGradient(width / 2, height * 0.45, 20, width / 2, height * 0.45, 320);
+    sunGrad.addColorStop(0, 'rgba(217, 119, 6, 0.12)');
+    sunGrad.addColorStop(0.6, 'rgba(217, 119, 6, 0.04)');
+    sunGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = sunGrad;
+    ctx.beginPath();
+    ctx.arc(width / 2, height * 0.45, 320, 0, Math.PI * 2);
+    ctx.fill();
 
-  try {
-    const logoImg = new Image();
-    logoImg.crossOrigin = 'anonymous';
-    logoImg.src = '/assets/aistudio/image_d117eedc_87c3cb27.jpg';
-    await new Promise<void>((resolve) => {
-      logoImg.onload = () => resolve();
-      logoImg.onerror = () => resolve();
-    });
-    if (logoImg.complete && logoImg.naturalWidth > 0) {
-      ctx.save();
-      ctx.globalAlpha = 0.08;
-      const logoSize = Math.min(width, height) * 0.36;
-      const lx = (width - logoSize) / 2;
-      const ly = height * 0.44 - logoSize / 2;
-      ctx.beginPath();
-      ctx.arc(width / 2, height * 0.44, logoSize / 2, 0, Math.PI * 2);
-      ctx.clip();
-      ctx.drawImage(logoImg, lx, ly, logoSize, logoSize);
-      ctx.restore();
-    }
-  } catch {}
+    try {
+      const logoImg = new Image();
+      logoImg.crossOrigin = 'anonymous';
+      logoImg.src = '/assets/aistudio/image_d117eedc_87c3cb27.jpg';
+      await new Promise<void>((resolve) => {
+        logoImg.onload = () => resolve();
+        logoImg.onerror = () => resolve();
+      });
+      if (logoImg.complete && logoImg.naturalWidth > 0) {
+        ctx.save();
+        ctx.globalAlpha = 0.08;
+        const logoSize = Math.min(width, height) * 0.36;
+        const lx = (width - logoSize) / 2;
+        const ly = height * 0.44 - logoSize / 2;
+        ctx.beginPath();
+        ctx.arc(width / 2, height * 0.44, logoSize / 2, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(logoImg, lx, ly, logoSize, logoSize);
+        ctx.restore();
+      }
+    } catch {}
+  }
 
   // 4. Decorative Border
   ctx.strokeStyle = themeItem.accent || '#D97706';
@@ -494,12 +497,18 @@ export async function generateQuoteCardCanvas(options: {
   }
 
   // 9. Clean Unified Localized Footer:
-  const footerL1 =
-    language === 'pb'
-      ? 'ਸੌਜਨਯ: ਸਾਹੇਬ ਵਰਲਡ (Saheb World)'
-      : language === 'en'
-      ? 'Courtesy: Saheb World'
-      : 'सौजन्य: साहेब वर्ल्ड (Saheb World)';
+  if (showBranding) {
+    const footerL1 =
+      language === 'pb'
+        ? 'ਸੌਜਨਯ: ਸਾਹੇਬ ਵਰਲਡ (Saheb World)'
+        : language === 'en'
+        ? 'Courtesy: Saheb World'
+        : 'सौजन्य: साहेब वर्ल्ड (Saheb World)';
+
+    ctx.fillStyle = themeItem.accent || '#D97706';
+    ctx.font = 'bold 22px "Noto Sans Devanagari", "Noto Sans Gurmukhi", sans-serif';
+    ctx.fillText(footerL1, width / 2, height - (ratio === '9:16' ? 96 : 82));
+  }
 
   const footerL2 =
     language === 'pb'
@@ -507,10 +516,6 @@ export async function generateQuoteCardCanvas(options: {
       : language === 'en'
       ? '|| Saheb Bandagi Saheb || 🙏'
       : '।। साहेब बंदगी साहेब ।। 🙏';
-
-  ctx.fillStyle = themeItem.accent || '#D97706';
-  ctx.font = 'bold 22px "Noto Sans Devanagari", "Noto Sans Gurmukhi", sans-serif';
-  ctx.fillText(footerL1, width / 2, height - (ratio === '9:16' ? 96 : 82));
 
   ctx.font = 'bold 28px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif';
   ctx.fillStyle = imageRendered ? '#FFFFFF' : themeItem.text;

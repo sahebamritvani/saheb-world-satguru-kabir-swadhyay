@@ -13,7 +13,7 @@ import {
 import { AppView, Language, SACRED_BRANDING } from '../types';
 import { useAppTheme } from '../theme/ThemeContext';
 import { sacredHaptics } from '../services/haptics';
-import { NewModulesNavBar } from './NewModulesNavBar';
+
 import { formatCoupletString, formatCoupletIntoTwoLines } from '../utils/textSanitizer';
 import { SACRED_SHARE_TEMPLATE, buildStandardShareText } from '../services/shareTemplate';
 
@@ -130,6 +130,7 @@ interface CardMakerPrefs {
   senderName: string;
   selectedTheme: CardThemeId;
   cardsGeneratedCount: number;
+  showBranding: boolean;
 }
 
 function wrapCanvasText(
@@ -178,6 +179,7 @@ export const KabirVaniCardMaker: React.FC<KabirVaniCardMakerProps> = ({
           senderName: typeof parsed.senderName === 'string' ? parsed.senderName : '',
           selectedTheme: parsed.selectedTheme || 'saffron-sunset',
           cardsGeneratedCount: Number(parsed.cardsGeneratedCount) || 0,
+          showBranding: typeof parsed.showBranding === 'boolean' ? parsed.showBranding : true,
         };
       }
     } catch {}
@@ -185,6 +187,7 @@ export const KabirVaniCardMaker: React.FC<KabirVaniCardMakerProps> = ({
       senderName: '',
       selectedTheme: 'saffron-sunset',
       cardsGeneratedCount: 0,
+      showBranding: true,
     };
   });
 
@@ -275,7 +278,9 @@ export const KabirVaniCardMaker: React.FC<KabirVaniCardMakerProps> = ({
 
   const courtesyLine = prefs.senderName.trim()
     ? `${ui.courtesyPrefix} ${prefs.senderName.trim()}`
-    : ui.defaultCourtesy;
+    : prefs.showBranding
+    ? ui.defaultCourtesy
+    : '';
 
   const renderCardToCanvas = async (): Promise<{ blob: Blob; dataUrl: string }> => {
     const canvas = canvasRef.current || document.createElement('canvas');
@@ -357,18 +362,20 @@ export const KabirVaniCardMaker: React.FC<KabirVaniCardMakerProps> = ({
     ctx.font = 'bold 28px Georgia, "Noto Sans Devanagari", "Noto Sans Gurmukhi", serif';
     ctx.fillText(attributionText, size / 2, startY + 16);
 
-    // Divider above courtesy
-    ctx.strokeStyle = activeTheme.innerBorderColor;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(260, size - 250);
-    ctx.lineTo(size - 260, size - 250);
-    ctx.stroke();
+    if (courtesyLine) {
+      // Divider above courtesy
+      ctx.strokeStyle = activeTheme.innerBorderColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(260, size - 250);
+      ctx.lineTo(size - 260, size - 250);
+      ctx.stroke();
 
-    // Courtesy / Name at bottom
-    ctx.fillStyle = activeTheme.accentColor;
-    ctx.font = 'bold 32px Georgia, "Noto Sans Devanagari", "Noto Sans Gurmukhi", serif';
-    ctx.fillText(courtesyLine, size / 2, size - 188);
+      // Courtesy / Name at bottom
+      ctx.fillStyle = activeTheme.accentColor;
+      ctx.font = 'bold 32px Georgia, "Noto Sans Devanagari", "Noto Sans Gurmukhi", serif';
+      ctx.fillText(courtesyLine, size / 2, size - 188);
+    }
 
     // Clean Unified Closing Salutation (No duplicate branding!)
     const closingSalutation = SACRED_SHARE_TEMPLATE.footer[language].split('\n')[1] || '।। साहेब बंदगी साहेब ।। 🙏';
@@ -485,13 +492,7 @@ export const KabirVaniCardMaker: React.FC<KabirVaniCardMakerProps> = ({
 
   return (
     <div className="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5 animate-fadeIn">
-      <NewModulesNavBar
-        currentView="vani-card-maker"
-        language={language}
-        onSelectLanguage={onSelectLanguage}
-        onNavigateView={onNavigateView}
-        onClose={onClose}
-      />
+
 
       {/* Header */}
       <div
@@ -629,6 +630,36 @@ export const KabirVaniCardMaker: React.FC<KabirVaniCardMakerProps> = ({
                 }}
                 className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border text-sm font-serif focus:outline-none focus:ring-2 focus:ring-amber-500/50"
               />
+            </div>
+
+            {/* Branding Toggle */}
+            <div
+              className="flex items-center justify-between p-3.5 rounded-2xl border"
+              style={{ backgroundColor: theme.bgSecondary, borderColor: theme.cardBorder }}
+            >
+              <span style={{ color: theme.textPrimary }} className="text-xs sm:text-sm font-serif font-bold">
+                {language === 'pb'
+                  ? 'ਐਪ ਦਾ ਨਾਮ ਅਤੇ ਵਾਟਰਮਾਰਕ ਦਿਖਾਓ'
+                  : language === 'en'
+                  ? 'Show "Saheb World" Branding & Watermark'
+                  : 'ऐप का नाम एवं वाटरमार्क दिखाएं'}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  sacredHaptics.lightTap();
+                  setPrefs((prev) => ({ ...prev, showBranding: !prev.showBranding }));
+                }}
+                className={`w-12 h-6 rounded-full transition-colors relative p-1 cursor-pointer ${
+                  prefs.showBranding ? 'bg-[#6B1D1D]' : 'bg-gray-400 dark:bg-gray-600'
+                }`}
+              >
+                <div
+                  className={`w-4 h-4 rounded-full bg-white transition-transform ${
+                    prefs.showBranding ? 'translate-x-6' : 'translate-x-0'
+                  }`}
+                />
+              </button>
             </div>
 
             {/* 3. Background Themes */}

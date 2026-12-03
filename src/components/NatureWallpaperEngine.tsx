@@ -194,6 +194,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
   const [showCornerOrnaments, setShowCornerOrnaments] = useState<boolean>(true);
   const [verseFontSize, setVerseFontSize] = useState<number>(40);
   const [bhavarthFontSize, setBhavarthFontSize] = useState<number>(22);
+  const [showBranding, setShowBranding] = useState<boolean>(true);
 
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [previewResult, setPreviewResult] = useState<GeneratedCardResult | null>(null);
@@ -992,12 +993,19 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
     }
 
     // 8. FOOTER BRANDING (Clean unified localized footer strictly based on activeLang)
-    const footerL1 =
-      activeLang === 'pb'
-        ? 'ਸੌਜਨਯ: ਸਾਹੇਬ ਵਰਲਡ (Saheb World)'
-        : activeLang === 'en'
-        ? 'Courtesy: Saheb World'
-        : 'सौजन्य: साहेब वर्ल्ड (Saheb World)';
+    if (showBranding) {
+      const footerL1 =
+        activeLang === 'pb'
+          ? 'ਸੌਜਨਯ: ਸਾਹੇਬ ਵਰਲਡ (Saheb World)'
+          : activeLang === 'en'
+          ? 'Courtesy: Saheb World'
+          : 'सौजन्य: साहेब वर्ल्ड (Saheb World)';
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = accentColor;
+      ctx.font = 'bold 22px "Noto Sans Devanagari", "Noto Sans Gurmukhi", sans-serif';
+      ctx.fillText(footerL1, width / 2, height * 0.89);
+    }
 
     const footerL2 =
       activeLang === 'pb'
@@ -1007,10 +1015,6 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
         : '।। साहेब बंदगी साहेब ।। 🙏';
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = accentColor;
-    ctx.font = 'bold 22px "Noto Sans Devanagari", "Noto Sans Gurmukhi", sans-serif';
-    ctx.fillText(footerL1, width / 2, height * 0.89);
-
     ctx.font = 'bold 26px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif';
     ctx.fillStyle = '#FFFFFF';
     ctx.fillText(footerL2, width / 2, height * 0.935);
@@ -1051,6 +1055,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
     showCornerOrnaments,
     verseFontSize,
     bhavarthFontSize,
+    showBranding,
     activeLang,
     sggsVerses,
   ]);
@@ -1687,6 +1692,36 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
                   className="w-full accent-amber-600 cursor-pointer"
                 />
               </div>
+            </div>
+
+            {/* Branding Toggle */}
+            <div
+              className="flex items-center justify-between p-3.5 rounded-2xl border mt-3"
+              style={{ backgroundColor: theme.bgSecondary, borderColor: theme.cardBorder }}
+            >
+              <span className="text-xs sm:text-sm font-serif font-bold text-amber-950 dark:text-amber-200">
+                {activeLang === 'pb'
+                  ? 'ਐਪ ਦਾ ਨਾਮ ਅਤੇ ਵਾਟਰਮਾਰਕ ਦਿਖਾਓ'
+                  : activeLang === 'en'
+                  ? 'Show "Saheb World" Branding & Watermark'
+                  : 'ऐप का नाम एवं वाटरमार्क दिखाएं'}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  sacredHaptics.lightTap();
+                  setShowBranding((prev) => !prev);
+                }}
+                className={`w-12 h-6 rounded-full transition-colors relative p-1 cursor-pointer ${
+                  showBranding ? 'bg-[#6B1D1D]' : 'bg-gray-400 dark:bg-gray-600'
+                }`}
+              >
+                <div
+                  className={`w-4 h-4 rounded-full bg-white transition-transform ${
+                    showBranding ? 'translate-x-6' : 'translate-x-0'
+                  }`}
+                />
+              </button>
             </div>
 
             {/* Accent Color Selection & Frame Toggle */}

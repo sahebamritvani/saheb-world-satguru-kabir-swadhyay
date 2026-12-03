@@ -11,7 +11,7 @@ import {
 import { AppView, Language, SACRED_BRANDING } from '../types';
 import { useAppTheme } from '../theme/ThemeContext';
 import { sacredHaptics } from '../services/haptics';
-import { NewModulesNavBar } from './NewModulesNavBar';
+
 
 interface VanshBayalisModuleProps {
   language: Language;
@@ -163,13 +163,7 @@ export const VanshBayalisModule: React.FC<VanshBayalisModuleProps> = ({
 
   return (
     <div className="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5 animate-fadeIn">
-      <NewModulesNavBar
-        currentView="vansh-bayalis"
-        language={language}
-        onSelectLanguage={onSelectLanguage}
-        onNavigateView={onNavigateView}
-        onClose={onClose}
-      />
+
 
       {/* Header */}
       <div

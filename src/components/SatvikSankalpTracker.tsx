@@ -12,7 +12,7 @@ import {
 import { AppView, Language } from '../types';
 import { useAppTheme } from '../theme/ThemeContext';
 import { sacredHaptics } from '../services/haptics';
-import { NewModulesNavBar } from './NewModulesNavBar';
+
 import { UnifiedDohaCard } from './UnifiedDohaCard';
 
 interface SatvikSankalpTrackerProps {
@@ -287,13 +287,7 @@ export const SatvikSankalpTracker: React.FC<SatvikSankalpTrackerProps> = ({
 
   return (
     <div className="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5 animate-fadeIn">
-      <NewModulesNavBar
-        currentView="satvik-sankalp"
-        language={language}
-        onSelectLanguage={onSelectLanguage}
-        onNavigateView={onNavigateView}
-        onClose={onClose}
-      />
+
 
       {/* Hero Title */}
       <div

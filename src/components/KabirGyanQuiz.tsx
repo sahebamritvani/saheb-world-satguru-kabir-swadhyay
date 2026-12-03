@@ -12,7 +12,7 @@ import {
 import { AppView, Language, SACRED_BRANDING } from '../types';
 import { useAppTheme } from '../theme/ThemeContext';
 import { sacredHaptics } from '../services/haptics';
-import { NewModulesNavBar } from './NewModulesNavBar';
+
 
 interface KabirGyanQuizProps {
   language: Language;
@@ -422,13 +422,7 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
 
   return (
     <div className="max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5 animate-fadeIn">
-      <NewModulesNavBar
-        currentView="kabir-gyan-quiz"
-        language={language}
-        onSelectLanguage={onSelectLanguage}
-        onNavigateView={onNavigateView}
-        onClose={onClose}
-      />
+
 
       {/* Header */}
       <div
