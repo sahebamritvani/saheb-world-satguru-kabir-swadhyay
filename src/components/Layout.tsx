@@ -53,8 +53,6 @@ import {
   QrCode,
   Copy,
   MapPin,
-  Wifi,
-  WifiOff,
   Crown,
   Play,
   Flame,
@@ -64,8 +62,8 @@ import {
   Maximize2,
   Minimize2,
   Database,
-  Type,
-  UserCheck
+  UserCheck,
+  Package
 } from 'lucide-react';
 import { OPEN_ADMIN_INJECTOR_EVENT } from '../services/adminSlotInjectorStore';
 import { isAdminAuthenticated } from '../services/adminAuth';
@@ -88,22 +86,22 @@ import {
   useAppTheme, 
   StyledAppContainer, 
   SacredHeaderContainer, 
-  SacredFooterContainer,
-  FONT_STYLE_OPTIONS,
-  getFontStyleOption
+  SacredFooterContainer
 } from '../theme/ThemeContext';
 import {
   getAppUrlSync,
-  getAppUrlAsync,
   getInstallHandoffUrl,
   getAndroidChromeIntentUrl,
-  shareAppUniversally,
-  getSharePayloadText,
   getWhatsAppShareUrl,
 } from '../utils/url';
-import { usePWAInstall, useOnlineStatus } from '../hooks/usePWAInstall';
+import { usePWAInstall } from '../hooks/usePWAInstall';
 import { PWAInstallButton } from './PWAInstallButton';
 import { isCapacitorAndroid, registerAndroidBackHandler } from '../services/capacitorBridge';
+import {
+  fetchLatestGitHubApkRelease,
+  getConfiguredGitHubRepo,
+  getRollingApkDownloadUrl,
+} from '../services/githubApkRelease';
 
 interface LayoutProps {
   currentView: AppView;
@@ -130,11 +128,9 @@ export const Layout: React.FC<LayoutProps> = ({
   onToggleDhun,
   children,
 }) => {
-  const { theme, isDarkMode, isSahajMode, setIsSahajMode, globalWallpaper, fontStyle, setFontStyle } = useAppTheme();
-  const activeFontOpt = getFontStyleOption(fontStyle);
+  const { theme, isDarkMode, isSahajMode, setIsSahajMode, globalWallpaper } = useAppTheme();
   const t = translations[language] || translations.hi;
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [showFontStylePopover, setShowFontStylePopover] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(() => {
     try {
       const saved = localStorage.getItem('sahebworld_fullscreen');
@@ -479,6 +475,31 @@ export const Layout: React.FC<LayoutProps> = ({
   const [showRateModal, setShowRateModal] = useState(false);
   const [ratingGiven, setRatingGiven] = useState(false);
   const [installFeedbackToast, setInstallFeedbackToast] = useState<string | null>(null);
+  const [showManualInstallGuide, setShowManualInstallGuide] = useState<boolean>(false);
+  const resolveCustomApkUrl = (): string | null => {
+    const raw = (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_ANDROID_APK_DOWNLOAD_URL?.trim();
+    if (!raw) return null;
+    const match = raw.match(/https?:\/\/\S+/i);
+    if (!match) return null;
+    try {
+      const parsed = new URL(match[0]);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+      const host = parsed.hostname.toLowerCase();
+      if (
+        (host === 'vercel.app' || host === 'www.vercel.app' || host === 'vercel.com' || host === 'www.vercel.com') &&
+        (parsed.pathname === '/' || parsed.pathname === '')
+      ) {
+        return null;
+      }
+      if (parsed.href.includes('YOUR_GOOGLE_DRIVE_APK_LINK_HERE')) return null;
+      return parsed.href;
+    } catch {
+      return null;
+    }
+  };
+  const [directApkUrl, setDirectApkUrl] = useState<string>(() => {
+    return resolveCustomApkUrl() || getRollingApkDownloadUrl(getConfiguredGitHubRepo());
+  });
   const [dismissedBottomInstallBar, setDismissedBottomInstallBar] = useState<boolean>(() => {
     try {
       return sessionStorage.getItem('sahebworld_dismiss_install_bar') === '1';
@@ -486,7 +507,6 @@ export const Layout: React.FC<LayoutProps> = ({
       return false;
     }
   });
-  const isOnline = useOnlineStatus();
   const {
     isInstallable,
     isInstalled: pwaStandalone,
@@ -494,7 +514,6 @@ export const Layout: React.FC<LayoutProps> = ({
     isAndroid: isAndroidDevice,
     isInIframe: pwaInIframe,
     isOfflineReady,
-    isManifestVerified,
     hasInstallIntent,
     install: triggerPWAInstall,
   } = usePWAInstall();
@@ -630,104 +649,6 @@ export const Layout: React.FC<LayoutProps> = ({
     setTimeout(updateBar2ScrollBounds, 320);
   };
 
-  // Bar 3 Moveable Drag & Scroll State (Single-Row Utility Bar)
-  const bar3ScrollRef = useRef<HTMLDivElement>(null);
-  const [isDraggingBar3, setIsDraggingBar3] = useState(false);
-  const [bar3DragStartX, setBar3DragStartX] = useState(0);
-  const [bar3DragScrollLeft, setBar3DragScrollLeft] = useState(0);
-  const [bar3MovedDistance, setBar3MovedDistance] = useState(0);
-  const [bar3CanScrollLeft, setBar3CanScrollLeft] = useState(false);
-  const [bar3CanScrollRight, setBar3CanScrollRight] = useState(true);
-
-  const updateBar3ScrollBounds = () => {
-    if (!bar3ScrollRef.current) return;
-    const { scrollLeft, scrollWidth, clientWidth } = bar3ScrollRef.current;
-    setBar3CanScrollLeft(scrollLeft > 4);
-    setBar3CanScrollRight(scrollLeft + clientWidth < scrollWidth - 4);
-  };
-
-  useEffect(() => {
-    updateBar3ScrollBounds();
-    window.addEventListener('resize', updateBar3ScrollBounds);
-    return () => window.removeEventListener('resize', updateBar3ScrollBounds);
-  }, [language, isAdmin, isOnline, fontStyle]);
-
-  const handleBar3MouseDown = (e: React.MouseEvent) => {
-    if (!bar3ScrollRef.current) return;
-    setIsDraggingBar3(true);
-    setBar3MovedDistance(0);
-    setBar3DragStartX(e.pageX - bar3ScrollRef.current.offsetLeft);
-    setBar3DragScrollLeft(bar3ScrollRef.current.scrollLeft);
-  };
-
-  const handleBar3TouchStart = (e: React.TouchEvent) => {
-    if (!bar3ScrollRef.current || e.touches.length === 0) return;
-    setIsDraggingBar3(true);
-    setBar3MovedDistance(0);
-    setBar3DragStartX(e.touches[0].pageX - bar3ScrollRef.current.offsetLeft);
-    setBar3DragScrollLeft(bar3ScrollRef.current.scrollLeft);
-  };
-
-  const handleBar3TouchMove = (e: React.TouchEvent) => {
-    if (!isDraggingBar3 || !bar3ScrollRef.current || e.touches.length === 0) return;
-    const x = e.touches[0].pageX - bar3ScrollRef.current.offsetLeft;
-    const walk = (x - bar3DragStartX) * 1.5;
-    setBar3MovedDistance(Math.abs(walk));
-    bar3ScrollRef.current.scrollLeft = bar3DragScrollLeft - walk;
-    updateBar3ScrollBounds();
-  };
-
-  const handleBar3TouchEnd = () => {
-    setIsDraggingBar3(false);
-    updateBar3ScrollBounds();
-    setTimeout(() => setBar3MovedDistance(0), 60);
-  };
-
-  const handleBar3Wheel = (e: React.WheelEvent) => {
-    if (!bar3ScrollRef.current) return;
-    if (e.deltaY !== 0 && e.deltaX === 0) {
-      bar3ScrollRef.current.scrollLeft += e.deltaY;
-      updateBar3ScrollBounds();
-    }
-  };
-
-  const scrollBar3 = (direction: 'left' | 'right' | 'start' | 'end') => {
-    if (!bar3ScrollRef.current) return;
-    const el = bar3ScrollRef.current;
-    if (direction === 'start') {
-      el.scrollTo({ left: 0, behavior: 'smooth' });
-    } else if (direction === 'end') {
-      el.scrollTo({ left: el.scrollWidth, behavior: 'smooth' });
-    } else {
-      const amount = direction === 'left' ? -200 : 200;
-      el.scrollBy({ left: amount, behavior: 'smooth' });
-    }
-    setTimeout(updateBar3ScrollBounds, 320);
-  };
-
-  useEffect(() => {
-    if (!isDraggingBar3) return;
-    const handleGlobalMouseMove = (e: MouseEvent) => {
-      if (!bar3ScrollRef.current) return;
-      const x = e.pageX - bar3ScrollRef.current.offsetLeft;
-      const walk = (x - bar3DragStartX) * 1.5;
-      setBar3MovedDistance(Math.abs(walk));
-      bar3ScrollRef.current.scrollLeft = bar3DragScrollLeft - walk;
-      updateBar3ScrollBounds();
-    };
-    const handleGlobalMouseUp = () => {
-      setIsDraggingBar3(false);
-      updateBar3ScrollBounds();
-      setTimeout(() => setBar3MovedDistance(0), 60);
-    };
-    window.addEventListener('mousemove', handleGlobalMouseMove);
-    window.addEventListener('mouseup', handleGlobalMouseUp);
-    return () => {
-      window.removeEventListener('mousemove', handleGlobalMouseMove);
-      window.removeEventListener('mouseup', handleGlobalMouseUp);
-    };
-  }, [isDraggingBar3, bar3DragStartX, bar3DragScrollLeft]);
-
   useEffect(() => {
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
@@ -740,6 +661,7 @@ export const Layout: React.FC<LayoutProps> = ({
     };
 
     const handleOpenInstallModal = () => {
+      setShowManualInstallGuide(false);
       setShowInstallModal(true);
     };
 
@@ -763,6 +685,26 @@ export const Layout: React.FC<LayoutProps> = ({
       window.removeEventListener('sahebworld:share-app', handleShareAppEvent);
     };
   }, [language]);
+
+  useEffect(() => {
+    if (!showInstallModal) return;
+    const customUrl = resolveCustomApkUrl();
+    if (customUrl) {
+      setDirectApkUrl(customUrl);
+      return;
+    }
+    let cancelled = false;
+    fetchLatestGitHubApkRelease()
+      .then((info) => {
+        if (!cancelled && info.apkDownloadUrl) {
+          setDirectApkUrl(info.apkDownloadUrl);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [showInstallModal]);
 
   // Android Capacitor hardware back button support
   useEffect(() => {
@@ -820,20 +762,23 @@ export const Layout: React.FC<LayoutProps> = ({
 
   const isRunningInIframe = pwaInIframe;
 
-  const handleInstallClick = async () => {
-    sacredHaptics.lightTap();
+  const tryNativePWAInstall = async (): Promise<boolean> => {
     if (isInstallable) {
       const accepted = await triggerPWAInstall();
       if (accepted) {
         setIsAppInstalled(true);
         setInstallFeedbackToast(
-          language === 'pb' ? '✓ ਐਪ ਤੁਹਾਡੇ ਫੋਨ ਵਿੱਚ ਇੰਸਟਾਲ ਹੋ ਰਹੀ ਹੈ...' : language === 'en' ? '✓ Installing app...' : '✓ ऐप आपके फोन में इनस्टॉल हो रही है...'
+          language === 'pb'
+            ? '✓ ਐਪ ਤੁਹਾਡੇ ਫੋਨ ਵਿੱਚ ਇੰਸਟਾਲ ਹੋ ਰਹੀ ਹੈ...'
+            : language === 'en'
+            ? '✓ Installing Saheb World...'
+            : '✓ ऐप आपके फोन में इंस्टॉल हो रही है...'
         );
         setTimeout(() => {
           setShowInstallModal(false);
           setInstallFeedbackToast(null);
-        }, 2500);
-        return;
+        }, 2200);
+        return true;
       }
     }
     if (deferredPrompt) {
@@ -844,19 +789,38 @@ export const Layout: React.FC<LayoutProps> = ({
           setIsAppInstalled(true);
           setDeferredPrompt(null);
           setInstallFeedbackToast(
-            language === 'pb' ? '✓ ਐਪ ਤੁਹਾਡੇ ਫੋਨ ਵਿੱਚ ਇੰਸਟਾਲ ਹੋ ਰਹੀ ਹੈ...' : language === 'en' ? '✓ Installing app...' : '✓ ऐप आपके फोन में इनस्टॉल हो रही है...'
+            language === 'pb'
+              ? '✓ ਐਪ ਤੁਹਾਡੇ ਫੋਨ ਵਿੱਚ ਇੰਸਟਾਲ ਹੋ ਰਹੀ ਹੈ...'
+              : language === 'en'
+              ? '✓ Installing Saheb World...'
+              : '✓ ऐप आपके फोन में इंस्टॉल हो रही है...'
           );
           setTimeout(() => {
             setShowInstallModal(false);
             setInstallFeedbackToast(null);
-          }, 2500);
-          return;
+          }, 2200);
+          return true;
         }
       } catch (e) {
         console.warn('Install prompt error:', e);
       }
     }
+    return false;
+  };
+
+  const handleInstallClick = async () => {
+    sacredHaptics.lightTap();
+    setShowManualInstallGuide(false);
     setShowInstallModal(true);
+    await tryNativePWAInstall();
+  };
+
+  const handleModalInstantInstall = async () => {
+    sacredHaptics.lightTap();
+    const installed = await tryNativePWAInstall();
+    if (!installed) {
+      setShowManualInstallGuide(true);
+    }
   };
 
   const exactTop = SACRED_BRANDING.header[language];
@@ -1833,22 +1797,20 @@ export const Layout: React.FC<LayoutProps> = ({
             {exactTop}
           </span>
           <div className="justify-self-end flex items-center gap-1.5">
-          {!pwaStandalone && !isAppInstalled && (
-            <button
-              type="button"
-              onClick={handleInstallClick}
-              style={{
-                borderColor: theme.accentGold,
-                backgroundColor: theme.cardBg,
-                color: theme.sacredMaroon,
-              }}
-              className="w-8 h-8 rounded-full border flex items-center justify-center shadow-2xs hover:scale-105 active:scale-95 transition cursor-pointer shrink-0"
-              title={language === 'pb' ? 'ਐਪ ਇੰਸਟਾਲ ਕਰੋ' : language === 'en' ? 'Install App' : 'ऐप इंस्टॉल करें'}
-              aria-label="Install App"
-            >
-              <Download className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" />
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={handleShareApp}
+            style={{
+              borderColor: theme.accentGold,
+              backgroundColor: theme.cardBg,
+              color: theme.sacredMaroon,
+            }}
+            className="w-8 h-8 rounded-full border flex items-center justify-center shadow-2xs hover:scale-105 active:scale-95 transition cursor-pointer shrink-0"
+            title={language === 'pb' ? 'ਐਪ ਸ਼ੇਅਰ ਕਰੋ' : language === 'en' ? 'Share App' : 'ऐप शेयर करें'}
+            aria-label="Share App"
+          >
+            <Share2 className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" />
+          </button>
           <button
             type="button"
             onClick={() => {
@@ -2294,7 +2256,7 @@ export const Layout: React.FC<LayoutProps> = ({
           </div>
         </div>
 
-        {/* ================= BAR 3: UNIFIED SINGLE-ROW MOVEABLE QUICK ACTIONS & SETTINGS BAR ================= */}
+        {/* ================= BAR 3: CLEAN CENTERED LANGUAGE SWITCHER & SEEKER PROFILE BAR ================= */}
         <div
           id="sacred-bar-3-tools"
           style={{
@@ -2303,466 +2265,65 @@ export const Layout: React.FC<LayoutProps> = ({
               : theme.cardBg,
             borderColor: theme.cardBorder,
           }}
-          className={`border-b py-1 px-1.5 sm:px-4 relative select-none ${globalWallpaper ? 'backdrop-blur-md' : ''}`}
+          className={`border-b py-1.5 px-3 relative select-none ${globalWallpaper ? 'backdrop-blur-md' : ''}`}
         >
-          <div className="relative w-full min-w-0">
-            {/* Left Move Arrow Button */}
-            <button
-              type="button"
-              onClick={() => scrollBar3('left')}
-              className={`absolute left-0 top-1/2 -translate-y-1/2 z-20 h-6 w-6 rounded-full bg-amber-500/25 hover:bg-amber-500/45 text-amber-900 dark:text-amber-100 flex items-center justify-center transition-all cursor-pointer backdrop-blur-md border border-amber-500/50 shadow-sm active:scale-90 ${
-                bar3CanScrollLeft ? 'opacity-100' : 'opacity-35 hover:opacity-75'
-              }`}
-              title={language === 'pb' ? 'ਖੱਬੇ ਪਾਸੇ ਖਿਸਕਾਓ ◄' : language === 'en' ? 'Move Left ◄' : 'बाईं ओर खिसकाएं ◄'}
-              aria-label="Move utility bar left"
-            >
-              <ChevronLeft className="w-3.5 h-3.5" />
-            </button>
-
+          <div className="w-full flex items-center justify-center gap-2.5 flex-wrap">
+            {/* Language Switcher Control (हिंदी | ਪੰਜਾਬੀ | EN) */}
             <div
-              ref={bar3ScrollRef}
-              onMouseDown={handleBar3MouseDown}
-              onTouchStart={handleBar3TouchStart}
-              onTouchMove={handleBar3TouchMove}
-              onTouchEnd={handleBar3TouchEnd}
-              onTouchCancel={handleBar3TouchEnd}
-              onWheel={handleBar3Wheel}
-              onScroll={updateBar3ScrollBounds}
+              className="flex items-center border rounded-lg overflow-hidden font-bold shadow-2xs shrink-0 whitespace-nowrap h-8 p-0.5"
               style={{
-                display: 'flex',
-                flexWrap: 'nowrap',
-                overflowX: 'auto',
-                gap: '6px',
+                borderColor: theme.mode === 'mystic_dark' ? '#F59E0B' : theme.accentGold,
+                backgroundColor: theme.mode === 'mystic_dark' ? '#2A2016' : theme.stepActiveBg,
               }}
-              className={`items-center justify-start w-full min-w-0 px-7 no-scrollbar scrollbar-none scroll-smooth touch-pan-x select-none py-0.5 ${
-                isDraggingBar3 ? 'cursor-grabbing' : 'cursor-grab'
-              }`}
-              title={language === 'pb' ? 'ਖਿਸਕਾਉਣ ਯੋਗ ਪੱਟੀ (ਖੱਬੇ-ਸੱਜੇ ਘਸੀਟੋ)' : language === 'en' ? 'Moveable Bar (Drag or click arrows)' : 'खिसकाने योग्य पट्टी (बाएं-दाएं स्लाइड या ड्रैग करें)'}
             >
-              {/* 1. Quick Divine Darshan Jump */}
-              <button
-                type="button"
-                onClick={() => {
-                  if (bar3MovedDistance > 8) return;
-                  sacredHaptics.lightTap();
-                  handleNavClick('divine-darshan');
-                }}
-                className="h-7 px-2.5 rounded-md border text-[0.65rem] sm:text-[0.6875rem] font-bold flex items-center justify-center gap-1 transition cursor-pointer hover:scale-[1.03] shadow-2xs shrink-0 whitespace-nowrap"
-                style={{
-                  backgroundColor: theme.accentGoldLight,
-                  borderColor: theme.accentGold,
-                  color: theme.sacredMaroon
-                }}
-                title={language === 'pb' ? 'ਸਤਿਗੁਰੂ ਦਿਵਯ ਦਰਸ਼ਨ' : language === 'en' ? 'Divine Darshan' : 'सतगुरु दिव्य दर्शन'}
-              >
-                <Sparkles className="w-3 h-3 text-amber-700 shrink-0" />
-                <span className="font-serif font-bold whitespace-nowrap">
-                  {language === 'pb' ? 'ਪਾਵਨ ਦਰਸ਼ਨ' : language === 'en' ? 'Darshan' : 'पावन दर्शन'}
-                </span>
-              </button>
-
-              {/* 2. Quick Aarti Sanctuary Jump */}
-              <button
-                type="button"
-                onClick={() => {
-                  if (bar3MovedDistance > 8) return;
-                  sacredHaptics.lightTap();
-                  handleNavClick('aarti-sanctuary');
-                }}
-                className="h-7 px-2.5 rounded-md border text-[0.65rem] sm:text-[0.6875rem] font-bold flex items-center justify-center gap-1 transition cursor-pointer hover:scale-[1.03] shadow-2xs shrink-0 whitespace-nowrap"
-                style={{
-                  backgroundColor: theme.cardBg,
-                  borderColor: theme.cardBorder,
-                  color: theme.sacredMaroon
-                }}
-                title={language === 'pb' ? 'ਸੰਧਿਆ ਆਰਤੀ' : language === 'en' ? 'Evening Aarti' : 'संध्या आरती'}
-              >
-                <Flame className="w-3 h-3 text-amber-600 shrink-0" />
-                <span className="font-serif whitespace-nowrap">
-                  {language === 'pb' ? 'ਆਰਤੀ' : language === 'en' ? 'Aarti' : 'आरती'}
-                </span>
-              </button>
-
-              {/* 3. Quick Daily Sakhi Jump */}
-              <button
-                type="button"
-                onClick={() => {
-                  if (bar3MovedDistance > 8) return;
-                  sacredHaptics.lightTap();
-                  handleNavClick('daily');
-                }}
-                className={`h-7 px-2.5 rounded-md border text-[0.65rem] sm:text-[0.6875rem] font-bold flex items-center justify-center gap-1 transition cursor-pointer hover:scale-[1.03] shadow-2xs shrink-0 whitespace-nowrap ${
-                  currentView === 'daily' ? 'ring-1.5 ring-amber-500 font-black' : ''
-                }`}
-                style={{
-                  backgroundColor: currentView === 'daily' ? theme.stepActiveBg : theme.cardBg,
-                  borderColor: currentView === 'daily' ? theme.accentGold : theme.cardBorder,
-                  color: theme.sacredMaroon
-                }}
-                title={language === 'pb' ? 'ਦੈਨਿਕ ਪਾਵਨ ਸਾਖੀ' : language === 'en' ? 'Daily Sakhi' : 'दैनिक पावन साखी'}
-              >
-                <Sun className="w-3 h-3 text-amber-700 shrink-0" />
-                <span className="font-serif whitespace-nowrap">
-                  {language === 'pb' ? 'ਦੈਨਿਕ ਸਾਖੀ' : language === 'en' ? 'Daily Sakhi' : 'दैनिक साखी'}
-                </span>
-              </button>
-
-              {/* 3b. Quick 100% Offline Saheb Assistant Trigger */}
-              <button
-                type="button"
-                id="header-open-saheb-assistant-btn"
-                onClick={() => {
-                  if (bar3MovedDistance > 8) return;
-                  sacredHaptics.lightTap();
-                  setShowSahebAssistantModal(true);
-                }}
-                style={{
-                  backgroundColor: '#7C1D00',
-                  borderColor: theme.accentGold,
-                  color: '#FFFBEB',
-                }}
-                className="h-7 px-2.5 rounded-md border text-[0.65rem] sm:text-[0.6875rem] font-bold flex items-center justify-center gap-1 transition cursor-pointer hover:scale-[1.03] shadow-2xs shrink-0 whitespace-nowrap"
-                title={
-                  language === 'pb'
-                    ? 'ਸਾਹੇਬ ਸਵਾਧਿਆਏ ਸਹਾਇਕ (100% ਆਫ਼ਲਾਈਨ)'
-                    : language === 'en'
-                    ? 'Saheb Swadhyay Assistant (100% Offline)'
-                    : 'साहेब स्वाध्याय सहायक (100% ऑफ़लाइन)'
-                }
-              >
-                <span className="font-serif font-bold whitespace-nowrap">
-                  {language === 'pb'
-                    ? '🪷 ਸਾਹੇਬ ਸਹਾਇਕ'
-                    : language === 'en'
-                    ? '🪷 Saheb Assistant'
-                    : '🪷 साहेब सहायक'}
-                </span>
-              </button>
-
-              {/* 4. Divine Blessing & Flower Shower Trigger */}
-              <button
-                type="button"
-                id="header-open-blessing-btn"
-                onClick={() => {
-                  if (bar3MovedDistance > 8) return;
-                  sacredHaptics.lightTap();
-                  onOpenBlessing();
-                }}
-                title={language === 'pb' ? 'ਸਤਿਗੁਰੂ ਅਸੀਸ ਤੇ ਪੁਸ਼ਪ ਵਰਖਾ' : language === 'en' ? 'Divine Blessing & Flower Shower' : 'सतगुरु आशीर्वाद एवं पुष्प वर्षा'}
-                style={{
-                  backgroundColor: theme.accentGoldLight,
-                  borderColor: theme.accentGold,
-                  color: theme.sacredMaroon,
-                }}
-                className="h-7 px-2.5 rounded-md border text-[0.65rem] sm:text-[0.6875rem] font-bold flex items-center justify-center gap-1 transition cursor-pointer hover:scale-[1.03] shadow-2xs shrink-0 whitespace-nowrap"
-              >
-                <Sparkles className="w-3 h-3 text-amber-800 shrink-0" />
-                <span className="font-serif font-bold whitespace-nowrap">
-                  {language === 'pb' ? 'ਅਸੀਸ' : language === 'en' ? 'Blessing' : 'आशीर्वाद'}
-                </span>
-              </button>
-
-              {/* 5. Quick Font Style Picker Pill (7 Font Styles) */}
-              <button
-                type="button"
-                id="header-font-style-btn"
-                onClick={() => {
-                  if (bar3MovedDistance > 8) return;
-                  sacredHaptics.lightTap();
-                  setShowFontStylePopover((prev) => !prev);
-                }}
-                title={language === 'pb' ? 'ਫੌਂਟ ਸ਼ੈਲੀ ਬਦਲੋ (7 ਸ਼ੈਲੀਆਂ)' : language === 'en' ? 'Font Style (7 Options)' : 'लिपि एवं फॉन्ट शैली चुनें (7 विकल्प)'}
-                style={{
-                  borderColor: showFontStylePopover ? '#D97706' : theme.accentGold,
-                  backgroundColor: showFontStylePopover ? theme.accentGold : theme.cardBg,
-                  color: showFontStylePopover ? '#FFFFFF' : theme.sacredMaroon,
-                }}
-                className="h-7 px-2.5 rounded-md border flex items-center justify-center gap-1 transition cursor-pointer hover:scale-[1.03] shadow-2xs shrink-0 whitespace-nowrap"
-              >
-                <Type className="w-3 h-3 shrink-0" />
-                <span className="font-serif font-bold text-[0.65rem] sm:text-[0.6875rem] whitespace-nowrap">
-                  {activeFontOpt.icon} {language === 'pb' ? 'ਫੌਂਟ' : language === 'en' ? 'Font' : 'फॉन्ट'}
-                </span>
-              </button>
-
-              {/* 6. Unified Settings Pill (⚙️ सेटिंग्स) */}
-              <button
-                type="button"
-                id="header-open-settings-btn"
-                onClick={() => {
-                  if (bar3MovedDistance > 8) return;
-                  sacredHaptics.lightTap();
-                  setShowFontStylePopover(false);
-                  onOpenSettings();
-                }}
-                title={
-                  language === 'pb'
-                    ? 'ਸੈਟਿੰਗਜ਼ (ਥੀਮ, ਸੁਗਮਤਾ ਤੇ ਪਠਨ ਸਾਧਨ)'
-                    : language === 'en'
-                    ? 'Settings (Theme, Accessibility & Reading Suite)'
-                    : 'सेटिंग्स (सामान्य, सुगमता एवं पाठ साधन)'
-                }
-                style={{
-                  borderColor: theme.accentGold,
-                  backgroundColor: theme.accentGoldLight,
-                  color: theme.sacredMaroon,
-                }}
-                className="h-7 px-2.5 rounded-md border flex items-center justify-center gap-1.5 transition cursor-pointer hover:scale-[1.03] shadow-2xs shrink-0 whitespace-nowrap"
-                aria-label="Settings"
-              >
-                <Settings className="w-3.5 h-3.5 text-amber-800 shrink-0" />
-                <span className="font-serif font-bold text-[0.65rem] sm:text-[0.6875rem] whitespace-nowrap">
-                  {language === 'pb'
-                    ? 'ਸੈਟਿੰਗਜ਼'
-                    : language === 'en'
-                    ? 'Settings'
-                    : 'सेटिंग्स'}
-                </span>
-              </button>
-
-              {/* 7. Offline Readiness Status Indicator */}
-              <button
-                type="button"
-                id="header-network-status-btn"
-                onClick={() => {
-                  if (bar3MovedDistance > 8) return;
-                  onSelectView('health-diagnostic');
-                }}
-                title={
-                  isOnline
-                    ? (isOfflineReady
-                        ? (language === 'pb' ? 'ਆਨਲਾਈਨ · ਔਫਲਾਈਨ ਕੈਸ਼ੇ ਤਿਆਰ (ਜਾਂਚਣ ਲਈ ਕਲਿੱਕ ਕਰੋ)' : language === 'en' ? 'Online · Offline Cache Ready (Click to test)' : 'ऑनलाइन · ऑफ़लाइन कैशे तैयार (जांचने के लिए क्लिक करें)')
-                        : (language === 'pb' ? 'ਆਨਲਾਈਨ (ਡਾਇਗਨੋਸਟਿਕ ਖੋਲ੍ਹੋ)' : language === 'en' ? 'Online (Open Diagnostic)' : 'ऑनलाइन (डायग्नोस्टिक खोलें)'))
-                    : (language === 'pb' ? 'ਔਫਲਾਈਨ ਮੋਡ ਚਾਲੂ (ਜਾਂਚ ਲਈ ਕਲਿੱਕ ਕਰੋ)' : language === 'en' ? 'Offline Mode Active (Click to inspect)' : 'ऑफ़लाइन मोड सक्रिय (जांचने के लिए क्लिक करें)')
-                }
-                style={{
-                  borderColor: isOnline ? theme.accentGold : '#16A34A',
-                  backgroundColor: isOnline ? theme.cardBg : 'rgba(22, 163, 74, 0.12)',
-                  color: isOnline ? theme.sacredMaroon : '#166534',
-                }}
-                className="h-7 px-2 rounded-md border flex items-center justify-center gap-1 transition shadow-2xs shrink-0 whitespace-nowrap font-serif text-[0.625rem] font-bold cursor-pointer hover:scale-[1.03] active:scale-95"
-              >
-                {isOnline ? (
-                  <>
-                    <Wifi className="w-3 h-3 text-emerald-600 shrink-0" />
-                    <span>{language === 'pb' ? 'ਆਨਲਾਈਨ' : language === 'en' ? 'Online' : 'ऑनलाइन'}</span>
-                  </>
-                ) : (
-                  <>
-                    <WifiOff className="w-3 h-3 text-emerald-700 shrink-0" />
-                    <span>{language === 'pb' ? 'ਔਫਲਾਈਨ' : language === 'en' ? 'Offline' : 'ऑफ़लाइन'}</span>
-                  </>
-                )}
-              </button>
-
-              {/* 8. Admin-Only Tool Trigger (प्रशासक टूल) */}
-              {isAdmin && (
-                <button
-                  type="button"
-                  id="header-open-admin-injector-btn"
-                  onClick={() => {
-                    if (bar3MovedDistance > 8) return;
-                    sacredHaptics.lightTap();
-                    window.dispatchEvent(new CustomEvent(OPEN_ADMIN_INJECTOR_EVENT));
-                  }}
-                  title="प्रशासक टूल (Admin Data Layer Injector)"
-                  style={{
-                    borderColor: theme.cardBorder,
-                    backgroundColor: theme.cardBg,
-                    color: theme.textSecondary,
-                  }}
-                  className="h-7 px-2 rounded-md border flex items-center justify-center transition cursor-pointer opacity-80 hover:opacity-100 shrink-0 whitespace-nowrap"
-                  aria-label="प्रशासक टूल"
-                >
-                  <Database className="w-3 h-3 text-amber-800 dark:text-amber-300 shrink-0" />
-                </button>
-              )}
-
-              {/* 9. Language Diagnostics / Tri-Lingual Status & Audit Trigger */}
-              <button
-                type="button"
-                id="header-open-language-diagnostics-btn"
-                onClick={() => {
-                  if (bar3MovedDistance > 8) return;
-                  sacredHaptics.lightTap();
-                  setShowLanguageDiagnostics(true);
-                }}
-                title={language === 'pb' ? 'ਭਾਸ਼ਾ ਡਾਇਗਨੌਸਟਿਕਸ ਤੇ ਆਡਿਟ' : language === 'en' ? 'Language Diagnostics & Audit' : 'भाषा डायग्नोस्टिक्स एवं ऑडिट'}
-                style={{
-                  borderColor: theme.accentGold,
-                  backgroundColor: theme.cardBg,
-                  color: theme.sacredMaroon,
-                }}
-                className="h-7 px-2 rounded-md border flex items-center justify-center gap-1 transition cursor-pointer hover:scale-[1.03] shadow-2xs shrink-0 whitespace-nowrap font-serif text-[0.625rem] font-bold"
-              >
-                <span>🌐</span>
-                <span>{language.toUpperCase()}</span>
-              </button>
-
-              {/* 10. Language Switcher Control */}
-              <div 
-                className="flex items-center border rounded-md overflow-hidden font-bold shadow-2xs shrink-0 whitespace-nowrap h-7 p-0.5" 
-                style={{
-                  borderColor: theme.mode === 'mystic_dark' ? '#F59E0B' : theme.accentGold,
-                  backgroundColor: theme.mode === 'mystic_dark' ? '#2A2016' : theme.stepActiveBg
-                }}
-              >
-                {(['hi', 'pb', 'en'] as Language[]).map((lng) => {
-                  const isSelected = language === lng;
-                  const label = lng === 'hi' ? 'हिंदी' : lng === 'pb' ? 'ਪੰਜਾਬੀ' : 'EN';
-                  return (
-                    <button
-                      key={lng}
-                      type="button"
-                      id={`header-lang-${lng}`}
-                      onClick={() => {
-                        if (bar3MovedDistance > 8) return;
-                        onSelectLanguage(lng);
-                      }}
-                      style={{
-                        backgroundColor: isSelected 
-                          ? (theme.mode === 'mystic_dark' ? '#D97706' : theme.sacredMaroon) 
-                          : 'transparent',
-                        color: isSelected 
-                          ? (theme.mode === 'mystic_dark' ? '#000000' : '#FFFFFF') 
-                          : (theme.mode === 'mystic_dark' ? '#FFFDF7' : theme.textSecondary),
-                      }}
-                      className={`h-full px-2 rounded transition-all cursor-pointer flex items-center justify-center text-[0.625rem] whitespace-nowrap ${
-                        isSelected ? 'font-black shadow-xs' : 'font-semibold hover:opacity-90'
-                      }`}
-                      title={lng === 'hi' ? 'हिंदी' : lng === 'pb' ? 'ਪੰਜਾਬੀ' : 'English'}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* 11. 1-Tap Install App Circular Button */}
-              <button
-                type="button"
-                id="header-quick-install-circular-btn"
-                onClick={() => {
-                  if (bar3MovedDistance > 8) return;
-                  handleInstallClick();
-                }}
-                style={{
-                  borderColor: theme.accentGold,
-                  backgroundColor: theme.cardBg,
-                  color: theme.sacredMaroon,
-                }}
-                className="w-7 h-7 rounded-full border flex items-center justify-center transition cursor-pointer hover:scale-105 shadow-2xs shrink-0"
-                title={language === 'pb' ? '📲 ਐਪ ਇੰਸਟਾਲ ਕਰੋ' : language === 'en' ? '📲 Install App' : '📲 ऐप इंस्टॉल करें'}
-                aria-label="Install App"
-              >
-                <Download className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" />
-              </button>
-
-              {/* 12. Seeker Profile & Cloud Sync Circular Button */}
-              <button
-                type="button"
-                id="header-quick-seeker-profile-btn"
-                onClick={() => {
-                  if (bar3MovedDistance > 8) return;
-                  sacredHaptics.lightTap();
-                  setShowSeekerProfileModal(true);
-                }}
-                style={{
-                  borderColor: theme.accentGold,
-                  backgroundColor: theme.cardBg,
-                  color: theme.sacredMaroon,
-                }}
-                className="w-7 h-7 rounded-full border flex items-center justify-center transition cursor-pointer hover:scale-105 shadow-2xs shrink-0"
-                title={language === 'pb' ? '👤 ਸਾਧਕ ਪ੍ਰੋਫ਼ਾਈਲ ਤੇ ਕਲਾਉਡ ਸਿੰਕ' : language === 'en' ? '👤 Seeker Profile & Cloud Sync' : '👤 साधक प्रोफ़ाइल व क्लाउड सिंक'}
-                aria-label="Seeker Profile & Cloud Sync"
-              >
-                <UserCheck className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" />
-              </button>
+              {(['hi', 'pb', 'en'] as Language[]).map((lng) => {
+                const isSelected = language === lng;
+                const label = lng === 'hi' ? 'हिंदी' : lng === 'pb' ? 'ਪੰਜਾਬੀ' : 'EN';
+                return (
+                  <button
+                    key={lng}
+                    type="button"
+                    id={`header-lang-${lng}`}
+                    onClick={() => onSelectLanguage(lng)}
+                    style={{
+                      backgroundColor: isSelected
+                        ? (theme.mode === 'mystic_dark' ? '#D97706' : theme.sacredMaroon)
+                        : 'transparent',
+                      color: isSelected
+                        ? (theme.mode === 'mystic_dark' ? '#000000' : '#FFFFFF')
+                        : (theme.mode === 'mystic_dark' ? '#FFFDF7' : theme.textSecondary),
+                    }}
+                    className={`h-full px-3 rounded-md transition-all cursor-pointer flex items-center justify-center text-xs whitespace-nowrap ${
+                      isSelected ? 'font-black shadow-xs' : 'font-semibold hover:opacity-90'
+                    }`}
+                    title={lng === 'hi' ? 'हिंदी' : lng === 'pb' ? 'ਪੰਜਾਬੀ' : 'English'}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
             </div>
 
-            {/* Right Move Arrow Button */}
+            {/* Clean Seeker Profile Circular Button (👤) */}
             <button
               type="button"
-              onClick={() => scrollBar3('right')}
-              className={`absolute right-0 top-1/2 -translate-y-1/2 z-20 h-6 w-6 rounded-full bg-amber-500/25 hover:bg-amber-500/45 text-amber-900 dark:text-amber-100 flex items-center justify-center transition-all cursor-pointer backdrop-blur-md border border-amber-500/50 shadow-sm active:scale-90 ${
-                bar3CanScrollRight ? 'opacity-100' : 'opacity-35 hover:opacity-75'
-              }`}
-              title={language === 'pb' ? 'ਸੱਜੇ ਪਾਸੇ ਖਿਸਕਾਓ ►' : language === 'en' ? 'Move Right ►' : 'दायीं ओर खिसकाएं ►'}
-              aria-label="Move utility bar right"
+              id="header-quick-seeker-profile-btn"
+              onClick={() => {
+                sacredHaptics.lightTap();
+                setShowSeekerProfileModal(true);
+              }}
+              style={{
+                borderColor: theme.accentGold,
+                backgroundColor: theme.cardBg,
+                color: theme.sacredMaroon,
+              }}
+              className="w-8 h-8 rounded-full border flex items-center justify-center transition cursor-pointer hover:scale-105 shadow-2xs shrink-0"
+              title={language === 'pb' ? '👤 ਸਾਧਕ ਪ੍ਰੋਫ਼ਾਈਲ ਤੇ ਕਲਾਉਡ ਸਿੰਕ' : language === 'en' ? '👤 Seeker Profile & Cloud Sync' : '👤 साधक प्रोफ़ाइल व क्लाउड सिंक'}
+              aria-label="Seeker Profile & Cloud Sync"
             >
-              <ChevronRight className="w-3.5 h-3.5" />
+              <UserCheck className="w-4 h-4 text-amber-700 dark:text-amber-300" />
             </button>
           </div>
-
-          {/* Floating Quick Font Style Picker Popover (7 Font Styles) */}
-          {showFontStylePopover && (
-            <>
-              <div
-                className="fixed inset-0 z-40"
-                onClick={() => setShowFontStylePopover(false)}
-              />
-              <div
-                style={{
-                  backgroundColor: theme.cardBg,
-                  borderColor: theme.accentGold,
-                  color: theme.textPrimary,
-                }}
-                className="absolute left-2 right-2 sm:left-auto sm:right-6 sm:w-[420px] top-full mt-1.5 z-50 rounded-2xl border-2 shadow-2xl p-3 space-y-2.5"
-              >
-                <div className="flex items-center justify-between gap-2 border-b pb-2" style={{ borderColor: theme.cardBorder }}>
-                  <div className="flex items-center gap-1.5">
-                    <Type className="w-4 h-4 text-amber-700" />
-                    <span className="font-serif font-black text-xs sm:text-sm" style={{ color: theme.sacredMaroon }}>
-                      {language === 'pb' ? 'ਪਾਵਨ ਫੌਂਟ ਸ਼ੈਲੀ ਚੁਣੋ (7 ਵਿਕਲਪ)' : language === 'en' ? 'Choose Reading Font Style (7 Options)' : 'पावन लिपि व फॉन्ट शैली चुनें (7 विकल्प)'}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowFontStylePopover(false)}
-                    className="p-1 rounded-lg hover:bg-black/10 cursor-pointer"
-                    aria-label="Close font selector"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-[60vh] overflow-y-auto pr-0.5">
-                  {FONT_STYLE_OPTIONS.map((opt) => {
-                    const isSelected = fontStyle === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => {
-                          sacredHaptics.lightTap();
-                          setFontStyle(opt.id);
-                          setShowFontStylePopover(false);
-                        }}
-                        style={{
-                          backgroundColor: isSelected ? theme.buttonPrimaryBg : theme.bgSecondary,
-                          borderColor: isSelected ? theme.accentGold : theme.cardBorder,
-                          color: isSelected ? theme.buttonPrimaryText : theme.textPrimary,
-                        }}
-                        className={`p-2.5 rounded-xl border text-left transition cursor-pointer flex flex-col gap-0.5 ${
-                          isSelected ? 'shadow-md ring-2 ring-amber-400' : 'hover:opacity-90'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="text-[11px] font-bold truncate">
-                            {opt.icon} {opt.label[language] || opt.label.hi}
-                          </span>
-                          {isSelected && <span className="text-[10px] font-black shrink-0">✓</span>}
-                        </div>
-                        <span className={`text-sm font-bold leading-snug ${opt.previewClass}`}>
-                          {opt.sample[language] || opt.sample.hi}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </>
-          )}
         </div>
 
         {/* Dynamic Morning / Evening Sadhana Prompt Banner removed as per user request */}
@@ -2950,55 +2511,54 @@ export const Layout: React.FC<LayoutProps> = ({
                   {currentView === 'daily' && <div className="ml-auto w-2 h-2 rounded-full bg-amber-500 shrink-0" />}
                 </button>
 
-                {/* Combined PWA Install & Offline App Access */}
-                {!pwaStandalone && !isAppInstalled && (
-                  <div
-                    style={{
-                      backgroundColor: theme.mode === 'mystic_dark' ? '#18130E' : theme.bgSecondary,
-                      borderColor: theme.mode === 'mystic_dark' ? '#F59E0B' : theme.accentGold,
-                    }}
-                    className="w-full p-3.5 rounded-2xl border shadow-2xs space-y-2.5 mb-3 text-left"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div
-                        style={{
-                          backgroundColor: theme.mode === 'mystic_dark' ? '#2A2016' : 'rgba(245, 158, 11, 0.15)',
-                          borderColor: theme.mode === 'mystic_dark' ? 'rgba(253, 230, 138, 0.3)' : 'rgba(245, 158, 11, 0.3)',
-                        }}
-                        className="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0"
-                      >
-                        <Smartphone
-                          className="w-5 h-5"
-                          style={{ color: theme.mode === 'mystic_dark' ? '#F59E0B' : '#B45309' }}
-                        />
-                      </div>
-                      <div className="flex flex-col min-w-0 flex-1">
-                        <span
-                          className="text-xs font-black font-serif leading-tight"
-                          style={{ color: theme.mode === 'mystic_dark' ? '#FFFDF7' : theme.textPrimary }}
-                        >
-                          {language === 'pb' ? 'ਸਾਹੇਬ ਵਰਲਡ ਔਫਲਾਈਨ ਐਪ (PWA)' : language === 'en' ? 'Saheb World Offline App (PWA)' : 'साहेब वर्ल्ड ऑफ़लाइन ऐप (PWA)'}
-                        </span>
-                        <span
-                          className="text-[0.6875rem] font-medium font-serif mt-0.5"
-                          style={{ color: theme.mode === 'mystic_dark' ? '#FDE68A' : '#92400E' }}
-                        >
-                          {isOfflineReady
-                            ? (language === 'pb' ? 'ਔਫਲਾਈਨ ਕੈਸ਼ੇ ਤਿਆਰ · ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਪੜ੍ਹੋ' : language === 'en' ? 'Offline Cache Ready · Works without Internet' : 'ऑफ़लाइन कैशे तैयार · बिना इंटरनेट संपूर्ण स्वाध्याय')
-                            : (language === 'pb' ? 'ਹੋਮ ਸਕ੍ਰੀਨ ਤੇ ਜੋੜੋ' : language === 'en' ? 'Add to Home Screen for Offline Access' : 'बिना इंटरनेट स्वाध्याय हेतु फोन में जोड़ें')}
-                        </span>
-                      </div>
-                    </div>
-                    <PWAInstallButton
-                      language={language}
-                      className="w-full bg-amber-700 hover:bg-amber-800 text-white shadow-sm"
-                      onFallbackOpenModal={() => {
-                        setIsSidebarOpen(false);
-                        setShowInstallModal(true);
+                {/* Combined PWA Install & Android APK App Access */}
+                <div
+                  style={{
+                    backgroundColor: theme.mode === 'mystic_dark' ? '#18130E' : theme.bgSecondary,
+                    borderColor: theme.mode === 'mystic_dark' ? '#F59E0B' : theme.accentGold,
+                  }}
+                  className="w-full p-3.5 rounded-2xl border shadow-2xs space-y-2.5 mb-3 text-left"
+                >
+                  <div className="flex items-center gap-3">
+                    <div
+                      style={{
+                        backgroundColor: theme.mode === 'mystic_dark' ? '#2A2016' : 'rgba(245, 158, 11, 0.15)',
+                        borderColor: theme.mode === 'mystic_dark' ? 'rgba(253, 230, 138, 0.3)' : 'rgba(245, 158, 11, 0.3)',
                       }}
-                    />
+                      className="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0"
+                    >
+                      <Smartphone
+                        className="w-5 h-5"
+                        style={{ color: theme.mode === 'mystic_dark' ? '#F59E0B' : '#B45309' }}
+                      />
+                    </div>
+                    <div className="flex flex-col min-w-0 flex-1">
+                      <span
+                        className="text-xs font-black font-serif leading-tight"
+                        style={{ color: theme.mode === 'mystic_dark' ? '#FFFDF7' : theme.textPrimary }}
+                      >
+                        {language === 'pb' ? 'ਸਾਹੇਬ ਵਰਲਡ ਔਫਲਾਈਨ ਐਪ (PWA / APK)' : language === 'en' ? 'Saheb World Offline App (PWA / APK)' : 'साहेब वर्ल्ड ऑफ़लाइन ऐप (PWA / APK)'}
+                      </span>
+                      <span
+                        className="text-[0.6875rem] font-medium font-serif mt-0.5"
+                        style={{ color: theme.mode === 'mystic_dark' ? '#FDE68A' : '#92400E' }}
+                      >
+                        {isOfflineReady
+                          ? (language === 'pb' ? 'ਔਫਲਾਈਨ ਕੈਸ਼ੇ ਤਿਆਰ · ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਪੜ੍ਹੋ' : language === 'en' ? 'Offline Cache Ready · Works without Internet' : 'ऑफ़लाइन कैशे तैयार · बिना इंटरनेट संपूर्ण स्वाध्याय')
+                          : (language === 'pb' ? 'ਹੋਮ ਸਕ੍ਰੀਨ ਤੇ ਜੋੜੋ' : language === 'en' ? 'Add to Home Screen or Download APK' : 'बिना इंटरनेट स्वाध्याय हेतु फोन में जोड़ें')}
+                      </span>
+                    </div>
                   </div>
-                )}
+                  <PWAInstallButton
+                    language={language}
+                    className="w-full bg-amber-700 hover:bg-amber-800 text-white shadow-sm"
+                    onFallbackOpenModal={() => {
+                      setIsSidebarOpen(false);
+                      setShowManualInstallGuide(false);
+                      setShowInstallModal(true);
+                    }}
+                  />
+                </div>
                 
                 {/* 1-Tap Sahaj Mode Pill Toggle in Drawer */}
                 <button
@@ -3532,7 +3092,21 @@ export const Layout: React.FC<LayoutProps> = ({
                     className="inline-flex items-center justify-center gap-1 text-[11px] font-bold font-serif opacity-90 hover:opacity-100 transition cursor-pointer"
                   >
                     <UserCheck className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" />
-                    <span>{language === 'pb' ? 'ਸਾਧਕ ਪ੍ਰੋਫ਼ਾਈਲ (Cloud Sync)' : language === 'en' ? 'Seeker Cloud Sync' : 'साधक प्रोफ़ाइल (क्लाउड सिंक)'}</span>
+                    <span>{language === 'pb' ? 'ਸਾਧਕ ਪ੍ਰੋਫ਼ਾਈਲ' : language === 'en' ? 'Seeker Profile' : 'साधक प्रोफ़ाइल'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    id="sidebar-open-settings-btn"
+                    onClick={() => {
+                      setIsSidebarOpen(false);
+                      sacredHaptics.lightTap();
+                      onOpenSettings();
+                    }}
+                    style={{ color: theme.sacredMaroon }}
+                    className="inline-flex items-center justify-center gap-1 text-[11px] font-bold font-serif opacity-90 hover:opacity-100 transition cursor-pointer"
+                  >
+                    <Settings className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" />
+                    <span>{language === 'pb' ? 'ਸੈਟਿੰਗਜ਼' : language === 'en' ? 'Settings' : 'सेटिंग्स'}</span>
                   </button>
                   {isAdmin && (
                     <button
@@ -3841,7 +3415,7 @@ export const Layout: React.FC<LayoutProps> = ({
         </span>
       </button>
 
-      {/* PWA App Install Guidance Modal */}
+      {/* Dedicated Native-Style Install App Modal (PWA Instant Install + Direct Android APK Download) */}
       <AnimatePresence>
         {showInstallModal && (
           <div
@@ -3849,15 +3423,18 @@ export const Layout: React.FC<LayoutProps> = ({
             onClick={() => setShowInstallModal(false)}
           >
             <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              initial={{ scale: 0.92, opacity: 0, y: 18 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
+              exit={{ scale: 0.92, opacity: 0, y: 18 }}
               onClick={(e) => e.stopPropagation()}
               style={{
                 backgroundColor: theme.cardBg,
                 borderColor: theme.accentGold,
               }}
               className="saheb-modal-dialog border-2 shadow-2xl"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Install Saheb World App"
             >
               {/* Modal Header */}
               <div
@@ -3868,37 +3445,24 @@ export const Layout: React.FC<LayoutProps> = ({
                 }}
                 className="px-4 py-3 flex items-center justify-between gap-3 border-b shrink-0"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div 
-                    style={{
-                      backgroundColor: theme.mode === 'mystic_dark' ? '#18130E' : '#FEF3C7',
-                      borderColor: theme.mode === 'mystic_dark' ? '#F59E0B' : '#FCD34D',
-                    }}
-                    className="w-9 h-9 rounded-full border-2 flex items-center justify-center shrink-0"
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <Smartphone className="w-5 h-5 shrink-0" />
+                  <h3
+                    className="text-sm sm:text-base font-black font-serif tracking-wide leading-tight truncate"
+                    style={{ color: theme.buttonPrimaryText }}
                   >
-                    <Smartphone 
-                      className="w-4 h-4" 
-                      style={{ color: theme.mode === 'mystic_dark' ? '#F59E0B' : '#B45309' }} 
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 
-                      className="text-sm sm:text-base font-black font-serif tracking-wide leading-tight truncate"
-                      style={{ color: theme.buttonPrimaryText }}
-                    >
-                      {language === 'pb' ? 'ਸਾਹੇਬ ਵਰਲਡ ਐਪ ਇੰਸਟਾਲ ਕਰੋ' : language === 'en' ? 'Install Saheb World App' : 'साहेब वर्ल्ड ऐप फोन में इनस्टॉल करें'}
-                    </h3>
-                    <p 
-                      className="text-[0.6875rem] font-medium opacity-90 truncate"
-                      style={{ color: theme.buttonPrimaryText }}
-                    >
-                      {language === 'pb' ? 'ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਸਹਿਜ ਸਵਾਧਿਆਏ ਲਈ' : language === 'en' ? 'For uninterrupted offline spiritual reading' : 'बिना इंटरनेट सहज स्वाध्याय हेतु 1-क्लिक गाइड'}
-                    </p>
-                  </div>
+                    {language === 'pb'
+                      ? '📲 ਐਪ ਇੰਸਟਾਲ ਕਰੋ — Saheb World'
+                      : language === 'en'
+                      ? '📲 Install App — Saheb World'
+                      : '📲 ऐप इंस्टॉल करें — Saheb World'}
+                  </h3>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setShowInstallModal(false)}
-                  className="p-2 rounded-full hover:bg-black/15 transition cursor-pointer shrink-0"
+                  className="min-w-[40px] min-h-[40px] rounded-full hover:bg-black/15 flex items-center justify-center transition cursor-pointer shrink-0"
+                  aria-label="Close Install Modal"
                 >
                   <X className="w-5 h-5" style={{ color: theme.buttonPrimaryText }} />
                 </button>
@@ -3906,10 +3470,9 @@ export const Layout: React.FC<LayoutProps> = ({
 
               {/* Modal Body */}
               <div className="saheb-modal-body space-y-4 text-left">
-                {/* Instant Feedback Toast */}
                 {installFeedbackToast && (
                   <motion.div
-                    initial={{ opacity: 0, y: -10 }}
+                    initial={{ opacity: 0, y: -8 }}
                     animate={{ opacity: 1, y: 0 }}
                     className="p-3 rounded-2xl bg-emerald-500/15 border-2 border-emerald-500/40 text-emerald-950 dark:text-emerald-200 text-xs font-bold text-center flex items-center justify-center gap-2 shadow-sm"
                   >
@@ -3918,395 +3481,273 @@ export const Layout: React.FC<LayoutProps> = ({
                   </motion.div>
                 )}
 
-                {/* 1. Android Home Screen Icon Preview & 1-Tap WebAPK Install Card */}
-                <div 
-                  style={{ 
-                    backgroundColor: theme.mode === 'mystic_dark' ? '#18130E' : theme.stepActiveBg, 
-                    borderColor: theme.mode === 'mystic_dark' ? '#F59E0B' : theme.accentGold 
+                {/* Authentic Golden Saheb World App Card */}
+                <div
+                  style={{
+                    backgroundColor: theme.mode === 'mystic_dark' ? '#18130E' : theme.stepActiveBg,
+                    borderColor: theme.mode === 'mystic_dark' ? '#F59E0B' : theme.accentGold,
                   }}
-                  className="p-4 sm:p-5 rounded-2xl border-2 text-center shadow-sm space-y-3.5"
+                  className="p-4 sm:p-5 rounded-2xl border-2 text-center shadow-sm space-y-4"
                 >
-                  {/* Realistic Android Home Screen Tile Preview */}
-                  <div className="flex flex-col items-center justify-center gap-1.5">
-                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-[22px] overflow-hidden border-2 border-amber-600/50 bg-[#FAF4E6] shadow-lg flex items-center justify-center">
+                  {/* Golden App Icon */}
+                  <div className="flex flex-col items-center justify-center gap-2">
+                    <div className="w-20 h-20 rounded-[22px] overflow-hidden border-2 border-amber-500/60 bg-[#FAF4E6] shadow-lg flex items-center justify-center">
                       <img
                         src="/pwa-maskable-512x512.png"
+                        onError={(e) => {
+                          e.currentTarget.src = '/assets/aistudio/image_d117eedc_87c3cb27.jpg';
+                        }}
                         alt="Saheb World App Icon"
                         className="w-full h-full object-contain"
                       />
                     </div>
-                    <span
-                      className="text-[0.6875rem] font-bold tracking-tight"
-                      style={{ color: theme.mode === 'mystic_dark' ? '#FDE68A' : theme.textPrimary }}
-                    >
-                      Saheb World
-                    </span>
-                  </div>
-
-                  <div>
-                    <h4 className="text-base sm:text-lg font-black font-serif" style={{ color: theme.mode === 'mystic_dark' ? '#FFFDF7' : theme.sacredMaroon }}>
-                      {language === 'pb' ? 'Chrome ਤੋਂ ਐਪ ਇੰਸਟਾਲ ਕਰੋ (Install App)' : language === 'en' ? 'Install App via Chrome' : 'Chrome से ऐप इंस्टॉल करें (Install App)'}
-                    </h4>
-                    <p className="text-xs text-amber-800 dark:text-amber-300 font-serif font-medium mt-0.5 leading-relaxed">
-                      {language === 'pb' 
-                        ? 'Chrome ਰਾਹੀਂ ਸਿੱਧਾ ਫੋਨ ਦੇ ਐਪ ਡਰਾਅਰ ਵਿੱਚ ਆਈਕਨ ਸਹਿਤ ਜੁੜਦਾ ਹੈ — ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ੧੦੦% ਚੱਲੇਗਾ' 
-                        : language === 'en' 
-                        ? 'Installs cleanly from Chrome directly onto your Home Screen with the Golden Chakra icon and 100% offline support.' 
-                        : 'साधारण Chrome ब्राउज़र से आपके फोन में सतगुरु कबीर साहेब के गोल्डन चक्र आइकन के साथ इंस्टॉल होता है और बिना इंटरनेट 100% चलता है।'}
-                    </p>
-                  </div>
-
-                  {/* Live Chrome App Readiness Checklist */}
-                  <div className="rounded-xl border border-amber-600/20 bg-white/70 dark:bg-black/25 divide-y divide-amber-600/15 text-left text-xs font-serif">
-                    <div className="px-3 py-2 flex items-center justify-between gap-2">
-                      <span style={{ color: theme.textSecondary }}>
-                        {language === 'pb' ? 'ਬ੍ਰਾਊਜ਼ਰ ਵਿੰਡੋ' : language === 'en' ? 'Browser Window' : 'ब्राउज़र विंडो'}
-                      </span>
-                      <span className={`font-bold ${!isRunningInIframe ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-800 dark:text-amber-300'}`}>
-                        {!isRunningInIframe
-                          ? language === 'pb'
-                            ? 'ਸਿੱਧੇ Chrome ਵਿੱਚ ਖੁੱਲ੍ਹਾ'
-                            : language === 'en'
-                            ? 'Top-Level Ready'
-                            : 'सीधे Chrome में खुला'
-                          : language === 'pb'
-                          ? 'ਪ੍ਰੀਵਿਊ ਫ੍ਰੇਮ — Chrome ਖੋਲ੍ਹੋ'
+                    <div className="space-y-1">
+                      <h4
+                        className="text-base sm:text-lg font-black font-serif leading-snug"
+                        style={{ color: theme.mode === 'mystic_dark' ? '#FFFDF7' : theme.sacredMaroon }}
+                      >
+                        {language === 'pb'
+                          ? 'Saheb World — ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਵਾਧਿਆਇ'
                           : language === 'en'
-                          ? 'Preview Frame — Open Chrome'
-                          : 'प्रीव्यू फ्रेम — नीचे Chrome बटन दबाएं'}
-                      </span>
-                    </div>
-                    <div className="px-3 py-2 flex items-center justify-between gap-2">
-                      <span style={{ color: theme.textSecondary }}>
-                        {language === 'pb' ? 'ਚੱਕਰ ਆਈਕਨ ਤੇ ਮੈਨੀਫੈਸਟ' : language === 'en' ? 'Chakra Icon & Manifest' : 'गोल्डन चक्र आइकन व मैनिफेस्ट'}
-                      </span>
-                      <span className={`font-bold ${isManifestVerified ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-300'}`}>
-                        {isManifestVerified
-                          ? language === 'pb'
-                            ? 'ਤਸਦੀਕਸ਼ੁਦਾ ✓'
-                            : language === 'en'
-                            ? 'Verified'
-                            : 'सत्यापित ✓'
-                          : language === 'pb'
-                          ? 'ਜਾਂਚ ਜਾਰੀ...'
+                          ? 'Saheb World — Satguru Kabir Swadhyay'
+                          : 'Saheb World — सतगुरु कबीर स्वाध्याय'}
+                      </h4>
+                      <p className="text-xs sm:text-[13px] font-serif font-semibold text-amber-800 dark:text-amber-300 leading-relaxed">
+                        {language === 'pb'
+                          ? '100% ਔਫਲਾਈਨ • ਤੇਜ਼ ਅਤੇ ਵਿਗਿਆਪਨ-ਮੁਕਤ ਅਧਿਆਤਮਿਕ ਅਨੁਭਵ'
                           : language === 'en'
-                          ? 'Checking...'
-                          : 'तैयार हो रहा है'}
-                      </span>
-                    </div>
-                    <div className="px-3 py-2 flex items-center justify-between gap-2">
-                      <span style={{ color: theme.textSecondary }}>
-                        {language === 'pb' ? 'ਔਫਲਾਈਨ ਭੰਡਾਰ' : language === 'en' ? 'Offline Storage' : 'ऑफ़लाइन भंडार'}
-                      </span>
-                      <span className={`font-bold ${isOfflineReady ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-300'}`}>
-                        {isOfflineReady
-                          ? language === 'pb'
-                            ? 'ਤਿਆਰ (100% ਔਫਲਾਈਨ) ✓'
-                            : language === 'en'
-                            ? 'Ready (100% Offline)'
-                            : 'सक्रिय ✓'
-                          : language === 'pb'
-                          ? 'ਸੇਵ ਹੋ ਰਿਹਾ ਹੈ...'
-                          : language === 'en'
-                          ? 'Caching...'
-                          : 'सहेजा जा रहा है'}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Sandbox / Direct Install Action Guidance */}
-                  {(isRunningInIframe || (!deferredPrompt && !isInstallable)) && (
-                    <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-left text-xs font-serif space-y-1">
-                      <div className="flex items-center gap-1.5 font-black text-amber-900 dark:text-amber-300">
-                        <Info className="w-4 h-4 text-amber-700 dark:text-amber-300 shrink-0" />
-                        <span>
-                          {isIOSDevice && !isAndroidDevice
-                            ? (language === 'pb' ? 'iPhone / Safari ਸੂਚਨਾ' : language === 'en' ? 'iPhone / iPad Safari Guide' : 'iPhone (Safari) हेतु निर्देश:')
-                            : (language === 'pb' ? 'Android Chrome ਵਿੱਚ ਇੰਸਟਾਲ ਵਿਧੀ' : language === 'en' ? 'How to Get App Icon on Android:' : 'App Icon के साथ इंस्टॉल करने का सही तरीका:')}
-                        </span>
-                      </div>
-                      <p className="text-[0.6875rem] text-amber-950/85 dark:text-amber-200/90 leading-relaxed">
-                        {isIOSDevice && !isAndroidDevice
-                          ? (language === 'pb'
-                              ? 'Safari ਵਿੱਚ ਹੇਠਾਂ Share ਬਟਨ ਦਬਾ ਕੇ "Add to Home Screen" ਚੁਣੋ।'
-                              : language === 'en'
-                              ? 'Tap Share in Safari toolbar below and select "Add to Home Screen".'
-                              : 'Safari में नीचे दिए Share बटन पर टैप करके "Add to Home Screen" चुनें।')
-                          : (language === 'pb'
-                              ? 'ਪ੍ਰੀਵਿਊ ਵਿੰਡੋ ਤੋਂ ਬਾਹਰ ਸਿੱਧਾ Android Chrome ਵਿੱਚ ਖੋਲ੍ਹ ਕੇ "Install App" ਤੇ ਟੈਪ ਕਰੋ।'
-                              : language === 'en'
-                              ? 'Open this page directly in Android Chrome (outside preview frame) — then tap Install App (not Add to Home Screen shortcut).'
-                              : 'नीचे दिए "सीधे Chrome में खोलें" बटन से ऐप को बाहर Android Chrome में खोलें, फिर नीचे पॉप-अप में या ⋮ मेनू से "Install App" दबाएं — आइकन सहित असली ऐप डाउनलोड होगा।')}
+                          ? '100% Offline • Fast & Ad-Free Spiritual Experience'
+                          : '100% ऑफ़लाइन • तेज़ एवं विज्ञापन-मुक्त आध्यात्मिक अनुभव'}
                       </p>
                     </div>
-                  )}
+                  </div>
 
-                  {/* Action Buttons (Declarative links — zero window.open blockers) */}
-                  <div className="space-y-2.5">
-                    {(deferredPrompt || isInstallable) ? (
-                      <button
-                        type="button"
-                        onClick={handleInstallClick}
-                        style={{ 
-                          backgroundColor: theme.buttonPrimaryBg, 
-                          color: theme.buttonPrimaryText 
-                        }}
-                        className="w-full min-h-[44px] py-3.5 px-4 rounded-xl font-bold font-serif text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] transition cursor-pointer whitespace-nowrap"
-                      >
-                        <Download className="w-5 h-5 shrink-0" />
-                        <span>{language === 'pb' ? 'ਹੁਣੇ ਫੋਨ ਵਿੱਚ ਐਪ ਇੰਸਟਾਲ ਕਰੋ' : language === 'en' ? 'Install Saheb World (With Icon)' : 'ऐप इनस्टॉल करें (App Icon सहित)'}</span>
-                      </button>
-                    ) : (
-                      <a
-                        href={getInstallHandoffUrl()}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => {
-                          sacredHaptics.lightTap();
-                          setInstallFeedbackToast(
-                            language === 'pb'
-                              ? '✓ ਕ੍ਰੋਮ ਵਿੱਚ ਖੋਲ੍ਹਿਆ ਜਾ ਰਿਹਾ ਹੈ! ਹੇਠਾਂ "Install" ਜਾਂ ਉੱਪਰ ⋮ -> "Install App" ਚੁਣੋ।'
-                              : language === 'en'
-                              ? '✓ Opening in Chrome! Look for the bottom Install bar or tap ⋮ -> "Install App".'
-                              : '✓ सीधे Chrome में खोला जा रहा है! वहां नीचे आए बटन या ⋮ मेनू से "Install App" दबाएं।'
-                          );
-                        }}
-                        style={{ 
-                          backgroundColor: theme.buttonPrimaryBg, 
-                          color: theme.buttonPrimaryText 
-                        }}
-                        className="w-full min-h-[44px] py-3.5 px-4 rounded-xl font-bold font-serif text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] transition cursor-pointer text-center no-underline whitespace-nowrap"
-                      >
-                        <ExternalLink className="w-5 h-5 shrink-0" />
+                  {/* Option 1 (Primary) & Option 2 (Secondary APK Download) */}
+                  <div className="space-y-2.5 pt-1">
+                    <button
+                      type="button"
+                      id="modal-instant-install-btn"
+                      onClick={handleModalInstantInstall}
+                      style={{
+                        backgroundColor: theme.buttonPrimaryBg,
+                        color: theme.buttonPrimaryText,
+                      }}
+                      className="w-full min-h-[48px] py-3 px-4 rounded-xl font-black font-serif text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg hover:brightness-105 active:scale-[0.98] transition cursor-pointer"
+                    >
+                      <Download className="w-4 h-4 shrink-0" />
+                      <span>
+                        {language === 'pb'
+                          ? '📲 ਬ੍ਰਾਊਜ਼ਰ ਤੋਂ ਤੁਰੰਤ ਇੰਸਟਾਲ ਕਰੋ (Instant Install)'
+                          : language === 'en'
+                          ? '📲 Instant Install from Browser'
+                          : '📲 ब्राउज़र से तुरंत इंस्टॉल करें (Instant Install)'}
+                      </span>
+                    </button>
+
+                    <a
+                      id="modal-apk-download-link"
+                      href={directApkUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => sacredHaptics.lightTap()}
+                      style={{
+                        backgroundColor: theme.cardBg,
+                        borderColor: theme.accentGold,
+                        color: theme.sacredMaroon,
+                      }}
+                      className="w-full min-h-[46px] py-2.5 px-4 rounded-xl border-2 font-bold font-serif text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm hover:bg-amber-500/10 active:scale-[0.98] transition cursor-pointer no-underline"
+                    >
+                      <Package className="w-4 h-4 text-amber-700 dark:text-amber-300 shrink-0" />
+                      <span>
+                        {language === 'pb'
+                          ? '📦 Android APK ਡਾਊਨਲੋਡ ਕਰੋ (Saheb World.apk)'
+                          : language === 'en'
+                          ? '📦 Download Android APK (Saheb World.apk)'
+                          : '📦 Android APK डाउनलोड करें (Saheb World.apk)'}
+                      </span>
+                    </a>
+                  </div>
+
+                  {/* Clean 2-Step Fallback Guide (Shown if native prompt is hidden/already installed or requested) */}
+                  {(showManualInstallGuide || isRunningInIframe || pwaStandalone || (!deferredPrompt && !isInstallable)) && (
+                    <div className="p-3.5 rounded-xl border border-amber-500/35 bg-white/75 dark:bg-black/25 text-left space-y-2.5 font-serif">
+                      <div className="flex items-center gap-1.5 text-xs font-black text-amber-900 dark:text-amber-200">
+                        <Info className="w-4 h-4 text-amber-700 dark:text-amber-300 shrink-0" />
                         <span>
-                          {language === 'pb' 
-                            ? 'Chrome ਵਿੱਚ ਖੋਲ੍ਹੋ ਤੇ ਇੰਸਟਾਲ ਕਰੋ' 
-                            : language === 'en' 
-                            ? 'Open in Chrome & Install App' 
-                            : 'सीधे Chrome में खोलें (App Icon)'}
-                        </span>
-                      </a>
-                    )}
-
-                    <div className="grid grid-cols-1 xs:grid-cols-2 gap-2">
-                      {isAndroidDevice ? (
-                        <a
-                          href={getAndroidChromeIntentUrl()}
-                          onClick={() => sacredHaptics.lightTap()}
-                          className="min-h-[44px] py-2.5 px-3 rounded-xl border border-amber-600/35 text-amber-900 dark:text-amber-200 font-bold font-serif text-xs flex items-center justify-center gap-1.5 hover:bg-amber-500/10 transition cursor-pointer no-underline whitespace-nowrap"
-                        >
-                          <Smartphone className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                          <span className="truncate">
-                            {language === 'pb'
-                              ? 'Android Chrome ਵਿੱਚ ਬਦਲੋ'
-                              : language === 'en'
-                              ? 'Switch to Chrome App'
-                              : 'Android Chrome में बदलें'}
-                          </span>
-                        </a>
-                      ) : (
-                        <a
-                          href={getInstallHandoffUrl()}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => sacredHaptics.lightTap()}
-                          className="min-h-[44px] py-2.5 px-3 rounded-xl border border-amber-600/35 text-amber-900 dark:text-amber-200 font-bold font-serif text-xs flex items-center justify-center gap-1.5 hover:bg-amber-500/10 transition cursor-pointer no-underline whitespace-nowrap"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                          <span className="truncate">{language === 'pb' ? 'ਨਵੇਂ ਟੈਬ ਵਿੱਚ ਖੋਲ੍ਹੋ' : language === 'en' ? 'Open Standalone Tab' : 'नई टैब में खोलें'}</span>
-                        </a>
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          sacredHaptics.lightTap();
-                          const currentUrl = getInstallHandoffUrl();
-                          try {
-                            await navigator.clipboard.writeText(currentUrl);
-                            setIsAppCopied(true);
-                            setInstallFeedbackToast(
-                              language === 'pb'
-                                ? '✓ ਲਿੰਕ ਕਾਪੀ ਹੋ ਗਿਆ! ਇਸਨੂੰ ਫ਼ੋਨ ਦੇ Chrome ਵਿੱਚ ਖੋਲ੍ਹੋ।'
-                                : language === 'en'
-                                ? '✓ Link copied! Open in Chrome on phone.'
-                                : '✓ लिंक कॉपी हो गया! इसे फ़ोन के Chrome में खोलें।'
-                            );
-                            setTimeout(() => {
-                              setIsAppCopied(false);
-                              setInstallFeedbackToast(null);
-                            }, 3500);
-                          } catch {}
-                        }}
-                        className="min-h-[44px] py-2.5 px-3 rounded-xl border border-amber-600/35 text-amber-900 dark:text-amber-200 font-bold font-serif text-xs flex items-center justify-center gap-1.5 hover:bg-amber-500/10 transition cursor-pointer whitespace-nowrap"
-                      >
-                        {isAppCopied ? <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" /> : <Copy className="w-3.5 h-3.5 text-amber-600 shrink-0" />}
-                        <span className="truncate">
-                          {isAppCopied
+                          {pwaStandalone || isAppInstalled
                             ? language === 'pb'
-                              ? 'ਕਾਪੀ ਹੋਇਆ! ✓'
+                              ? 'ਐਪ ਪਹਿਲਾਂ ਹੀ ਇੰਸਟਾਲ ਹੈ — ਮੈਨੂਅਲ ਇੰਸਟਾਲ ਵਿਧੀ:'
                               : language === 'en'
-                              ? 'Copied!'
-                              : 'कॉपी हुआ! ✓'
+                              ? 'Already Installed / Browser Menu Guide:'
+                              : 'ऐप इंस्टॉल गाइड (२ आसान चरण):'
+                            : isIOSDevice && !isAndroidDevice
+                            ? language === 'pb'
+                              ? 'iPhone / Safari ਇੰਸਟਾਲ ਗਾਈਡ:'
+                              : language === 'en'
+                              ? 'iPhone / iPad Safari Guide:'
+                              : 'iPhone / Safari हेतु २ आसान चरण:'
                             : language === 'pb'
-                            ? 'ਲਿੰਕ ਕਾਪੀ ਕਰੋ'
+                            ? 'ਜੇ ਪੌਪ-ਅੱਪ ਨਾ ਆਵੇ ਤਾਂ ੨ ਆਸਾਨ ਪੜਾਅ:'
                             : language === 'en'
-                            ? 'Copy Link'
-                            : 'लिंक कॉपी करें'}
+                            ? '2 Easy Steps via Browser Menu:'
+                            : 'तुरंत इंस्टॉल पॉप-अप न दिखे तो २ आसान चरण:'}
                         </span>
-                      </button>
-                    </div>
-                  </div>
+                      </div>
 
-                  {/* Highlights Grid */}
-                  <div className="grid grid-cols-2 gap-2 text-[0.6875rem] font-serif pt-1 text-left">
-                    <div className="p-2.5 rounded-lg bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/5">
-                      <span className="font-bold block text-amber-900 dark:text-amber-300">
-                        {language === 'pb' ? '100% ਔਫਲਾਈਨ' : language === 'en' ? '100% Offline' : '100% ऑफ़लाइन'}
-                      </span>
-                      <span className="text-gray-600 dark:text-gray-400">
-                        {language === 'pb'
-                          ? 'ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਸਾਰੇ ਗ੍ਰੰਥ ਤੇ ਸਾਖੀਆਂ ਚੱਲਣਗੀਆਂ'
-                          : language === 'en'
-                          ? 'All scriptures & sakhis work without internet'
-                          : 'बिना इंटरनेट सभी ग्रंथ व साखियाँ चलेंगी'}
-                      </span>
-                    </div>
-                    <div className="p-2.5 rounded-lg bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/5">
-                      <span className="font-bold block text-amber-900 dark:text-amber-300">
-                        {language === 'pb' ? 'ਗੋਲਡਨ ਚੱਕਰ ਆਈਕਨ' : language === 'en' ? 'Golden Chakra Icon' : 'गोल्डन चक्र आइकन'}
-                      </span>
-                      <span className="text-gray-600 dark:text-gray-400">
-                        {language === 'pb'
-                          ? 'ਬਿਨਾਂ ਸੁਰੱਖਿਆ ਚੇਤਾਵਨੀ ਸਿੱਧਾ ਐਪ ਡਰਾਅਰ ਵਿੱਚ'
-                          : language === 'en'
-                          ? 'Direct to app drawer without warnings'
-                          : 'बिना सुरक्षा चेतावनी सीधे ऐप ड्रॉवर में'}
-                      </span>
-                    </div>
-                  </div>
-                </div>
+                      <ol className="list-decimal list-inside space-y-1 text-xs text-gray-800 dark:text-gray-200 leading-relaxed">
+                        {isIOSDevice && !isAndroidDevice ? (
+                          <>
+                            <li>
+                              {language === 'pb'
+                                ? 'Safari ਟੂਲਬਾਰ ਵਿੱਚ Share ਬਟਨ ਦਬਾਓ।'
+                                : language === 'en'
+                                ? 'Tap the Share button in Safari toolbar.'
+                                : 'Safari टूलबार में नीचे Share बटन दबाएं।'}
+                            </li>
+                            <li>
+                              {language === 'pb'
+                                ? '"Add to Home Screen" ਚੁਣੋ।'
+                                : language === 'en'
+                                ? 'Tap "Add to Home Screen".'
+                                : '"Add to Home Screen" चुनें।'}
+                            </li>
+                          </>
+                        ) : (
+                          <>
+                            <li>
+                              {language === 'pb'
+                                ? 'ਬ੍ਰਾਊਜ਼ਰ ਦੇ ਉੱਪਰ ਸੱਜੇ ਕੋਨੇ ਵਿੱਚ ⋮ (Menu) ਤੇ ਟੈਪ ਕਰੋ।'
+                                : language === 'en'
+                                ? 'Tap ⋮ (Menu) in the top-right corner of Chrome.'
+                                : 'ब्राउज़र के ऊपर दाईं ओर ⋮ मेनू पर टैप करें।'}
+                            </li>
+                            <li>
+                              {language === 'pb'
+                                ? '"Install app" ਜਾਂ "Add to Home screen" ਚੁਣੋ।'
+                                : language === 'en'
+                                ? 'Select "Install app" or "Add to Home screen".'
+                                : '"Install app" या "Add to Home screen" चुनें।'}
+                            </li>
+                          </>
+                        )}
+                      </ol>
 
-                {/* 2. Step-by-Step Instructions (Simple Chrome Install App Guide) */}
-                <div className="space-y-3 pt-1">
-                  <h5 className="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-800 dark:text-amber-400">
-                    {language === 'pb' ? 'Chrome ਰਾਹੀਂ ਐਪ ਇੰਸਟਾਲ ਕਰਨ ਦੇ ੨ ਆਸਾਨ ਪੜਾਅ:' : language === 'en' ? '2 Easy Steps to Install via Chrome:' : 'Chrome से ऐप इंस्टॉल करने के 2 आसान चरण:'}
-                  </h5>
-
-                  <div className="p-3.5 rounded-xl border bg-amber-500/5 border-amber-500/20 text-xs space-y-2">
-                    <ol className="list-decimal list-inside space-y-1.5 text-gray-700 dark:text-gray-300 font-serif text-xs leading-relaxed">
-                      {language === 'pb' ? (
-                        <>
-                          <li>ਉੱਪਰ <b>"Chrome ਵਿੱਚ ਖੋਲ੍ਹੋ"</b> ਬਟਨ ਦਬਾਓ ਜਾਂ ਹੇਠਾਂ ਦਿੱਤਾ <b>QR ਕੋਡ</b> ਸਕੈਨ ਕਰੋ।</li>
-                          <li>Chrome ਵਿੱਚ ਉੱਪਰ ਸੱਜੇ ਪਾਸੇ <b>੩ ਬਿੰਦੂਆਂ (⋮)</b> ਉੱਤੇ ਟੈਪ ਕਰਕੇ <b>"Install App"</b> (ਜਾਂ <b>"Add to Home Screen" → "Install"</b>) ਚੁਣੋ — ਕੁਝ ਹੀ ਸਕਿੰਟਾਂ ਵਿੱਚ <b>Saheb World</b> ਫ਼ੋਨ ਵਿੱਚ ਸੇਵ ਹੋ ਜਾਵੇਗਾ।</li>
-                        </>
-                      ) : language === 'en' ? (
-                        <>
-                          <li>Tap <b>"Open in Chrome &amp; Install App"</b> above or scan the <b>QR Code</b> below.</li>
-                          <li>In Chrome, tap the top-right menu <b>(⋮)</b> and select <b>"Install App"</b> (or <b>"Add to Home Screen" → "Install"</b>) to add <b>Saheb World</b> directly to your phone.</li>
-                        </>
-                      ) : (
-                        <>
-                          <li>ऊपर <b>"सीधे Chrome में खोलें"</b> बटन दबाएं या दूसरे फोन से नीचे का <b>QR कोड</b> स्कैन करें।</li>
-                          <li>अब Chrome में ऊपर दाईं ओर <b>३ बिंदुओं (⋮)</b> पर दबाकर <b>"Install App"</b> (अथवा <b>"Add to Home Screen" → "Install"</b>) चुनें — कुछ ही सेकंड में बिना किसी लॉगिन के <b>Saheb World</b> ऐप आइकन के साथ इंस्टॉल हो जाएगा!</li>
-                        </>
+                      {isRunningInIframe && (
+                        <div className="pt-1 flex flex-wrap items-center gap-2">
+                          <a
+                            href={getInstallHandoffUrl()}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => sacredHaptics.lightTap()}
+                            className="flex-1 min-h-[40px] py-2 px-3 rounded-lg border border-amber-600/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-950 dark:text-amber-100 font-bold text-xs flex items-center justify-center gap-1.5 no-underline"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                            <span>
+                              {language === 'pb'
+                                ? 'ਸਿੱਧੇ Chrome ਵਿੱਚ ਖੋਲ੍ਹੋ'
+                                : language === 'en'
+                                ? 'Open Directly in Chrome'
+                                : 'सीधे Chrome में खोलें'}
+                            </span>
+                          </a>
+                          {isAndroidDevice && (
+                            <a
+                              href={getAndroidChromeIntentUrl()}
+                              onClick={() => sacredHaptics.lightTap()}
+                              className="min-h-[40px] py-2 px-3 rounded-lg border border-amber-600/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-950 dark:text-amber-100 font-bold text-xs flex items-center justify-center gap-1.5 no-underline"
+                            >
+                              <Smartphone className="w-3.5 h-3.5 shrink-0" />
+                              <span>Chrome</span>
+                            </a>
+                          )}
+                        </div>
                       )}
-                    </ol>
-                  </div>
+                    </div>
+                  )}
                 </div>
 
-                {/* 3. Scan & Share QR Code Section */}
-                <div 
-                  style={{ backgroundColor: theme.bgSecondary, borderColor: theme.accentGold }}
-                  className="p-5 rounded-2xl border-2 text-center space-y-4 shadow-sm"
+                {/* Compact Scan / Share QR Code & Copy Link */}
+                <div
+                  style={{ backgroundColor: theme.bgSecondary, borderColor: theme.cardBorder }}
+                  className="p-4 rounded-2xl border text-center space-y-3"
                 >
-                  <div className="flex items-center justify-center gap-2 mb-1">
-                    <QrCode className="w-5 h-5 text-amber-600" />
-                    <h5 className="text-sm sm:text-base font-black font-serif" style={{ color: theme.sacredMaroon }}>
-                      {language === 'pb' ? 'ਕਿਊਆਰ ਕੋਡ ਰਾਹੀਂ ਫੋਨ ਵਿੱਚ ਖੋਲ੍ਹੋ' : language === 'en' ? 'Scan to Open on Android Chrome' : 'मोबाइल कैमरे से स्कैन करके Chrome में खोलें'}
+                  <div className="flex items-center justify-center gap-1.5">
+                    <QrCode className="w-4 h-4 text-amber-600" />
+                    <h5 className="text-xs sm:text-sm font-black font-serif" style={{ color: theme.sacredMaroon }}>
+                      {language === 'pb'
+                        ? 'QR ਕੋਡ ਸਕੈਨ ਕਰਕੇ ਫ਼ੋਨ ਵਿੱਚ ਖੋਲ੍ਹੋ'
+                        : language === 'en'
+                        ? 'Scan QR Code on Phone'
+                        : 'मोबाइल से QR कोड स्कैन करें'}
                     </h5>
                   </div>
-                  
-                  <div className="flex flex-col items-center gap-3">
-                    <div className="bg-white p-3 rounded-2xl shadow-inner border border-amber-500/20">
-                      <QRCodeSVG 
-                        value={getInstallHandoffUrl()} 
-                        size={140}
-                        level="H"
-                        includeMargin={true}
-                        imageSettings={undefined}
-                      />
-                    </div>
-                    <p className="text-[0.6875rem] sm:text-xs font-medium text-gray-600 dark:text-gray-400 max-w-[230px] mx-auto leading-snug">
-                      {language === 'pb' 
-                        ? 'Android ਫੋਨ ਦੇ ਕੈਮਰੇ ਨਾਲ ਇਸ ਕੋਡ ਨੂੰ ਸਕੈਨ ਕਰਕੇ "Saheb World" ਤੁਰੰਤ ਖੋਲ੍ਹੋ।' 
-                        : language === 'en' 
-                        ? 'Scan this QR code with your Android phone camera to launch Chrome install flow.' 
-                        : 'अपने Android फोन से इस कोड को स्कैन करें — सीधे Chrome इंस्टॉल मोड में खुलेगा।'}
-                    </p>
-
-                    {/* Quick Send / Copy / WhatsApp Buttons */}
-                    <div className="flex flex-wrap items-center justify-center gap-2 pt-2 w-full">
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          sacredHaptics.lightTap();
-                          const currentUrl = getAppUrlSync();
-                          try {
-                            await navigator.clipboard.writeText(currentUrl);
-                            setIsAppCopied(true);
-                            setInstallFeedbackToast(
-                              language === 'pb'
-                                ? '✓ ਲਿੰਕ ਕਾਪੀ ਹੋ ਗਿਆ!'
-                                : language === 'en'
-                                ? '✓ Link copied!'
-                                : '✓ लिंक कॉपी हो गया!'
-                            );
-                            setTimeout(() => {
-                              setIsAppCopied(false);
-                              setInstallFeedbackToast(null);
-                            }, 3000);
-                          } catch {}
-                        }}
-                        className="flex-1 py-2 px-3 rounded-xl bg-amber-500 text-stone-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs hover:bg-amber-400 transition cursor-pointer"
-                      >
-                        {isAppCopied ? <Check className="w-3.5 h-3.5 text-emerald-950" /> : <Copy className="w-3.5 h-3.5" />}
-                        <span>{isAppCopied ? (language === 'hi' ? 'लिंक कॉपी हो गया!' : language === 'pb' ? 'ਲਿੰਕ ਕਾਪੀ ਹੋ ਗਿਆ!' : 'Link Copied!') : (language === 'hi' ? 'लिंक कॉपी करें' : language === 'pb' ? 'ਲਿੰਕ ਕਾਪੀ ਕਰੋ' : 'Copy Link')}</span>
-                      </button>
-
-                      <a
-                        href={`https://api.whatsapp.com/send?text=${encodeURIComponent(getSharePayloadText(language))}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex-1 py-2 px-3 rounded-xl bg-emerald-600 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs hover:bg-emerald-500 transition cursor-pointer"
-                      >
-                        <Share2 className="w-3.5 h-3.5" />
-                        <span>{language === 'pb' ? 'WhatsApp ਤੇ ਭੇਜੋ' : language === 'en' ? 'Send on WhatsApp' : 'WhatsApp पर भेजें'}</span>
-                      </a>
-                    </div>
+                  <div className="inline-block bg-white p-2.5 rounded-xl border border-amber-500/20 shadow-inner">
+                    <QRCodeSVG
+                      value={getInstallHandoffUrl()}
+                      size={112}
+                      level="H"
+                      includeMargin={true}
+                    />
                   </div>
-                </div>
-
-                {/* Footer Assurance */}
-                <div className="p-3 rounded-xl bg-green-500/10 border border-green-500/30 flex items-start gap-2 text-xs text-green-900 dark:text-green-300">
-                  <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0 mt-0.5" />
-                  <p className="font-medium">
-                    {language === 'pb'
-                      ? 'ਇੰਸਟਾਲ ਹੋਣ ਤੋਂ ਬਾਅਦ ਸਾਰੇ ਗ੍ਰੰਥ ਅਤੇ ਚਿੰਤਨ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਦੇ ਵੀ ਸੁਚਾਰੂ ਚੱਲਣਗੇ।'
-                      : language === 'en'
-                      ? 'Once installed, all scriptures, daily contemplations, and audio work offline anytime.'
-                      : 'इनस्टॉल होने के उपरांत सभी ग्रन्थ, दैनिक चिंतन और ऑडियो बिना इंटरनेट भी निर्बाध चलेंगे।'}
-                  </p>
+                  <div className="flex items-center justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        sacredHaptics.lightTap();
+                        try {
+                          await navigator.clipboard.writeText(getAppUrlSync());
+                          setIsAppCopied(true);
+                          setInstallFeedbackToast(
+                            language === 'pb'
+                              ? '✓ ਲਿੰਕ ਕਾਪੀ ਹੋ ਗਿਆ!'
+                              : language === 'en'
+                              ? '✓ Link copied!'
+                              : '✓ लिंक कॉपी हो गया!'
+                          );
+                          setTimeout(() => {
+                            setIsAppCopied(false);
+                            setInstallFeedbackToast(null);
+                          }, 3000);
+                        } catch {}
+                      }}
+                      className="flex-1 min-h-[40px] py-2 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-950 dark:text-amber-100 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      {isAppCopied ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>
+                        {isAppCopied
+                          ? language === 'pb'
+                            ? 'ਕਾਪੀ ਹੋਇਆ! ✓'
+                            : language === 'en'
+                            ? 'Copied!'
+                            : 'कॉपी हुआ! ✓'
+                          : language === 'pb'
+                          ? 'ਲਿੰਕ ਕਾਪੀ ਕਰੋ'
+                          : language === 'en'
+                          ? 'Copy Link'
+                          : 'लिंक कॉपी करें'}
+                      </span>
+                    </button>
+                    <a
+                      href={getWhatsAppShareUrl(language)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 min-h-[40px] py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 no-underline"
+                    >
+                      <Share2 className="w-3.5 h-3.5" />
+                      <span>WhatsApp</span>
+                    </a>
+                  </div>
                 </div>
               </div>
 
               {/* Modal Footer */}
               <div className="p-3 bg-gray-100 dark:bg-zinc-800/80 border-t border-gray-200 dark:border-zinc-700 text-center shrink-0">
                 <button
+                  type="button"
                   onClick={() => setShowInstallModal(false)}
                   className="px-6 py-2 rounded-xl bg-gray-200 dark:bg-zinc-700 hover:bg-gray-300 transition text-xs font-bold cursor-pointer"
                 >
-                  {language === 'pb' ? 'ਬੰਦ ਕਰੋ' : language === 'en' ? 'Close' : 'समझ गए (बंद करें)'}
+                  {language === 'pb' ? 'ਬੰਦ ਕਰੋ' : language === 'en' ? 'Close' : 'बंद करें'}
                 </button>
               </div>
             </motion.div>

@@ -500,11 +500,17 @@ export async function generateQuoteCardCanvas(options: {
     currentY += verseLineHeight;
   });
 
-  // 7. Attribution Line right below Doha: "— सतगुरु कबीर साहेब"
+  // 7. Attribution Line right below Doha: "— सतगुरु कबीर साहेब" with crisp high contrast drop shadow
   const attributionText = SACRED_SHARE_TEMPLATE.attribution[language];
-  ctx.font = 'bold 24px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif';
-  ctx.fillStyle = themeItem.accent || '#D97706';
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+  ctx.shadowBlur = 8;
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 2;
+  ctx.font = 'bold 26px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif';
+  ctx.fillStyle = imageRendered ? '#FFF4B8' : (themeItem.accent || '#D97706');
   ctx.fillText(attributionText, width / 2, currentY + 12);
+  ctx.restore();
   currentY += 46;
 
   // 8. Auto-Height Dynamic Bhavarth Box (100% visible, never spills or clips)

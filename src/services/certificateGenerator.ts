@@ -799,12 +799,17 @@ export async function generateCertificateCanvas(
     }
   }
 
-  // Contemplation Blessing Line
+  // Contemplation Blessing Line (with clean auto-wrapping so English/Hindi/Punjabi never overflows box bounds)
   if (cleanBlessing) {
     boxCursorY += 8;
     ctx.fillStyle = '#5C2410';
-    ctx.font = `italic 600 26px ${serifFont}`;
-    ctx.fillText(`“${cleanBlessing}”`, width / 2, boxCursorY);
+    ctx.font = `italic 600 24px ${serifFont}`;
+    const blessingMaxW = boxW - 80;
+    const blessingWrapped = wrapTextLines(ctx, `“${cleanBlessing}”`, blessingMaxW);
+    for (const bLine of blessingWrapped) {
+      ctx.fillText(bLine, width / 2, boxCursorY);
+      boxCursorY += 34;
+    }
   }
 
   // --- Footer Row ---

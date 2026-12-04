@@ -95,9 +95,9 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
       if (email === AUTHORIZED_ADMIN_EMAIL.toLowerCase()) {
         setAdminAuthenticated(true);
         setIsAdmin(true);
-        setStatusNotice('✓ Google व्यवस्थापक साइन-इन सफल! (smongia76@gmail.com)');
+        setStatusNotice('✓ Google व्यवस्थापक साइन-इन सफल!');
       } else if (email) {
-        setStatusNotice(`⚠️ ईमेल (${email}) अधिकृत व्यवस्थापक (${AUTHORIZED_ADMIN_EMAIL}) से भिन्न है।`);
+        setStatusNotice(`⚠️ ईमेल (${email}) अधिकृत व्यवस्थापक खाते से भिन्न है।`);
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -125,10 +125,10 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
     } else {
       setStatusNotice(
         language === 'pb'
-          ? '✗ ਅਯੋਗ ਪਿੰਨ / ਪਾਸਕੀ। (ਡਿਫੌਲਟ: 1518)'
+          ? '✗ ਅਯੋਗ ਪਿੰਨ / ਪਾਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਸਹੀ ਪਿੰਨ ਦਰਜ ਕਰੋ।'
           : language === 'en'
-          ? '✗ Invalid PIN / Passkey. (Default: 1518)'
-          : '✗ अमान्य पिन / पासकी। (डिफ़ॉल्ट: 1518)'
+          ? '✗ Invalid PIN / Passkey. Please try again.'
+          : '✗ अमान्य पिन / पासकी। कृपया सही एडमिन पिन दर्ज करें।'
       );
       setTimeout(() => setStatusNotice(null), 4000);
     }
@@ -170,7 +170,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
       setConfirmPinInput('');
       setRecoveryInput('');
       setShowPinSetup(false);
-      setStatusNotice('✓ एडमिन पिन डिफ़ॉल्ट मास्टर पिन (1518) पर रीसेट हो गया!');
+      setStatusNotice('✓ एडमिन पिन डिफ़ॉल्ट मास्टर पिन पर रीसेट हो गया!');
       setTimeout(() => setStatusNotice(null), 3500);
     } else {
       setStatusNotice(`✗ ${res.error || 'पिन रीसेट नहीं हो सका।'}`);
@@ -281,7 +281,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
               className="min-h-[38px] py-1.5 px-3 rounded-lg border border-amber-600/40 text-xs font-bold font-serif hover:bg-amber-600/10 transition cursor-pointer flex items-center gap-1"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>डिफ़ॉल्ट (1518) रीसेट</span>
+              <span>डिफ़ॉल्ट रीसेट</span>
             </button>
           )}
         </div>
@@ -357,7 +357,9 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
               >
                 <div className="flex items-center gap-1.5 font-bold mb-1">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>प्रशासक सत्र सक्रिय ({auth?.currentUser?.email || AUTHORIZED_ADMIN_EMAIL})</span>
+                  <span>
+                    प्रशासक सत्र सक्रिय{auth?.currentUser?.email ? ` (${auth.currentUser.email})` : ''}
+                  </span>
                 </div>
                 <p className="opacity-90">
                   {isFirebaseAdminVerified()
@@ -374,7 +376,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
                   className="w-full min-h-[40px] py-2 px-3 rounded-xl border border-amber-600/40 bg-amber-600/10 hover:bg-amber-600/20 text-amber-900 dark:text-amber-200 text-xs font-bold font-serif transition cursor-pointer flex items-center justify-center gap-2"
                 >
                   <Cloud className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                  <span>{isSigningIn ? 'साइन-इन हो रहा है...' : 'Google क्लाउड एडमिन लिंक करें (smongia76@gmail.com)'}</span>
+                  <span>{isSigningIn ? 'साइन-इन हो रहा है...' : 'Google क्लाउड एडमिन लिंक करें'}</span>
                 </button>
               )}
 
@@ -462,7 +464,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
                 className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold font-serif transition cursor-pointer flex items-center justify-center gap-2 shadow-xs disabled:opacity-50"
               >
                 <Cloud className="w-4 h-4 shrink-0" />
-                <span>{isSigningIn ? 'साइन-इन हो रहा है...' : 'Google से व्यवस्थापक साइन-इन करें (smongia76@gmail.com)'}</span>
+                <span>{isSigningIn ? 'साइन-इन हो रहा है...' : 'Google से व्यवस्थापक साइन-इन करें'}</span>
               </button>
 
               <div className="flex items-center gap-2 py-1">
@@ -483,10 +485,10 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
                     onChange={(e) => setPasskeyInput(e.target.value)}
                     placeholder={
                       language === 'pb'
-                        ? 'ਐਡਮਿਨ ਪਿੰਨ (ਡਿਫੌਲਟ: 1518)'
+                        ? 'ਐਡਮਿਨ ਪਿੰਨ ਦਰਜ ਕਰੋ'
                         : language === 'en'
-                        ? 'Admin PIN (Default: 1518)'
-                        : 'एडमिन पिन (डिफ़ॉल्ट: 1518)'
+                        ? 'Enter Admin PIN'
+                        : 'एडमिन पिन दर्ज करें'
                     }
                     style={{
                       backgroundColor: theme.bgSecondary,

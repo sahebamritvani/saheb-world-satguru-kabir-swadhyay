@@ -31,6 +31,8 @@ interface QuoteCardModalProps {
   onClose: () => void;
   sakhi: Sakhi;
   initialLanguage: Language;
+  initialTab?: 'image' | 'text';
+  customBadgeText?: string;
   onLanguageChange?: (lang: Language) => void;
   isBellEnabled?: boolean;
 }
@@ -40,15 +42,23 @@ export const QuoteCardModal: React.FC<QuoteCardModalProps> = ({
   onClose,
   sakhi,
   initialLanguage,
+  initialTab = 'image',
+  customBadgeText,
   onLanguageChange,
   isBellEnabled = true,
 }) => {
-  const [activeTab, setActiveTab] = useState<'image' | 'text'>('image');
+  const [activeTab, setActiveTab] = useState<'image' | 'text'>(initialTab);
   const [cardLanguage, setCardLanguage] = useState<Language>(initialLanguage);
 
   useEffect(() => {
     setCardLanguage(initialLanguage);
   }, [initialLanguage]);
+
+  useEffect(() => {
+    if (isOpen) {
+      setActiveTab(initialTab);
+    }
+  }, [isOpen, initialTab]);
 
   const [cardDesign, setCardDesign] = useState<
     | 'royal_bhojpatra'
@@ -543,7 +553,9 @@ export const QuoteCardModal: React.FC<QuoteCardModalProps> = ({
                       style={{ color: currentTheme.accent }}
                       className="text-[10px] font-mono font-bold tracking-wider uppercase block"
                     >
-                      {cardLanguage === 'pb'
+                      {customBadgeText
+                        ? customBadgeText
+                        : cardLanguage === 'pb'
                         ? `ਸਾਖੀ #${sakhi.number} • ${getLocalizedGranthaName(sakhi.grantha, 'pb')}`
                         : cardLanguage === 'en'
                         ? `Sakhi #${sakhi.number} • ${getLocalizedGranthaName(sakhi.grantha, 'en')}`
@@ -612,7 +624,7 @@ export const QuoteCardModal: React.FC<QuoteCardModalProps> = ({
               <div className="p-3.5 rounded-2xl bg-amber-500/5 dark:bg-amber-950/20 border border-amber-500/20 space-y-2.5 font-serif">
                 <div className="flex items-center justify-between pb-2 border-b border-amber-500/20 text-[11px] text-amber-900/80 dark:text-amber-200/80 font-bold">
                   <span>{SACRED_SHARE_TEMPLATE.header[cardLanguage] || SACRED_BRANDING.header[cardLanguage]}</span>
-                  <span>साखी #{sakhi.number}</span>
+                  <span>{customBadgeText || `साखी #${sakhi.number}`}</span>
                 </div>
 
                 {/* Verse */}

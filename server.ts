@@ -638,6 +638,20 @@ ${verse}
     return res.json({ questions: shuffled });
   });
 
+  // Serve Android TWA Digital Asset Links JSON explicitly with application/json
+  app.get('/.well-known/assetlinks.json', (_req, res) => {
+    const distAssetLinks = path.resolve(process.cwd(), 'dist', '.well-known', 'assetlinks.json');
+    const publicAssetLinks = path.resolve(process.cwd(), 'public', '.well-known', 'assetlinks.json');
+    const targetPath = fs.existsSync(distAssetLinks) ? distAssetLinks : publicAssetLinks;
+    if (fs.existsSync(targetPath)) {
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
+      return res.sendFile(targetPath);
+    }
+    return res.status(404).json({ error: 'assetlinks.json not found' });
+  });
+
   // Vite Middleware / Static Files
   const distPath = path.resolve(process.cwd(), 'dist');
   const distIndexPath = path.join(distPath, 'index.html');

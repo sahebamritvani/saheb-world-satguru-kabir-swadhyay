@@ -1782,20 +1782,20 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
           </div>
 
           <div className="space-y-3 font-serif">
-            {/* Completion Rate of current 10-step study */}
+            {/* Completion Rate of current 11-step study */}
             <div className="p-3 rounded-xl bg-black/5 dark:bg-white/5 border border-amber-500/10 space-y-1.5">
               <div className="flex items-center justify-between text-xs font-bold">
                 <span style={{ color: theme.textSecondary }}>
                   {language === 'hi' ? 'दैनिक साखी ११-चरण अध्ययन:' : language === 'pb' ? 'ਦੈਨਿਕ ਸਾਖੀ ੧੧-ਚਰਣ ਅਧਿਐਨ:' : 'Daily Sakhi 11-Step Swadhyay:'}
                 </span>
                 <span className="text-amber-600 font-sans">
-                  {swadhyayStats.currentSakhiSteps}/10 {language === 'hi' ? 'चरण' : language === 'pb' ? 'ਚਰਣ' : 'Steps'} ({swadhyayStats.currentSakhiSteps * 10}%)
+                  {Math.min(swadhyayStats.currentSakhiSteps, 11)}/11 {language === 'hi' ? 'चरण' : language === 'pb' ? 'ਚਰਣ' : 'Steps'} ({Math.min(100, Math.round((swadhyayStats.currentSakhiSteps / 11) * 100))}%)
                 </span>
               </div>
               <div className="h-2 w-full bg-black/10 dark:bg-white/10 rounded-full overflow-hidden">
                 <div 
                   className="h-full bg-amber-500 rounded-full transition-all duration-500"
-                  style={{ width: `${swadhyayStats.currentSakhiSteps * 10}%` }}
+                  style={{ width: `${Math.min(100, Math.round((swadhyayStats.currentSakhiSteps / 11) * 100))}%` }}
                 />
               </div>
             </div>

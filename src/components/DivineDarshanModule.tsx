@@ -17,9 +17,11 @@ import {
   Copy,
   Check,
   Image as ImageIcon,
-  Trash2
+  Trash2,
+  Share2,
+  FileText
 } from 'lucide-react';
-import { Language } from '../types';
+import { Language, Sakhi } from '../types';
 import { useAppTheme } from '../theme/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import {
@@ -43,8 +45,11 @@ import { speechReciter } from '../services/audioDhun';
 import { sacredHaptics } from '../services/haptics';
 import {
   SATYANAAM_SACRED_DOHAS,
+  SatyanaamSacredDoha,
   getSatyanaamCombinedDohasText,
 } from '../data/satyanaamDohas';
+import { QuoteCardModal } from './QuoteCardModal';
+import { buildStandardShareText } from '../services/shareTemplate';
 
 const SHLOKA_DHYANAM_TEXT: Record<Language, string> = {
   hi: `ध्यायतं सद्‌गुरु श्वेतरूप मंगलम् श्वेताम्बरं शोभितम् ।
@@ -132,13 +137,20 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
 
-  // Shloka Dhyanam & Vinti Visibility + Deep Meaning Toggles
+  // Shloka Dhyanam, Vinti & Satyanaam Dohas Visibility + Deep Meaning Toggles
+  const [showSatyanaamDohas, setShowSatyanaamDohas] = useState<boolean>(true);
+  const [showSatyanaamBhavarth, setShowSatyanaamBhavarth] = useState<boolean>(true);
   const [showDhyanShloka, setShowDhyanShloka] = useState<boolean>(true);
   const [showDhyanMeaning, setShowDhyanMeaning] = useState<boolean>(false);
   const [showVinti, setShowVinti] = useState<boolean>(true);
   const [showVintiMeaning, setShowVintiMeaning] = useState<boolean>(false);
-  const [speakingSection, setSpeakingSection] = useState<'dhyan' | 'vinti' | 'satyanaam_doha' | null>(null);
-  const [copiedSection, setCopiedSection] = useState<'dhyan' | 'vinti' | 'satyanaam_doha' | null>(null);
+  const [speakingSection, setSpeakingSection] = useState<string | null>(null);
+  const [copiedSection, setCopiedSection] = useState<string | null>(null);
+  const [shareModalTarget, setShareModalTarget] = useState<{
+    doha: SatyanaamSacredDoha;
+    index: number;
+    tab: 'image' | 'text';
+  } | null>(null);
 
   // Admin-Published Sacred Darshan Gallery Images
   const [galleryImages, setGalleryImages] = useState<SacredMediaItem[]>([]);
@@ -290,7 +302,7 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
     speechReciter.speak(textToSpeak, language);
   };
 
-  const handleToggleRecite = (section: 'dhyan' | 'vinti' | 'satyanaam_doha', text: string) => {
+  const handleToggleRecite = (section: string, text: string) => {
     sacredHaptics.lightTap();
     if (speakingSection === section) {
       speechReciter.stop();
@@ -306,7 +318,7 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
     );
   };
 
-  const handleCopySacredText = async (section: 'dhyan' | 'vinti' | 'satyanaam_doha', title: string, text: string) => {
+  const handleCopySacredText = async (section: string, title: string, text: string) => {
     sacredHaptics.lightTap();
     const opening =
       language === 'pb' ? '।। ਸਤਯਨਾਮ ।।' : language === 'en' ? '|| Satyanaam ||' : '।। सत्यनाम ।।';
@@ -332,6 +344,86 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
       );
     }
   };
+
+  const handleShareAllSatyanaamDohasText = async () => {
+    sacredHaptics.lightTap();
+    const combined = getSatyanaamCombinedDohasText(language, true);
+    const fullText = buildStandardShareText({
+      text: combined,
+      language,
+      source:
+        language === 'pb'
+          ? 'ਸਤਯਨਾਮ ਮਹਿਮਾ ਪਾਵਨ ਦੋਹੇ'
+          : language === 'en'
+          ? 'Sacred Satyanaam Mahima Dohas'
+          : 'सत्यनाम महिमा पावन दोहे',
+    });
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title:
+            language === 'pb'
+              ? 'ਸਤਯਨਾਮ ਮਹਿਮਾ ਪਾਵਨ ਦੋਹੇ'
+              : language === 'en'
+              ? 'Sacred Satyanaam Mahima Dohas'
+              : 'सत्यनाम महिमा पावन दोहे',
+          text: fullText,
+        });
+        return;
+      } catch (err: any) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(fullText);
+      sacredHaptics.successVibration();
+      showToast(
+        language === 'pb'
+          ? '✓ ਸਤਯਨਾਮ ਮਹਿਮਾ ਦੋਹੇ ਟੈਕਸਟ ਕਾਪੀ ਹੋਇਆ!'
+          : language === 'en'
+          ? '✓ Satyanaam Mahima Dohas copied to share!'
+          : '✓ सत्यनाम महिमा दोहे व भावार्थ शेयर हेतु कॉपी हुए!'
+      );
+    } catch {
+      showToast(
+        language === 'pb'
+          ? 'ਕਾਪੀ ਕਰਨ ਵਿੱਚ ਗਲਤੀ ਹੋਈ'
+          : language === 'en'
+          ? 'Unable to share text'
+          : 'शेयर करने में त्रुटि हुई'
+      );
+    }
+  };
+
+  const buildSakhiForDoha = (doha: SatyanaamSacredDoha, index: number): Sakhi => ({
+    id: doha.id,
+    number: index + 1,
+    grantha: 'Sakhi Sangrah',
+    category: 'naam-mahima',
+    categoryTitle: {
+      hi: 'सत्यनाम महिमा',
+      pb: 'ਸਤਯਨਾਮ ਮਹਿਮਾ',
+      en: 'Glory of Satyanaam',
+    },
+    text: {
+      hi: `${doha.lines.hi[0]}\n${doha.lines.hi[1]}`,
+      pb: `${doha.lines.pb[0]}\n${doha.lines.pb[1]}`,
+      en: `${doha.lines.en[0]}\n${doha.lines.en[1]}`,
+    },
+    bhavarth: {
+      hi: doha.bhavarth.hi,
+      pb: doha.bhavarth.pb,
+      en: doha.bhavarth.en,
+    },
+    wordMeanings: { hi: [], pb: [], en: [] },
+    contemplation: {
+      hi: 'सत्यनाम का निरंतर सुमिरन ही जीवन का सच्चा आध्यात्मिक धन और मुक्ति का आधार है।',
+      pb: 'ਸਤਯਨਾਮ ਦਾ ਨਿਰੰਤਰ ਸਿਮਰਨ ਹੀ ਜੀਵਨ ਦਾ ਸੱਚਾ ਅਧਿਆਤਮਿਕ ਧਨ ਤੇ ਮੁਕਤੀ ਦਾ ਆਧਾਰ ਹੈ।',
+      en: 'Constant remembrance of Satyanaam is the true spiritual wealth and foundation of liberation.',
+    },
+  });
 
   const handleUploadGalleryImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!isAdmin) return;
@@ -623,7 +715,7 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
                   : '#FDF6E3',
               borderColor: theme.accentGold,
             }}
-            className="w-full max-w-xl rounded-2xl border p-4 sm:p-6 shadow-sm space-y-4 text-center"
+            className="w-full max-w-2xl rounded-2xl border-2 p-4 sm:p-6 shadow-md space-y-4 text-center"
           >
             <div
               className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b"
@@ -645,17 +737,19 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
                   className="text-sm sm:text-base font-serif font-black"
                 >
                   {language === 'pb'
-                    ? 'ਸਤਯਨਾਮ ਮਹਿਮਾ ਦੋਹੇ'
+                    ? 'ਸਤਯਨਾਮ ਮਹਿਮਾ ਪਾਵਨ ਦੋਹੇ'
                     : language === 'en'
-                    ? 'Sacred Satyanaam Dohas'
+                    ? 'Sacred Satyanaam Mahima Dohas'
                     : 'सत्यनाम महिमा पावन दोहे'}
                 </h2>
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => handleToggleRecite('satyanaam_doha', getSatyanaamCombinedDohasText(language))}
+                  onClick={() =>
+                    handleToggleRecite('satyanaam_doha', getSatyanaamCombinedDohasText(language, showSatyanaamBhavarth))
+                  }
                   style={{
                     backgroundColor:
                       speakingSection === 'satyanaam_doha' ? theme.buttonPrimaryBg : theme.cardBg,
@@ -664,7 +758,7 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
                     color:
                       speakingSection === 'satyanaam_doha' ? theme.buttonPrimaryText : theme.textPrimary,
                   }}
-                  className="min-h-[40px] px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 hover:opacity-90 transition cursor-pointer"
+                  className="min-h-[38px] px-2.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 hover:opacity-90 transition cursor-pointer"
                 >
                   {speakingSection === 'satyanaam_doha' ? (
                     <VolumeX className="w-3.5 h-3.5" />
@@ -692,11 +786,11 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
                     handleCopySacredText(
                       'satyanaam_doha',
                       language === 'pb'
-                        ? 'ਸਤਯਨਾਮ ਮਹਿਮਾ ਦੋਹੇ'
+                        ? 'ਸਤਯਨਾਮ ਮਹਿਮਾ ਪਾਵਨ ਦੋਹੇ'
                         : language === 'en'
-                        ? 'Sacred Satyanaam Dohas'
+                        ? 'Sacred Satyanaam Mahima Dohas'
                         : 'सत्यनाम महिमा पावन दोहे',
-                      getSatyanaamCombinedDohasText(language)
+                      getSatyanaamCombinedDohasText(language, true)
                     )
                   }
                   style={{
@@ -704,7 +798,7 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
                     borderColor: theme.cardBorder,
                     color: theme.textPrimary,
                   }}
-                  className="min-h-[40px] px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 hover:opacity-90 transition cursor-pointer"
+                  className="min-h-[38px] px-2.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 hover:opacity-90 transition cursor-pointer"
                 >
                   {copiedSection === 'satyanaam_doha' ? (
                     <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -725,41 +819,252 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
                       : 'कॉपी'}
                   </span>
                 </button>
+
+                <button
+                  type="button"
+                  onClick={handleShareAllSatyanaamDohasText}
+                  style={{
+                    backgroundColor: theme.cardBg,
+                    borderColor: theme.cardBorder,
+                    color: theme.textPrimary,
+                  }}
+                  className="min-h-[38px] px-2.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 hover:opacity-90 transition cursor-pointer"
+                  title={
+                    language === 'pb'
+                      ? 'ਸਾਰੇ ਦੋਹੇ ਟੈਕਸਟ ਸ਼ੇਅਰ ਕਰੋ'
+                      : language === 'en'
+                      ? 'Share All Dohas as Text'
+                      : 'सभी दोहे टेक्स्ट शेयर करें'
+                  }
+                >
+                  <Share2 className="w-3.5 h-3.5 text-amber-600" />
+                  <span>
+                    {language === 'pb'
+                      ? 'ਟੈਕਸਟ ਸ਼ੇਅਰ'
+                      : language === 'en'
+                      ? 'Share Text'
+                      : 'टेक्स्ट शेयर'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    sacredHaptics.lightTap();
+                    setShowSatyanaamDohas((prev) => !prev);
+                  }}
+                  style={{
+                    backgroundColor: theme.accentGoldLight,
+                    borderColor: theme.accentGold,
+                    color: theme.sacredMaroon,
+                  }}
+                  className="min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-black font-serif flex items-center gap-1.5 hover:scale-105 transition cursor-pointer shadow-xs"
+                >
+                  {showSatyanaamDohas ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  <span>
+                    {showSatyanaamDohas
+                      ? language === 'pb'
+                        ? 'ਛੁਪਾਓ'
+                        : language === 'en'
+                        ? 'Hide'
+                        : 'छुपाओ'
+                      : language === 'pb'
+                      ? 'ਵੇਖੋ'
+                      : language === 'en'
+                      ? 'Show'
+                      : 'देखो'}
+                  </span>
+                </button>
               </div>
             </div>
 
-            <div className="space-y-4">
-              {SATYANAAM_SACRED_DOHAS.map((doha, idx) => (
-                <div
-                  key={doha.id}
-                  className={idx > 0 ? 'pt-4 border-t' : ''}
-                  style={idx > 0 ? { borderColor: theme.borderOrnament } : undefined}
+            <AnimatePresence>
+              {showSatyanaamDohas && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="space-y-4 overflow-hidden"
                 >
-                  <p
-                    style={{ color: theme.textSecondary }}
-                    className="text-[11px] font-serif font-bold tracking-wider mb-1.5 opacity-80"
-                  >
-                    {doha.label[language]}
-                  </p>
-                  <div
-                    lang={language === 'pb' ? 'pa' : language}
-                    style={{ color: theme.sacredMaroon, textAlign: 'center' }}
-                    className="font-serif sacred-verse-typography font-bold text-base sm:text-lg leading-relaxed space-y-1 !text-center select-text"
-                  >
-                    <p className="!text-center">{doha.lines[language][0]}</p>
-                    <p className="!text-center">{doha.lines[language][1]}</p>
-                  </div>
-                  {language === 'en' && (
-                    <p
-                      style={{ color: theme.textSecondary }}
-                      className="mt-2 text-xs sm:text-sm font-serif leading-relaxed max-w-lg mx-auto opacity-90"
+                  {/* Toggle Bhavarth visibility */}
+                  <div className="flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sacredHaptics.lightTap();
+                        setShowSatyanaamBhavarth((prev) => !prev);
+                      }}
+                      style={{
+                        backgroundColor: theme.cardBg,
+                        borderColor: theme.accentGold,
+                        color: theme.sacredMaroon,
+                      }}
+                      className="min-h-[36px] px-3.5 py-1 rounded-xl border text-xs font-serif font-bold flex items-center gap-1.5 hover:opacity-90 transition cursor-pointer"
                     >
-                      {doha.meaningEn}
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
+                      <BookOpen className="w-3.5 h-3.5 text-amber-600" />
+                      <span>
+                        {showSatyanaamBhavarth
+                          ? language === 'pb'
+                            ? 'ਭਾਵਾਰਥ ਛੁਪਾਓ'
+                            : language === 'en'
+                            ? 'Hide Bhavarth'
+                            : 'भावार्थ छुपाओ'
+                          : language === 'pb'
+                          ? 'ਭਾਵਾਰਥ ਵੇਖੋ'
+                          : language === 'en'
+                          ? 'Show Bhavarth'
+                          : 'भावार्थ देखो'}
+                      </span>
+                      {showSatyanaamBhavarth ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                    </button>
+                  </div>
+
+                  <div className="space-y-4">
+                    {SATYANAAM_SACRED_DOHAS.map((doha, idx) => {
+                      const dohaSpeechId = `satyanaam_doha_${doha.id}`;
+                      const dohaTextForSpeech = `${doha.lines[language][0]}\n${doha.lines[language][1]}${
+                        showSatyanaamBhavarth ? `\n${doha.bhavarth[language]}` : ''
+                      }`;
+                      return (
+                        <div
+                          key={doha.id}
+                          style={{
+                            backgroundColor: theme.cardBg,
+                            borderColor: theme.borderOrnament,
+                          }}
+                          className="p-4 rounded-2xl border space-y-3 shadow-2xs"
+                        >
+                          <p
+                            style={{ color: theme.textSecondary }}
+                            className="text-[11px] font-serif font-bold tracking-wider opacity-85"
+                          >
+                            {doha.label[language]}
+                          </p>
+
+                          <div
+                            lang={language === 'pb' ? 'pa' : language}
+                            style={{ color: theme.sacredMaroon, textAlign: 'center' }}
+                            className="font-serif sacred-verse-typography font-bold text-base sm:text-lg leading-relaxed space-y-1 !text-center select-text"
+                          >
+                            <p className="!text-center">{doha.lines[language][0]}</p>
+                            <p className="!text-center">{doha.lines[language][1]}</p>
+                          </div>
+
+                          {showSatyanaamBhavarth && (
+                            <div
+                              style={{
+                                backgroundColor: theme.stepActiveBg,
+                                borderColor: theme.borderOrnament,
+                              }}
+                              className="p-3 rounded-xl border text-left space-y-1"
+                            >
+                              <span
+                                style={{ color: theme.accentGold }}
+                                className="text-[11px] font-serif font-black tracking-wide block"
+                              >
+                                {language === 'pb'
+                                  ? '🕊️ ਭਾਵਾਰਥ:'
+                                  : language === 'en'
+                                  ? '🕊️ Spiritual Meaning (Bhavarth):'
+                                  : '🕊️ भावार्थ:'}
+                              </span>
+                              <p
+                                style={{ color: theme.textSecondary }}
+                                className="text-xs sm:text-sm font-serif leading-relaxed"
+                              >
+                                {doha.bhavarth[language]}
+                              </p>
+                            </div>
+                          )}
+
+                          {/* Per-Doha Actions: Listen, Share as Text, Share as Image Card */}
+                          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleRecite(dohaSpeechId, dohaTextForSpeech)}
+                              style={{
+                                backgroundColor:
+                                  speakingSection === dohaSpeechId ? theme.buttonPrimaryBg : theme.bgSecondary,
+                                borderColor:
+                                  speakingSection === dohaSpeechId ? theme.buttonPrimaryBg : theme.cardBorder,
+                                color:
+                                  speakingSection === dohaSpeechId ? theme.buttonPrimaryText : theme.textPrimary,
+                              }}
+                              className="min-h-[36px] px-3 py-1 rounded-xl border text-xs font-bold flex items-center gap-1.5 hover:opacity-90 transition cursor-pointer"
+                            >
+                              {speakingSection === dohaSpeechId ? (
+                                <VolumeX className="w-3.5 h-3.5" />
+                              ) : (
+                                <Volume2 className="w-3.5 h-3.5" style={{ color: theme.accentGold }} />
+                              )}
+                              <span>
+                                {speakingSection === dohaSpeechId
+                                  ? language === 'pb'
+                                    ? 'ਰੋਕੋ'
+                                    : language === 'en'
+                                    ? 'Stop'
+                                    : 'रोकें'
+                                  : language === 'pb'
+                                  ? 'ਸੁਣੋ'
+                                  : language === 'en'
+                                  ? 'Listen'
+                                  : 'सुनें'}
+                              </span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                sacredHaptics.lightTap();
+                                setShareModalTarget({ doha, index: idx, tab: 'text' });
+                              }}
+                              style={{
+                                backgroundColor: theme.bgSecondary,
+                                borderColor: theme.cardBorder,
+                                color: theme.textPrimary,
+                              }}
+                              className="min-h-[36px] px-3 py-1 rounded-xl border text-xs font-bold flex items-center gap-1.5 hover:opacity-90 transition cursor-pointer"
+                            >
+                              <FileText className="w-3.5 h-3.5 text-amber-600" />
+                              <span>
+                                {language === 'pb'
+                                  ? 'ਟੈਕਸਟ ਸ਼ੇਅਰ'
+                                  : language === 'en'
+                                  ? 'Share as Text'
+                                  : 'टेक्स्ट शेयर'}
+                              </span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                sacredHaptics.lightTap();
+                                setShareModalTarget({ doha, index: idx, tab: 'image' });
+                              }}
+                              style={{
+                                backgroundColor: theme.accentGoldLight,
+                                borderColor: theme.accentGold,
+                                color: theme.sacredMaroon,
+                              }}
+                              className="min-h-[36px] px-3 py-1 rounded-xl border text-xs font-bold flex items-center gap-1.5 hover:opacity-90 transition cursor-pointer"
+                            >
+                              <ImageIcon className="w-3.5 h-3.5 text-amber-700" />
+                              <span>
+                                {language === 'pb'
+                                  ? 'ਇਮੇਜ ਕਾਰਡ'
+                                  : language === 'en'
+                                  ? 'Share as Image'
+                                  : 'इमेज शेयर (कार्ड)'}
+                              </span>
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           {/* STRICTLY ADMIN-ONLY Upload, Fit & Reset Controls */}
@@ -1422,6 +1727,24 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
             </div>
           )}
         </div>
+      )}
+
+      {shareModalTarget && (
+        <QuoteCardModal
+          isOpen={true}
+          onClose={() => setShareModalTarget(null)}
+          sakhi={buildSakhiForDoha(shareModalTarget.doha, shareModalTarget.index)}
+          initialLanguage={language}
+          initialTab={shareModalTarget.tab}
+          customBadgeText={`${
+            language === 'pb'
+              ? 'ਸਤਯਨਾਮ ਮਹਿਮਾ'
+              : language === 'en'
+              ? 'Satyanaam Mahima'
+              : 'सत्यनाम महिमा'
+          } • ${shareModalTarget.doha.label[language]}`}
+          onLanguageChange={(nextLang) => setLanguage(nextLang)}
+        />
       )}
     </div>
   );

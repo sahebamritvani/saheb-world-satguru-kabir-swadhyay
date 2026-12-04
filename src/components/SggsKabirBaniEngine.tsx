@@ -36,6 +36,7 @@ import { speechReciter } from '../services/audioDhun';
 import { SacredLoader } from './SacredLoader';
 import { PaginationControls } from './PaginationControls';
 import { ADMIN_SLOTS_UPDATED_EVENT, getInjectedSggsVerses } from '../services/adminSlotInjectorStore';
+import { isAdminAuthenticated } from '../services/adminAuth';
 
 interface SggsKabirBaniEngineProps {
   onBack?: () => void;
@@ -1258,11 +1259,17 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
                 )}
                 <p className="font-serif font-bold text-sm text-stone-800 dark:text-stone-300 leading-relaxed">
                   {activeChapterMeta
-                    ? language === 'pb'
-                      ? `ਇਸ ਅਧਿਆਇ (${activeChapterMeta.title.pb}) ਦੀ ਪਾਵਨ ਮੂਲਬਾਣੀ ਤੇ ੫ ਚਰਨ ਵਿਆਖਿਆ ਅਸੀਂ ਪ੍ਰਸ਼ਾਸਕ ਡੇਟਾ ਇੰਜੈਕਟਰ (SGGS #${activeChapterMeta.number}) ਰਾਹੀਂ ਇੱਥੇ ਜੋੜ ਸਕਦੇ ਹਾਂ।`
+                    ? isAdminAuthenticated()
+                      ? language === 'pb'
+                        ? `ਇਸ ਅਧਿਆਇ (${activeChapterMeta.title.pb}) ਦੀ ਪਾਵਨ ਮੂਲਬਾਣੀ ਤੇ ੫ ਚਰਨ ਵਿਆਖਿਆ ਅਸੀਂ ਪ੍ਰਸ਼ਾਸਕ ਡੇਟਾ ਇੰਜੈਕਟਰ (SGGS #${activeChapterMeta.number}) ਰਾਹੀਂ ਇੱਥੇ ਜੋੜ ਸਕਦੇ ਹਾਂ।`
+                        : language === 'en'
+                        ? `Sacred Moolvani (Gurmukhi, Devanagari, Roman) and 5-Step commentary for ${activeChapterMeta.title.en} (${activeChapterMeta.angRange.en}) can be added through Admin Injector slot SGGS #${activeChapterMeta.number}.`
+                        : `इस पावन अध्याय (${activeChapterMeta.title.hi}) की ३-इन-१ मूलवाणी एवं ५ चरण व्याख्या हम प्रशासक डेटा इंजेक्टर (स्लॉट SGGS #${activeChapterMeta.number}) से यहाँ सहज रूप से जोड़ सकते हैं।`
+                      : language === 'pb'
+                      ? `ਇਸ ਪਾਵਨ ਅਧਿਆਇ (${activeChapterMeta.title.pb} • ${activeChapterMeta.angRange.pb}) ਦੀ ਮੂਲਬਾਣੀ ਤੇ ਵਿਆਖਿਆ ਜਲਦ ਹੀ ਇੱਥੇ ਸੁਸੱਜਿਤ ਕੀਤੀ ਜਾਵੇਗੀ।`
                       : language === 'en'
-                      ? `Sacred Moolvani (Gurmukhi, Devanagari, Roman) and 5-Step commentary for ${activeChapterMeta.title.en} (${activeChapterMeta.angRange.en}) can be added through Admin Injector slot SGGS #${activeChapterMeta.number}.`
-                      : `इस पावन अध्याय (${activeChapterMeta.title.hi}) की ३-इन-१ मूलवाणी एवं ५ चरण व्याख्या हम प्रशासक डेटा इंजेक्टर (स्लॉट SGGS #${activeChapterMeta.number}) से यहाँ सहज रूप से जोड़ सकते हैं।`
+                      ? `Sacred Moolvani and 5-Step commentary for ${activeChapterMeta.title.en} (${activeChapterMeta.angRange.en}) will appear here soon.`
+                      : `इस पावन अध्याय (${activeChapterMeta.title.hi} • ${activeChapterMeta.angRange.hi}) की मूलवाणी एवं व्याख्या शीघ्र ही यहाँ उपलब्ध होगी।`
                     : language === 'pb'
                     ? 'ਇੱਥੇ ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਦੀ ਪਾਵਨ ਮੂਲਬਾਣੀ ਜਲਦ ਹੀ ਸੁਸੱਜਿਤ ਕੀਤੀ ਜਾਵੇਗੀ।'
                     : language === 'en'

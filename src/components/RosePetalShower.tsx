@@ -434,14 +434,12 @@ export const RosePetalShower: React.FC<RosePetalShowerProps> = ({
                     <p className="!text-center">{doha.lines[language][0]}</p>
                     <p className="!text-center">{doha.lines[language][1]}</p>
                   </div>
-                  {language === 'en' && (
-                    <p
-                      style={{ color: theme.textSecondary }}
-                      className="mt-1.5 text-[11px] sm:text-xs font-serif leading-relaxed opacity-90"
-                    >
-                      {doha.meaningEn}
-                    </p>
-                  )}
+                  <p
+                    style={{ color: theme.textSecondary }}
+                    className="mt-1.5 text-[11px] sm:text-xs font-serif leading-relaxed opacity-90"
+                  >
+                    {doha.bhavarth[language]}
+                  </p>
                 </div>
               ))}
 
