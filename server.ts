@@ -177,7 +177,7 @@ Please return a valid JSON object ONLY (without markdown enclosing codeblocks or
 `;
 
         const response = await ai.models.generateContent({
-          model: 'gemini-3.8-flash',
+          model: 'gemini-2.5-flash',
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
           config: {
             responseMimeType: 'application/json'
@@ -274,7 +274,7 @@ Please return a valid JSON object ONLY (without markdown enclosing codeblocks or
 `;
 
         const response = await ai.models.generateContent({
-          model: 'gemini-3.8-flash',
+          model: 'gemini-2.5-flash',
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
           config: {
             responseMimeType: 'application/json'
@@ -373,6 +373,191 @@ TONE, COLLECTIVE PRONOUNS & STRICT RESPECTFUL TERMINOLOGY RULES:
   * English: "Satguru", "Satyanaam", "Saheb".
   (Exception: canonical Sikh scripture titles like "Sri Guru Granth Sahib Ji" / "श्री गुरु ग्रंथ साहिब जी" / "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ").`;
 
+  function generateFallback11StepSwadhyay(verse: string, categoryTitle: string, language: string, seekerName: string, bhavarth: string, wordMeanings: any[], contemplation: string[]) {
+    const isPb = language === 'pb';
+    const isEn = language === 'en';
+
+    const defaultBhavarth = bhavarth || verse;
+    const defaultTitle = categoryTitle || (isPb ? 'ਸਾਖੀ ਸੰਗ੍ਰਹਿ' : isEn ? 'Sakhi Sangrah' : 'साखी संग्रह');
+
+    return {
+      data: {
+        step2_context: {
+          relevanceText: isPb 
+            ? `ਇਹ ਪਾਵਨ ਬਚਨ "${defaultTitle}" ਦੇ ਅੰਤਰਗਤ ਸਾਧਕਾਂ ਨੂੰ ਜੀਵਨ ਦੀ ਅਸਲੀਅਤ ਅਤੇ ਸਤਯਨਾਮ ਦੀ ਮਹਿਮਾ ਸਮਝਾਉਣ ਲਈ ਹੈ।`
+            : isEn 
+            ? `This sacred verse under "${defaultTitle}" guides seekers on the true nature of reality and the supreme glory of Satyanaam.`
+            : `यह पावन वचन "${defaultTitle}" के अंतर्गत साधकों को जीवन की सच्चाई तथा सत्यनाम की महिमा से अवगत कराता है।`,
+          spiritualSignificance: isPb
+            ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਫ਼ਰਮਾਉਂਦੇ ਹਨ ਕਿ ਮਨ ਅਤੇ ਮਾਇਆ ਦੇ ਬੰਧਨਾਂ ਤੋਂ ਮੁਕਤ ਹੋ ਕੇ ਹੀ ਅਮਰ ਲੋਕ ਦੀ ਪ੍ਰਾਪਤੀ ਸੰਭਵ ਹੈ।'
+            : isEn
+            ? 'Satguru Kabir Saheb proclaims that transcendence from mind and Maya leads to eternal Amar Lok.'
+            : 'सतगुरु कबीर साहेब फरमाते हैं कि मन और माया के बंधनों से मुक्त होकर ही अमर लोक की प्राप्ति संभव है।'
+        },
+        step3_wordMeanings: Array.isArray(wordMeanings) && wordMeanings.length > 0 ? wordMeanings.map((w: any) => ({
+          wordHi: w.wordHi || w.word || 'शब्द',
+          meaningHi: w.meaningHi || w.meaning || 'अर्थ',
+          wordPb: w.wordPb || w.word || 'ਸ਼ਬਦ',
+          meaningPb: w.meaningPb || w.meaning || 'ਅਰਥ',
+          wordEn: w.wordEn || w.word || 'Word',
+          meaningEn: w.meaningEn || w.meaning || 'Meaning'
+        })) : [
+          { wordHi: 'सत्य', meaningHi: 'सनातन ब्रह्म', wordPb: 'ਸਤ્ય', meaningPb: 'ਸਨਾਤਨ ਬ੍ਰਹਮ', wordEn: 'Satya', meaningEn: 'Eternal Truth' },
+          { wordHi: 'शब्द', meaningHi: 'नाम ध्वनि', wordPb: 'ਸ਼ਬਦ', meaningPb: 'ਨਾਮ ਧੁਨੀ', wordEn: 'Shabd', meaningEn: 'Divine Sound' }
+        ],
+        step4_bhavarth: {
+          bhavarth: defaultBhavarth,
+          deepSatsangGyan: isPb
+            ? 'ਰੋਜ਼ਾਨਾ ਜੀਵਨ ਵਿੱਚ ਅਹੰਕਾਰ ਦਾ ਤਿਆਗ ਕਰਕੇ ਸਤਯਨਾਮ ਦਾ ਸਿਮਰਨ ਕਰਨਾ ਹੀ ਅਸਲੀ ਮਨੁੱਖਾ ਜਨਮ ਦੀ ਸਫਲਤਾ ਹੈ।'
+            : isEn
+            ? 'Renouncing ego in daily life and practicing Satyanaam Simran is the true fulfillment of human birth.'
+            : 'दैनिक जीवन में अहंकार का त्याग करके सत्यनाम का सुमिरन करना ही असली मनुष्य जन्म की सफलता है।',
+          mindMayaAnalysis: isPb
+            ? 'ਮਨ ਦੀਆਂ ਵਿਕਾਰਾਂ ਅਤੇ ਮਾਇਆ ਦੇ ਪ੍ਰਭਾਵ ਕਾਰਨ ਆਤਮਾ ਭਟਕਦੀ ਹੈ, ਜਿਸਨੂੰ ਕੇਵਲ ਸਤਗੁਰੂ ਦਾ ਗਿਆਨ ਹੀ ਸ਼ੁੱਧ ਕਰਦਾ ਹੈ।'
+            : isEn
+            ? 'The soul wanders due to mental vikaars and Maya influence, purified only by Satguru’s wisdom.'
+            : 'मन के विकारों और माया के प्रभाव के कारण आत्मा भटकती है, जिसे केवल सतगुरु का ज्ञान ही शुद्ध करता है।'
+        },
+        step5_quiz: [
+          {
+            question: isPb ? 'ਇਸ ਪਾਵਨ ਬਚਨ ਦਾ ਮੁੱਖ ਆਧਾਰ ਕੀ ਹੈ?' : isEn ? 'What is the core theme of this sacred verse?' : 'इस पावन वचन का मुख्य आध्यात्मिक संदेश क्या है?',
+            options: [
+              isPb ? 'ਸਤਯਨਾਮ ਦੀ ਮਹਿਮਾ' : isEn ? 'Glory of Satyanaam' : 'सत्यनाम की महिमा एवं सुमिरन',
+              isPb ? 'ਸੰਸਾਰਕ ਮੋਹ' : isEn ? 'Worldly Attachment' : 'संसारिक मोह-माया',
+              isPb ? 'ਸਰੀਰਕ ਭਰम' : isEn ? 'Physical Illusion' : 'केवल शारीरिक कर्म',
+              isPb ? 'ਹਉਮੈ ਦਾ ਤਿਆਗ' : isEn ? 'None of the above' : 'इनमें से कोई नहीं'
+            ],
+            correctIndex: 0,
+            explanation: isPb ? 'ਸਤਯਨਾਮ ਦਾ ਸਿਮਰਨ ਹੀ ਮੁਕਤੀ ਦਾ ਮਾਰਗ ਹੈ।' : isEn ? 'Satyanaam Simran is the path to liberation.' : 'सत्यनाम का सुमिरन ही जीव का उद्धार करता है।'
+          },
+          {
+            question: isPb ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਕਿਸ ਗੱਲ \'ਤੇ ਜ਼ੋਰ ਦਿੰਦੇ ਹਨ?' : isEn ? 'What does Satguru Kabir Saheb emphasize?' : 'सतगुरु कबीर साहेब किस पर बल देते हैं?',
+            options: [
+              isPb ? 'ਅੰਦਰੂਨੀ ਸਿਮਰਨ' : isEn ? 'Inner Remembrance' : 'अंदरूनी सुमिरन व जागृति',
+              isPb ? 'ਬਾਹਰੀ ਦਿਖਾਵਾ' : isEn ? 'Outer Display' : 'बाहरी दिखावा',
+              isPb ? 'ਕੇਵਲ ਵਾਦ-ਵਿਵਾਦ' : isEn ? 'Argument' : 'केवल वाद-विवाद',
+              isPb ? 'ਅਗਿਆਨਤਾ' : isEn ? 'Ignorance' : 'अज्ञानता'
+            ],
+            correctIndex: 0,
+            explanation: isPb ? 'ਅੰਦਰੂਨੀ ਸਿਮਰਨ ਮਨ ਨੂੰ ਸ਼ੁੱਧ ਕਰਦਾ ਹੈ।' : isEn ? 'Inner remembrance purifies the mind.' : 'अंदरूनी सुमिरन मन को शांत व शुद्ध करता है।'
+          },
+          {
+            question: isPb ? 'ਮਨ ਦੀ ਸ਼ਾਂਤੀ ਕਿਵੇਂ ਪ੍ਰਾਪਤ ਹੁੰਦੀ ਹੈ?' : isEn ? 'How is mental peace attained?' : 'परम शांति की प्राप्ति कैसे होती है?',
+            options: [
+              isPb ? 'ਗੁਰੂ ਗਿਆਨ ਨਾਲ' : isEn ? 'Through Guru Wisdom' : 'सतगुरु के पावन ज्ञान व नाम से',
+              isPb ? 'ਧਨ-ਦੌਲਤ ਨਾਲ' : isEn ? 'Through Wealth' : 'धन-दौलत से',
+              isPb ? 'ਹਉਮੈ ਨਾਲ' : isEn ? 'Through Ego' : 'अहंकार से',
+              isPb ? 'ਭਟਕਣਾ ਨਾਲ' : isEn ? 'Through Wandering' : 'भटकने से'
+            ],
+            correctIndex: 0,
+            explanation: isPb ? 'ਗੁਰੂ ਗਿਆਨ ਨਾਲ ਮਨ ਸਥਿਰ ਹੁੰਦਾ ਹੈ।' : isEn ? 'Guru wisdom stabilizes the mind.' : 'सतगुरु के ज्ञान से मन स्थिर होता है।'
+          },
+          {
+            question: isPb ? 'ਜੀਵ ਦਾ ਅਸਲੀ ਘਰ ਕਿਹੜਾ ਹੈ?' : isEn ? 'What is the true home of the soul?' : 'आत्मा का वास्तविक निजधाम कौन सा है?',
+            options: [
+              isPb ? 'ਅਮਰ ਲੋਕ' : isEn ? 'Amar Lok' : 'अमर लोक (सत्यलोक)',
+              isPb ? 'ਮ੍ਰਿਤਯੁ ਲੋਕ' : isEn ? 'Mortal World' : 'मृत्यु लोक',
+              isPb ? 'ਸੁਪਨਾ ਲੋਕ' : isEn ? 'Dream Realm' : 'स्वप्न लोक',
+              isPb ? 'ਮਾਇਆ ਲੋਕ' : isEn ? 'Maya Realm' : 'माया लोक'
+            ],
+            correctIndex: 0,
+            explanation: isPb ? 'ਅਮਰ ਲੋਕ ਸਭ ਦਾ ਨਿਜਧਾਮ ਹੈ।' : isEn ? 'Amar Lok is the eternal abode.' : 'अमर लोक ही हंस आत्माओं का मूल निजधाम है।'
+          },
+          {
+            question: isPb ? 'ਸਾਧਕ ਨੂੰ ਨਿੱਤ ਕੀ ਕਰਨਾ ਚਾਹੀਦਾ ਹੈ?' : isEn ? 'What should a seeker do daily?' : 'साधक को प्रतिदिन क्या करना चाहिए?',
+            options: [
+              isPb ? 'ਸਤਯਨਾਮ ਸਿਮਰਨ' : isEn ? 'Satyanaam Simran' : 'सत्यनाम सुमिरन व स्वाध्याय',
+              isPb ? 'ਨਿੰਦਿਆ' : isEn ? 'Slander' : 'दूसरों की निंदा',
+              isPb ? 'ਅਲਸੀ' : isEn ? 'Laziness' : 'आलस्य',
+              isPb ? 'ਚਿੰਤਾ' : isEn ? 'Worry' : 'व्यर्थ चिंता'
+            ],
+            correctIndex: 0,
+            explanation: isPb ? 'ਨਿੱਤ ਸਿਮਰਨ ਜੀਵਨ ਨੂੰ ਤਾਰਦਾ ਹੈ।' : isEn ? 'Daily Simran elevates the soul.' : 'नियमित सुमिरन जीवन को उन्नत करता है।'
+          }
+        ],
+        step6_spiritualInsight: {
+          mysticalCoding: isPb
+            ? 'ਇਸ ਸਾਖੀ ਵਿੱਚ ਅੰਦਰੂਨੀ ਸੂਰਤ ਅਤੇ ਸ਼ਬਦ ਦੇ ਮੇਲ ਦਾ ਗੂੜ੍ਹ ਰਹੱਸ ਸਮਾਇਆ ਹੈ।'
+            : isEn
+            ? 'This Sakhi encodes the profound inner union of Surat (attention) and Shabd (sound).'
+            : 'इस साखी में अंतरंग सूरत और शब्द के पावन मिलन का आध्यात्मिक रहस्य निहित है।'
+        },
+        step7_keyLearning: [
+          isPb ? '੧. ਹਉਮੈ ਦਾ ਤਿਆਗ ਕਰਕੇ ਨਿਮਰਤਾ ਅਪਣਾਓ।' : isEn ? '1. Abandon ego and embrace true humility.' : '१. अहंकार का त्याग करके सहज स्वभाव अपनाएं।',
+          isPb ? '੨. ਨਿੱਤ ਪ੍ਰਤੀ ਸਤਯਨਾਮ ਦਾ ਸਿਮਰਨ ਕਰੋ।' : isEn ? '2. Practice Satyanaam Simran daily.' : '२. प्रतिदिन नियम से सत्यनाम का सुमिरन करें।',
+          isPb ? '੩. ਸੰਸਾਰਕ ਮੋਹ ਵਿੱਚ ਨਾ ਫਸੋ।' : isEn ? '3. Do not get entangled in worldly illusion.' : '३. संसार की असारता को समझकर मोह से बचें।',
+          isPb ? '੪. ਸਤਗੁਰੂ ਦੇ ਬਚਨਾਂ ਉੱਤੇ ਦ੍ਰਿੜ੍ਹ ਰਹੋ।' : isEn ? '4. Remain firm on Satguru teachings.' : '४. सतगुरु के वचनों पर पूर्ण श्रद्धा व विश्वास रखें।'
+        ],
+        step8_crossReferences: [
+          {
+            source: 'कबीर बीजक — साखी',
+            verse: 'कबीर सुमिरन सार है, और सकल जंजाल।\nआदि अंत की साखी, निकस गया काल॥',
+            context: 'नाम सुमिरन की सर्वोच्च महिमा',
+            connection: isPb
+              ? 'ਇਹ ਬਚਨ ਵੀ ਸਤਯਨਾਮ ਸਿਮਰਨ ਦੀ ਪ੍ਰਮੁੱਖਤਾ ਨੂੰ ਦਰਸਾਉਂਦਾ ਹੈ।'
+              : isEn
+              ? 'This verse reinforces the supreme importance of Satyanaam remembrance.'
+              : 'यह पावन साखी भी सत्यनाम सुमिरन की अपरिहार्यता और महिमा को प्रमाणित करती है।'
+          },
+          {
+            source: 'कबीर ग्रंथावली',
+            verse: 'साधु ऐसा चाहिए, जैसा सूप सुभाय।\nसार-सार को गहि रहै, थोथा देइ उड़ाय॥',
+            context: 'विवेक और सार-असार विचार',
+            connection: isPb
+              ? 'ਸਾਧਕ ਨੂੰ ਵਿਵੇਕ ਦੁਆਰਾ ਸਾਰ ਗ੍ਰਹਿਣ ਕਰਨਾ ਚਾਹੀਦਾ ਹੈ।'
+              : isEn
+              ? 'A seeker must discern and assimilate the essence of wisdom.'
+              : 'साधक को विवेक द्वारा सार तत्व को ही जीवन में धारण करना चाहिए।'
+          }
+        ],
+        step9_contemplation: [
+          isPb ? 'ਕੀ ਮੈਂ ਆਪਣੇ ਜੀਵਨ ਵਿੱਚ ਹਉਮੈ ਨੂੰ ਛੱਡ ਰਿਹਾ ਹਾਂ?' : isEn ? 'Am I actively releasing ego in my daily life?' : 'क्या मैं अपने दैनिक जीवन में अहंकार का विसर्जन कर रहा हूँ?',
+          isPb ? 'ਕੀ ਮੇਰਾ ਸਿਮਰਨ ਨਿਯਮਿਤ ਰੂਪ ਵਿੱਚ ਚੱਲ ਰਿਹਾ ਹੈ?' : isEn ? 'Is my Simran practice consistent?' : 'क्या मेरा नाम सुमिरन नियमित रूप से चल रहा है?',
+          isPb ? 'ਕੀ ਮੇਰਾ ਮਨ ਸਤਗੁਰੂ ਦੇ ਚਰਨਾਂ ਵਿੱਚ ਜੁੜਿਆ ਹੈ?' : isEn ? 'Is my mind anchored at Satguru feet?' : 'क्या मेरा मन सतगुरु के पावन चरणों में संलग्न है?'
+        ],
+        step10_audioIntegration: {
+          sadhanaMethodName: isPb ? 'ਸਤਯਨਾਮ ਸਿਮਰਨ ਧਿਆਨ ਸਾਧਨਾ' : isEn ? 'Satyanaam Remembrance Meditation' : 'सत्यनाम श्वास सुमिरन ध्यान साधना',
+          stages: [
+            {
+              stageNumber: 1,
+              title: isPb ? 'ਪਹਿਲਾ ਪੜਾਅ: ਸ਼ਾਸਤ੍ਰੀ ਸ਼ਾਂਤੀ' : isEn ? 'Stage 1: Breath Stabilization' : 'प्रथम चरण: श्वास स्थिरता व विश्राम',
+              instruction: isPb ? 'ਸੁੱਖ ਆਸਣ ਵਿੱਚ ਬੈਠ ਕੇ ਲੰਬੇ ਸਾਹ ਲਓ ਅਤੇ ਮਨ ਨੂੰ ਸ਼ਾਂਤ ਕਰੋ।' : isEn ? 'Sit comfortably, take deep mindful breaths, and calm the mind.' : 'सुखासन में बैठकर अपने श्वासों को सहज करें और मन को शांत करें।'
+            },
+            {
+              stageNumber: 2,
+              title: isPb ? 'ਦੂਜਾ ਪੜਾਅ: ਸਿਮਰਨ ਪ੍ਰਵਾਹ' : isEn ? 'Stage 2: Satyanaam Rhythm' : 'द्वितीय चरण: सत्यनाम लय प्रवाह',
+              instruction: isPb ? 'ਸਾਹ ਲੈਂਦਿਆਂ ਅਤੇ ਛੱਡਦਿਆਂ ਅੰਦਰੋਂ \'ਸਤਯਨਾਮ\' ਦਾ ਅਖੰਡ ਸਿਮਰਨ ਕਰੋ।' : isEn ? 'Silently chant "Satyanaam" with every inhalation and exhalation.' : 'प्रत्येक श्वास के भीतर आंतरिक रूप से "सत्यनाम" का पावन सुमिरन करें।'
+            },
+            {
+              stageNumber: 3,
+              title: isPb ? 'ਤੀਜਾ ਪੜਾਅ: ਸ਼ੂਨਯ ਸਮਰਪਣ' : isEn ? 'Stage 3: Silent Surrender' : 'तृतीय चरण: शून्य समर्पण व शांति',
+              instruction: isPb ? 'ਸਾਰੇ ਵਿਚਾਰਾਂ ਨੂੰ ਤਿਆਗ ਕੇ ਕੇਵਲ ਅੰਦਰੂਨੀ ਪ੍ਰਕਾਸ਼ ਅਤੇ ਸ਼ਾਂਤੀ ਵਿੱਚ ਲੀਨ ਹੋ ਜਾਓ।' : isEn ? 'Release all thoughts and dissolve into inner stillness and divine light.' : 'सारे विचारों को शांत कर सतगुरु के चरणों में पूर्ण समर्पण का भाव रखें।'
+            }
+          ]
+        },
+        step11_blessingCertificate: {
+          blessingVerse: verse,
+          guruVachan: isPb ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਫ਼ਰਮਾਉਂਦੇ ਹਨ ਕਿ ਸਿਮਰਨ ਹੀ ਜੀਵ ਦਾ ਅਸਲੀ ਧਨ ਹੈ।' : isEn ? 'Satguru Kabir Saheb proclaims that remembrance is the true wealth.' : 'सतगुरु कबीर साहेब फरमाते हैं कि नाम सुमिरन ही हंस जीव की सच्ची पूंजी है।',
+          samarpanSankalp: isPb ? 'ਅਸੀਂ ਅੱਜ ਤੋਂ ਨਿੱਤ ਸਤਯਨਾਮ ਦਾ ਸਿਮਰਨ ਕਰਨ ਦਾ ਸੰਕਲਪ ਲੈਂਦੇ ਹਾਂ।' : isEn ? 'We resolve to practice daily Satyanaam remembrance.' : 'हम आज से नियमित रूप से सत्यनाम सुमिरन और स्वाध्याय करने का संकल्प लेते हैं।',
+          oneLineBlessing: isPb ? 'ਸਤਗੁਰੂ ਜੀ ਤੁਹਾਡੀ ਆਤਮਿਕ ਉੱਨਤੀ ਕਰਨ।' : isEn ? 'May Satguru bless your spiritual awakening eternally.' : 'सतगुरु कबीर साहेब आपकी आध्यात्मिक चेतना को सदा आलोकित रखें।'
+        },
+        certificateData: {
+          topHeader: '🌹।।सत्यनाम।।🌹',
+          certificationStatement: isPb
+            ? `ਇਹ ਪ੍ਰਮਾਣਿਤ ਕੀਤਾ ਜਾਂਦਾ ਹੈ ਕਿ ${seekerName || 'ਸਾਧਕ'} ਨੇ ਪਾਵਨ ਸਾਖੀ ਦਾ ਸਫ਼ਲਤਾਪੂਰਵਕ ਅਧਿਐਨ ਕੀਤਾ ਹੈ।`
+            : isEn
+            ? `This is to certify that ${seekerName || 'Seeker'} has successfully studied this sacred Sakhi.`
+            : `यह प्रमाणित किया जाता है कि ${seekerName || 'श्रद्धालु साधक'} ने पावन साखी का सफलतापूर्वक स्वाध्याय पूर्ण किया है।`,
+          highlightMoolSakhi: verse,
+          oneLineBlessing: isPb ? 'ਅਮਰ ਲੋਕ ਦੀ ਪ੍ਰਾਪਤੀ ਹੋਵੇ।' : isEn ? 'May you attain Amar Lok eternally.' : 'आपकी सुरत अमर लोक की ओर सदा अग्रसर हो।',
+          footerBrand: 'साहेब वर्ल्ड • पावन स्वाध्याय मंच',
+          bottomFooter: '।।साहेब बंदगी साहेब।।🙏'
+        }
+      },
+      source: 'sacred-rules'
+    };
+  }
+
   app.post('/api/swadhyay-eleven-steps', async (req, res) => {
     const {
       sakhiNumber,
@@ -395,9 +580,8 @@ TONE, COLLECTIVE PRONOUNS & STRICT RESPECTFUL TERMINOLOGY RULES:
     }
 
     if (!process.env.GEMINI_API_KEY) {
-      return res.status(503).json({
-        error: 'GEMINI_API_KEY is not configured on the server.',
-      });
+      const fallbackResult = generateFallback11StepSwadhyay(verse, categoryTitle, language, seekerName, bhavarth, wordMeanings, contemplation);
+      return res.json(fallbackResult);
     }
 
     const langLabel =
@@ -618,13 +802,12 @@ ${verse}
 
       return res.json({
         data: normalizedPayload,
-        source: 'gemini-4-hydrogen',
+        source: 'gemini-2.5-flash',
       });
     } catch (err: any) {
-      console.error('[Swadhyay 11-Step Gemini Error]', err?.message || err);
-      return res.status(502).json({
-        error: err?.message || 'Failed to generate dynamic Swadhyay content via Gemini.',
-      });
+      console.warn('[Swadhyay 11-Step Gemini Rate/Quota Exceeded, falling back to Sacred Rules]:', err?.message || err);
+      const fallbackResult = generateFallback11StepSwadhyay(verse, categoryTitle, language, seekerName, bhavarth, wordMeanings, contemplation);
+      return res.json(fallbackResult);
     }
   });
 
