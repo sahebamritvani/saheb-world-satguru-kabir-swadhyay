@@ -1900,9 +1900,8 @@ export const Layout: React.FC<LayoutProps> = ({
               </div>
             </div>
 
-            {/* Right: Install App, Share App & Fullscreen Buttons */}
+            {/* Right: Install App, Seeker Profile, Settings & Fullscreen Buttons */}
             <div className="z-10 shrink-0 flex items-center gap-1.5 justify-end justify-self-end">
-            {!pwaStandalone && !isAppInstalled && (
               <button
                 id="header-install-app-btn"
                 onClick={handleInstallClick}
@@ -1920,35 +1919,45 @@ export const Layout: React.FC<LayoutProps> = ({
                   {language === 'pb' ? 'ਐਪ ਇੰਸਟਾਲ' : language === 'en' ? 'Install App' : 'ऐप इनस्टॉल'}
                 </span>
               </button>
-            )}
 
+            {/* Seeker Profile Button */}
             <button
-              id="header-share-app-btn"
-              onClick={handleShareApp}
-              style={{
-                color: isAppCopied ? '#166534' : '#FFFFFF',
-                borderColor: isAppCopied ? '#22C55E' : '#B45309',
-                backgroundColor: isAppCopied ? '#DCFCE7' : '#B45309',
+              type="button"
+              id="header-quick-seeker-profile-btn"
+              onClick={() => {
+                sacredHaptics.lightTap();
+                setShowSeekerProfileModal(true);
               }}
-              className="h-7 sm:h-8 px-2.5 sm:px-3 rounded-lg border flex items-center gap-1.5 hover:opacity-95 transition-all cursor-pointer shadow-sm hover:scale-105 active:scale-95 shrink-0 whitespace-nowrap"
-              title={language === 'pb' ? 'ਐਪ ਸ਼ੇਅਰ ਕਰੋ' : language === 'en' ? 'Share App' : 'ऐप शेयर करें'}
-              aria-label="Share App"
+              style={{
+                borderColor: theme.accentGold,
+                backgroundColor: theme.cardBg,
+                color: theme.sacredMaroon,
+              }}
+              className="w-7 h-7 sm:w-7.5 sm:h-7.5 rounded-lg border flex items-center justify-center transition cursor-pointer hover:scale-105 shadow-2xs shrink-0"
+              title={language === 'pb' ? '👤 ਸਾਧਕ ਪ੍ਰੋਫ਼ਾਈਲ ਤੇ ਕਲਾਉਡ ਸਿੰਕ' : language === 'en' ? '👤 Seeker Profile & Cloud Sync' : '👤 साधक प्रोफ़ाइल व क्लाउड सिंक'}
+              aria-label="Seeker Profile & Cloud Sync"
             >
-              {isAppCopied ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-green-700 shrink-0" />
-                  <span className="text-[0.6875rem] font-black font-serif text-green-800 whitespace-nowrap">
-                    {language === 'pb' ? 'ਕਾਪੀ ਹੋਇਆ! ✓' : language === 'en' ? 'Copied! ✓' : 'कॉपी हुआ! ✓'}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <span aria-hidden="true" className="text-xs leading-none">📤</span>
-                  <span className="text-[0.6875rem] font-bold font-serif whitespace-nowrap">
-                    {language === 'pb' ? 'ਐਪ ਸ਼ੇਅਰ ਕਰੋ' : language === 'en' ? 'Share App' : 'ऐप शेयर करें'}
-                  </span>
-                </>
-              )}
+              <UserCheck className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" />
+            </button>
+
+            {/* Settings Button */}
+            <button
+              type="button"
+              id="header-quick-settings-btn"
+              onClick={() => {
+                sacredHaptics.lightTap();
+                onOpenSettings();
+              }}
+              style={{
+                borderColor: theme.accentGold,
+                backgroundColor: theme.cardBg,
+                color: theme.sacredMaroon,
+              }}
+              className="w-7 h-7 sm:w-7.5 sm:h-7.5 rounded-lg border flex items-center justify-center transition cursor-pointer hover:scale-105 shadow-2xs shrink-0"
+              title={language === 'pb' ? '⚙️ ਸੈਟਿੰਗਜ਼' : language === 'en' ? '⚙️ Settings' : '⚙️ सेटिंग्स'}
+              aria-label="Settings"
+            >
+              <Settings className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" />
             </button>
 
             {/* Majestic Fullscreen Toggle Button - Hidden in standalone / installed PWA / Android TWA / Capacitor mode */}
@@ -2256,77 +2265,6 @@ export const Layout: React.FC<LayoutProps> = ({
           </div>
         </div>
 
-        {/* ================= BAR 3: CLEAN CENTERED LANGUAGE SWITCHER & SEEKER PROFILE BAR ================= */}
-        <div
-          id="sacred-bar-3-tools"
-          style={{
-            backgroundColor: globalWallpaper
-              ? (isDarkMode ? 'rgba(18, 16, 14, 0.74)' : 'rgba(255, 253, 249, 0.80)')
-              : theme.cardBg,
-            borderColor: theme.cardBorder,
-          }}
-          className={`border-b py-1.5 px-3 relative select-none ${globalWallpaper ? 'backdrop-blur-md' : ''}`}
-        >
-          <div className="w-full flex items-center justify-center gap-2.5 flex-wrap">
-            {/* Language Switcher Control (हिंदी | ਪੰਜਾਬੀ | EN) */}
-            <div
-              className="flex items-center border rounded-lg overflow-hidden font-bold shadow-2xs shrink-0 whitespace-nowrap h-8 p-0.5"
-              style={{
-                borderColor: theme.mode === 'mystic_dark' ? '#F59E0B' : theme.accentGold,
-                backgroundColor: theme.mode === 'mystic_dark' ? '#2A2016' : theme.stepActiveBg,
-              }}
-            >
-              {(['hi', 'pb', 'en'] as Language[]).map((lng) => {
-                const isSelected = language === lng;
-                const label = lng === 'hi' ? 'हिंदी' : lng === 'pb' ? 'ਪੰਜਾਬੀ' : 'EN';
-                return (
-                  <button
-                    key={lng}
-                    type="button"
-                    id={`header-lang-${lng}`}
-                    onClick={() => onSelectLanguage(lng)}
-                    style={{
-                      backgroundColor: isSelected
-                        ? (theme.mode === 'mystic_dark' ? '#D97706' : theme.sacredMaroon)
-                        : 'transparent',
-                      color: isSelected
-                        ? (theme.mode === 'mystic_dark' ? '#000000' : '#FFFFFF')
-                        : (theme.mode === 'mystic_dark' ? '#FFFDF7' : theme.textSecondary),
-                    }}
-                    className={`h-full px-3 rounded-md transition-all cursor-pointer flex items-center justify-center text-xs whitespace-nowrap ${
-                      isSelected ? 'font-black shadow-xs' : 'font-semibold hover:opacity-90'
-                    }`}
-                    title={lng === 'hi' ? 'हिंदी' : lng === 'pb' ? 'ਪੰਜਾਬੀ' : 'English'}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Clean Seeker Profile Circular Button (👤) */}
-            <button
-              type="button"
-              id="header-quick-seeker-profile-btn"
-              onClick={() => {
-                sacredHaptics.lightTap();
-                setShowSeekerProfileModal(true);
-              }}
-              style={{
-                borderColor: theme.accentGold,
-                backgroundColor: theme.cardBg,
-                color: theme.sacredMaroon,
-              }}
-              className="w-8 h-8 rounded-full border flex items-center justify-center transition cursor-pointer hover:scale-105 shadow-2xs shrink-0"
-              title={language === 'pb' ? '👤 ਸਾਧਕ ਪ੍ਰੋਫ਼ਾਈਲ ਤੇ ਕਲਾਉਡ ਸਿੰਕ' : language === 'en' ? '👤 Seeker Profile & Cloud Sync' : '👤 साधक प्रोफ़ाइल व क्लाउड सिंक'}
-              aria-label="Seeker Profile & Cloud Sync"
-            >
-              <UserCheck className="w-4 h-4 text-amber-700 dark:text-amber-300" />
-            </button>
-          </div>
-        </div>
-
-        {/* Dynamic Morning / Evening Sadhana Prompt Banner removed as per user request */}
         </SacredHeaderContainer>
       )}
 
@@ -3318,11 +3256,11 @@ export const Layout: React.FC<LayoutProps> = ({
               }
               scrollToTop();
             }}
-            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center bg-amber-500/15 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 border border-amber-500/25 active:scale-95 transition-all cursor-pointer group"
+            className="w-9 h-9 rounded-full flex items-center justify-center bg-amber-500/15 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 border border-amber-500/25 active:scale-95 transition-all cursor-pointer group shrink-0"
             title={language === 'pb' ? 'ਸਭ ਤੋਂ ਉੱਪਰ ਜਾਓ (Top)' : language === 'en' ? 'Scroll to Top' : 'सबसे ऊपर जाएं (Top)'}
             aria-label="Scroll to Top"
           >
-            <ChevronsUp size={14} className="shrink-0 group-hover:-translate-y-0.5 transition-transform" />
+            <ChevronsUp size={16} className="shrink-0 group-hover:-translate-y-0.5 transition-transform" />
           </button>
 
           {/* Smooth Step Up Button */}
@@ -3336,15 +3274,15 @@ export const Layout: React.FC<LayoutProps> = ({
               }
               scrollSegmentUp();
             }}
-            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center bg-amber-500/10 hover:bg-amber-500/25 text-amber-900 dark:text-amber-200 border border-amber-500/20 active:scale-95 transition-all cursor-pointer"
+            className="w-9 h-9 rounded-full flex items-center justify-center bg-amber-500/15 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 border border-amber-500/25 active:scale-95 transition-all cursor-pointer shrink-0"
             title={language === 'pb' ? 'ਉੱਪਰ ਸਕ੍ਰੌਲ ਕਰੋ (Scroll Up)' : language === 'en' ? 'Scroll Up' : 'ऊपर स्क्रॉल करें (Scroll Up)'}
             aria-label="Scroll Up"
           >
-            <ChevronUp size={14} className="shrink-0" />
+            <ChevronUp size={16} className="shrink-0" />
           </button>
 
           {/* Subtle Divider Dot */}
-          <div className="w-1 h-1 rounded-full bg-amber-500/45" />
+          <div className="w-1.5 h-1.5 rounded-full bg-amber-500/45 my-0.5" />
 
           {/* Smooth Step Down Button */}
           <button
@@ -3357,11 +3295,11 @@ export const Layout: React.FC<LayoutProps> = ({
               }
               scrollSegmentDown();
             }}
-            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center bg-amber-500/10 hover:bg-amber-500/25 text-amber-900 dark:text-amber-200 border border-amber-500/20 active:scale-95 transition-all cursor-pointer"
+            className="w-9 h-9 rounded-full flex items-center justify-center bg-amber-500/15 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 border border-amber-500/25 active:scale-95 transition-all cursor-pointer shrink-0"
             title={language === 'pb' ? 'ਹੇਠਾਂ ਸਕ੍ਰੌਲ ਕਰੋ (Scroll Down)' : language === 'en' ? 'Scroll Down' : 'नीचे स्क्रॉल करें (Scroll Down)'}
             aria-label="Scroll Down"
           >
-            <ChevronDown size={14} className="shrink-0" />
+            <ChevronDown size={16} className="shrink-0" />
           </button>
 
           {/* Jump To Bottom Button */}
@@ -3375,16 +3313,16 @@ export const Layout: React.FC<LayoutProps> = ({
               }
               scrollToBottom();
             }}
-            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center bg-amber-500/15 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 border border-amber-500/25 active:scale-95 transition-all cursor-pointer group"
+            className="w-9 h-9 rounded-full flex items-center justify-center bg-amber-500/15 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 border border-amber-500/25 active:scale-95 transition-all cursor-pointer group shrink-0"
             title={language === 'pb' ? 'ਸਭ ਤੋਂ ਹੇਠਾਂ ਜਾਓ (Bottom)' : language === 'en' ? 'Scroll to Bottom' : 'सबसे नीचे जाएं (Bottom)'}
             aria-label="Scroll to Bottom"
           >
-            <ChevronsDown size={14} className="shrink-0 group-hover:translate-y-0.5 transition-transform" />
+            <ChevronsDown size={16} className="shrink-0 group-hover:translate-y-0.5 transition-transform" />
           </button>
         </aside>
       )}
 
-      {/* 🪷 Floating Quick-Access 100% Offline Saheb Assistant Button */}
+      {/* 🪷 Floating Quick-Access 100% Offline Saheb Assistant Lotus Button */}
       <button
         id="floating-saheb-assistant-btn"
         type="button"
@@ -3397,7 +3335,7 @@ export const Layout: React.FC<LayoutProps> = ({
           borderColor: '#F59E0B',
           color: '#FFFBEB',
         }}
-        className="fixed bottom-11 sm:bottom-12 left-3 sm:left-5 z-[40] px-3.5 py-2 rounded-full border-2 shadow-xl font-serif font-black text-xs sm:text-sm flex items-center gap-1.5 transition-transform hover:scale-105 active:scale-95 cursor-pointer print:hidden"
+        className="fixed bottom-11 sm:bottom-12 left-3 sm:left-5 z-[40] w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 shadow-xl flex items-center justify-center transition-transform hover:scale-105 active:scale-95 cursor-pointer print:hidden text-lg"
         title={
           language === 'pb'
             ? 'ਸਾਹੇਬ ਸਵਾਧਿਆਏ ਸਹਾਇਕ ਖੋਲ੍ਹੋ (100% ਆਫ਼ਲਾਈਨ)'
@@ -3405,14 +3343,9 @@ export const Layout: React.FC<LayoutProps> = ({
             ? 'Open Saheb Swadhyay Assistant (100% Offline)'
             : 'साहेब स्वाध्याय सहायक खोलें (100% ऑफ़लाइन)'
         }
+        aria-label="Saheb Assistant"
       >
-        <span>
-          {language === 'pb'
-            ? '🪷 ਸਾਹੇਬ ਸਹਾਇਕ'
-            : language === 'en'
-            ? '🪷 Saheb Assistant'
-            : '🪷 साहेब सहायक'}
-        </span>
+        <span>🪷</span>
       </button>
 
       {/* Dedicated Native-Style Install App Modal (PWA Instant Install + Direct Android APK Download) */}
