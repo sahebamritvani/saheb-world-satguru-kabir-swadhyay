@@ -3256,11 +3256,11 @@ export const Layout: React.FC<LayoutProps> = ({
               }
               scrollToTop();
             }}
-            className="w-9 h-9 rounded-full flex items-center justify-center bg-amber-500/15 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 border border-amber-500/25 active:scale-95 transition-all cursor-pointer group shrink-0"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center bg-amber-500/15 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 border border-amber-500/25 active:scale-95 transition-all cursor-pointer group shrink-0"
             title={language === 'pb' ? 'ਸਭ ਤੋਂ ਉੱਪਰ ਜਾਓ (Top)' : language === 'en' ? 'Scroll to Top' : 'सबसे ऊपर जाएं (Top)'}
             aria-label="Scroll to Top"
           >
-            <ChevronsUp size={16} className="shrink-0 group-hover:-translate-y-0.5 transition-transform" />
+            <ChevronsUp size={18} className="shrink-0 group-hover:-translate-y-0.5 transition-transform" />
           </button>
 
           {/* Smooth Step Up Button */}
@@ -3274,15 +3274,15 @@ export const Layout: React.FC<LayoutProps> = ({
               }
               scrollSegmentUp();
             }}
-            className="w-9 h-9 rounded-full flex items-center justify-center bg-amber-500/15 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 border border-amber-500/25 active:scale-95 transition-all cursor-pointer shrink-0"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center bg-amber-500/15 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 border border-amber-500/25 active:scale-95 transition-all cursor-pointer shrink-0"
             title={language === 'pb' ? 'ਉੱਪਰ ਸਕ੍ਰੌਲ ਕਰੋ (Scroll Up)' : language === 'en' ? 'Scroll Up' : 'ऊपर स्क्रॉल करें (Scroll Up)'}
             aria-label="Scroll Up"
           >
-            <ChevronUp size={16} className="shrink-0" />
+            <ChevronUp size={18} className="shrink-0" />
           </button>
 
           {/* Subtle Divider Dot */}
-          <div className="w-1.5 h-1.5 rounded-full bg-amber-500/45 my-0.5" />
+          <div className="w-2 h-2 rounded-full bg-amber-500/45 my-0.5" />
 
           {/* Smooth Step Down Button */}
           <button
@@ -3295,11 +3295,11 @@ export const Layout: React.FC<LayoutProps> = ({
               }
               scrollSegmentDown();
             }}
-            className="w-9 h-9 rounded-full flex items-center justify-center bg-amber-500/15 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 border border-amber-500/25 active:scale-95 transition-all cursor-pointer shrink-0"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center bg-amber-500/15 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 border border-amber-500/25 active:scale-95 transition-all cursor-pointer shrink-0"
             title={language === 'pb' ? 'ਹੇਠਾਂ ਸਕ੍ਰੌਲ ਕਰੋ (Scroll Down)' : language === 'en' ? 'Scroll Down' : 'नीचे स्क्रॉल करें (Scroll Down)'}
             aria-label="Scroll Down"
           >
-            <ChevronDown size={16} className="shrink-0" />
+            <ChevronDown size={18} className="shrink-0" />
           </button>
 
           {/* Jump To Bottom Button */}
@@ -3313,11 +3313,11 @@ export const Layout: React.FC<LayoutProps> = ({
               }
               scrollToBottom();
             }}
-            className="w-9 h-9 rounded-full flex items-center justify-center bg-amber-500/15 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 border border-amber-500/25 active:scale-95 transition-all cursor-pointer group shrink-0"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center bg-amber-500/15 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 border border-amber-500/25 active:scale-95 transition-all cursor-pointer group shrink-0"
             title={language === 'pb' ? 'ਸਭ ਤੋਂ ਹੇਠਾਂ ਜਾਓ (Bottom)' : language === 'en' ? 'Scroll to Bottom' : 'सबसे नीचे जाएं (Bottom)'}
             aria-label="Scroll to Bottom"
           >
-            <ChevronsDown size={16} className="shrink-0 group-hover:translate-y-0.5 transition-transform" />
+            <ChevronsDown size={18} className="shrink-0 group-hover:translate-y-0.5 transition-transform" />
           </button>
         </aside>
       )}
@@ -3455,8 +3455,8 @@ export const Layout: React.FC<LayoutProps> = ({
                     </div>
                   </div>
 
-                  {/* Option 1 (Primary) & Option 2 (Secondary APK Download) */}
-                  <div className="space-y-2.5 pt-1">
+                  {/* Primary Instant Install Button */}
+                  <div className="pt-1">
                     <button
                       type="button"
                       id="modal-instant-install-btn"
@@ -3476,29 +3476,6 @@ export const Layout: React.FC<LayoutProps> = ({
                           : '📲 ब्राउज़र से तुरंत इंस्टॉल करें (Instant Install)'}
                       </span>
                     </button>
-
-                    <a
-                      id="modal-apk-download-link"
-                      href={directApkUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => sacredHaptics.lightTap()}
-                      style={{
-                        backgroundColor: theme.cardBg,
-                        borderColor: theme.accentGold,
-                        color: theme.sacredMaroon,
-                      }}
-                      className="w-full min-h-[46px] py-2.5 px-4 rounded-xl border-2 font-bold font-serif text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm hover:bg-amber-500/10 active:scale-[0.98] transition cursor-pointer no-underline"
-                    >
-                      <Package className="w-4 h-4 text-amber-700 dark:text-amber-300 shrink-0" />
-                      <span>
-                        {language === 'pb'
-                          ? '📦 Android APK ਡਾਊਨਲੋਡ ਕਰੋ (Saheb World.apk)'
-                          : language === 'en'
-                          ? '📦 Download Android APK (Saheb World.apk)'
-                          : '📦 Android APK डाउनलोड करें (Saheb World.apk)'}
-                      </span>
-                    </a>
                   </div>
 
                   {/* Clean 2-Step Fallback Guide (Shown if native prompt is hidden/already installed or requested) */}
@@ -3597,79 +3574,6 @@ export const Layout: React.FC<LayoutProps> = ({
                       )}
                     </div>
                   )}
-                </div>
-
-                {/* Compact Scan / Share QR Code & Copy Link */}
-                <div
-                  style={{ backgroundColor: theme.bgSecondary, borderColor: theme.cardBorder }}
-                  className="p-4 rounded-2xl border text-center space-y-3"
-                >
-                  <div className="flex items-center justify-center gap-1.5">
-                    <QrCode className="w-4 h-4 text-amber-600" />
-                    <h5 className="text-xs sm:text-sm font-black font-serif" style={{ color: theme.sacredMaroon }}>
-                      {language === 'pb'
-                        ? 'QR ਕੋਡ ਸਕੈਨ ਕਰਕੇ ਫ਼ੋਨ ਵਿੱਚ ਖੋਲ੍ਹੋ'
-                        : language === 'en'
-                        ? 'Scan QR Code on Phone'
-                        : 'मोबाइल से QR कोड स्कैन करें'}
-                    </h5>
-                  </div>
-                  <div className="inline-block bg-white p-2.5 rounded-xl border border-amber-500/20 shadow-inner">
-                    <QRCodeSVG
-                      value={getInstallHandoffUrl()}
-                      size={112}
-                      level="H"
-                      includeMargin={true}
-                    />
-                  </div>
-                  <div className="flex items-center justify-center gap-2">
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        sacredHaptics.lightTap();
-                        try {
-                          await navigator.clipboard.writeText(getAppUrlSync());
-                          setIsAppCopied(true);
-                          setInstallFeedbackToast(
-                            language === 'pb'
-                              ? '✓ ਲਿੰਕ ਕਾਪੀ ਹੋ ਗਿਆ!'
-                              : language === 'en'
-                              ? '✓ Link copied!'
-                              : '✓ लिंक कॉपी हो गया!'
-                          );
-                          setTimeout(() => {
-                            setIsAppCopied(false);
-                            setInstallFeedbackToast(null);
-                          }, 3000);
-                        } catch {}
-                      }}
-                      className="flex-1 min-h-[40px] py-2 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-950 dark:text-amber-100 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      {isAppCopied ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>
-                        {isAppCopied
-                          ? language === 'pb'
-                            ? 'ਕਾਪੀ ਹੋਇਆ! ✓'
-                            : language === 'en'
-                            ? 'Copied!'
-                            : 'कॉपी हुआ! ✓'
-                          : language === 'pb'
-                          ? 'ਲਿੰਕ ਕਾਪੀ ਕਰੋ'
-                          : language === 'en'
-                          ? 'Copy Link'
-                          : 'लिंक कॉपी करें'}
-                      </span>
-                    </button>
-                    <a
-                      href={getWhatsAppShareUrl(language)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex-1 min-h-[40px] py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 no-underline"
-                    >
-                      <Share2 className="w-3.5 h-3.5" />
-                      <span>WhatsApp</span>
-                    </a>
-                  </div>
                 </div>
               </div>
 
