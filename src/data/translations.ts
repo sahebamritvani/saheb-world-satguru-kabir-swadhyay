@@ -1,5 +1,4 @@
 import { Language, SACRED_BRANDING } from '../types';
-import { getAppUrlSync } from '../utils/url';
 import { buildStandardShareText } from '../services/shareTemplate';
 
 export interface AppTranslations {

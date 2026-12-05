@@ -24,9 +24,9 @@ export const SACRED_SHARE_TEMPLATE = {
     en: '— Satguru Kabir Saheb',
   },
   footer: {
-    hi: 'सौजन्य: साहेब वर्ल्ड (Saheb World)\n।। साहेब बंदगी साहेब ।। 🙏',
-    pb: 'ਸੌਜਨਯ: ਸਾਹੇਬ ਵਰਲਡ (Saheb World)\n।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।। 🙏',
-    en: 'Courtesy: Saheb World\n|| Saheb Bandagi Saheb || 🙏',
+    hi: '🌹 ।। सत्यनाम ।। 🌹 — Saheb World (सतगुरु कबीर स्वाध्याय)\n।। साहेब बंदगी साहेब ।। 🙏',
+    pb: '🌹 ।। ਸਤਯਨਾਮ ।। 🌹 — Saheb World (ਸਤਗੁਰੂ ਕਬੀਰ ਸਵਾਧਿਆਇ)\n।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।। 🙏',
+    en: '🌹 || Satyanaam || 🌹 — Saheb World (Satguru Kabir Swadhyay)\n|| Saheb Bandagi Saheb || 🙏',
   },
 } as const;
 
@@ -65,15 +65,15 @@ export function buildStandardShareText(options: StandardShareOptions): string {
   let footerText: string;
   if (customCourtesy && customCourtesy.trim()) {
     const cleaned = customCourtesy
-      .replace(/^(?:सौजन्य[ः:]|ਸੌਜੰਨਿਆ:|Courtesy:)\s*/i, '')
+      .replace(/^(?:सौजन्य[ः:]|ਸੌਜੰਨਿਆ:|ਸੌਜਨਯ:|Courtesy:)\s*/i, '')
       .replace(/\s*\(Saheb World\)$/i, '')
       .trim();
     if (language === 'pb') {
-      footerText = `ਸੌਜੰਨਿਆ: ${cleaned} (Saheb World)\n।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।। 🙏`;
+      footerText = `ਸੌਜਨਯ: ${cleaned}\n🌹 ।। ਸਤਯਨਾਮ ।। 🌹 — Saheb World (ਸਤਗੁਰੂ ਕਬੀਰ ਸਵਾਧਿਆਇ)\n।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।। 🙏`;
     } else if (language === 'en') {
-      footerText = `Courtesy: ${cleaned} (Saheb World)\n|| Saheb Bandagi Saheb || 🙏`;
+      footerText = `Courtesy: ${cleaned}\n🌹 || Satyanaam || 🌹 — Saheb World (Satguru Kabir Swadhyay)\n|| Saheb Bandagi Saheb || 🙏`;
     } else {
-      footerText = `सौजन्यः ${cleaned} (Saheb World)\n।। साहेब बंदगी साहेब ।। 🙏`;
+      footerText = `सौजन्य: ${cleaned}\n🌹 ।। सत्यनाम ।। 🌹 — Saheb World (सतगुरु कबीर स्वाध्याय)\n।। साहेब बंदगी साहेब ।। 🙏`;
     }
   } else {
     footerText = SACRED_SHARE_TEMPLATE.footer[language] || SACRED_SHARE_TEMPLATE.footer.hi;

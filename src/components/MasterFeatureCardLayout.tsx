@@ -85,6 +85,17 @@ const VIEW_TITLES: Record<string, { hi: string; pb: string; en: string }> = {
   'meditation-timer': { hi: 'सुमिरन टाइमर एवं आत्म-ध्यान', pb: 'ਸੁਮਿਰਨ ਟਾਈਮਰ ਤੇ ਆਤਮ-ਧਿਆਨ', en: 'Sumiran & Meditation Timer' },
   'community-board': { hi: 'साधना मंच (सत्संग संवाद)', pb: 'ਸਾਧਨਾ ਮੰਚ (ਸਤਿਸੰਗ ਸੰਵਾਦ)', en: 'Sadhana Community Board' },
   'health-diagnostic': { hi: 'ऐप स्वास्थ्य एवं ऑफ़लाइन स्थिति', pb: 'ਐਪ ਸਿਹਤ ਤੇ ਔਫਲਾਈਨ ਸਥਿਤੀ', en: 'App Diagnostic & Offline Status' },
+  'amritvani-sangrah': { hi: 'सतगुरु कबीर अमृतवाणी संग्रह', pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਅੰਮ੍ਰਿਤਬਾਣੀ ਸੰਗ੍ਰਹਿ', en: 'Satguru Kabir Amritvani Sangrah' },
+  'divya-darshan-gallery': { hi: 'सतगुरु कबीर दिव्य दर्शन एवं पावन चित्र दीर्घा', pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਦਿਵਯ ਦਰਸ਼ਨ ਤੇ ਪਾਵਨ ਚਿੱਤਰ ਗੈਲਰੀ', en: 'Satguru Kabir Divya Darshan & Sacred Gallery' },
+  'chouka-aarti-mangal': { hi: 'सतगुरु कबीर पावन चौका आरती एवं मंगल पाठ', pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਪਾਵਨ ਚੌਕਾ ਆਰਤੀ ਤੇ ਮੰਗਲ ਪਾਠ', en: 'Satguru Kabir Pawan Chouka Aarti & Mangal Path' },
+  'shanka-samadhan': { hi: 'सतगुरु कबीर आध्यात्मिक शंका-समाधान एवं सतगुरु वचन', pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਅਧਿਆਤਮਿਕ ਸ਼ੰਕਾ-ਸਮਾਧਾਨ ਤੇ ਸਤਿਗੁਰੂ ਬਚਨ', en: 'Satguru Kabir Spiritual Q&A & Satguru Vachan' },
+};
+
+const VIEW_SLOT_FALLBACKS: Partial<Record<AppView, number>> = {
+  'amritvani-sangrah': 12,
+  'divya-darshan-gallery': 21,
+  'chouka-aarti-mangal': 22,
+  'shanka-samadhan': 23,
 };
 
 export const MasterFeatureCardLayout: React.FC<MasterFeatureCardLayoutProps> = ({
@@ -109,7 +120,7 @@ export const MasterFeatureCardLayout: React.FC<MasterFeatureCardLayoutProps> = (
     return false;
   });
 
-  const activeSlotNumber = slotNumber || cardInCatalog?.slotNumber;
+  const activeSlotNumber = slotNumber || cardInCatalog?.slotNumber || VIEW_SLOT_FALLBACKS[currentView];
 
   // Resolve Title
   const resolvedTitle = (() => {

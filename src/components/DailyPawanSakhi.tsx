@@ -83,6 +83,8 @@ import {
 } from '../data/dashboardCardsCatalog';
 import {
   ADMIN_SLOTS_UPDATED_EVENT,
+  SAHEB_DATA_UPDATED_EVENT,
+  CONSOLIDATED_INJECTED_STORAGE_KEY,
   AdminGranthSlotId,
   SlotStatusInfo,
   getAllSlotStatuses,
@@ -538,8 +540,19 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
 
   useEffect(() => {
     const syncStatuses = () => setAdminSlotStatuses(getAllSlotStatuses());
+    const handleStorage = (e: StorageEvent) => {
+      if (!e.key || e.key === CONSOLIDATED_INJECTED_STORAGE_KEY || e.key.startsWith('sahebworld_admin_slot_')) {
+        syncStatuses();
+      }
+    };
     window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, syncStatuses);
-    return () => window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, syncStatuses);
+    window.addEventListener(SAHEB_DATA_UPDATED_EVENT, syncStatuses);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, syncStatuses);
+      window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, syncStatuses);
+      window.removeEventListener('storage', handleStorage);
+    };
   }, []);
 
   const matchesMoolSiddhantSearch = useMemo(() => {

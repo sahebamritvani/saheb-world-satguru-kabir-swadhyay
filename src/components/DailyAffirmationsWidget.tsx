@@ -170,13 +170,13 @@ export const DailyAffirmationsWidget: React.FC<DailyAffirmationsWidgetProps> = (
       language === 'pb' ? 'ਭਾਵਾਰਥ:' : language === 'en' ? 'Essence:' : 'भावार्थ:';
     const courtesy =
       language === 'pb'
-        ? 'ਸੌਜਨਯ: ਸਾਹਿਬ ਵਰਲਡ (Saheb World)'
+        ? 'ਸੌਜਨਯ: ਸਾਹੇਬ ਵਰਲਡ (Saheb World)'
         : language === 'en'
         ? 'Courtesy: Saheb World'
         : 'सौजन्य: साहेब वर्ल्ड (Saheb World)';
     const footer =
       language === 'pb'
-        ? '।। ਸਾਹਿਬ ਬੰਦਗੀ ਸਾਹਿਬ ।। 🙏'
+        ? '।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।। 🙏'
         : language === 'en'
         ? '|| Saheb Bandagi Saheb || 🙏'
         : '।। साहेब बंदगी साहेब ।। 🙏';
@@ -229,7 +229,6 @@ export const DailyAffirmationsWidget: React.FC<DailyAffirmationsWidgetProps> = (
         await navigator.share({
           title,
           text: textToShare,
-          url: window.location.origin,
         });
         sacredHaptics.successVibration();
       } catch (err: any) {

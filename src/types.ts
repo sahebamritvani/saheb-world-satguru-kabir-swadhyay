@@ -218,7 +218,11 @@ export type AppView =
   | 'satvik-sankalp'
   | 'kabir-gyan-quiz'
   | 'vansh-bayalis'
-  | 'satyanaam-panacea';
+  | 'satyanaam-panacea'
+  | 'amritvani-sangrah'
+  | 'divya-darshan-gallery'
+  | 'chouka-aarti-mangal'
+  | 'shanka-samadhan';
 
 export type ReaderCustomTheme = 'mool' | 'pothi' | 'black' | 'netra' | 'dark' | 'light' | 'sepia' | 'classic' | 'comfort' | 'deep_sepia' | 'midnight';
 export type ReaderFontSize = 'small' | 'normal' | 'medium' | 'large' | 'xlarge' | 'elderly' | 'xl'; // A-, A, A+, A++, A+++ (Elderly Senior Citizen 8XL)

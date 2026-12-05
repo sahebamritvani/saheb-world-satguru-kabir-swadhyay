@@ -22,8 +22,7 @@ interface ShareAppModalProps {
   language: Language;
 }
 
-const APP_URL = 'https://saheb-world-satguru-kabir-swadhyay.vercel.app/';
-const APP_SHORT_URL = 'saheb-world-satguru-kabir-swadhyay.vercel.app';
+const BRAND_SACRED_TAG = '🌹 ।। सत्यनाम ।। 🌹 — Saheb World (सतगुरु कबीर स्वाध्याय)';
 
 export const ShareAppModal: React.FC<ShareAppModalProps> = ({
   isOpen,
@@ -100,16 +99,16 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
         : 'WhatsApp पर भेजें',
     copyLinkBtn:
       language === 'pb'
-        ? 'ਲਿੰਕ ਕਾਪੀ ਕਰੋ'
+        ? 'ਸੁਨੇਹਾ ਕਾਪੀ ਕਰੋ'
         : language === 'en'
-        ? 'Copy Link'
-        : 'लिंक कॉपी करें',
+        ? 'Copy Message'
+        : 'संदेश कॉपी करें',
     copiedText:
       language === 'pb'
-        ? 'ਲਿੰਕ ਕਾਪੀ ਹੋ ਗਿਆ!'
+        ? 'ਸੁਨੇਹਾ ਕਾਪੀ ਹੋ ਗਿਆ!'
         : language === 'en'
-        ? 'Link Copied!'
-        : 'लिंक कॉपी हो गया!',
+        ? 'Message Copied!'
+        : 'संदेश कॉपी हो गया!',
     nativeShareBtn:
       language === 'pb'
         ? 'ਹੋਰ ਐਪਸ ਤੇ ਸ਼ੇਅਰ ਕਰੋ'
@@ -124,23 +123,23 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
         : 'QR कार्ड सफलतापूर्वक डाउनलोड हो गया!',
   };
 
-  // Pre-formatted share invite text
+  // Pre-formatted share invite text - 100% clean sacred text without raw URLs
   const shareMessageText =
     language === 'pb'
-      ? `${t.headerGreeting}\n\n*${t.appTitle}*\n${t.appSubtitle}\n\nਪਾਵਨ ਕਬੀਰ ਬਾਣੀ, ਦੈਨਿਕ ਹੁਕਮਨਾਮਾ, ਨਿਤਨੇਮ ਗੁਟਕਾ ਸਾਹੇਬ ਅਤੇ ਕਬੀਰ ਬੀਜਕ ਦਾ ਸੰਪੂਰਣ ਆਧਿਆਤਮਿਕ ਮੰਚ।\n\n📲 ਹੁਣੇ ਪਧਾਰੋ ਅਤੇ ਸਵਾਧਿਆਇ ਕਰੋ:\n${APP_URL}\n\nਸੌਜਨਯ: ਸਾਹੇਬ ਵਰਲਡ (Saheb World)\n${t.bandagiFooter}`
+      ? `${t.headerGreeting}\n\n*${t.appTitle}*\n${t.appSubtitle}\n\nਪਾਵਨ ਕਬੀਰ ਬਾਣੀ, ਦੈਨਿਕ ਹੁਕਮਨਾਮਾ, ਨਿਤਨੇਮ ਗੁਟਕਾ ਸਾਹੇਬ ਅਤੇ ਕਬੀਰ ਬੀਜਕ ਦਾ ਸੰਪੂਰਣ ਆਧਿਆਤਮਿਕ ਮੰਚ।\n\n🌹 ।। ਸਤਯਨਾਮ ।। 🌹 — Saheb World (ਸਤਗੁਰੂ ਕਬੀਰ ਸਵਾਧਿਆਇ)\n${t.bandagiFooter}`
       : language === 'en'
-      ? `${t.headerGreeting}\n\n*${t.appTitle}*\n${t.appSubtitle}\n\nSacred Kabir Vani, Daily Hukamnama, Nitnem Gutka Saheb, and Kabir Bijak sanctuary.\n\n📲 Visit & Immerse in Swadhyay:\n${APP_URL}\n\nCourtesy: Saheb World\n${t.bandagiFooter}`
-      : `${t.headerGreeting}\n\n*${t.appTitle}*\n${t.appSubtitle}\n\nपावन कबीर वाणी, दैनिक हुकमनामा, नितनेम गुटका साहेब एवं कबीर बीजक का सम्पूर्ण आध्यात्मिक मंच।\n\n📲 अभी पधारें एवं स्वाध्याय करें:\n${APP_URL}\n\nसौजन्य: साहेब वर्ल्ड (Saheb World)\n${t.bandagiFooter}`;
+      ? `${t.headerGreeting}\n\n*${t.appTitle}*\n${t.appSubtitle}\n\nSacred Kabir Vani, Daily Hukamnama, Nitnem Gutka Saheb, and Kabir Bijak sanctuary.\n\n🌹 || Satyanaam || 🌹 — Saheb World (Satguru Kabir Swadhyay)\n${t.bandagiFooter}`
+      : `${t.headerGreeting}\n\n*${t.appTitle}*\n${t.appSubtitle}\n\nपावन कबीर वाणी, दैनिक हुकमनामा, नितनेम गुटका साहेब एवं कबीर बीजक का सम्पूर्ण आध्यात्मिक मंच।\n\n🌹 ।। सत्यनाम ।। 🌹 — Saheb World (सतगुरु कबीर स्वाध्याय)\n${t.bandagiFooter}`;
 
-  // Copy Link Handler
+  // Copy Message Handler
   const handleCopyLink = async () => {
     sacredHaptics.lightTap();
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(APP_URL);
+        await navigator.clipboard.writeText(shareMessageText);
       } else {
         const textArea = document.createElement('textarea');
-        textArea.value = APP_URL;
+        textArea.value = shareMessageText;
         document.body.appendChild(textArea);
         textArea.select();
         document.execCommand('copy');
@@ -153,7 +152,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
       } catch {}
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      showToast(APP_URL);
+      showToast(t.copiedText);
     }
   };
 
@@ -161,8 +160,8 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
   const handleWhatsAppShare = () => {
     sacredHaptics.lightTap();
     const encoded = encodeURIComponent(shareMessageText);
-    const waUrl = `https://api.whatsapp.com/send?text=${encoded}`;
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    const waUrl = `https://wa.me/?text=${encoded}`;
+    window.location.href = waUrl;
   };
 
   // Native Share Handler
@@ -173,7 +172,6 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
         await navigator.share({
           title: t.appTitle,
           text: shareMessageText,
-          url: APP_URL,
         });
         return;
       } catch (err: any) {
@@ -351,8 +349,8 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
       }
 
       ctx.fillStyle = '#8B2500';
-      ctx.font = 'bold 26px "Courier New", monospace, sans-serif';
-      ctx.fillText(APP_SHORT_URL, width / 2, urlBoxY + 39);
+      ctx.font = 'bold 22px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif';
+      ctx.fillText(BRAND_SACRED_TAG, width / 2, urlBoxY + 38);
 
       // 8. Footer Line 1: Courtesy
       const footerL1 =
@@ -476,7 +474,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
                 className="my-2.5 mx-auto p-2.5 bg-white rounded-2xl border-2 border-amber-500/40 shadow-md inline-flex items-center justify-center"
               >
                 <QRCodeCanvas
-                  value={APP_URL}
+                  value={shareMessageText}
                   size={168}
                   level="H"
                   marginSize={3}
@@ -491,9 +489,9 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
                 <span>{t.scanNotice}</span>
               </div>
 
-              {/* Short URL Label */}
-              <div className="p-1.5 px-2.5 rounded-lg bg-amber-50 dark:bg-black/40 border border-amber-500/30 font-mono text-[11px] text-amber-900 dark:text-amber-200 break-all select-all">
-                {APP_SHORT_URL}
+              {/* Sacred Tag Label */}
+              <div className="p-2 px-2.5 rounded-lg bg-amber-50 dark:bg-black/40 border border-amber-500/30 font-serif text-[11px] font-bold text-amber-900 dark:text-amber-200 text-center select-all">
+                {BRAND_SACRED_TAG}
               </div>
 
               {/* Bottom Bandagi */}

@@ -88,12 +88,7 @@ import {
   SacredHeaderContainer, 
   SacredFooterContainer
 } from '../theme/ThemeContext';
-import {
-  getAppUrlSync,
-  getInstallHandoffUrl,
-  getAndroidChromeIntentUrl,
-  getWhatsAppShareUrl,
-} from '../utils/url';
+
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { PWAInstallButton } from './PWAInstallButton';
 import { isCapacitorAndroid, registerAndroidBackHandler } from '../services/capacitorBridge';
@@ -475,7 +470,6 @@ export const Layout: React.FC<LayoutProps> = ({
   const [showRateModal, setShowRateModal] = useState(false);
   const [ratingGiven, setRatingGiven] = useState(false);
   const [installFeedbackToast, setInstallFeedbackToast] = useState<string | null>(null);
-  const [showManualInstallGuide, setShowManualInstallGuide] = useState<boolean>(false);
   const resolveCustomApkUrl = (): string | null => {
     const raw = (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_ANDROID_APK_DOWNLOAD_URL?.trim();
     if (!raw) return null;
@@ -661,7 +655,6 @@ export const Layout: React.FC<LayoutProps> = ({
     };
 
     const handleOpenInstallModal = () => {
-      setShowManualInstallGuide(false);
       setShowInstallModal(true);
     };
 
@@ -763,6 +756,34 @@ export const Layout: React.FC<LayoutProps> = ({
   const isRunningInIframe = pwaInIframe;
 
   const tryNativePWAInstall = async (): Promise<boolean> => {
+    const prompt = deferredPrompt || (typeof window !== 'undefined' ? (window as any).__saheb_pwa_prompt : null);
+    if (prompt && typeof prompt.prompt === 'function') {
+      try {
+        await prompt.prompt();
+        const choiceResult = await prompt.userChoice;
+        if (choiceResult?.outcome === 'accepted') {
+          setIsAppInstalled(true);
+          setDeferredPrompt(null);
+          if (typeof window !== 'undefined') {
+            (window as any).__saheb_pwa_prompt = null;
+          }
+          setInstallFeedbackToast(
+            language === 'pb'
+              ? '✓ ਐਪ ਤੁਹਾਡੇ ਫੋਨ ਵਿੱਚ ਇੰਸਟਾਲ ਹੋ ਰਹੀ ਹੈ...'
+              : language === 'en'
+              ? '✓ Installing Saheb World...'
+              : '✓ ऐप आपके फोन में इंस्टॉल हो रही है...'
+          );
+          setTimeout(() => {
+            setShowInstallModal(false);
+            setInstallFeedbackToast(null);
+          }, 2200);
+          return true;
+        }
+      } catch (e) {
+        console.warn('Install prompt error:', e);
+      }
+    }
     if (isInstallable) {
       const accepted = await triggerPWAInstall();
       if (accepted) {
@@ -781,46 +802,17 @@ export const Layout: React.FC<LayoutProps> = ({
         return true;
       }
     }
-    if (deferredPrompt) {
-      try {
-        deferredPrompt.prompt();
-        const choiceResult = await deferredPrompt.userChoice;
-        if (choiceResult?.outcome === 'accepted') {
-          setIsAppInstalled(true);
-          setDeferredPrompt(null);
-          setInstallFeedbackToast(
-            language === 'pb'
-              ? '✓ ਐਪ ਤੁਹਾਡੇ ਫੋਨ ਵਿੱਚ ਇੰਸਟਾਲ ਹੋ ਰਹੀ ਹੈ...'
-              : language === 'en'
-              ? '✓ Installing Saheb World...'
-              : '✓ ऐप आपके फोन में इंस्टॉल हो रही है...'
-          );
-          setTimeout(() => {
-            setShowInstallModal(false);
-            setInstallFeedbackToast(null);
-          }, 2200);
-          return true;
-        }
-      } catch (e) {
-        console.warn('Install prompt error:', e);
-      }
-    }
     return false;
   };
 
-  const handleInstallClick = async () => {
+  const handleInstallClick = () => {
     sacredHaptics.lightTap();
-    setShowManualInstallGuide(false);
     setShowInstallModal(true);
-    await tryNativePWAInstall();
   };
 
   const handleModalInstantInstall = async () => {
     sacredHaptics.lightTap();
-    const installed = await tryNativePWAInstall();
-    if (!installed) {
-      setShowManualInstallGuide(true);
-    }
+    await tryNativePWAInstall();
   };
 
   const exactTop = SACRED_BRANDING.header[language];
@@ -999,7 +991,10 @@ export const Layout: React.FC<LayoutProps> = ({
     slotNumber?: number;
     view: AppView;
     granthSlug?: string;
-    modalEvent?: 'sahebworld_open_kar_nainon_deedar' | 'sahebworld_open_santo_shabdai_shabd';
+    modalEvent?:
+      | 'sahebworld_open_kar_nainon_deedar'
+      | 'sahebworld_open_santo_shabdai_shabd'
+      | 'sahebworld_open_saheb_assistant';
     label: {
       hi: string;
       pb: string;
@@ -1011,7 +1006,6 @@ export const Layout: React.FC<LayoutProps> = ({
       pb: string;
       en: string;
     };
-    isDhunSpecial?: boolean;
   }
 
   interface SidebarSection {
@@ -1070,9 +1064,9 @@ export const Layout: React.FC<LayoutProps> = ({
           view: 'grantha',
           granthSlug: 'sakhi-sangrah',
           label: {
-            hi: 'साखी संग्रह ग्रन्थ',
-            pb: 'ਸਾਖੀ ਸੰਗ੍ਰਹਿ ਗ੍ਰੰਥ',
-            en: 'Sakhi Sangrah',
+            hi: 'सतगुरु कबीर साखी संग्रह ग्रन्थ',
+            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਖੀ ਸੰਗ੍ਰਹਿ ਗ੍ਰੰਥ',
+            en: 'Satguru Kabir Sakhi Sangrah',
           },
           icon: BookMarked,
         },
@@ -1082,9 +1076,9 @@ export const Layout: React.FC<LayoutProps> = ({
           view: 'grantha',
           granthSlug: 'bijak',
           label: {
-            hi: 'श्री कबीर बीजक ग्रन्थ',
-            pb: 'ਸ਼੍ਰੀ ਕਬੀਰ ਬੀਜਕ ਗ੍ਰੰਥ',
-            en: 'Sri Kabir Bijak Granth',
+            hi: 'सतगुरु कबीर बीजक ग्रन्थ',
+            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਬੀਜਕ ਗ੍ਰੰਥ',
+            en: 'Satguru Kabir Bijak Granth',
           },
           icon: Scroll,
         },
@@ -1094,9 +1088,9 @@ export const Layout: React.FC<LayoutProps> = ({
           view: 'grantha',
           granthSlug: 'granthavali',
           label: {
-            hi: 'कबीर ग्रंथावली',
-            pb: 'ਕਬੀਰ ਗ੍ਰੰਥਾਵਲੀ',
-            en: 'Kabir Granthavali',
+            hi: 'सतगुरु कबीर ग्रंथावली',
+            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਗ੍ਰੰਥਾਵਲੀ',
+            en: 'Satguru Kabir Granthavali',
           },
           icon: Library,
         },
@@ -1106,9 +1100,9 @@ export const Layout: React.FC<LayoutProps> = ({
           view: 'grantha',
           granthSlug: 'kabir-sagar',
           label: {
-            hi: 'कबीर सागर संग्रह',
-            pb: 'ਕਬੀਰ ਸਾਗਰ ਸੰਗ੍ਰਹਿ',
-            en: 'Kabir Sagar',
+            hi: 'सतगुरु कबीर सागर संग्रह',
+            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਗਰ ਸੰਗ੍ਰਹਿ',
+            en: 'Satguru Kabir Sagar Sangrah',
           },
           icon: Compass,
         },
@@ -1129,9 +1123,9 @@ export const Layout: React.FC<LayoutProps> = ({
           view: 'grantha',
           granthSlug: 'shabdawali',
           label: {
-            hi: 'शब्दावली ग्रंथ',
-            pb: 'ਸ਼ਬਦਾਵਲੀ ਗ੍ਰੰਥ',
-            en: 'Shabdawali Granth',
+            hi: 'सतगुरु कबीर शब्दावली ग्रंथ',
+            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸ਼ਬਦਾਵਲੀ ਗ੍ਰੰਥ',
+            en: 'Satguru Kabir Shabdawali Granth',
           },
           icon: Music,
         },
@@ -1184,11 +1178,11 @@ export const Layout: React.FC<LayoutProps> = ({
         {
           keyId: 'slot-12-master-granth',
           slotNumber: 12,
-          view: 'grantha',
+          view: 'amritvani-sangrah' as AppView,
           label: {
-            hi: 'समग्र ग्रन्थालय (मास्टर लाइब्रेरी)',
-            pb: 'ਸਮੁੱਚੀ ਗ੍ਰੰਥਾਵਲੀ (ਮਾਸਟਰ ਲਾਇਬ੍ਰੇਰੀ)',
-            en: 'Master Granth Library Portal',
+            hi: 'सतगुरु कबीर अमृतवाणी संग्रह',
+            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਅੰਮ੍ਰਿਤਬਾਣੀ ਸੰਗ੍ਰਹਿ',
+            en: 'Satguru Kabir Amritvani Sangrah',
           },
           icon: Library,
         },
@@ -1283,22 +1277,22 @@ export const Layout: React.FC<LayoutProps> = ({
         {
           keyId: 'slot-21-damakheda-index',
           slotNumber: 21,
-          view: 'damakheda-index' as AppView,
+          view: 'divya-darshan-gallery' as AppView,
           label: {
-            hi: 'दामाखेड़ा ग्रन्थ-सूची एवं नित्य क्रम',
-            pb: 'ਦਾਮਾਖੇੜਾ ਗ੍ਰੰਥ-ਸੂਚੀ ਤੇ ਨਿਤ ਕ੍ਰਮ',
-            en: 'Damakheda Granth Index',
+            hi: 'सतगुरु कबीर दिव्य दर्शन एवं पावन चित्र दीर्घा',
+            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਦਿਵਯ ਦਰਸ਼ਨ ਤੇ ਪਾਵਨ ਚਿੱਤਰ ਗੈਲਰੀ',
+            en: 'Satguru Kabir Divya Darshan & Sacred Gallery',
           },
           icon: BookMarked,
         },
         {
           keyId: 'slot-22-bhajan-repository',
           slotNumber: 22,
-          view: 'bhajan-repository' as AppView,
+          view: 'chouka-aarti-mangal' as AppView,
           label: {
-            hi: 'दामाखेड़ा पावन भजन व शबद संग्रह',
-            pb: 'ਦਾਮਾਖੇੜਾ ਪਾਵਨ ਭਜਨ ਤੇ ਸ਼ਬਦ ਸੰਗ੍ਰਹਿ',
-            en: 'Damakheda Bhajan & Shabad Repository',
+            hi: 'सतगुरु कबीर पावन चौका आरती एवं मंगल पाठ',
+            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਪਾਵਨ ਚੌਕਾ ਆਰਤੀ ਤੇ ਮੰਗਲ ਪਾਠ',
+            en: 'Satguru Kabir Pawan Chouka Aarti & Mangal Path',
           },
           icon: Music2,
         },
@@ -1317,16 +1311,15 @@ export const Layout: React.FC<LayoutProps> = ({
       icon: Volume2,
       items: [
         {
-          keyId: 'slot-23-dhun',
+          keyId: 'slot-23-shanka-samadhan',
           slotNumber: 23,
-          view: 'dhun',
+          view: 'shanka-samadhan' as AppView,
           label: {
-            hi: 'सत्यनाम पावन धुन',
-            pb: 'ਸਤਯਨਾਮ ਪਾਵਨ ਧੁਨ',
-            en: 'Satyanaam Sacred Dhun',
+            hi: 'सतगुरु कबीर आध्यात्मिक शंका-समाधान एवं सतगुरु वचन',
+            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਅਧਿਆਤਮਿਕ ਸ਼ੰਕਾ-ਸਮਾਧਾਨ ਤੇ ਸਤਿਗੁਰੂ ਬਚਨ',
+            en: 'Satguru Kabir Spiritual Q&A & Satguru Vachan',
           },
-          icon: Volume2,
-          isDhunSpecial: true,
+          icon: HelpCircle,
         },
         {
           keyId: 'slot-24-mantra-tracker',
@@ -1672,9 +1665,9 @@ export const Layout: React.FC<LayoutProps> = ({
           slotNumber: 55,
           view: 'vani-card-maker' as AppView,
           label: {
-            hi: 'कबीर वाणी कार्ड मेकर',
-            pb: 'ਕਬੀਰ ਬਾਣੀ ਕਾਰਡ ਮੇਕਰ',
-            en: 'Kabir Vani Card Maker',
+            hi: 'सतगुरु कबीर वाणी कार्ड मेकर',
+            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਬਾਣੀ ਕਾਰਡ ਮੇਕਰ',
+            en: 'Satguru Kabir Vani Card Maker',
           },
           icon: ImageIcon,
         },
@@ -1694,9 +1687,9 @@ export const Layout: React.FC<LayoutProps> = ({
           slotNumber: 57,
           view: 'kabir-gyan-quiz' as AppView,
           label: {
-            hi: 'कबीर ज्ञान प्रश्नोत्तरी (प्रमाण-पत्र)',
-            pb: 'ਕਬੀਰ ਗਿਆਨ ਪ੍ਰਸ਼ਨੋਤਰੀ',
-            en: 'Kabir Gyan Spiritual Quiz',
+            hi: 'सतगुरु कबीर ज्ञान प्रश्नोत्तरी (प्रमाण-पत्र)',
+            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਗਿਆਨ ਪ੍ਰਸ਼ਨੋਤਰੀ (ਪ੍ਰਮਾਣ-ਪੱਤਰ)',
+            en: 'Satguru Kabir Gyan Quiz (Certificate)',
           },
           icon: Trophy,
         },
@@ -2391,40 +2384,6 @@ export const Layout: React.FC<LayoutProps> = ({
                   </div>
                 </div>
 
-                {/* Prominent Side Menu Share App Action Card */}
-                <div className="mb-2 flex items-stretch gap-2">
-                  <button
-                    id="sidebar-share-app-btn"
-                    type="button"
-                    onClick={() => {
-                      handleShareApp();
-                      setIsSidebarOpen(false);
-                    }}
-                    className="flex-1 min-h-[44px] px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-700 to-amber-600 hover:from-amber-800 hover:to-amber-700 text-white font-serif font-bold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 cursor-pointer transition active:scale-95"
-                  >
-                    <span aria-hidden="true">📤</span>
-                    <span>
-                      {language === 'pb'
-                        ? 'ਐਪ ਸ਼ੇਅਰ ਕਰੋ'
-                        : language === 'en'
-                        ? 'Share Saheb World App'
-                        : 'ऐप शेयर करें'}
-                    </span>
-                  </button>
-                  <a
-                    href={getWhatsAppShareUrl(language)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setIsSidebarOpen(false)}
-                    className="min-h-[44px] px-3 py-2.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-serif font-bold text-xs shadow-sm flex items-center justify-center gap-1 transition active:scale-95 shrink-0"
-                    title="WhatsApp पर सीधा शेयर करें"
-                    aria-label="Share on WhatsApp"
-                  >
-                    <Share2 className="w-4 h-4" />
-                    <span>WA</span>
-                  </a>
-                </div>
-
                 {/* Saheb World Primary Sanctuary Tab in Menu */}
                 <button
                   id="sidebar-item-saheb-world-home"
@@ -2492,7 +2451,6 @@ export const Layout: React.FC<LayoutProps> = ({
                     className="w-full bg-amber-700 hover:bg-amber-800 text-white shadow-sm"
                     onFallbackOpenModal={() => {
                       setIsSidebarOpen(false);
-                      setShowManualInstallGuide(false);
                       setShowInstallModal(true);
                     }}
                   />
@@ -2604,97 +2562,6 @@ export const Layout: React.FC<LayoutProps> = ({
                                   }
                                   handleNavClick(item.view);
                                 };
-
-                                if (item.isDhunSpecial) {
-                                  return (
-                                    <div
-                                      key={item.keyId}
-                                      style={{
-                                        backgroundColor: isActive ? theme.stepActiveBg : isDhunPlaying ? 'rgba(245, 158, 11, 0.14)' : theme.cardBg,
-                                        borderColor: isActive ? theme.accentGold : isDhunPlaying ? '#F59E0B' : theme.cardBorder,
-                                      }}
-                                      className={`w-full p-2 rounded-xl flex items-center justify-between gap-2 transition-all border shadow-xs ${
-                                        isDhunPlaying ? 'ring-1.5 ring-amber-500/60' : ''
-                                      }`}
-                                    >
-                                      <button
-                                        type="button"
-                                        onClick={activateSidebarItem}
-                                        className="flex items-center gap-2.5 flex-1 text-left cursor-pointer select-none group min-w-0"
-                                        title="सत्यनाम पावन धुन कक्ष खोलें"
-                                      >
-                                        <div 
-                                          style={{
-                                            backgroundColor: isDhunPlaying ? '#8B4513' : theme.accentGoldLight,
-                                            color: isDhunPlaying ? '#FFFFFF' : theme.sacredMaroon
-                                          }}
-                                          className="p-1.5 rounded-lg shrink-0 transition-transform group-hover:scale-105 shadow-2xs"
-                                        >
-                                          <Volume2 className={`w-4 h-4 ${isDhunPlaying ? 'animate-pulse' : ''}`} />
-                                        </div>
-                                        <div className="flex flex-col min-w-0 flex-1">
-                                          <div className="flex items-center gap-1.5 flex-wrap">
-                                            <span 
-                                              style={{ color: theme.sacredMaroon }}
-                                              className="text-xs sm:text-[0.8125rem] font-black font-serif leading-snug py-0.5"
-                                            >
-                                              {item.label[language] || item.label.hi}
-                                            </span>
-                                            {item.slotNumber && (
-                                              <span
-                                                className="text-[0.5625rem] font-mono font-bold px-1.5 py-0.5 rounded-md border shrink-0 tabular-nums"
-                                                style={{
-                                                  backgroundColor: 'rgba(180, 83, 9, 0.08)',
-                                                  borderColor: 'rgba(217, 119, 6, 0.3)',
-                                                  color: theme.sacredMaroon,
-                                                }}
-                                              >
-                                                Slot #{item.slotNumber}
-                                              </span>
-                                            )}
-                                          </div>
-                                          <span className="text-[9.5px] text-amber-800/80 dark:text-amber-300/80 font-medium leading-snug">
-                                            {isDhunPlaying 
-                                              ? (language === 'pb' ? '● ਧੁਨ ਚਾਲੂ ਹੈ (Playing)' : language === 'en' ? '● Dhun is Playing' : '● पावन धुन सक्रिय है')
-                                              : (language === 'pb' ? 'ਅਖੰਡ ਸਤਯਨਾਮ ਧੁਨ' : language === 'en' ? 'Continuous Resonance' : 'अखंड सत्यनाम नाद')}
-                                          </span>
-                                        </div>
-                                      </button>
-
-                                      {/* Inline Quick Play / Pause Button */}
-                                      <button
-                                        type="button"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          onToggleDhun();
-                                        }}
-                                        style={{
-                                          backgroundColor: isDhunPlaying ? theme.stepActiveBg : '#8B4513',
-                                          borderColor: isDhunPlaying ? theme.accentGold : 'transparent',
-                                          color: isDhunPlaying ? theme.sacredMaroon : '#FFFFFF',
-                                        }}
-                                        className="px-2 py-1 rounded-lg border text-[10.5px] font-bold font-serif flex items-center gap-1 shrink-0 hover:scale-105 transition-all shadow-xs cursor-pointer active:scale-95"
-                                        title={isDhunPlaying ? 'धुन रोकें (Pause Dhun)' : 'धुन प्रारंभ करें (Play Dhun)'}
-                                      >
-                                        {isDhunPlaying ? (
-                                          <>
-                                            <div className="flex items-end gap-[1px] h-2.5 w-2.5 justify-center">
-                                              <span className="w-[1.5px] bg-amber-600 rounded-full animate-[bounce_0.6s_infinite_alternate] h-full" />
-                                              <span className="w-[1.5px] bg-amber-700 rounded-full animate-[bounce_0.8s_infinite_alternate] h-2/3" />
-                                              <span className="w-[1.5px] bg-amber-500 rounded-full animate-[bounce_0.5s_infinite_alternate] h-4/5" />
-                                            </div>
-                                            <span>{language === 'pb' ? 'ਰੋਕੋ' : language === 'en' ? 'Pause' : 'रोकें'}</span>
-                                          </>
-                                        ) : (
-                                          <>
-                                            <Play className="w-2.5 h-2.5 fill-current" />
-                                            <span>{language === 'pb' ? 'ਚਲਾਓ' : language === 'en' ? 'Play' : 'चलाएं'}</span>
-                                          </>
-                                        )}
-                                      </button>
-                                    </div>
-                                  );
-                                }
 
                                 return (
                                   <button
@@ -3447,131 +3314,55 @@ export const Layout: React.FC<LayoutProps> = ({
                       </h4>
                       <p className="text-xs sm:text-[13px] font-serif font-semibold text-amber-800 dark:text-amber-300 leading-relaxed">
                         {language === 'pb'
-                          ? '100% ਔਫਲਾਈਨ • ਤੇਜ਼ ਅਤੇ ਵਿਗਿਆਪਨ-ਮੁਕਤ ਅਧਿਆਤਮਿਕ ਅਨੁਭਵ'
+                          ? '100% ਔਫਲਾਈਨ • ਆਧਿਆਤਮਿਕ ਸਵਾਧਿਆਇ'
                           : language === 'en'
-                          ? '100% Offline • Fast & Ad-Free Spiritual Experience'
-                          : '100% ऑफ़लाइन • तेज़ एवं विज्ञापन-मुक्त आध्यात्मिक अनुभव'}
+                          ? '100% Offline • Spiritual Swadhyay'
+                          : '100% ऑफ़लाइन • आध्यात्मिक स्वाध्याय'}
                       </p>
                     </div>
                   </div>
 
-                  {/* Primary Instant Install Button */}
-                  <div className="pt-1">
-                    <button
-                      type="button"
-                      id="modal-instant-install-btn"
-                      onClick={handleModalInstantInstall}
-                      style={{
-                        backgroundColor: theme.buttonPrimaryBg,
-                        color: theme.buttonPrimaryText,
-                      }}
-                      className="w-full min-h-[48px] py-3 px-4 rounded-xl font-black font-serif text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg hover:brightness-105 active:scale-[0.98] transition cursor-pointer"
-                    >
-                      <Download className="w-4 h-4 shrink-0" />
-                      <span>
-                        {language === 'pb'
-                          ? '📲 ਬ੍ਰਾਊਜ਼ਰ ਤੋਂ ਤੁਰੰਤ ਇੰਸਟਾਲ ਕਰੋ (Instant Install)'
-                          : language === 'en'
-                          ? '📲 Instant Install from Browser'
-                          : '📲 ब्राउज़र से तुरंत इंस्टॉल करें (Instant Install)'}
-                      </span>
-                    </button>
-                  </div>
-
-                  {/* Clean 2-Step Fallback Guide (Shown if native prompt is hidden/already installed or requested) */}
-                  {(showManualInstallGuide || isRunningInIframe || pwaStandalone || (!deferredPrompt && !isInstallable)) && (
-                    <div className="p-3.5 rounded-xl border border-amber-500/35 bg-white/75 dark:bg-black/25 text-left space-y-2.5 font-serif">
-                      <div className="flex items-center gap-1.5 text-xs font-black text-amber-900 dark:text-amber-200">
-                        <Info className="w-4 h-4 text-amber-700 dark:text-amber-300 shrink-0" />
+                  {/* Clean Native Install Action or Serene Ready Status Badge */}
+                  {((isInstallable || !!deferredPrompt || (typeof window !== 'undefined' && !!(window as any).__saheb_pwa_prompt)) && !pwaStandalone && !isAppInstalled) ? (
+                    <div className="pt-1">
+                      <button
+                        type="button"
+                        id="modal-instant-install-btn"
+                        onClick={handleModalInstantInstall}
+                        style={{
+                          backgroundColor: theme.buttonPrimaryBg,
+                          color: theme.buttonPrimaryText,
+                        }}
+                        className="w-full min-h-[48px] py-3.5 px-4 rounded-xl font-black font-serif text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg hover:brightness-105 active:scale-[0.98] transition cursor-pointer"
+                      >
+                        <Download className="w-4 h-4 shrink-0" />
+                        <span>
+                          {language === 'pb'
+                            ? '📲 ਐਪ ਇੰਸਟਾਲ ਕਰੋ (Install App)'
+                            : language === 'en'
+                            ? '📲 Install App'
+                            : '📲 ऐप इंस्टॉल करें (Install App)'}
+                        </span>
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="p-4 rounded-xl border border-amber-500/35 bg-white/80 dark:bg-black/30 text-center space-y-1.5 font-serif shadow-xs">
+                      <div className="flex items-center justify-center gap-2 text-emerald-700 dark:text-emerald-400 font-bold text-xs sm:text-sm">
+                        <CheckCircle2 className="w-5 h-5 shrink-0" />
                         <span>
                           {pwaStandalone || isAppInstalled
                             ? language === 'pb'
-                              ? 'ਐਪ ਪਹਿਲਾਂ ਹੀ ਇੰਸਟਾਲ ਹੈ — ਮੈਨੂਅਲ ਇੰਸਟਾਲ ਵਿਧੀ:'
+                              ? '✓ ਇਹ ਐਪ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਵਿੱਚ ਇੰਸਟਾਲ ਹੈ'
                               : language === 'en'
-                              ? 'Already Installed / Browser Menu Guide:'
-                              : 'ऐप इंस्टॉल गाइड (२ आसान चरण):'
-                            : isIOSDevice && !isAndroidDevice
-                            ? language === 'pb'
-                              ? 'iPhone / Safari ਇੰਸਟਾਲ ਗਾਈਡ:'
-                              : language === 'en'
-                              ? 'iPhone / iPad Safari Guide:'
-                              : 'iPhone / Safari हेतु २ आसान चरण:'
+                              ? '✓ Saheb World is installed on your device'
+                              : '✓ यह ऐप आपके डिवाइस में इंस्टॉल है'
                             : language === 'pb'
-                            ? 'ਜੇ ਪੌਪ-ਅੱਪ ਨਾ ਆਵੇ ਤਾਂ ੨ ਆਸਾਨ ਪੜਾਅ:'
+                            ? '✓ ਇਹ ਐਪ ਇੰਸਟਾਲ ਲਈ ਤਿਆਰ ਹੈ (ਬ੍ਰਾਊਜ਼ਰ ਮੇਨੂ ⋮ → Install app / Add to Home screen)'
                             : language === 'en'
-                            ? '2 Easy Steps via Browser Menu:'
-                            : 'तुरंत इंस्टॉल पॉप-अप न दिखे तो २ आसान चरण:'}
+                            ? '✓ Ready to install (Browser Menu ⋮ → Install app / Add to Home screen)'
+                            : '✓ यह ऐप इंस्टॉल के लिए तैयार है (ब्राउज़र मेनू ⋮ → Install app / Add to Home screen)'}
                         </span>
                       </div>
-
-                      <ol className="list-decimal list-inside space-y-1 text-xs text-gray-800 dark:text-gray-200 leading-relaxed">
-                        {isIOSDevice && !isAndroidDevice ? (
-                          <>
-                            <li>
-                              {language === 'pb'
-                                ? 'Safari ਟੂਲਬਾਰ ਵਿੱਚ Share ਬਟਨ ਦਬਾਓ।'
-                                : language === 'en'
-                                ? 'Tap the Share button in Safari toolbar.'
-                                : 'Safari टूलबार में नीचे Share बटन दबाएं।'}
-                            </li>
-                            <li>
-                              {language === 'pb'
-                                ? '"Add to Home Screen" ਚੁਣੋ।'
-                                : language === 'en'
-                                ? 'Tap "Add to Home Screen".'
-                                : '"Add to Home Screen" चुनें।'}
-                            </li>
-                          </>
-                        ) : (
-                          <>
-                            <li>
-                              {language === 'pb'
-                                ? 'ਬ੍ਰਾਊਜ਼ਰ ਦੇ ਉੱਪਰ ਸੱਜੇ ਕੋਨੇ ਵਿੱਚ ⋮ (Menu) ਤੇ ਟੈਪ ਕਰੋ।'
-                                : language === 'en'
-                                ? 'Tap ⋮ (Menu) in the top-right corner of Chrome.'
-                                : 'ब्राउज़र के ऊपर दाईं ओर ⋮ मेनू पर टैप करें।'}
-                            </li>
-                            <li>
-                              {language === 'pb'
-                                ? '"Install app" ਜਾਂ "Add to Home screen" ਚੁਣੋ।'
-                                : language === 'en'
-                                ? 'Select "Install app" or "Add to Home screen".'
-                                : '"Install app" या "Add to Home screen" चुनें।'}
-                            </li>
-                          </>
-                        )}
-                      </ol>
-
-                      {isRunningInIframe && (
-                        <div className="pt-1 flex flex-wrap items-center gap-2">
-                          <a
-                            href={getInstallHandoffUrl()}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => sacredHaptics.lightTap()}
-                            className="flex-1 min-h-[40px] py-2 px-3 rounded-lg border border-amber-600/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-950 dark:text-amber-100 font-bold text-xs flex items-center justify-center gap-1.5 no-underline"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                            <span>
-                              {language === 'pb'
-                                ? 'ਸਿੱਧੇ Chrome ਵਿੱਚ ਖੋਲ੍ਹੋ'
-                                : language === 'en'
-                                ? 'Open Directly in Chrome'
-                                : 'सीधे Chrome में खोलें'}
-                            </span>
-                          </a>
-                          {isAndroidDevice && (
-                            <a
-                              href={getAndroidChromeIntentUrl()}
-                              onClick={() => sacredHaptics.lightTap()}
-                              className="min-h-[40px] py-2 px-3 rounded-lg border border-amber-600/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-950 dark:text-amber-100 font-bold text-xs flex items-center justify-center gap-1.5 no-underline"
-                            >
-                              <Smartphone className="w-3.5 h-3.5 shrink-0" />
-                              <span>Chrome</span>
-                            </a>
-                          )}
-                        </div>
-                      )}
                     </div>
                   )}
                 </div>

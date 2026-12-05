@@ -889,26 +889,7 @@ export const NityaVaniSettings: React.FC<NityaVaniSettingsProps> = ({ language }
         )}
       </div>
 
-      {/* Iframe or Denied Note */}
-      {(isIframe || permission === 'denied') && (
-        <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/50 space-y-2 text-xs">
-          <div className="flex items-start gap-2 text-amber-900 dark:text-amber-200">
-            <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-            <p className="text-[11px] leading-relaxed">{t.pushNoticeIframe}</p>
-          </div>
-          {typeof window !== 'undefined' && (
-            <a
-              href={window.location.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full min-h-[38px] py-2 px-3 rounded-lg border border-amber-300 dark:border-amber-700 bg-white/90 dark:bg-zinc-800 text-amber-900 dark:text-amber-200 font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-amber-100/60 transition cursor-pointer"
-            >
-              <ExternalLink className="w-3.5 h-3.5" />
-              <span>{t.openInNewTab}</span>
-            </a>
-          )}
-        </div>
-      )}
+
 
       {/* 1. Morning Reminder (प्रातः स्मरण) */}
       <div

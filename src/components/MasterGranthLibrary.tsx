@@ -56,7 +56,11 @@ import { KABIR_SAGAR_BODHS } from '../data/granths/kabirSagar';
 import { BIJAK_11_SECTIONS } from '../data/granths/bijakGranth';
 import { getTodayDateKey, SADHANA_GOAL_EVENT } from '../services/haziriStore';
 import { MasterGranth, GranthChapter, GranthVerse } from '../data/granths/granthTypes';
-import { ADMIN_SLOTS_UPDATED_EVENT } from '../services/adminSlotInjectorStore';
+import {
+  ADMIN_SLOTS_UPDATED_EVENT,
+  SAHEB_DATA_UPDATED_EVENT,
+  CONSOLIDATED_INJECTED_STORAGE_KEY,
+} from '../services/adminSlotInjectorStore';
 import { SacredLoader } from './SacredLoader';
 import { PaginationControls } from './PaginationControls';
 import { generateUniqueUlatvasiAnalysis } from '../services/ulatvasiEssenceEngine';
@@ -196,9 +200,18 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
       setCurrentPage(1);
       setAdminSlotsVersion((v) => v + 1);
     };
+    const handleStorage = (e: StorageEvent) => {
+      if (!e.key || e.key === CONSOLIDATED_INJECTED_STORAGE_KEY || e.key.startsWith('sahebworld_admin_slot_')) {
+        handleAdminSlotsUpdated();
+      }
+    };
     window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleAdminSlotsUpdated);
+    window.addEventListener(SAHEB_DATA_UPDATED_EVENT, handleAdminSlotsUpdated);
+    window.addEventListener('storage', handleStorage);
     return () => {
       window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleAdminSlotsUpdated);
+      window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, handleAdminSlotsUpdated);
+      window.removeEventListener('storage', handleStorage);
     };
   }, []);
 

@@ -75,7 +75,6 @@ import { SwadhyayCertificateModal } from './SwadhyayCertificateModal';
 import { DiscourseEngine } from './DiscourseEngine';
 import { sacredHaptics } from '../services/haptics';
 import { AmbientSoundPlayer } from './AmbientSoundPlayer';
-import { getAppUrlSync } from '../utils/url';
 import { ReadingModeSelector } from './ReadingModeSelector';
 import { PothiFlipBook, PothiPageData } from './PothiFlipBook';
 import { useAutoScroll } from '../hooks/useAutoScroll';
@@ -570,10 +569,9 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
   };
 
   const handleCopyPathUrl = async () => {
-    const baseUrl = getAppUrlSync();
-    const fullShareUrl = `${baseUrl}?sakhi=${sakhi.number}`;
+    const text = `${sakhi.text[language] || sakhi.text.hi}\n\n🌹 ।। सत्यनाम ।। 🌹 — Saheb World (सतगुरु कबीर स्वाध्याय)\n।। साहेब बंदगी साहेब ।। 🙏`;
     try {
-      await navigator.clipboard.writeText(fullShareUrl);
+      await navigator.clipboard.writeText(text);
       setIsPathCopied(true);
       setTimeout(() => setIsPathCopied(false), 2500);
       sacredHaptics.lightTap();

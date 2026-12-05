@@ -26,13 +26,18 @@ import {
   ArrowUp,
   ArrowDown,
   Zap,
+  Film,
 } from 'lucide-react';
+import { SakhiVideoStudio } from './SakhiVideoStudio';
 import { Language } from '../types';
 import { useAppTheme } from '../theme/ThemeContext';
 import {
   ADMIN_GRANTH_SLOTS,
   ADMIN_SLOT_CATEGORIES,
   ADMIN_SLOTS_UPDATED_EVENT,
+  SAHEB_DATA_UPDATED_EVENT,
+  CONSOLIDATED_INJECTED_STORAGE_KEY,
+  AdminGranthSlotDefinition,
   AdminGranthSlotId,
   AdminSlotCategoryId,
   NitnemSectionScopeId,
@@ -91,7 +96,7 @@ interface AdminDataInjectorProps {
 }
 
 type StatusFilter = 'all' | 'loaded' | 'empty';
-type CmsMode = 'easy' | 'raw';
+type CmsMode = 'easy' | 'raw' | 'video_studio';
 
 interface EasyHindiItem {
   id?: string;
@@ -790,10 +795,30 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     }
   }, [isOpen, initialSlotId]);
 
-  const selectedSlotMeta = useMemo(
-    () => ADMIN_GRANTH_SLOTS.find((s) => s.id === selectedSlotId) || ADMIN_GRANTH_SLOTS[0],
-    [selectedSlotId]
-  );
+  const selectedSlotMeta: AdminGranthSlotDefinition = useMemo(() => {
+    const direct = ADMIN_GRANTH_SLOTS.find((s) => s.id === selectedSlotId);
+    if (direct) return direct;
+    if (selectedSlotId.startsWith('slot-sggs-')) {
+      const chNum = getSggsChapterFromSlotId(selectedSlotId);
+      const ch = SGGS_21_CHAPTERS.find((c) => c.number === chNum) || SGGS_21_CHAPTERS[0];
+      return {
+        id: ch.slotId,
+        slotNumber: 8,
+        category: 'scriptures-darshan',
+        label: `SGGS #${ch.number}: ${ch.title.hi} (${ch.angRange.hi})`,
+        title: {
+          hi: `SGGS #${ch.number}: ${ch.title.hi} (${ch.angRange.hi})`,
+          pb: `SGGS #${ch.number}: ${ch.title.pb} (${ch.angRange.pb})`,
+          en: `SGGS #${ch.number}: ${ch.title.en} (${ch.angRange.en})`,
+        },
+        targetSlug: 'sggs-kabir-bani',
+        targetViews: ['sggs-kabir-bani'],
+        nativeReaderHandled: true,
+        description: ch.shortDesc,
+      };
+    }
+    return ADMIN_GRANTH_SLOTS[0];
+  }, [selectedSlotId]);
 
   // Sync slot data & optional built-in preloaded items when slot changes
   useEffect(() => {
@@ -1031,14 +1056,25 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
         }
       }
     };
+    const handleStorage = (e: StorageEvent) => {
+      if (!e.key || e.key === CONSOLIDATED_INJECTED_STORAGE_KEY || e.key.startsWith('sahebworld_admin_slot_')) {
+        refreshStatuses();
+      }
+    };
     window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleUpdated);
-    return () => window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleUpdated);
+    window.addEventListener(SAHEB_DATA_UPDATED_EVENT, handleUpdated);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleUpdated);
+      window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, handleUpdated);
+      window.removeEventListener('storage', handleStorage);
+    };
   }, [refreshStatuses, selectedSlotId, editingIndex, editingId, sectionTitleInput]);
 
   const validation = useMemo(() => validateAdminSlotJson(jsonInput), [jsonInput]);
 
   const loadedSlotsCount = useMemo(
-    () => Object.values(slotStatuses).filter((s) => s.loaded).length,
+    () => ADMIN_GRANTH_SLOTS.filter((slot) => Boolean(slotStatuses[slot.id]?.loaded)).length,
     [slotStatuses]
   );
 
@@ -2688,6 +2724,8 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
             </div>
           )}
 
+          {cmsMode !== 'video_studio' && (
+          <>
           {/* Slot Selector Card (Preserving all 58 slots) */}
           <div
             style={{ backgroundColor: theme.bgSecondary, borderColor: theme.cardBorder }}
@@ -2817,7 +2855,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                         key={ch.slotId}
                         type="button"
                         onClick={() => {
-                          setSelectedCategory('sggs-chapters');
+                          setSelectedCategory('all');
                           setSelectedSlotId(ch.slotId as SggsSectionSlotId);
                         }}
                         className={`px-2.5 py-1.5 rounded-xl border text-left transition cursor-pointer flex items-center justify-between gap-1 ${
@@ -2979,6 +3017,8 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
               </div>
             )}
           </div>
+          </>
+          )}
 
           {/* Mode Toggle Tabs: Default = आसान हिंदी लेखन मोड */}
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -2996,6 +3036,21 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
               >
                 <PenLine className="w-3.5 h-3.5" />
                 <span>आसान हिंदी लेखन मोड</span>
+              </button>
+
+              <button
+                type="button"
+                id="admin-mode-video-studio-btn"
+                onClick={() => setCmsMode('video_studio')}
+                style={{
+                  backgroundColor: cmsMode === 'video_studio' ? '#8B2500' : 'transparent',
+                  color: cmsMode === 'video_studio' ? '#FFFFFF' : theme.textPrimary,
+                  borderColor: cmsMode === 'video_studio' ? '#8B2500' : theme.cardBorder,
+                }}
+                className="min-h-[38px] px-3.5 py-1.5 rounded-xl border text-xs font-bold font-serif transition cursor-pointer flex items-center gap-1.5 shadow-xs"
+              >
+                <Film className="w-3.5 h-3.5 text-amber-500" />
+                <span>🎬 साखी वीडियो स्टूडियो</span>
               </button>
 
               <button
@@ -3046,7 +3101,9 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
             )}
           </div>
 
-          {cmsMode === 'easy' && isSggsSlot ? (
+          {cmsMode === 'video_studio' ? (
+            <SakhiVideoStudio language={language} />
+          ) : cmsMode === 'easy' && isSggsSlot ? (
             <div className="space-y-4">
               {/* Dedicated SGGS 3-in-1 Moolvani & 5-Stage Commentary Form */}
               <form
@@ -5071,29 +5128,31 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
           )}
 
           {/* Action Buttons inside scrollable content flow at bottom (no mobile keyboard squishing) */}
-          <div
-            style={{ backgroundColor: theme.stepActiveBg, borderColor: theme.cardBorder }}
-            className="p-3.5 sm:p-4 rounded-2xl border flex flex-wrap items-center justify-between gap-3 mt-6 mb-2"
-          >
-            <button
-              type="button"
-              onClick={() => setShowPurgeConfirm(true)}
-              className="min-h-[40px] px-3.5 py-2 rounded-xl border border-red-600/45 bg-red-500/10 text-red-800 dark:text-red-300 text-xs font-bold font-serif hover:bg-red-500/20 transition cursor-pointer flex items-center gap-1.5"
+          {cmsMode !== 'video_studio' && (
+            <div
+              style={{ backgroundColor: theme.stepActiveBg, borderColor: theme.cardBorder }}
+              className="p-3.5 sm:p-4 rounded-2xl border flex flex-wrap items-center justify-between gap-3 mt-6 mb-2"
             >
-              <Trash2 className="w-4 h-4 shrink-0" />
-              <span>सभी स्लॉट्स रीसेट करें</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => setShowPurgeConfirm(true)}
+                className="min-h-[40px] px-3.5 py-2 rounded-xl border border-red-600/45 bg-red-500/10 text-red-800 dark:text-red-300 text-xs font-bold font-serif hover:bg-red-500/20 transition cursor-pointer flex items-center gap-1.5"
+              >
+                <Trash2 className="w-4 h-4 shrink-0" />
+                <span>सभी स्लॉट्स रीसेट करें</span>
+              </button>
 
-            <button
-              type="button"
-              disabled={isSaving || (cmsMode === 'raw' && Boolean(jsonInput.trim()) && !validation.valid)}
-              onClick={handleInject}
-              className="min-h-[42px] px-6 py-2.5 rounded-xl bg-[#8B2500] hover:bg-amber-700 text-white text-xs sm:text-sm font-bold font-serif flex items-center gap-2 shadow-md transition cursor-pointer disabled:opacity-50"
-            >
-              <Save className="w-4 h-4 shrink-0" />
-              <span>{isSaving ? 'सहेजा जा रहा है...' : '💾 ऐप में सेव व लागू करें'}</span>
-            </button>
-          </div>
+              <button
+                type="button"
+                disabled={isSaving || (cmsMode === 'raw' && Boolean(jsonInput.trim()) && !validation.valid)}
+                onClick={handleInject}
+                className="min-h-[42px] px-6 py-2.5 rounded-xl bg-[#8B2500] hover:bg-amber-700 text-white text-xs sm:text-sm font-bold font-serif flex items-center gap-2 shadow-md transition cursor-pointer disabled:opacity-50"
+              >
+                <Save className="w-4 h-4 shrink-0" />
+                <span>{isSaving ? 'सहेजा जा रहा है...' : '💾 ऐप में सेव व लागू करें'}</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

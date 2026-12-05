@@ -35,7 +35,12 @@ import { sacredHaptics } from '../services/haptics';
 import { speechReciter } from '../services/audioDhun';
 import { SacredLoader } from './SacredLoader';
 import { PaginationControls } from './PaginationControls';
-import { ADMIN_SLOTS_UPDATED_EVENT, getInjectedSggsVerses } from '../services/adminSlotInjectorStore';
+import {
+  ADMIN_SLOTS_UPDATED_EVENT,
+  SAHEB_DATA_UPDATED_EVENT,
+  CONSOLIDATED_INJECTED_STORAGE_KEY,
+  getInjectedSggsVerses,
+} from '../services/adminSlotInjectorStore';
 import { isAdminAuthenticated } from '../services/adminAuth';
 
 interface SggsKabirBaniEngineProps {
@@ -110,8 +115,19 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
     const handleSlotsUpdated = () => {
       setVersesCollection([...getInjectedSggsVerses(), ...baseVerses]);
     };
+    const handleStorage = (e: StorageEvent) => {
+      if (!e.key || e.key === CONSOLIDATED_INJECTED_STORAGE_KEY || e.key.startsWith('sahebworld_admin_slot_')) {
+        handleSlotsUpdated();
+      }
+    };
     window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleSlotsUpdated);
-    return () => window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleSlotsUpdated);
+    window.addEventListener(SAHEB_DATA_UPDATED_EVENT, handleSlotsUpdated);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleSlotsUpdated);
+      window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, handleSlotsUpdated);
+      window.removeEventListener('storage', handleStorage);
+    };
   }, [baseVerses]);
 
   const handleShlokJump = (e: React.FormEvent) => {

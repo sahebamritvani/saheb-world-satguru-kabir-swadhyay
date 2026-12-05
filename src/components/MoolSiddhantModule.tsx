@@ -148,24 +148,17 @@ export const MoolSiddhantModule: React.FC<MoolSiddhantModuleProps> = ({
     window.speechSynthesis.speak(utterance);
   };
 
-  // WhatsApp Share for specific Doha
+  // Sacred Share for specific Doha
   const handleShareDoha = (dohaItem: DohaItem) => {
     sacredHaptics.lightTap();
-    const liveUrl = typeof window !== 'undefined' ? window.location.origin : 'https://saheb-world-satguru-kabir-swadhyay.vercel.app/';
     const header = SACRED_BRANDING.header[activeLang] || SACRED_BRANDING.header.hi;
     const sourceLabel = activeLang === 'pb' ? 'ਸਰੋਤ' : activeLang === 'en' ? 'Source' : 'स्रोत';
     const meaningLabel = activeLang === 'pb' ? 'ਭਾਵਾਰਥ' : activeLang === 'en' ? 'Meaning' : 'भावार्थ';
-    const openLabel =
-      activeLang === 'pb'
-        ? 'ਪਾਵਨ ਸਵਾਧਿਆਏ ਲਈ ਸਾਹੇਬ ਵਰਲਡ ਖੋਲ੍ਹੋ:'
-        : activeLang === 'en'
-        ? 'Explore full Swadhyay in Saheb World:'
-        : 'पावन स्वाध्याय हेतु साहेब वर्ल्ड खोलें:';
     const footer = SACRED_BRANDING.footer[activeLang] || SACRED_BRANDING.footer.hi;
 
-    const text = `${header}\n\n${formatCoupletString(dohaItem.doha)}\n\n📌 ${sourceLabel}: ${dohaItem.source[activeLang] || dohaItem.source.hi}\n\n📖 ${meaningLabel}: ${dohaItem.meaning[activeLang] || dohaItem.meaning.hi}\n\n👉 ${openLabel}\n${liveUrl}/#mool-siddhant\n\n${footer}`;
+    const text = `${header}\n\n${formatCoupletString(dohaItem.doha)}\n\n📌 ${sourceLabel}: ${dohaItem.source[activeLang] || dohaItem.source.hi}\n\n📖 ${meaningLabel}: ${dohaItem.meaning[activeLang] || dohaItem.meaning.hi}\n\n🌹 ।। सत्यनाम ।। 🌹 — Saheb World (सतगुरु कबीर स्वाध्याय)\n${footer} 🙏`;
 
-    if (navigator.share) {
+    if (typeof navigator !== 'undefined' && navigator.share) {
       navigator.share({
         title:
           activeLang === 'pb'
@@ -175,10 +168,10 @@ export const MoolSiddhantModule: React.FC<MoolSiddhantModuleProps> = ({
             : 'मूल सिद्धांत: एक सत्यनाम से सब सधै',
         text: text,
       }).catch(() => {
-        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+        navigator.clipboard?.writeText(text);
       });
     } else {
-      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+      navigator.clipboard?.writeText(text);
     }
 
     setCopiedId(dohaItem.id);

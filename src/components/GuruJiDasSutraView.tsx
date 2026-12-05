@@ -242,12 +242,13 @@ export const GuruJiDasSutraView: React.FC<GuruJiDasSutraViewProps> = ({
   };
 
   const handleShareIndividual = (heading: string, contentText: string) => {
-    const text = `${SACRED_BRANDING.header[activeLang]}\n\n${heading}\n\n${contentText}\n\n${SACRED_BRANDING.footer[activeLang]} 🙏`;
-    if (navigator.share) {
-      navigator.share({ title: heading, text }).catch(() => {});
+    const text = `${SACRED_BRANDING.header[activeLang]}\n\n${heading}\n\n${contentText}\n\n${SACRED_BRANDING.footer[activeLang]} 🙏\n\n🌹 ।। सत्यनाम ।। 🌹 — Saheb World (सतगुरु कबीर स्वाध्याय)`;
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      navigator.share({ title: heading, text }).catch(() => {
+        navigator.clipboard?.writeText(text);
+      });
     } else {
-      navigator.clipboard.writeText(text);
-      alert('टेक्स्ट कॉपी हो गया है! (Copied to clipboard)');
+      navigator.clipboard?.writeText(text);
     }
   };
 

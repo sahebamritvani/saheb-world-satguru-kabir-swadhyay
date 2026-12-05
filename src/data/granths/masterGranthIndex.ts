@@ -9,6 +9,8 @@ import { SHABDAWALI_GRANTH } from './shabdawali';
 import { GRANTHAVALI_GRANTH } from './granthavaliGranth';
 import {
   ADMIN_SLOTS_UPDATED_EVENT,
+  SAHEB_DATA_UPDATED_EVENT,
+  CONSOLIDATED_INJECTED_STORAGE_KEY,
   getInjectedGranthChapters,
   getSlotIdForGranthSlug,
 } from '../../services/adminSlotInjectorStore';
@@ -337,6 +339,14 @@ export function clearMasterGranthCaches(): void {
 if (typeof window !== 'undefined') {
   window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, () => {
     clearMasterGranthCaches();
+  });
+  window.addEventListener(SAHEB_DATA_UPDATED_EVENT, () => {
+    clearMasterGranthCaches();
+  });
+  window.addEventListener('storage', (e) => {
+    if (!e.key || e.key === CONSOLIDATED_INJECTED_STORAGE_KEY || e.key.startsWith('sahebworld_admin_slot_')) {
+      clearMasterGranthCaches();
+    }
   });
 }
 

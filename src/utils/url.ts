@@ -69,14 +69,12 @@ export function getLiveShareUrl(): string {
 /**
  * Returns the exact WhatsApp/Social share text package formatted with the active live URL.
  */
-export function getSharePayloadText(language: string = 'hi', customUrl?: string): string {
-  const currentUrl = customUrl || getLiveShareUrl();
-
+export function getSharePayloadText(language: string = 'hi'): string {
   if (language === 'pb') {
     return `🌹।।ਸਤਯਨਾਮ।।🌹
 ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ਜੀ। 🙏
 
-ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਜੀ ਦੀ ਪਾਵਨ ਬਾਣੀ ਅਤੇ ਸਾਖੀਆਂ ਦੇ ਗਹਿਰੇ ਸਵਾਧਿਆਏ ਲਈ 'Saheb World' ਐਪ ਨਾਲ ਜੁੜੋ।
+ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਜੀ ਦੀ ਪਾਵਨ ਬਾਣੀ ਅਤੇ ਸਾਖੀਆਂ ਦੇ ਗਹਿਰੇ ਸਵਾਧਿਆਏ ਲਈ 'Saheb World' ਨਾਲ ਜੁੜੋ।
 
 ✨ ਮੁੱਖ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ:
 • ਮੂਲ ਪਾਵਨ ਬਾਣੀ ਤੇ ਸਰਲ ਅਰਥ (हिन्दी, ਪੰਜਾਬੀ, English)
@@ -84,8 +82,7 @@ export function getSharePayloadText(language: string = 'hi', customUrl?: string)
 • ਬੋਧ ਪ੍ਰਸ਼ਨਾਵਲੀ (Quiz) ਤੇ ਧਿਆਨ-ਯੋਗ
 • ੧੧ ਪੜਾਅ ਪੂਰੇ ਕਰਨ 'ਤੇ ਆਪਣੇ ਨਾਮ ਦਾ ਡਿਜੀਟਲ ਸਿੱਧੀ ਪ੍ਰਮਾਣ-ਪੱਤਰ!
 
-👉 ਅੱਜ ਹੀ ਆਪਣਾ ਦੈਨਿਕ ਸਵਾਧਿਆਏ ਸ਼ੁਰੂ ਕਰੋ: ${currentUrl}
-
+🌹 ।। ਸਤਯਨਾਮ ।। 🌹 — Saheb World (ਸਤਗੁਰੂ ਕਬੀਰ ਸਵਾਧਿਆਇ)
 ।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।। 🙏`;
   }
 
@@ -93,7 +90,7 @@ export function getSharePayloadText(language: string = 'hi', customUrl?: string)
     return `🌹||Satyanaam||🌹
 Saheb Bandagi Saheb Ji. 🙏
 
-Join the 'Saheb World' app for deep Swadhyay (self-study) of Satguru Kabir Saheb Ji's sacred Vani and Sakhis.
+Join 'Saheb World' for deep Swadhyay (self-study) of Satguru Kabir Saheb Ji's sacred Vani and Sakhis.
 
 ✨ Key Features:
 • Sacred Mool Vani & clear meanings (हिन्दी, ਪੰਜਾਬੀ, English)
@@ -101,8 +98,7 @@ Join the 'Saheb World' app for deep Swadhyay (self-study) of Satguru Kabir Saheb
 • Self-assessment Quiz & guided meditation yoga
 • Personalized Digital Completion Certificate upon completing all 11 steps!
 
-👉 Start your daily Swadhyay today: ${currentUrl}
-
+🌹 || Satyanaam || 🌹 — Saheb World (Satguru Kabir Swadhyay)
 || Saheb Bandagi Saheb || 🙏`;
   }
 
@@ -110,7 +106,7 @@ Join the 'Saheb World' app for deep Swadhyay (self-study) of Satguru Kabir Saheb
   return `🌹।।सत्यनाम।।🌹
 साहेब बंदगी साहेब जी। 🙏
 
-सतगुरु कबीर साहेब जी की पावन वाणी और साखियों के गहन स्वाध्याय के लिए 'Saheb World' ऐप से जुड़ें।
+सतगुरु कबीर साहेब जी की पावन वाणी और साखियों के गहन स्वाध्याय के लिए 'Saheb World' से जुड़ें।
 
 ✨ मुख्य विशेषताएं:
 • मूल पावन वाणी व सरल अर्थ (हिन्दी, ਪੰਜਾਬੀ, English)
@@ -118,13 +114,12 @@ Join the 'Saheb World' app for deep Swadhyay (self-study) of Satguru Kabir Saheb
 • बोध प्रश्नोत्तरी (Quiz) व ध्यान-योग
 • ११ चरण पूर्ण करने पर अपने नाम का डिजिटल सिद्धि प्रमाण-पत्र!
 
-👉 आज ही अपना दैनिक स्वाध्याय प्रारंभ करें: ${currentUrl}
-
+🌹 ।। सत्यनाम ।। 🌹 — Saheb World (सतगुरु कबीर स्वाध्याय)
 ।। साहेब बंदगी साहेब ।। 🙏`;
 }
 
-export function getWhatsAppShareUrl(language: string = 'hi', customUrl?: string): string {
-  const text = getSharePayloadText(language, customUrl);
+export function getWhatsAppShareUrl(language: string = 'hi'): string {
+  const text = getSharePayloadText(language);
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
@@ -141,22 +136,21 @@ export async function shareAppUniversally(
   liveUrl: string;
 }> {
   const liveUrl = getLiveShareUrl();
-  const shareText = getSharePayloadText(language, liveUrl);
+  const shareText = getSharePayloadText(language);
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
   const shareTitle =
     language === 'pb'
-      ? 'ਸਾਹੇਬ ਵਰਲਡ (Saheb World) - ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਾਵਨ ਐਪ'
+      ? 'ਸਾਹੇਬ ਵਰਲਡ (Saheb World) - ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਾਵਨ ਐਪ'
       : language === 'en'
       ? 'Saheb World - Satguru Kabir Saheb App'
       : 'साहेब वर्ल्ड (Saheb World) - सतगुरु कबीर साहेब पावन ऐप';
 
-  // Level 1: Web Share API (Mobile Native Sheet)
+  // Level 1: Web Share API (Mobile Native Sheet) - Share clean text only without raw URL
   if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
     try {
       const shareData: ShareData = {
         title: shareTitle,
         text: shareText,
-        url: liveUrl,
       };
 
       await navigator.share(shareData);

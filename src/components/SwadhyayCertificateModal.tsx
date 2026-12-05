@@ -1,18 +1,30 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { Award, X, Printer, CheckCircle2, Loader2, AlertCircle, User, Download, Share2 } from 'lucide-react';
-import { Language, Sakhi, SACRED_BRANDING } from '../types';
+import {
+  Award,
+  X,
+  Printer,
+  CheckCircle2,
+  Loader2,
+  AlertCircle,
+  User,
+  Download,
+  Share2,
+  Smartphone,
+  Monitor,
+} from 'lucide-react';
+import { Language, Sakhi } from '../types';
 import confetti from 'canvas-confetti';
 import { sacredHaptics } from '../services/haptics';
 import { auth } from '../lib/firebase';
 import { buildThemeOneLineBlessing } from '../services/swadhyayElevenSteps';
 import {
+  CertificateAspectRatio,
   formatCertificateSakhiDoha,
   formatCertificateSeekerName,
   formatCertificateSourceLabel,
   generateCertificateCanvas,
-  getCertificateFooterBrand,
   getCertificateTitle,
   getCertificateSubtitle,
   loadLocalLogoAsBase64,
@@ -20,6 +32,7 @@ import {
   SACRED_BLESSING_DOHA,
   CERTIFICATE_TEXTS,
 } from '../services/certificateGenerator';
+import { CertificateCornerFlourishes, SacredGoldenSeal } from './CertificateOrnaments';
 
 const SEEKER_NAME_STORAGE_KEY = 'sahebworld_seeker_name';
 
@@ -31,6 +44,12 @@ interface SwadhyayCertificateModalProps {
   themeBlessing?: string;
 }
 
+const LANG_OPTIONS: { id: Language; label: string }[] = [
+  { id: 'hi', label: 'हिंदी' },
+  { id: 'pb', label: 'ਪੰਜਾਬੀ' },
+  { id: 'en', label: 'English' },
+];
+
 export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> = ({
   isOpen,
   onClose,
@@ -39,6 +58,8 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
   themeBlessing,
 }) => {
   const certificateRef = useRef<HTMLDivElement>(null);
+  const [certLang, setCertLang] = useState<Language>(language);
+  const [aspectRatio, setAspectRatio] = useState<CertificateAspectRatio>('9:16');
   const [isDownloading, setIsDownloading] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
   const [isPrinting, setIsPrinting] = useState(false);
@@ -59,7 +80,14 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
     text: string;
   } | null>(null);
 
-  // Pre-convert local Satguru Kabir Saheb logo into inline Base64 Data URL so html-to-image PNG never renders a blank logo
+  // Reset modal certificate language to app language when opened
+  useEffect(() => {
+    if (isOpen) {
+      setCertLang(language);
+    }
+  }, [isOpen, language]);
+
+  // Pre-convert local Satguru Kabir Saheb logo into inline Base64 Data URL
   useEffect(() => {
     let cancelled = false;
     if (!isOpen) return;
@@ -93,24 +121,29 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
 
   if (!isOpen) return null;
 
-  const formattedSeekerName = formatCertificateSeekerName(userName, language);
+  const formattedSeekerName = formatCertificateSeekerName(userName, certLang);
 
+  // If the user switched certificate language inside the modal, compute localized theme blessing cleanly
   const rawBlessing =
-    (themeBlessing && themeBlessing.trim()) || buildThemeOneLineBlessing(sakhi, language);
+    certLang === language && themeBlessing && themeBlessing.trim()
+      ? themeBlessing.trim()
+      : buildThemeOneLineBlessing(sakhi, certLang);
   const cleanBlessing = rawBlessing.replace(/^["“]|["”]$/g, '').trim();
 
   const activeMoolSakhi = formatCertificateSakhiDoha(
-    sakhi.text[language] || sakhi.text.hi || '',
-    language
+    sakhi.text[certLang] || sakhi.text.hi || '',
+    certLang
   );
-  const localizedSourceLabel = formatCertificateSourceLabel(sakhi, language);
-  const certificateTitle = getCertificateTitle(language);
-  const certificateFooterBrand = getCertificateFooterBrand(language);
-  const pngFileName = `Saheb_World_Sakhi_${sakhi.number}_Certificate.png`;
+  const primaryDoha = SACRED_BLESSING_DOHA[certLang] || SACRED_BLESSING_DOHA.hi;
+  const localizedSourceLabel = formatCertificateSourceLabel(sakhi, certLang);
+  const certificateTitle = getCertificateTitle(certLang);
+  const ratioTag = aspectRatio === '16:9' ? '16x9' : '9x16';
+  const pngFileName = `Saheb_World_Sakhi_${sakhi.number}_Certificate_${ratioTag}.png`;
 
   const renderOptions = {
     userName: userName.trim(),
     themeBlessing: cleanBlessing,
+    aspectRatio,
   };
 
   const showNotice = (type: 'success' | 'info', text: string) => {
@@ -120,11 +153,8 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
     }, 5500);
   };
 
-  /**
-   * Generates a pristine, high-resolution PNG certificate data URL via robust Canvas 2D rendering.
-   */
-  const captureCertificatePngDataUrl = async (_pixelRatio?: number): Promise<string> => {
-    const canvasCert = await generateCertificateCanvas(sakhi, language, renderOptions);
+  const captureCertificatePngDataUrl = async (): Promise<string> => {
+    const canvasCert = await generateCertificateCanvas(sakhi, certLang, renderOptions);
     return canvasCert.dataUrl;
   };
 
@@ -138,14 +168,13 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
     document.body.removeChild(link);
   };
 
-  // 1. High-resolution PNG Certificate Download (pixelRatio: 3)
   const handleDownload = async () => {
     if (isDownloading) return;
     sacredHaptics.mediumTap();
     setIsDownloading(true);
 
     try {
-      const dataUrl = await captureCertificatePngDataUrl(3);
+      const dataUrl = await captureCertificatePngDataUrl();
       triggerPngDownload(dataUrl, pngFileName);
 
       try {
@@ -157,17 +186,17 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
       } catch {}
 
       const msg =
-        language === 'pb'
+        certLang === 'pb'
           ? `ਪ੍ਰਮਾਣ-ਪੱਤਰ (${pngFileName}) ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਵਿੱਚ ਡਾਊਨਲੋਡ ਹੋ ਗਿਆ ਹੈ।`
-          : language === 'en'
+          : certLang === 'en'
           ? `Certificate (${pngFileName}) downloaded successfully!`
           : `प्रमाण-पत्र (${pngFileName}) आपके डिवाइस में सफलतापूर्वक डाउनलोड हो गया है!`;
       showNotice('success', msg);
     } catch {
       const fallbackMsg =
-        language === 'pb'
+        certLang === 'pb'
           ? 'ਪ੍ਰਮਾਣ-ਪੱਤਰ ਡਾਊਨਲੋਡ ਕਰਨ ਵਿੱਚ ਸਮੱਸਿਆ ਆਈ, ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।'
-          : language === 'en'
+          : certLang === 'en'
           ? 'Could not download certificate image here. Please try Print.'
           : 'प्रमाण-पत्र डाउनलोड करने में समस्या हुई, कृपया पुनः प्रयास करें।';
       showNotice('info', fallbackMsg);
@@ -176,20 +205,18 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
     }
   };
 
-  // 2. One-Tap Share / Download PNG Certificate Image
   const handleShare = async () => {
     if (isSharing) return;
     sacredHaptics.mediumTap();
     setIsSharing(true);
 
-    const certTitle = getCertificateTitle(language);
-    const certSubtitle = getCertificateSubtitle(language);
-    const doha = SACRED_BLESSING_DOHA[language] || SACRED_BLESSING_DOHA.hi;
-    const closing = CERTIFICATE_TEXTS.closingSalutation[language];
-    const shareText = `${CERTIFICATE_TEXTS.satyanaam[language]}\n${certTitle}\n${certSubtitle}\n\n${CERTIFICATE_TEXTS.preamble[language]}\n${formattedSeekerName}\n${CERTIFICATE_TEXTS.completion[language]}\n\n"${doha}"\n\n"${cleanBlessing}"\n\n${closing}`;
+    const certTitle = getCertificateTitle(certLang);
+    const certSubtitle = getCertificateSubtitle(certLang);
+    const closing = CERTIFICATE_TEXTS.closingSalutation[certLang];
+    const shareText = `${CERTIFICATE_TEXTS.satyanaam[certLang]}\n${certTitle}\n${certSubtitle}\n\n${CERTIFICATE_TEXTS.preamble[certLang]}\n${formattedSeekerName}\n${CERTIFICATE_TEXTS.completion[certLang]}\n\n"${primaryDoha}"\n\n"${cleanBlessing}"\n\n${closing}\n🌹 ।। सत्यनाम ।। 🌹 — Saheb World (सतगुरु कबीर स्वाध्याय)`;
 
     try {
-      const dataUrl = await captureCertificatePngDataUrl(2);
+      const dataUrl = await captureCertificatePngDataUrl();
       const blob = await (await fetch(dataUrl)).blob();
       const file = new File([blob], pngFileName, { type: 'image/png' });
 
@@ -213,16 +240,15 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
         } catch {}
         showNotice(
           'success',
-          language === 'pb'
+          certLang === 'pb'
             ? 'ਪ੍ਰਮਾਣ-ਪੱਤਰ ਇਮੇਜ ਸਫਲਤਾਪੂਰਵਕ ਸਾਂਝੀ ਕੀਤੀ ਗਈ!'
-            : language === 'en'
+            : certLang === 'en'
             ? 'Certificate image shared successfully!'
             : 'प्रमाण-पत्र इमेज सफलतापूर्वक शेयर की गई!'
         );
         return;
       }
 
-      // Direct file sharing unsupported on desktop browser -> automatic PNG download
       triggerPngDownload(dataUrl, pngFileName);
       try {
         confetti({
@@ -233,9 +259,9 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
       } catch {}
       showNotice(
         'success',
-        language === 'pb'
+        certLang === 'pb'
           ? `ਪ੍ਰਮਾਣ-ਪੱਤਰ ਇਮੇਜ (${pngFileName}) ਡਾਊਨਲੋਡ ਹੋ ਗਈ ਹੈ — ਹੁਣ ਤੁਸੀਂ ਇਸਨੂੰ ਆਸਾਨੀ ਨਾਲ ਸਾਂਝਾ ਕਰ ਸਕਦੇ ਹੋ!`
-          : language === 'en'
+          : certLang === 'en'
           ? `Certificate image (${pngFileName}) downloaded — ready to share!`
           : `प्रमाण-पत्र इमेज (${pngFileName}) डाउनलोड हो गई है — अब आप इसे WhatsApp या अन्य माध्यम से शेयर कर सकते हैं!`
       );
@@ -255,13 +281,13 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
     setIsPrinting(true);
 
     try {
-      const result = await printCertificateSafely(sakhi, language, renderOptions);
+      const result = await printCertificateSafely(sakhi, certLang, renderOptions);
       if (result === 'fallback') {
         showNotice(
           'info',
-          language === 'pb'
+          certLang === 'pb'
             ? 'ਪ੍ਰਿੰਟ ਵਿੰਡੋ ਬਲਾਕ ਹੈ — ਕਿਰਪਾ ਕਰਕੇ "ਡਾਊਨਲੋਡ" ਬਟਨ ਦੀ ਵਰਤੋਂ ਕਰੋ।'
-            : language === 'en'
+            : certLang === 'en'
             ? 'Print preview is restricted here — please use Download instead.'
             : 'यहाँ प्रिंट प्रीव्यू सीमित है — कृपया "प्रमाण-पत्र डाउनलोड करें" बटन का उपयोग करें।'
         );
@@ -269,9 +295,9 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
     } catch {
       showNotice(
         'info',
-        language === 'pb'
+        certLang === 'pb'
           ? 'ਪ੍ਰਿੰਟ ਉਪਲਬਧ ਨਹੀਂ ਹੈ, ਕਿਰਪਾ ਕਰਕੇ ਇਮੇਜ ਡਾਊਨਲੋਡ ਕਰੋ।'
-          : language === 'en'
+          : certLang === 'en'
           ? 'Printing unavailable here; please use Download.'
           : 'प्रिंट उपलब्ध नहीं है, कृपया प्रमाण-पत्र डाउनलोड करें।'
       );
@@ -281,9 +307,11 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
   };
 
   const formattedDate = new Intl.DateTimeFormat(
-    language === 'pb' ? 'pa-IN' : language === 'en' ? 'en-US' : 'hi-IN',
+    certLang === 'pb' ? 'pa-IN' : certLang === 'en' ? 'en-US' : 'hi-IN',
     { day: 'numeric', month: 'long', year: 'numeric' }
   ).format(new Date());
+
+  const isLandscape = aspectRatio === '16:9';
 
   const modalContent = (
     <AnimatePresence>
@@ -294,40 +322,113 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
           exit={{ opacity: 0, scale: 0.94, y: 12 }}
           transition={{ type: 'spring', damping: 25, stiffness: 300 }}
           onClick={(e) => e.stopPropagation()}
-          className="saheb-modal-dialog relative bg-[#FFFDF9] dark:bg-[#1A1510] text-[#2C1E11] dark:text-[#F7F1E3] shadow-2xl border-2 border-[#D97706]"
+          className={`saheb-modal-dialog relative bg-[#FFFDF7] dark:bg-[#1A1510] text-[#2C1E11] dark:text-[#F7F1E3] shadow-2xl border-2 border-[#D97706] transition-all duration-300 ${
+            isLandscape ? '!max-w-[760px]' : '!max-w-[500px]'
+          }`}
         >
-          {/* Compact Pinned Header */}
-          <div className="px-3.5 py-2 border-b border-amber-500/25 bg-amber-50/80 dark:bg-amber-950/40 flex items-center justify-between gap-2 shrink-0">
-            <div className="flex items-center gap-2 min-w-0">
-              <Award className="w-4 h-4 text-[#D97706] shrink-0" />
-              <h3 className="text-xs sm:text-sm font-serif font-black text-[#6B1D1D] dark:text-amber-200 truncate">
-                {certificateTitle}
-              </h3>
+          {/* Top Pinned Header + Live Language & Format Switchers */}
+          <div className="px-3.5 py-2.5 border-b border-amber-500/25 bg-amber-50/90 dark:bg-amber-950/45 space-y-2 shrink-0">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <Award className="w-4 h-4 text-[#D97706] shrink-0" />
+                <h3 className="text-xs sm:text-sm font-serif font-black text-[#6B1D1D] dark:text-amber-200 truncate">
+                  {certificateTitle}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                className="p-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-200 transition cursor-pointer shrink-0"
+                title="Close"
+                aria-label="Close Certificate Modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-200 transition cursor-pointer shrink-0"
-              title="Close"
-              aria-label="Close Certificate Modal"
-            >
-              <X className="w-4 h-4" />
-            </button>
+
+            {/* Trilingual Language Switch + Aspect Ratio Toggle */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              {/* Language Segmented Control */}
+              <div
+                role="group"
+                aria-label="Certificate Language"
+                className="inline-flex items-center rounded-xl bg-amber-900/10 dark:bg-black/30 p-0.5 border border-amber-500/30"
+              >
+                {LANG_OPTIONS.map((opt) => {
+                  const active = certLang === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => {
+                        sacredHaptics.lightTap();
+                        setCertLang(opt.id);
+                      }}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-serif font-bold transition cursor-pointer ${
+                        active
+                          ? 'bg-[#6B1D1D] text-amber-100 shadow-xs'
+                          : 'text-[#6B1D1D] dark:text-amber-200 hover:bg-amber-500/15'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Aspect Ratio Segmented Control */}
+              <div
+                role="group"
+                aria-label="Certificate Aspect Ratio"
+                className="inline-flex items-center rounded-xl bg-amber-900/10 dark:bg-black/30 p-0.5 border border-amber-500/30"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    sacredHaptics.lightTap();
+                    setAspectRatio('9:16');
+                  }}
+                  className={`px-2 py-1 rounded-lg text-[11px] font-serif font-bold flex items-center gap-1 transition cursor-pointer ${
+                    aspectRatio === '9:16'
+                      ? 'bg-[#D97706] text-white shadow-xs'
+                      : 'text-[#78350F] dark:text-amber-200 hover:bg-amber-500/15'
+                  }`}
+                >
+                  <Smartphone className="w-3 h-3 shrink-0" />
+                  <span>9:16 (Portrait)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sacredHaptics.lightTap();
+                    setAspectRatio('16:9');
+                  }}
+                  className={`px-2 py-1 rounded-lg text-[11px] font-serif font-bold flex items-center gap-1 transition cursor-pointer ${
+                    aspectRatio === '16:9'
+                      ? 'bg-[#D97706] text-white shadow-xs'
+                      : 'text-[#78350F] dark:text-amber-200 hover:bg-amber-500/15'
+                  }`}
+                >
+                  <Monitor className="w-3 h-3 shrink-0" />
+                  <span>16:9 (Wide)</span>
+                </button>
+              </div>
+            </div>
           </div>
 
-          {/* Scrollable Middle Content (Compact sizing so full preview fits alongside download CTA) */}
-          <div className="saheb-modal-body !p-2.5 sm:!p-3 space-y-2 custom-scrollbar">
+          {/* Scrollable Middle Content */}
+          <div className="saheb-modal-body !p-2.5 sm:!p-3.5 space-y-2.5 custom-scrollbar">
             {/* Optional Seeker Name Field */}
             <div className="flex items-center gap-2">
               <label
                 htmlFor="certificate-seeker-name"
                 className="text-[11px] font-serif font-black text-[#6B1D1D] dark:text-amber-300 shrink-0 whitespace-nowrap"
               >
-                {language === 'pb'
-                  ? 'ਸਾਧਕ ਦਾ ਸ਼ੁਭ ਨਾਮ (ਵਿਕਲਪਿਕ):'
-                  : language === 'en'
-                  ? "Seeker's Full Name (Optional):"
-                  : 'साधक का शुभ नाम (Optional):'}
+                {certLang === 'pb'
+                  ? 'ਸਾਧਕ ਦਾ ਸ਼ੁਭ ਨਾਮ:'
+                  : certLang === 'en'
+                  ? 'Seeker Name:'
+                  : 'साधक का शुभ नाम:'}
               </label>
               <div className="relative flex-1 min-w-0">
                 <User className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -337,9 +438,9 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
                   value={userName}
                   onChange={(e) => handleUserNameChange(e.target.value)}
                   placeholder={
-                    language === 'pb'
+                    certLang === 'pb'
                       ? 'ਆਪਣਾ ਸ਼ੁਭ ਨਾਮ ਲਿਖੋ... (ਵਿਕਲਪਿਕ)'
-                      : language === 'en'
+                      : certLang === 'en'
                       ? "Enter Seeker's Full Name (Optional)"
                       : 'अपना शुभ नाम लिखें... (वैकल्पिक)'
                   }
@@ -352,28 +453,32 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
             {/* Royal Traditional Certificate Preview Card */}
             <div
               ref={certificateRef}
-              style={{ backgroundColor: '#FFFDF8', color: '#2C1E11' }}
-              className="certificate-print-area p-2 rounded-2xl border-4 border-[#6B1D1D] bg-[#FFFDF8] text-[#2C1E11] shadow-2xl relative"
+              style={{ backgroundColor: '#FFFDF7', color: '#2C1E11' }}
+              className={`certificate-print-area p-2 rounded-2xl border-4 border-[#6B1D1D] bg-[#FFFDF7] text-[#2C1E11] shadow-2xl relative mx-auto transition-all duration-300 ${
+                isLandscape ? 'w-full' : 'w-full max-w-[420px]'
+              }`}
             >
-              <div className="p-3 sm:p-4 rounded-xl border-2 border-[#D97706] text-center space-y-2.5 relative overflow-hidden bg-gradient-to-b from-[#FFFDF8] via-[#FAF5EA] to-[#FFFDF8]">
-                {/* 4 Red Rose Corner Ornaments (🌹) */}
-                <div className="absolute top-1.5 left-2 text-base sm:text-xl select-none pointer-events-none" aria-hidden="true">🌹</div>
-                <div className="absolute top-1.5 right-2 text-base sm:text-xl select-none pointer-events-none" aria-hidden="true">🌹</div>
-                <div className="absolute bottom-1.5 left-2 text-base sm:text-xl select-none pointer-events-none" aria-hidden="true">🌹</div>
-                <div className="absolute bottom-1.5 right-2 text-base sm:text-xl select-none pointer-events-none" aria-hidden="true">🌹</div>
+              <div
+                className={`p-3.5 sm:p-5 rounded-xl border-2 border-[#D97706] text-center relative overflow-hidden bg-gradient-to-b from-[#FFFDF7] via-[#FBF5E8] to-[#FFFDF7] flex flex-col justify-between ${
+                  isLandscape ? 'min-h-[340px] gap-2.5' : 'min-h-[540px] gap-3'
+                }`}
+              >
+                {/* Refined Traditional Golden Ornamental Corner Flourishes */}
+                <CertificateCornerFlourishes compact={isLandscape} />
 
                 {/* Top Emblem & Header */}
-                <div className="text-center w-full space-y-1 pt-0.5">
-                  {/* Official Circular Golden Emblem */}
+                <div className="text-center w-full space-y-1 pt-1 relative z-10">
                   <div className="flex justify-center mb-0.5">
                     {!swaroopImgError ? (
                       <div
                         style={{ borderRadius: '50%', overflow: 'hidden' }}
-                        className="relative w-12 h-12 rounded-full p-0.5 bg-gradient-to-tr from-[#6B1D1D] via-[#D97706] to-amber-400 shadow-md ring-2 ring-amber-500/30"
+                        className={`relative rounded-full p-0.5 bg-gradient-to-tr from-[#6B1D1D] via-[#D97706] to-amber-400 shadow-md ring-2 ring-amber-500/30 ${
+                          isLandscape ? 'w-10 h-10' : 'w-13 h-13'
+                        }`}
                       >
                         <div
                           style={{ borderRadius: '50%', overflow: 'hidden' }}
-                          className="w-full h-full rounded-full overflow-hidden bg-[#FFFDF8]"
+                          className="w-full h-full rounded-full overflow-hidden bg-[#FFFDF7]"
                         >
                           <img
                             src={logoSrc}
@@ -402,26 +507,41 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
                   </div>
 
                   <p className="text-amber-800 font-serif font-black tracking-widest text-xs sm:text-sm">
-                    {CERTIFICATE_TEXTS.satyanaam[language]}
+                    {CERTIFICATE_TEXTS.satyanaam[certLang]}
                   </p>
-                  <h2 className="text-sm sm:text-lg font-black font-serif text-[#6B1D1D] tracking-wide leading-tight">
-                    {getCertificateTitle(language)}
+                  <h2
+                    className={`font-black font-serif text-[#6B1D1D] tracking-wide leading-tight ${
+                      isLandscape ? 'text-base sm:text-xl' : 'text-base sm:text-lg'
+                    }`}
+                  >
+                    {getCertificateTitle(certLang)}
                   </h2>
                   <p className="text-[10px] sm:text-xs font-serif italic text-amber-900 font-semibold tracking-wide">
-                    {getCertificateSubtitle(language)}
+                    {getCertificateSubtitle(certLang)}
                   </p>
                 </div>
 
+                {/* Ornamental Divider */}
+                <div className="flex items-center justify-center gap-2 opacity-60 relative z-10">
+                  <span className="h-px w-16 sm:w-28 bg-amber-700" />
+                  <span className="text-amber-700 text-xs">❖</span>
+                  <span className="h-px w-16 sm:w-28 bg-amber-700" />
+                </div>
+
                 {/* Seeker Recognition Section */}
-                <div className="space-y-1 text-center font-serif px-1 sm:px-3">
-                  <p className="text-xs sm:text-sm font-semibold text-stone-800">
-                    {CERTIFICATE_TEXTS.preamble[language]}
+                <div className="space-y-1 text-center font-serif px-2 sm:px-4 relative z-10">
+                  <p className="text-[11px] sm:text-xs font-semibold text-stone-800">
+                    {CERTIFICATE_TEXTS.preamble[certLang]}
                   </p>
-                  <p className="text-lg sm:text-2xl font-black font-serif text-[#6B1D1D] tracking-wide py-0.5">
-                    {userName.trim() ? formatCertificateSeekerName(userName, language) : CERTIFICATE_TEXTS.defaultSeeker[language]}
+                  <p
+                    className={`font-black font-serif text-[#6B1D1D] tracking-wide py-0.5 ${
+                      isLandscape ? 'text-lg sm:text-2xl' : 'text-lg sm:text-xl'
+                    }`}
+                  >
+                    {formattedSeekerName}
                   </p>
-                  <p className="text-xs sm:text-sm font-serif text-stone-900 max-w-xl mx-auto leading-relaxed">
-                    {CERTIFICATE_TEXTS.completion[language]}
+                  <p className="text-[11px] sm:text-xs font-serif text-stone-900 max-w-xl mx-auto leading-relaxed">
+                    {CERTIFICATE_TEXTS.completion[certLang]}
                   </p>
                   {localizedSourceLabel && (
                     <p className="text-[10px] font-sans font-bold text-[#78350F] pt-0.5">
@@ -430,16 +550,16 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
                   )}
                 </div>
 
-                {/* Golden-Bordered Verse Box */}
-                <div className="p-3 sm:p-4 rounded-2xl border-2 border-[#D97706] bg-[#FEF9EE] ring-1 ring-amber-500/20 text-center space-y-1 shadow-sm">
+                {/* Golden-Bordered Verse Box (expands smoothly so there is zero empty white gap) */}
+                <div className="flex-1 flex flex-col justify-center p-3 sm:p-4 rounded-2xl border-2 border-[#D97706] bg-[#FEF9EE] ring-1 ring-amber-500/20 text-center space-y-1.5 shadow-sm relative z-10">
                   <p className="text-[10px] sm:text-xs font-sans font-bold tracking-wider text-amber-900">
-                    {CERTIFICATE_TEXTS.verseBoxHeading[language]}
+                    {CERTIFICATE_TEXTS.verseBoxHeading[certLang]}
                   </p>
                   <p className="font-serif font-black text-xs sm:text-sm text-[#6B1D1D] whitespace-pre-line leading-relaxed [word-break:keep-all]">
-                    {SACRED_BLESSING_DOHA[language] || SACRED_BLESSING_DOHA.hi}
+                    {primaryDoha}
                   </p>
-                  {activeMoolSakhi && activeMoolSakhi !== (SACRED_BLESSING_DOHA[language] || SACRED_BLESSING_DOHA.hi) && (
-                    <p className="font-serif font-bold text-xs text-[#78350F] whitespace-pre-line leading-snug pt-0.5">
+                  {activeMoolSakhi && activeMoolSakhi !== primaryDoha && (
+                    <p className="font-serif font-bold text-[11px] sm:text-xs text-[#78350F] whitespace-pre-line leading-snug pt-0.5">
                       {activeMoolSakhi}
                     </p>
                   )}
@@ -450,14 +570,27 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
                   )}
                 </div>
 
-                {/* Footer Row */}
-                <div className="pt-2 border-t border-[#6B1D1D]/25 flex items-center justify-between text-xs px-1">
-                  <span className="font-sans font-semibold text-amber-950/80 text-[10px] sm:text-xs">
-                    {language === 'pb' ? `ਤਿਧੀ : ${formattedDate}` : language === 'en' ? `Date: ${formattedDate}` : `दिनांक: ${formattedDate}`}
-                  </span>
-                  <span className="font-bold font-serif text-[#6B1D1D] text-xs sm:text-sm">
-                    {CERTIFICATE_TEXTS.closingSalutation[language]}
-                  </span>
+                {/* Balanced Royal Footer Row with Sacred Golden Emblem / Seal */}
+                <div className="pt-2.5 border-t border-[#6B1D1D]/25 grid grid-cols-3 items-center gap-1.5 px-1 relative z-10">
+                  <div className="text-left">
+                    <span className="font-sans font-semibold text-amber-950/85 text-[9.5px] sm:text-[11px] leading-snug block">
+                      {certLang === 'pb'
+                        ? `ਤਿਥੀ : ${formattedDate}`
+                        : certLang === 'en'
+                        ? `Date: ${formattedDate}`
+                        : `दिनांक: ${formattedDate}`}
+                    </span>
+                  </div>
+
+                  <div className="flex justify-center">
+                    <SacredGoldenSeal language={certLang} compact />
+                  </div>
+
+                  <div className="text-right">
+                    <span className="font-bold font-serif text-[#6B1D1D] text-[10px] sm:text-xs leading-snug block">
+                      {CERTIFICATE_TEXTS.closingSalutation[certLang]}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -496,11 +629,11 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
                 <Download className="w-4 h-4 shrink-0" />
               )}
               <span className="leading-snug text-center">
-                {language === 'pb'
-                  ? '📥 ਪ੍ਰਮਾਣ-ਪੱਤਰ ਡਾਊਨਲੋਡ ਕਰੋ'
-                  : language === 'en'
-                  ? '📥 Download Certificate'
-                  : '📥 प्रमाण-पत्र डाउनलोड करें'}
+                {certLang === 'pb'
+                  ? `📥 ਪ੍ਰਮਾਣ-ਪੱਤਰ ਡਾਊਨਲੋਡ ਕਰੋ (${aspectRatio} HD PNG)`
+                  : certLang === 'en'
+                  ? `📥 Download Certificate (${aspectRatio} HD PNG)`
+                  : `📥 प्रमाण-पत्र डाउनलोड करें (${aspectRatio} HD PNG)`}
               </span>
             </button>
 
@@ -517,9 +650,9 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
                   <Share2 className="w-3.5 h-3.5 shrink-0" />
                 )}
                 <span>
-                  {language === 'pb'
+                  {certLang === 'pb'
                     ? 'ਸ਼ੇਅਰ ਕਰੋ'
-                    : language === 'en'
+                    : certLang === 'en'
                     ? 'Share'
                     : 'शेयर करें'}
                 </span>
@@ -537,9 +670,9 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
                   <Printer className="w-3.5 h-3.5" />
                 )}
                 <span>
-                  {language === 'pb'
+                  {certLang === 'pb'
                     ? 'ਪ੍ਰਿੰਟ'
-                    : language === 'en'
+                    : certLang === 'en'
                     ? 'Print'
                     : 'प्रिंट'}
                 </span>
@@ -550,9 +683,9 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
                 onClick={onClose}
                 className="min-h-[32px] px-2.5 py-1 rounded-lg border border-stone-300 dark:border-stone-700 font-serif font-bold text-[11px] text-stone-700 dark:text-stone-300 hover:bg-black/5 dark:hover:bg-white/5 transition cursor-pointer whitespace-nowrap shrink-0"
               >
-                {language === 'pb'
+                {certLang === 'pb'
                   ? 'ਬੰਦ ਕਰੋ'
-                  : language === 'en'
+                  : certLang === 'en'
                   ? 'Close'
                   : 'बंद करें'}
               </button>

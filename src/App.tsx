@@ -21,6 +21,8 @@ import { AdminDataInjector } from './components/AdminDataInjector';
 import { AdminInjectedContentBanner } from './components/AdminInjectedContentBanner';
 import {
   ADMIN_SLOTS_UPDATED_EVENT,
+  SAHEB_DATA_UPDATED_EVENT,
+  CONSOLIDATED_INJECTED_STORAGE_KEY,
   AdminGranthSlotId,
   OPEN_ADMIN_INJECTOR_EVENT,
   getInjectedSakhis,
@@ -76,6 +78,10 @@ const SatvikSankalpTracker = lazy(() => import('./components/SatvikSankalpTracke
 const KabirGyanQuiz = lazy(() => import('./components/KabirGyanQuiz').then(m => ({ default: m.KabirGyanQuiz })));
 const VanshBayalisModule = lazy(() => import('./components/VanshBayalisModule').then(m => ({ default: m.VanshBayalisModule })));
 const SatyanaamPanaceaView = lazy(() => import('./components/SatyanaamPanaceaView').then(m => ({ default: m.SatyanaamPanaceaView })));
+const AmritvaniSangrahView = lazy(() => import('./components/AmritvaniSangrahView').then(m => ({ default: m.AmritvaniSangrahView })));
+const DivyaDarshanGalleryView = lazy(() => import('./components/DivyaDarshanGalleryView').then(m => ({ default: m.DivyaDarshanGalleryView })));
+const ChoukaAartiMangalView = lazy(() => import('./components/ChoukaAartiMangalView').then(m => ({ default: m.ChoukaAartiMangalView })));
+const ShankaSamadhanView = lazy(() => import('./components/ShankaSamadhanView').then(m => ({ default: m.ShankaSamadhanView })));
 import { MasterFeatureCardLayout } from './components/MasterFeatureCardLayout';
 import { getStarterDailySakhi, loadFullSakhisModule } from './data/sakhiStarterData';
 import { Language, AppView, Sakhi, DiaryEntry, SggsKabirVerse } from './types';
@@ -195,7 +201,11 @@ function MainApp() {
       'satvik-sankalp': 'satvik-sankalp',
       'kabir-gyan-quiz': 'kabir-gyan-quiz',
       'vansh-bayalis': 'vansh-bayalis',
-      'satyanaam-panacea': 'satyanaam-panacea'
+      'satyanaam-panacea': 'satyanaam-panacea',
+      'amritvani-sangrah': 'amritvani-sangrah',
+      'divya-darshan-gallery': 'divya-darshan-gallery',
+      'chouka-aarti-mangal': 'chouka-aarti-mangal',
+      'shanka-samadhan': 'shanka-samadhan'
     };
     
     if (rawHash && !viewMap[rawHash]) {
@@ -391,19 +401,27 @@ function MainApp() {
       setCurrentView('grantha');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
+    const handleStorageSync = (e: StorageEvent) => {
+      handleAdminAuthChange();
+      if (!e.key || e.key === CONSOLIDATED_INJECTED_STORAGE_KEY || e.key.startsWith('sahebworld_admin_slot_')) {
+        handleSakhisUpdated();
+      }
+    };
     window.addEventListener('sahebworld:sakhis-updated', handleSakhisUpdated);
     window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleSakhisUpdated);
+    window.addEventListener(SAHEB_DATA_UPDATED_EVENT, handleSakhisUpdated);
     window.addEventListener(OPEN_ADMIN_INJECTOR_EVENT, handleOpenAdminInjector);
     window.addEventListener('sahebworld:admin-auth-change', handleAdminAuthChange);
-    window.addEventListener('storage', handleAdminAuthChange);
+    window.addEventListener('storage', handleStorageSync);
     window.addEventListener('sahebworld_open_granth', handleOpenGranthDirect);
     window.addEventListener('keydown', handleShortcut);
     return () => {
       window.removeEventListener('sahebworld:sakhis-updated', handleSakhisUpdated);
       window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleSakhisUpdated);
+      window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, handleSakhisUpdated);
       window.removeEventListener(OPEN_ADMIN_INJECTOR_EVENT, handleOpenAdminInjector);
       window.removeEventListener('sahebworld:admin-auth-change', handleAdminAuthChange);
-      window.removeEventListener('storage', handleAdminAuthChange);
+      window.removeEventListener('storage', handleStorageSync);
       window.removeEventListener('sahebworld_open_granth', handleOpenGranthDirect);
       window.removeEventListener('keydown', handleShortcut);
     };
@@ -1457,6 +1475,50 @@ function MainApp() {
               }}
             />
           )}
+
+          {/* View: Slot #12 — Satguru Kabir Amritvani Sangrah */}
+          {currentView === 'amritvani-sangrah' && (
+            <AmritvaniSangrahView
+              language={language}
+              onClose={() => {
+                setCurrentView('daily');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+          )}
+
+          {/* View: Slot #21 — Divya Darshan & Sacred Gallery */}
+          {currentView === 'divya-darshan-gallery' && (
+            <DivyaDarshanGalleryView
+              language={language}
+              onClose={() => {
+                setCurrentView('daily');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+          )}
+
+          {/* View: Slot #22 — Pawan Chouka Aarti & Mangal Path */}
+          {currentView === 'chouka-aarti-mangal' && (
+            <ChoukaAartiMangalView
+              language={language}
+              onClose={() => {
+                setCurrentView('daily');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+          )}
+
+          {/* View: Slot #23 — Spiritual Shanka-Samadhan & Satguru Vachan */}
+          {currentView === 'shanka-samadhan' && (
+            <ShankaSamadhanView
+              language={language}
+              onClose={() => {
+                setCurrentView('daily');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+          )}
         </MasterFeatureCardLayout>
       )}
 
@@ -1471,7 +1533,8 @@ function MainApp() {
         'growth-dashboard', 'bhajan-repository', 'damakheda-index', 'acharya-parampara',
         'divine-darshan', 'chetavani-saarang', 'sggs-kabir-bani', 'satya-naam', 'aatma-bhushan',
         'gyan-chakra', 'nature-wallpaper', 'mool-siddhant', 'hukamnama',
-        'vani-card-maker', 'satvik-sankalp', 'kabir-gyan-quiz', 'vansh-bayalis', 'satyanaam-panacea'
+        'vani-card-maker', 'satvik-sankalp', 'kabir-gyan-quiz', 'vansh-bayalis', 'satyanaam-panacea',
+        'amritvani-sangrah', 'divya-darshan-gallery', 'chouka-aarti-mangal', 'shanka-samadhan'
       ].includes(currentView) && (
         <DailyPawanSakhi
           sakhi={currentDailySakhi}

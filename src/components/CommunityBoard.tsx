@@ -385,10 +385,7 @@ export const CommunityBoard: React.FC<CommunityBoardProps> = ({ language }) => {
       `🙏 साहेब बंदगी साहेब! 🙏\n\n` +
       `🌸 ${reflection.authorName} (${reflection.date}):\n\n` +
       `"${reflection.text[language] || reflection.text.hi}"\n\n` +
-      (reflection.quoteVani
-        ? `📜 पावन वाणी / समाधान:\n"${reflection.quoteVani[language] || reflection.quoteVani.hi}"\n\n`
-        : '') +
-      `📱 'साहेब वर्ल्ड • Saheb World' ऐप से साभार\nhttps://saheb-world-satguru-kabir-swadhyay.vercel.app/`;
+      `🌹 ।। सत्यनाम ।। 🌹 — Saheb World (सतगुरु कबीर स्वाध्याय)\n।। साहेब बंदगी साहेब ।। 🙏`;
 
     try {
       if (navigator.share) {

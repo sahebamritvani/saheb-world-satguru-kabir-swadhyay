@@ -502,7 +502,6 @@ export const SacredWisdomWidget: React.FC<SacredWisdomWidgetProps> = ({
         await navigator.share({
           title: shareTitle,
           text: textToShare,
-          url: window.location.origin,
         });
         sacredHaptics.successVibration();
       } catch (err: any) {

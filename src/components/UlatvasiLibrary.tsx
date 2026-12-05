@@ -43,8 +43,11 @@ import {
 } from '../services/transliteration';
 import { satyanaamAudio } from '../services/audioDhun';
 import { generateUniqueUlatvasiAnalysis } from '../services/ulatvasiEssenceEngine';
-import { getAppUrlSync } from '../utils/url';
-import { ADMIN_SLOTS_UPDATED_EVENT } from '../services/adminSlotInjectorStore';
+import {
+  ADMIN_SLOTS_UPDATED_EVENT,
+  SAHEB_DATA_UPDATED_EVENT,
+  CONSOLIDATED_INJECTED_STORAGE_KEY,
+} from '../services/adminSlotInjectorStore';
 import {
   mergeUlatvasiWithSlot6Overrides,
   ULATBANSI_INTRO_BLOCKS,
@@ -133,9 +136,18 @@ export const UlatvasiLibrary: React.FC<UlatvasiLibraryProps> = ({
     const handleAdminSlotsUpdated = () => {
       setAdminSlotsVersion((v) => v + 1);
     };
+    const handleStorage = (e: StorageEvent) => {
+      if (!e.key || e.key === CONSOLIDATED_INJECTED_STORAGE_KEY || e.key.startsWith('sahebworld_admin_slot_')) {
+        handleAdminSlotsUpdated();
+      }
+    };
     window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleAdminSlotsUpdated);
+    window.addEventListener(SAHEB_DATA_UPDATED_EVENT, handleAdminSlotsUpdated);
+    window.addEventListener('storage', handleStorage);
     return () => {
       window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleAdminSlotsUpdated);
+      window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, handleAdminSlotsUpdated);
+      window.removeEventListener('storage', handleStorage);
     };
   }, []);
 
@@ -636,10 +648,9 @@ const UlatvasiAccordionItem: React.FC<UlatvasiAccordionItemProps> = ({
 
   const handleCopyLink = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    const baseUrl = getAppUrlSync();
-    const shareUrl = `${baseUrl}?ulatvasi=${item.id}`;
+    const text = `${item.title || 'उलटबासी वाणी'}\n\n${item.verse}\n\n🌹 ।। सत्यनाम ।। 🌹 — Saheb World (सतगुरु कबीर स्वाध्याय)\n।। साहेब बंदगी साहेब ।। 🙏`;
     try {
-      await navigator.clipboard.writeText(shareUrl);
+      await navigator.clipboard.writeText(text);
       setIsPathCopied(true);
       setTimeout(() => setIsPathCopied(false), 2500);
     } catch {

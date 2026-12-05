@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Award,
   CheckCircle2,
@@ -8,10 +9,31 @@ import {
   Download,
   User,
   BookOpen,
+  Smartphone,
+  Monitor,
+  Share2,
+  Maximize2,
+  X,
+  Loader2,
 } from 'lucide-react';
-import { AppView, Language, SACRED_BRANDING } from '../types';
+import { AppView, Language } from '../types';
 import { useAppTheme } from '../theme/ThemeContext';
 import { sacredHaptics } from '../services/haptics';
+import {
+  CertificateAspectRatio,
+  CERTIFICATE_TEXTS,
+  SACRED_BLESSING_DOHA,
+  drawGoldenCornerFlourishes,
+  drawHorizontalOrnamentDivider,
+  drawRoundedRect,
+  drawSacredGoldenSeal,
+  drawSwaroopMedallion,
+  formatCertificateSeekerName,
+  loadLocalLogoAsBase64,
+  loadSwaroopImage,
+  wrapTextLines,
+} from '../services/certificateGenerator';
+import { CertificateCornerFlourishes, SacredGoldenSeal } from './CertificateOrnaments';
 
 
 interface KabirGyanQuizProps {
@@ -782,7 +804,34 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [isCompleted, setIsCompleted] = useState(false);
+  const [certLang, setCertLang] = useState<Language>(language);
+  const [aspectRatio, setAspectRatio] = useState<CertificateAspectRatio>('9:16');
+  const [isCertModalOpen, setIsCertModalOpen] = useState(false);
+  const [isGeneratingPng, setIsGeneratingPng] = useState(false);
+  const [isSharingCert, setIsSharingCert] = useState(false);
+  const [logoSrc, setLogoSrc] = useState<string>('/assets/aistudio/image_d117eedc_87c3cb27.jpg');
+  const [swaroopImgError, setSwaroopImgError] = useState(false);
   const certCanvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    setCertLang(language);
+  }, [language]);
+
+  useEffect(() => {
+    if (!isCompleted) return;
+    let cancelled = false;
+    loadLocalLogoAsBase64()
+      .then((b64) => {
+        if (!cancelled && b64) {
+          setLogoSrc(b64);
+          setSwaroopImgError(false);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isCompleted]);
 
   useEffect(() => {
     try {
@@ -804,19 +853,14 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
       wrongFeedback: 'सही उत्तर है:',
       nextBtn: 'अगला प्रश्न',
       finishBtn: 'परिणाम एवं प्रमाण-पत्र देखें',
-      certTitle: 'कबीर ज्ञान प्रमाण-पत्र',
-      certSubtitle: 'Certificate of Appreciation',
-      certBody: 'को कबीर ज्ञान प्रश्नोत्तरी सफलतापूर्वक पूर्ण करने पर सादर प्रदान किया जाता है।',
-      scoreLabel: 'प्राप्तांक:',
       nameLabel: 'प्रमाण-पत्र हेतु आपका नाम:',
-      namePlaceholder: 'अपना शुभ नाम लिखें...',
-      downloadCert: 'प्रमाण-पत्र डाउनलोड करें (PNG)',
+      namePlaceholder: 'अपना शुभ नाम लिखें... (वैकल्पिक)',
+      downloadCert: 'प्रमाण-पत्र डाउनलोड करें',
       retakeBtn: 'नए प्रश्नों के साथ पुनः खेलें',
-      defaultSeeker: 'श्रद्धालु साधक',
     },
     pb: {
       title: 'ਕਬੀਰ ਗਿਆਨ ਪ੍ਰਸ਼ਨੋਤਰੀ',
-      subtitle: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ, ਗ੍ਰੰਥਾਂ ਅਤੇ ਵੰਸ਼ ਬਿਆਲੀ ਪਰੰਪਰਾ ਨਾਲ ਜੁੜੇ ੨੫+ ਰੈਂਡਮ ਪ੍ਰਮਾਣਿਕ ਪ੍ਰਸ਼ਨ।',
+      subtitle: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹਿਬ, ਗ੍ਰੰਥਾਂ ਅਤੇ ਵੰਸ਼ ਬਿਆਲੀ ਪਰੰਪਰਾ ਨਾਲ ਜੁੜੇ ੨੫+ ਰੈਂਡਮ ਪ੍ਰਮਾਣਿਕ ਪ੍ਰਸ਼ਨ।',
       questionLabel: 'ਪ੍ਰਸ਼ਨ',
       of: '/',
       bestScore: 'ਵਧੀਆ ਸਕੋਰ:',
@@ -825,15 +869,10 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
       wrongFeedback: 'ਸਹੀ ਜਵਾਬ ਹੈ:',
       nextBtn: 'ਅਗਲਾ ਪ੍ਰਸ਼ਨ',
       finishBtn: 'ਨਤੀਜਾ ਅਤੇ ਪ੍ਰਮਾਣ-ਪੱਤਰ ਵੇਖੋ',
-      certTitle: 'ਕਬੀਰ ਗਿਆਨ ਪ੍ਰਮਾਣ-ਪੱਤਰ',
-      certSubtitle: 'Certificate of Appreciation',
-      certBody: 'ਨੂੰ ਕਬੀਰ ਗਿਆਨ ਪ੍ਰਸ਼ਨੋਤਰੀ ਸਫਲਤਾਪੂਰਵਕ ਪੂਰੀ ਕਰਨ ਤੇ ਸਤਿਕਾਰ ਸਹਿਤ ਭੇਂਟ ਕੀਤਾ ਜਾਂਦਾ ਹੈ।',
-      scoreLabel: 'ਪ੍ਰਾਪਤ ਅੰਕ:',
       nameLabel: 'ਪ੍ਰਮਾਣ-ਪੱਤਰ ਲਈ ਤੁਹਾਡਾ ਨਾਮ:',
-      namePlaceholder: 'ਆਪਣਾ ਸ਼ੁਭ ਨਾਮ ਲਿਖੋ...',
-      downloadCert: 'ਪ੍ਰਮਾਣ-ਪੱਤਰ ਡਾਊਨਲੋਡ ਕਰੋ (PNG)',
+      namePlaceholder: 'ਆਪਣਾ ਸ਼ੁਭ ਨਾਮ ਲਿਖੋ... (ਵਿਕਲਪਿਕ)',
+      downloadCert: 'ਪ੍ਰਮਾਣ-ਪੱਤਰ ਡਾਊਨਲੋਡ ਕਰੋ',
       retakeBtn: 'ਨਵੇਂ ਪ੍ਰਸ਼ਨਾਂ ਨਾਲ ਦੁਬਾਰਾ ਖੇਡੋ',
-      defaultSeeker: 'ਸ਼ਰਧਾਲੂ ਸਾਧਕ',
     },
     en: {
       title: 'Kabir Gyan Spiritual Quiz',
@@ -846,17 +885,60 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
       wrongFeedback: 'Correct Answer:',
       nextBtn: 'Next Question',
       finishBtn: 'View Score & Certificate',
-      certTitle: 'Certificate of Appreciation',
-      certSubtitle: 'कबीर ज्ञान प्रमाण-पत्र',
-      certBody: 'is hereby honored for successfully completing the Kabir Gyan Spiritual Quiz.',
-      scoreLabel: 'Final Score:',
       nameLabel: 'Your Name on Certificate:',
-      namePlaceholder: 'Enter your name...',
-      downloadCert: 'Download Certificate (PNG)',
+      namePlaceholder: 'Enter your name... (Optional)',
+      downloadCert: 'Download Certificate',
       retakeBtn: 'Retake with Shuffled Questions',
-      defaultSeeker: 'Devoted Seeker',
     },
   }[language];
+
+  const certStrings = {
+    hi: {
+      invocation: '।। सत्यनाम ।।',
+      certTitle: 'कबीर ज्ञान प्रमाण-पत्र',
+      certSubtitle: 'श्री सतगुरु कबीर साहेब स्वाध्याय पीठ — साहेब वर्ल्ड',
+      preamble: 'सप्रेम प्रमाणित किया जाता है कि परम श्रद्धालु हंस जन:',
+      certBody:
+        'ने सतगुरु कबीर साहेब के पावन ज्ञान एवं वंश बयालीस प्रश्नोत्तरी को पूर्ण श्रद्धा, विवेक एवं भक्ति-भाव के साथ संपन्न किया है।',
+      verseHeading: '✦ पावन कबीर वाणी आशीर्वाद ✦',
+      scoreLabel: 'प्राप्तांक:',
+      closingSalutation: '।। साहेब बंदगी साहेब ।।',
+      downloadBtn: '📥 प्रमाण-पत्र डाउनलोड करें',
+      shareBtn: 'शेयर करें',
+      openModalBtn: 'प्रीव्यू / डाउनलोड',
+      closeBtn: 'बंद करें',
+    },
+    pb: {
+      invocation: '।। ਸਤਿਨਾਮ ।।',
+      certTitle: 'ਕਬੀਰ ਗਿਆਨ ਪ੍ਰਮਾਣ-ਪੱਤਰ',
+      certSubtitle: 'ਸ੍ਰੀ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹਿਬ ਸਵਾਧਿਆਇ ਪੀਠ — ਸਾਹਿਬ ਵਰਲਡ',
+      preamble: 'ਸਪ੍ਰੇਮ ਪ੍ਰਮਾਣਿਤ ਕੀਤਾ ਜਾਂਦਾ ਹੈ ਕਿ ਪਰਮ ਸ਼ਰਧਾਲੂ ਹੰਸ ਜਨ:',
+      certBody:
+        'ਨੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹਿਬ ਦੇ ਪਾਵਨ ਗਿਆਨ ਅਤੇ ਵੰਸ਼ ਬਿਆਲੀ ਪ੍ਰਸ਼ਨੋਤਰੀ ਨੂੰ ਪੂਰਨ ਸ਼ਰਧਾ, ਵਿਵੇਕ ਅਤੇ ਭਗਤੀ-ਭਾਵ ਨਾਲ ਸੰਪੰਨ ਕੀਤਾ ਹੈ।',
+      verseHeading: '✦ ਪਾਵਨ ਕਬੀਰ ਬਾਣੀ ਅਸੀਸ ✦',
+      scoreLabel: 'ਪ੍ਰਾਪਤ ਅੰਕ:',
+      closingSalutation: '।। ਸਾਹਿਬ ਬੰਦਗੀ ਸਾਹਿਬ ।।',
+      downloadBtn: '📥 ਪ੍ਰਮਾਣ-ਪੱਤਰ ਡਾਊਨਲੋਡ ਕਰੋ',
+      shareBtn: 'ਸ਼ੇਅਰ ਕਰੋ',
+      openModalBtn: 'ਪ੍ਰੀਵਿਊ / ਡਾਊਨਲੋਡ',
+      closeBtn: 'ਬੰਦ ਕਰੋ',
+    },
+    en: {
+      invocation: '|| Satyanam ||',
+      certTitle: 'Certificate of Appreciation',
+      certSubtitle: 'Sri Satguru Kabir Saheb Swadhyay Peeth — Saheb World',
+      preamble: 'It is lovingly certified that devout seeker:',
+      certBody:
+        "has successfully completed Satguru Kabir Saheb's Sacred Wisdom & Vansh Bayalis Quiz with pure devotion and spiritual insight.",
+      verseHeading: '✦ Sacred Kabir Vani Blessing ✦',
+      scoreLabel: 'Final Score:',
+      closingSalutation: '|| Saheb Bandagi Saheb ||',
+      downloadBtn: '📥 Download Certificate',
+      shareBtn: 'Share',
+      openModalBtn: 'Preview / Download',
+      closeBtn: 'Close',
+    },
+  }[certLang];
 
   const handleSelectOption = (optIdx: number) => {
     if (selectedIdx !== null) return;
@@ -892,87 +974,405 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
     setSelectedIdx(null);
     setScore(0);
     setIsCompleted(false);
+    setIsCertModalOpen(false);
   };
 
-  const handleDownloadCertificate = () => {
-    sacredHaptics.mediumTap();
+  const renderQuizCertificateDataUrl = async (): Promise<{ dataUrl: string; fileName: string }> => {
+    try {
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+    } catch {}
+
+    const swaroopImg = await loadSwaroopImage();
+    const isLandscape = aspectRatio === '16:9';
+    const w = isLandscape ? 1920 : 1080;
+    const h = isLandscape ? 1080 : 1920;
+
     const canvas = certCanvasRef.current || document.createElement('canvas');
-    const w = 1200;
-    const h = 850;
     canvas.width = w;
     canvas.height = h;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) throw new Error('Canvas 2D context unavailable');
 
-    // Cream spiritual parchment background
-    ctx.fillStyle = '#FDF8EE';
+    const serifFont = '"Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif';
+    const sansFont = '"Noto Sans Devanagari", "Noto Sans Gurmukhi", system-ui, sans-serif';
+
+    // 1. Royal Ivory-Cream Parchment Background (#FFFDF7)
+    ctx.fillStyle = '#FFFDF7';
     ctx.fillRect(0, 0, w, h);
 
-    // Outer royal maroon border
+    const glow = ctx.createRadialGradient(
+      w / 2,
+      h * 0.44,
+      40,
+      w / 2,
+      h * 0.44,
+      Math.max(w, h) * 0.55
+    );
+    glow.addColorStop(0, 'rgba(217, 119, 6, 0.08)');
+    glow.addColorStop(1, 'rgba(217, 119, 6, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+
+    // 2. Double Maroon (#6B1D1D) & Gold (#D97706) Border
+    const outerInset = isLandscape ? 32 : 36;
+    const innerInset = isLandscape ? 48 : 54;
+
     ctx.strokeStyle = '#6B1D1D';
-    ctx.lineWidth = 18;
-    ctx.strokeRect(32, 32, w - 64, h - 64);
-
-    // Inner gold border
-    ctx.strokeStyle = '#D97706';
-    ctx.lineWidth = 5;
-    ctx.strokeRect(56, 56, w - 112, h - 112);
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#D97706';
-    ctx.font = 'bold 28px Georgia, "Noto Sans Devanagari", "Noto Sans Gurmukhi", serif';
-    ctx.fillText(SACRED_BRANDING.header[language], w / 2, 130);
-
-    ctx.fillStyle = '#6B1D1D';
-    ctx.font = 'bold 48px Georgia, "Noto Sans Devanagari", "Noto Sans Gurmukhi", serif';
-    ctx.fillText(ui.certTitle, w / 2, 210);
-
-    ctx.fillStyle = '#B45309';
-    ctx.font = '600 24px Georgia, serif';
-    ctx.fillText(ui.certSubtitle, w / 2, 255);
-
-    // Divider
-    ctx.strokeStyle = 'rgba(217, 119, 6, 0.4)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(260, 290);
-    ctx.lineTo(w - 260, 290);
+    ctx.lineWidth = isLandscape ? 10 : 11;
+    drawRoundedRect(ctx, outerInset, outerInset, w - outerInset * 2, h - outerInset * 2, 24);
     ctx.stroke();
 
-    const recipient = stats.seekerName.trim() || ui.defaultSeeker;
-    ctx.fillStyle = '#1F1610';
-    ctx.font = 'bold 52px Georgia, "Noto Sans Devanagari", "Noto Sans Gurmukhi", serif';
-    ctx.fillText(recipient, w / 2, 385);
-
-    ctx.fillStyle = '#4A3728';
-    ctx.font = '26px Georgia, "Noto Sans Devanagari", "Noto Sans Gurmukhi", serif';
-    ctx.fillText(ui.certBody, w / 2, 460);
-
-    // Score box
-    ctx.fillStyle = '#6B1D1D';
-    ctx.fillRect(w / 2 - 190, 515, 380, 92);
     ctx.strokeStyle = '#D97706';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(w / 2 - 190, 515, 380, 92);
+    ctx.lineWidth = 4;
+    drawRoundedRect(ctx, innerInset, innerInset, w - innerInset * 2, h - innerInset * 2, 16);
+    ctx.stroke();
 
-    ctx.fillStyle = '#FDE68A';
-    ctx.font = 'bold 38px Georgia, "Noto Sans Devanagari", "Noto Sans Gurmukhi", serif';
-    ctx.fillText(`${ui.scoreLabel} ${score} / ${sessionQuestions.length}`, w / 2, 575);
-
-    const dateStr = new Date().toLocaleDateString(
-      language === 'hi' ? 'hi-IN' : language === 'pb' ? 'pa-IN' : 'en-US'
+    // 3. Traditional Golden Ornamental Corner Flourishes
+    drawGoldenCornerFlourishes(
+      ctx,
+      innerInset,
+      innerInset,
+      w - innerInset,
+      h - innerInset,
+      isLandscape ? 1.15 : 1.32
     );
-    ctx.fillStyle = '#6B1D1D';
-    ctx.font = 'bold 24px Georgia, "Noto Sans Devanagari", "Noto Sans Gurmukhi", serif';
-    ctx.fillText(`${SACRED_BRANDING.footer[language]}  ·  ${dateStr}`, w / 2, 715);
 
-    const url = canvas.toDataURL('image/png');
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `kabir-gyan-certificate-${Date.now()}.png`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const recipient = formatCertificateSeekerName(stats.seekerName, certLang);
+    const primaryDoha = SACRED_BLESSING_DOHA[certLang] || SACRED_BLESSING_DOHA.hi;
+    const dohaLines = primaryDoha.split('\n').map((l) => l.trim()).filter(Boolean);
+    const scoreText = `${certStrings.scoreLabel} ${score} / ${sessionQuestions.length}`;
+
+    const formattedDate = new Intl.DateTimeFormat(
+      certLang === 'pb' ? 'pa-IN' : certLang === 'en' ? 'en-US' : 'hi-IN',
+      { day: 'numeric', month: 'long', year: 'numeric' }
+    ).format(new Date());
+
+    const dateLabel =
+      certLang === 'pb'
+        ? `ਤਿਥੀ : ${formattedDate}`
+        : certLang === 'en'
+        ? `Date: ${formattedDate}`
+        : `दिनांक: ${formattedDate}`;
+
+    if (isLandscape) {
+      // 16:9 Wide Landscape Layout (1920 x 1080)
+      drawSwaroopMedallion(ctx, w / 2, 122, 52, swaroopImg, serifFont, certLang);
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+
+      ctx.fillStyle = '#B45309';
+      ctx.font = `bold 30px ${serifFont}`;
+      ctx.fillText(certStrings.invocation, w / 2, 188);
+
+      ctx.fillStyle = '#6B1D1D';
+      ctx.font = `bold 46px ${serifFont}`;
+      ctx.fillText(certStrings.certTitle, w / 2, 228);
+
+      ctx.fillStyle = '#92400E';
+      ctx.font = `italic 600 22px ${serifFont}`;
+      ctx.fillText(certStrings.certSubtitle, w / 2, 282);
+
+      drawHorizontalOrnamentDivider(ctx, w / 2, 322, 420);
+
+      ctx.fillStyle = '#4A3018';
+      ctx.font = `600 24px ${serifFont}`;
+      ctx.fillText(certStrings.preamble, w / 2, 344);
+
+      let nameSize = 50;
+      ctx.font = `bold ${nameSize}px ${serifFont}`;
+      while (ctx.measureText(recipient).width > w - 320 && nameSize > 32) {
+        nameSize -= 2;
+        ctx.font = `bold ${nameSize}px ${serifFont}`;
+      }
+      ctx.fillStyle = '#6B1D1D';
+      ctx.fillText(recipient, w / 2, 382);
+
+      ctx.fillStyle = '#38200B';
+      ctx.font = `500 23px ${serifFont}`;
+      const compLines = wrapTextLines(ctx, certStrings.certBody, w - 360);
+      let compY = 446;
+      for (const line of compLines) {
+        ctx.fillText(line, w / 2, compY);
+        compY += 32;
+      }
+
+      // Golden Verse & Score Sanctuary Box filling cleanly to footer divider
+      const footerDividerY = 858;
+      const boxX = 120;
+      const boxW = w - 240;
+      const boxY = Math.max(compY + 14, 520);
+      const boxH = Math.max(220, footerDividerY - 26 - boxY);
+
+      ctx.fillStyle = '#FEF9EE';
+      drawRoundedRect(ctx, boxX, boxY, boxW, boxH, 20);
+      ctx.fill();
+      ctx.strokeStyle = '#D97706';
+      ctx.lineWidth = 3.5;
+      drawRoundedRect(ctx, boxX, boxY, boxW, boxH, 20);
+      ctx.stroke();
+
+      const scoreBadgeW = 410;
+      const scoreBadgeH = 62;
+      const totalInnerH = scoreBadgeH + 22 + 30 + dohaLines.length * 40;
+      let cursorY = boxY + Math.max(20, (boxH - totalInnerH) / 2);
+
+      // Score Pill
+      ctx.fillStyle = '#6B1D1D';
+      drawRoundedRect(ctx, w / 2 - scoreBadgeW / 2, cursorY, scoreBadgeW, scoreBadgeH, 16);
+      ctx.fill();
+      ctx.strokeStyle = '#D97706';
+      ctx.lineWidth = 2.5;
+      drawRoundedRect(ctx, w / 2 - scoreBadgeW / 2, cursorY, scoreBadgeW, scoreBadgeH, 16);
+      ctx.stroke();
+
+      ctx.fillStyle = '#FDE68A';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `bold 30px ${serifFont}`;
+      ctx.fillText(scoreText, w / 2, cursorY + scoreBadgeH / 2 + 1);
+
+      cursorY += scoreBadgeH + 20;
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = '#92400E';
+      ctx.font = `bold 20px ${sansFont}`;
+      ctx.fillText(certStrings.verseHeading, w / 2, cursorY);
+      cursorY += 32;
+
+      ctx.fillStyle = '#6B1D1D';
+      ctx.font = `bold 30px ${serifFont}`;
+      for (const line of dohaLines) {
+        ctx.fillText(line, w / 2, cursorY);
+        cursorY += 40;
+      }
+
+      // Footer Divider + Balanced 3-Column Footer with Sacred Golden Seal
+      ctx.strokeStyle = 'rgba(107, 29, 29, 0.28)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(120, footerDividerY);
+      ctx.lineTo(w - 120, footerDividerY);
+      ctx.stroke();
+
+      const footerCenterY = 938;
+      drawSacredGoldenSeal(ctx, w / 2, footerCenterY, 56, certLang, serifFont);
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#78350F';
+      ctx.font = `600 26px ${sansFont}`;
+      ctx.fillText(dateLabel, 130, footerCenterY);
+
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#6B1D1D';
+      ctx.font = `bold 32px ${serifFont}`;
+      ctx.fillText(certStrings.closingSalutation, w - 130, footerCenterY);
+    } else {
+      // 9:16 Portrait Royal Layout (1080 x 1920)
+      drawSwaroopMedallion(ctx, w / 2, 186, 78, swaroopImg, serifFont, certLang);
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+
+      ctx.fillStyle = '#B45309';
+      ctx.font = `bold 36px ${serifFont}`;
+      ctx.fillText(certStrings.invocation, w / 2, 292);
+
+      ctx.fillStyle = '#6B1D1D';
+      ctx.font = `bold 46px ${serifFont}`;
+      const titleLines = wrapTextLines(ctx, certStrings.certTitle, w - 190);
+      let titleY = 350;
+      for (const tLine of titleLines) {
+        ctx.fillText(tLine, w / 2, titleY);
+        titleY += 58;
+      }
+
+      ctx.fillStyle = '#92400E';
+      ctx.font = `italic 600 25px ${serifFont}`;
+      const subLines = wrapTextLines(ctx, certStrings.certSubtitle, w - 180);
+      let subY = titleY + 6;
+      for (const sLine of subLines) {
+        ctx.fillText(sLine, w / 2, subY);
+        subY += 34;
+      }
+
+      const dividerY = subY + 28;
+      drawHorizontalOrnamentDivider(ctx, w / 2, dividerY, 310);
+
+      const preambleY = dividerY + 40;
+      ctx.fillStyle = '#4A3018';
+      ctx.font = `600 29px ${serifFont}`;
+      ctx.fillText(certStrings.preamble, w / 2, preambleY);
+
+      let nameSize = 54;
+      ctx.font = `bold ${nameSize}px ${serifFont}`;
+      while (ctx.measureText(recipient).width > w - 190 && nameSize > 34) {
+        nameSize -= 2;
+        ctx.font = `bold ${nameSize}px ${serifFont}`;
+      }
+      const nameY = preambleY + 56;
+      ctx.fillStyle = '#6B1D1D';
+      ctx.fillText(recipient, w / 2, nameY);
+
+      ctx.fillStyle = '#38200B';
+      ctx.font = `500 28px ${serifFont}`;
+      const compLines = wrapTextLines(ctx, certStrings.certBody, w - 190);
+      let compY = nameY + 80;
+      for (const line of compLines) {
+        ctx.fillText(line, w / 2, compY);
+        compY += 46;
+      }
+
+      // Golden Score & Blessing Box expanding gracefully down to footer divider — zero blank gap
+      const footerDividerY = h - 295;
+      const boxX = 88;
+      const boxW = w - 176;
+      const boxY = compY + 34;
+      const boxH = Math.max(300, footerDividerY - 46 - boxY);
+
+      ctx.fillStyle = '#FEF9EE';
+      drawRoundedRect(ctx, boxX, boxY, boxW, boxH, 24);
+      ctx.fill();
+
+      ctx.strokeStyle = '#D97706';
+      ctx.lineWidth = 4;
+      drawRoundedRect(ctx, boxX, boxY, boxW, boxH, 24);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(217, 119, 6, 0.25)';
+      ctx.lineWidth = 1.5;
+      drawRoundedRect(ctx, boxX + 10, boxY + 10, boxW - 20, boxH - 20, 18);
+      ctx.stroke();
+
+      const scoreBadgeW = 460;
+      const scoreBadgeH = 82;
+      const wrappedDoha = wrapTextLines(ctx, primaryDoha, boxW - 96);
+      const totalInnerH = scoreBadgeH + 42 + 44 + wrappedDoha.length * 56;
+      let cursorY = boxY + Math.max(32, (boxH - totalInnerH) / 2);
+
+      // Score Pill
+      ctx.fillStyle = '#6B1D1D';
+      drawRoundedRect(ctx, w / 2 - scoreBadgeW / 2, cursorY, scoreBadgeW, scoreBadgeH, 20);
+      ctx.fill();
+      ctx.strokeStyle = '#D97706';
+      ctx.lineWidth = 3;
+      drawRoundedRect(ctx, w / 2 - scoreBadgeW / 2, cursorY, scoreBadgeW, scoreBadgeH, 20);
+      ctx.stroke();
+
+      ctx.fillStyle = '#FDE68A';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `bold 36px ${serifFont}`;
+      ctx.fillText(scoreText, w / 2, cursorY + scoreBadgeH / 2 + 1);
+
+      cursorY += scoreBadgeH + 36;
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = '#92400E';
+      ctx.font = `bold 23px ${sansFont}`;
+      ctx.fillText(certStrings.verseHeading, w / 2, cursorY);
+      cursorY += 50;
+
+      ctx.fillStyle = '#6B1D1D';
+      ctx.font = `bold 35px ${serifFont}`;
+      for (const dLine of wrappedDoha) {
+        ctx.fillText(dLine, w / 2, cursorY);
+        cursorY += 54;
+      }
+
+      // Footer Divider + Balanced 3-Column Footer with Sacred Golden Seal
+      ctx.strokeStyle = 'rgba(107, 29, 29, 0.28)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(96, footerDividerY);
+      ctx.lineTo(w - 96, footerDividerY);
+      ctx.stroke();
+
+      const footerRowY = h - 165;
+      drawSacredGoldenSeal(ctx, w / 2, footerRowY, 78, certLang, serifFont);
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#78350F';
+      ctx.font = `600 22px ${sansFont}`;
+      const dateParts = wrapTextLines(ctx, dateLabel, 310);
+      if (dateParts.length === 1) {
+        ctx.fillText(dateParts[0], 98, footerRowY);
+      } else {
+        ctx.fillText(dateParts[0], 98, footerRowY - 14);
+        ctx.fillText(dateParts.slice(1).join(' '), 98, footerRowY + 14);
+      }
+
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#6B1D1D';
+      ctx.font = `bold 26px ${serifFont}`;
+      ctx.fillText(certStrings.closingSalutation, w - 98, footerRowY);
+    }
+
+    const ratioSuffix = isLandscape ? '16x9' : '9x16';
+    return {
+      dataUrl: canvas.toDataURL('image/png'),
+      fileName: `Saheb_World_Kabir_Gyan_Certificate_${ratioSuffix}.png`,
+    };
+  };
+
+  const handleDownloadCertificate = async () => {
+    if (isGeneratingPng) return;
+    sacredHaptics.mediumTap();
+    setIsGeneratingPng(true);
+    try {
+      const { dataUrl, fileName } = await renderQuizCertificateDataUrl();
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = fileName;
+      link.rel = 'noopener';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } finally {
+      setIsGeneratingPng(false);
+    }
+  };
+
+  const handleShareCertificate = async () => {
+    if (isSharingCert) return;
+    sacredHaptics.mediumTap();
+    setIsSharingCert(true);
+    try {
+      const { dataUrl, fileName } = await renderQuizCertificateDataUrl();
+      const blob = await (await fetch(dataUrl)).blob();
+      const file = new File([blob], fileName, { type: 'image/png' });
+      const recipient = formatCertificateSeekerName(stats.seekerName, certLang);
+      const shareText = `${certStrings.invocation}\n${certStrings.certTitle}\n${recipient} — ${certStrings.scoreLabel} ${score}/${sessionQuestions.length}\n${certStrings.closingSalutation}\n🌹 ।। सत्यनाम ।। 🌹 — Saheb World (सतगुरु कबीर स्वाध्याय)`;
+
+      if (
+        typeof navigator !== 'undefined' &&
+        navigator.share &&
+        navigator.canShare &&
+        navigator.canShare({ files: [file] })
+      ) {
+        await navigator.share({
+          title: certStrings.certTitle,
+          text: shareText,
+          files: [file],
+        });
+        return;
+      }
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = fileName;
+      link.rel = 'noopener';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch {
+      // Ignore abort
+    } finally {
+      setIsSharingCert(false);
+    }
   };
 
   return (
@@ -1138,93 +1538,443 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
         </div>
       ) : (
         /* Certificate of Appreciation */
-        <div className="space-y-5 animate-fadeIn">
-          {/* Name Input for Certificate */}
+        <div className="space-y-4 animate-fadeIn">
+          {/* Top Bar Controls: Language Switch + Aspect Ratio Toggle + Name Field */}
           <div
             style={{
-              backgroundColor: isDarkMode ? '#1C1612' : '#FFFFFF',
-              borderColor: theme.cardBorder,
+              backgroundColor: isDarkMode ? '#1C1612' : '#FFFDF7',
+              borderColor: '#D97706',
             }}
-            className="rounded-2xl border p-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
+            className="rounded-2xl border-2 p-3.5 sm:p-4 space-y-3 shadow-sm"
           >
-            <label
-              htmlFor="quiz-certificate-name"
-              style={{ color: isDarkMode ? '#FDE68A' : '#6B1D1D' }}
-              className="text-xs sm:text-sm font-serif font-black flex items-center gap-2 shrink-0"
-            >
-              <User className="w-4 h-4 text-[#D97706]" />
-              <span>{ui.nameLabel}</span>
-            </label>
-            <input
-              id="quiz-certificate-name"
-              type="text"
-              value={stats.seekerName}
-              onChange={(e) => setStats((prev) => ({ ...prev, seekerName: e.target.value }))}
-              placeholder={ui.namePlaceholder}
-              style={{
-                backgroundColor: theme.bgSecondary,
-                borderColor: theme.cardBorder,
-                color: theme.textPrimary,
-              }}
-              className="flex-1 min-h-[42px] px-3.5 py-2 rounded-xl border text-sm font-serif focus:outline-none focus:ring-2 focus:ring-amber-500/50"
-            />
-          </div>
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              {/* Segmented Language Switcher */}
+              <div
+                role="group"
+                aria-label="Certificate Language"
+                className="inline-flex items-center rounded-xl bg-amber-900/10 dark:bg-black/35 p-0.5 border border-amber-500/30"
+              >
+                {(
+                  [
+                    { id: 'hi', label: 'हिंदी' },
+                    { id: 'pb', label: 'ਪੰਜਾਬੀ' },
+                    { id: 'en', label: 'English' },
+                  ] as { id: Language; label: string }[]
+                ).map((opt) => {
+                  const active = certLang === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => {
+                        sacredHaptics.lightTap();
+                        setCertLang(opt.id);
+                      }}
+                      className={`px-3 py-1 rounded-lg text-xs font-serif font-bold transition cursor-pointer ${
+                        active
+                          ? 'bg-[#6B1D1D] text-amber-100 shadow-xs'
+                          : 'text-[#6B1D1D] dark:text-amber-200 hover:bg-amber-500/15'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
 
-          {/* Visual Certificate Card */}
-          <div
-            className="rounded-3xl p-6 sm:p-10 text-center space-y-5 shadow-xl relative"
-            style={{
-              backgroundColor: '#FDF8EE',
-              border: '6px solid #6B1D1D',
-              boxShadow: 'inset 0 0 0 6px #FDF8EE, inset 0 0 0 8px #D97706',
-              color: '#3B0A0A',
-            }}
-          >
-            <p className="text-sm font-serif font-black text-[#D97706]">
-              {SACRED_BRANDING.header[language]}
-            </p>
+              {/* Format / Aspect Ratio Toggle */}
+              <div className="flex items-center gap-2 flex-wrap">
+                <div
+                  role="group"
+                  aria-label="Certificate Aspect Ratio"
+                  className="inline-flex items-center rounded-xl bg-amber-900/10 dark:bg-black/35 p-0.5 border border-amber-500/30"
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sacredHaptics.lightTap();
+                      setAspectRatio('9:16');
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-serif font-bold flex items-center gap-1 transition cursor-pointer ${
+                      aspectRatio === '9:16'
+                        ? 'bg-[#D97706] text-white shadow-xs'
+                        : 'text-[#78350F] dark:text-amber-200 hover:bg-amber-500/15'
+                    }`}
+                  >
+                    <Smartphone className="w-3.5 h-3.5 shrink-0" />
+                    <span>9:16 (Portrait)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sacredHaptics.lightTap();
+                      setAspectRatio('16:9');
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-serif font-bold flex items-center gap-1 transition cursor-pointer ${
+                      aspectRatio === '16:9'
+                        ? 'bg-[#D97706] text-white shadow-xs'
+                        : 'text-[#78350F] dark:text-amber-200 hover:bg-amber-500/15'
+                    }`}
+                  >
+                    <Monitor className="w-3.5 h-3.5 shrink-0" />
+                    <span>16:9 (Wide)</span>
+                  </button>
+                </div>
 
-            <div className="flex justify-center">
-              <div className="w-16 h-16 rounded-full bg-[#6B1D1D] text-amber-300 flex items-center justify-center shadow-md">
-                <Award className="w-9 h-9" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    sacredHaptics.lightTap();
+                    setIsCertModalOpen(true);
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-[#6B1D1D] text-amber-100 hover:opacity-95 text-xs font-serif font-bold flex items-center gap-1 transition cursor-pointer"
+                >
+                  <Maximize2 className="w-3.5 h-3.5" />
+                  <span>{certStrings.openModalBtn}</span>
+                </button>
               </div>
             </div>
 
-            <div className="space-y-1">
-              <h2 className="text-2xl sm:text-4xl font-serif font-black text-[#6B1D1D]">
-                {ui.certTitle}
-              </h2>
-              <p className="text-xs sm:text-sm font-serif font-bold text-[#B45309]">
-                {ui.certSubtitle}
-              </p>
+            {/* Name Input */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <label
+                htmlFor="quiz-certificate-name"
+                style={{ color: isDarkMode ? '#FDE68A' : '#6B1D1D' }}
+                className="text-xs sm:text-sm font-serif font-black flex items-center gap-2 shrink-0"
+              >
+                <User className="w-4 h-4 text-[#D97706]" />
+                <span>{ui.nameLabel}</span>
+              </label>
+              <input
+                id="quiz-certificate-name"
+                type="text"
+                value={stats.seekerName}
+                onChange={(e) => setStats((prev) => ({ ...prev, seekerName: e.target.value }))}
+                placeholder={ui.namePlaceholder}
+                style={{
+                  backgroundColor: theme.bgSecondary,
+                  borderColor: theme.cardBorder,
+                  color: theme.textPrimary,
+                }}
+                className="flex-1 min-h-[40px] px-3.5 py-1.5 rounded-xl border text-sm font-serif focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+              />
             </div>
-
-            <div className="py-2 space-y-2">
-              <p className="text-2xl sm:text-3xl font-serif font-black text-[#1F1610]">
-                {stats.seekerName.trim() || ui.defaultSeeker}
-              </p>
-              <p className="text-sm sm:text-base font-serif text-[#4A3728] max-w-xl mx-auto">
-                {ui.certBody}
-              </p>
-            </div>
-
-            <div className="inline-block px-6 py-3 rounded-2xl bg-[#6B1D1D] border-2 border-[#D97706] text-amber-200 font-serif font-black text-xl sm:text-2xl tabular-nums">
-              {ui.scoreLabel} {score} / {sessionQuestions.length}
-            </div>
-
-            <p className="text-xs font-serif font-bold text-[#6B1D1D] pt-2">
-              {SACRED_BRANDING.footer[language]} · Saheb World
-            </p>
           </div>
+
+          {/* Royal Visual Certificate Preview Card */}
+          {(() => {
+            const isLandscape = aspectRatio === '16:9';
+            const formattedRecipient = formatCertificateSeekerName(stats.seekerName, certLang);
+            const primaryDoha = SACRED_BLESSING_DOHA[certLang] || SACRED_BLESSING_DOHA.hi;
+            const formattedDate = new Intl.DateTimeFormat(
+              certLang === 'pb' ? 'pa-IN' : certLang === 'en' ? 'en-US' : 'hi-IN',
+              { day: 'numeric', month: 'long', year: 'numeric' }
+            ).format(new Date());
+
+            const renderCertificateCard = (inModal = false) => (
+              <div
+                style={{ backgroundColor: '#FFFDF7', color: '#2C1E11' }}
+                className={`p-2 rounded-2xl border-4 border-[#6B1D1D] bg-[#FFFDF7] text-[#2C1E11] shadow-2xl relative mx-auto transition-all duration-300 ${
+                  isLandscape ? 'w-full' : inModal ? 'w-full max-w-[420px]' : 'w-full max-w-[460px]'
+                }`}
+              >
+                <div
+                  className={`p-4 sm:p-6 rounded-xl border-2 border-[#D97706] text-center relative overflow-hidden bg-gradient-to-b from-[#FFFDF7] via-[#FBF5E8] to-[#FFFDF7] flex flex-col justify-between ${
+                    isLandscape ? 'min-h-[360px] gap-3' : 'min-h-[560px] gap-3.5'
+                  }`}
+                >
+                  <CertificateCornerFlourishes compact={isLandscape} />
+
+                  {/* Emblem & Invocation Header */}
+                  <div className="space-y-1 pt-1 relative z-10">
+                    <div className="flex justify-center mb-1">
+                      {!swaroopImgError ? (
+                        <div
+                          style={{ borderRadius: '50%', overflow: 'hidden' }}
+                          className={`rounded-full p-0.5 bg-gradient-to-tr from-[#6B1D1D] via-[#D97706] to-amber-400 shadow-md ring-2 ring-amber-500/30 ${
+                            isLandscape ? 'w-11 h-11' : 'w-14 h-14'
+                          }`}
+                        >
+                          <div
+                            style={{ borderRadius: '50%', overflow: 'hidden' }}
+                            className="w-full h-full rounded-full overflow-hidden bg-[#FFFDF7]"
+                          >
+                            <img
+                              src={logoSrc}
+                              alt="Satguru Kabir Saheb Logo"
+                              crossOrigin="anonymous"
+                              onError={() => {
+                                if (logoSrc !== '/icon.png') setLogoSrc('/icon.png');
+                                else setSwaroopImgError(true);
+                              }}
+                              className="w-full h-full object-contain"
+                            />
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="w-12 h-12 rounded-full bg-[#6B1D1D] text-amber-300 flex items-center justify-center shadow-md border-2 border-amber-400">
+                          <Award className="w-7 h-7" />
+                        </div>
+                      )}
+                    </div>
+
+                    <p className="text-amber-800 font-serif font-black tracking-widest text-xs sm:text-sm">
+                      {certStrings.invocation}
+                    </p>
+                    <h2
+                      className={`font-black font-serif text-[#6B1D1D] tracking-wide leading-tight ${
+                        isLandscape ? 'text-lg sm:text-2xl' : 'text-lg sm:text-xl'
+                      }`}
+                    >
+                      {certStrings.certTitle}
+                    </h2>
+                    <p className="text-[10.5px] sm:text-xs font-serif italic text-amber-900 font-semibold">
+                      {certStrings.certSubtitle}
+                    </p>
+                  </div>
+
+                  {/* Ornamental Divider */}
+                  <div className="flex items-center justify-center gap-2 opacity-60 relative z-10">
+                    <span className="h-px w-20 sm:w-32 bg-amber-700" />
+                    <span className="text-amber-700 text-xs">❖</span>
+                    <span className="h-px w-20 sm:w-32 bg-amber-700" />
+                  </div>
+
+                  {/* Seeker Recognition */}
+                  <div className="space-y-1 text-center font-serif px-2 sm:px-4 relative z-10">
+                    <p className="text-[11px] sm:text-xs font-semibold text-stone-800">
+                      {certStrings.preamble}
+                    </p>
+                    <p className="text-lg sm:text-2xl font-black font-serif text-[#6B1D1D] py-0.5">
+                      {formattedRecipient}
+                    </p>
+                    <p className="text-[11px] sm:text-xs font-serif text-stone-900 max-w-xl mx-auto leading-relaxed">
+                      {certStrings.certBody}
+                    </p>
+                  </div>
+
+                  {/* Golden-Bordered Score & Blessing Box (eliminates blank bottom whitespace) */}
+                  <div className="flex-1 flex flex-col justify-center items-center p-3.5 sm:p-4 rounded-2xl border-2 border-[#D97706] bg-[#FEF9EE] ring-1 ring-amber-500/20 text-center space-y-2 shadow-sm relative z-10">
+                    <div className="inline-block px-5 py-2 rounded-xl bg-[#6B1D1D] border-2 border-[#D97706] text-amber-200 font-serif font-black text-base sm:text-lg tabular-nums shadow-xs">
+                      {certStrings.scoreLabel} {score} / {sessionQuestions.length}
+                    </div>
+                    <p className="text-[10px] sm:text-xs font-sans font-bold tracking-wider text-amber-900 pt-0.5">
+                      {certStrings.verseHeading}
+                    </p>
+                    <p className="font-serif font-black text-xs sm:text-sm text-[#6B1D1D] whitespace-pre-line leading-relaxed [word-break:keep-all]">
+                      {primaryDoha}
+                    </p>
+                  </div>
+
+                  {/* Balanced 3-Column Footer with Sacred Golden Seal */}
+                  <div className="pt-2.5 border-t border-[#6B1D1D]/25 grid grid-cols-3 items-center gap-1.5 px-1 relative z-10">
+                    <div className="text-left">
+                      <span className="font-sans font-semibold text-amber-950/85 text-[9.5px] sm:text-[11px] leading-snug block">
+                        {certLang === 'pb'
+                          ? `ਤਿਥੀ : ${formattedDate}`
+                          : certLang === 'en'
+                          ? `Date: ${formattedDate}`
+                          : `दिनांक: ${formattedDate}`}
+                      </span>
+                    </div>
+                    <div className="flex justify-center">
+                      <SacredGoldenSeal language={certLang} compact />
+                    </div>
+                    <div className="text-right">
+                      <span className="font-bold font-serif text-[#6B1D1D] text-[10px] sm:text-xs leading-snug block">
+                        {certStrings.closingSalutation}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+
+            return (
+              <>
+                {renderCertificateCard(false)}
+
+                {/* Preview & Download Modal */}
+                {isCertModalOpen &&
+                  typeof document !== 'undefined' &&
+                  createPortal(
+                    <div
+                      className="saheb-modal-backdrop"
+                      onClick={() => setIsCertModalOpen(false)}
+                    >
+                      <div
+                        onClick={(e) => e.stopPropagation()}
+                        className={`saheb-modal-dialog relative bg-[#FFFDF7] dark:bg-[#1A1510] text-[#2C1E11] dark:text-[#F7F1E3] shadow-2xl border-2 border-[#D97706] transition-all duration-300 ${
+                          isLandscape ? '!max-w-[760px]' : '!max-w-[500px]'
+                        }`}
+                      >
+                        <div className="px-3.5 py-2.5 border-b border-amber-500/25 bg-amber-50/90 dark:bg-amber-950/45 space-y-2 shrink-0">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <Award className="w-4 h-4 text-[#D97706] shrink-0" />
+                              <h3 className="text-xs sm:text-sm font-serif font-black text-[#6B1D1D] dark:text-amber-200 truncate">
+                                {certStrings.certTitle}
+                              </h3>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setIsCertModalOpen(false)}
+                              className="p-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-200 transition cursor-pointer shrink-0"
+                              aria-label="Close Certificate Modal"
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
+                          </div>
+
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div
+                              role="group"
+                              aria-label="Modal Certificate Language"
+                              className="inline-flex items-center rounded-xl bg-amber-900/10 dark:bg-black/30 p-0.5 border border-amber-500/30"
+                            >
+                              {(
+                                [
+                                  { id: 'hi', label: 'हिंदी' },
+                                  { id: 'pb', label: 'ਪੰਜਾਬੀ' },
+                                  { id: 'en', label: 'English' },
+                                ] as { id: Language; label: string }[]
+                              ).map((opt) => (
+                                <button
+                                  key={opt.id}
+                                  type="button"
+                                  onClick={() => {
+                                    sacredHaptics.lightTap();
+                                    setCertLang(opt.id);
+                                  }}
+                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-serif font-bold transition cursor-pointer ${
+                                    certLang === opt.id
+                                      ? 'bg-[#6B1D1D] text-amber-100 shadow-xs'
+                                      : 'text-[#6B1D1D] dark:text-amber-200 hover:bg-amber-500/15'
+                                  }`}
+                                >
+                                  {opt.label}
+                                </button>
+                              ))}
+                            </div>
+
+                            <div
+                              role="group"
+                              aria-label="Modal Certificate Aspect Ratio"
+                              className="inline-flex items-center rounded-xl bg-amber-900/10 dark:bg-black/30 p-0.5 border border-amber-500/30"
+                            >
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  sacredHaptics.lightTap();
+                                  setAspectRatio('9:16');
+                                }}
+                                className={`px-2 py-1 rounded-lg text-[11px] font-serif font-bold flex items-center gap-1 transition cursor-pointer ${
+                                  aspectRatio === '9:16'
+                                    ? 'bg-[#D97706] text-white shadow-xs'
+                                    : 'text-[#78350F] dark:text-amber-200 hover:bg-amber-500/15'
+                                }`}
+                              >
+                                <Smartphone className="w-3 h-3 shrink-0" />
+                                <span>9:16 (Portrait)</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  sacredHaptics.lightTap();
+                                  setAspectRatio('16:9');
+                                }}
+                                className={`px-2 py-1 rounded-lg text-[11px] font-serif font-bold flex items-center gap-1 transition cursor-pointer ${
+                                  aspectRatio === '16:9'
+                                    ? 'bg-[#D97706] text-white shadow-xs'
+                                    : 'text-[#78350F] dark:text-amber-200 hover:bg-amber-500/15'
+                                }`}
+                              >
+                                <Monitor className="w-3 h-3 shrink-0" />
+                                <span>16:9 (Wide)</span>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="saheb-modal-body !p-3 space-y-2.5 custom-scrollbar">
+                          {renderCertificateCard(true)}
+                        </div>
+
+                        <div className="px-3 py-2 border-t border-amber-500/25 bg-amber-50/85 dark:bg-amber-950/45 flex flex-wrap items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={handleDownloadCertificate}
+                            disabled={isGeneratingPng || isSharingCert}
+                            className="flex-1 min-h-[38px] px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#6B1D1D] via-[#8C2818] to-[#B45309] hover:opacity-95 disabled:opacity-60 text-white font-serif font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            {isGeneratingPng ? (
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            ) : (
+                              <Download className="w-4 h-4" />
+                            )}
+                            <span>
+                              {certStrings.downloadBtn} ({aspectRatio} HD PNG)
+                            </span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={handleShareCertificate}
+                            disabled={isSharingCert || isGeneratingPng}
+                            className="min-h-[38px] px-3 py-1.5 rounded-xl bg-amber-700 hover:bg-amber-800 disabled:opacity-60 text-white font-serif font-bold text-xs flex items-center justify-center gap-1 cursor-pointer"
+                          >
+                            {isSharingCert ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Share2 className="w-3.5 h-3.5" />
+                            )}
+                            <span>{certStrings.shareBtn}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setIsCertModalOpen(false)}
+                            className="min-h-[38px] px-3 py-1.5 rounded-xl border border-stone-300 dark:border-stone-700 font-serif font-bold text-xs text-stone-700 dark:text-stone-300 hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
+                          >
+                            {certStrings.closeBtn}
+                          </button>
+                        </div>
+                      </div>
+                    </div>,
+                    document.body
+                  )}
+              </>
+            );
+          })()}
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <button
               type="button"
               onClick={handleDownloadCertificate}
-              className="min-h-[46px] px-6 py-2.5 rounded-xl bg-[#6B1D1D] hover:bg-[#541515] text-white text-sm font-serif font-bold flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"
+              disabled={isGeneratingPng || isSharingCert}
+              className="min-h-[46px] px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#6B1D1D] to-[#B45309] hover:opacity-95 disabled:opacity-60 text-white text-sm font-serif font-bold flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"
             >
-              <Download className="w-4 h-4" />
-              <span>{ui.downloadCert}</span>
+              {isGeneratingPng ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Download className="w-4 h-4" />
+              )}
+              <span>
+                {certStrings.downloadBtn} ({aspectRatio} HD PNG)
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={handleShareCertificate}
+              disabled={isSharingCert || isGeneratingPng}
+              className="min-h-[46px] px-5 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 disabled:opacity-60 text-white text-sm font-serif font-bold flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"
+            >
+              {isSharingCert ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Share2 className="w-4 h-4" />
+              )}
+              <span>{certStrings.shareBtn}</span>
             </button>
             <button
               type="button"
