@@ -301,7 +301,7 @@ export function getCertificateTitle(language: Language): string {
 
 export function getCertificateSubtitle(language: Language): string {
   return language === 'pb'
-    ? 'ਸ੍ਰੀ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹਿਬ ਸਵਾਧਿਆਇ ਪੀਠ — ਸਾਹਿਬ ਵਰਲਡ'
+    ? 'ਸ੍ਰੀ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਸਵਾਧਿਆਇ ਪੀਠ — ਸਾਹੇਬ ਵਰਲਡ'
     : language === 'en'
     ? 'Sri Satguru Kabir Saheb Swadhyay Peeth — Saheb World'
     : 'श्री सतगुरु कबीर साहेब स्वाध्याय पीठ — साहेब वर्ल्ड';
@@ -316,7 +316,7 @@ export const SACRED_BLESSING_DOHA: Record<Language, string> = {
 export const CERTIFICATE_TEXTS = {
   satyanaam: {
     hi: '।। सत्यनाम ।।',
-    pb: '।। ਸਤਿਨਾਮ ।।',
+    pb: '।। ਸਤਯਨਾਮ ।।',
     en: '|| Satyanam ||',
   },
   preamble: {
@@ -331,7 +331,7 @@ export const CERTIFICATE_TEXTS = {
   },
   completion: {
     hi: 'ने सतगुरु कबीर साहेब के पावन ११-चरणीय स्वाध्याय एवं अंतःकरण सत्संग को पूर्ण श्रद्धा, एकाग्रता एवं सत्य-संकल्प के साथ संपन्न किया है।',
-    pb: 'ਨੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹਿਬ ਦੇ ਪਾਵਨ ੧੧-ਚਰਣੀ ਸਵਾਧਿਆਇ ਅਤੇ ਅੰਤਹਕਰਣ ਸਤਿਸੰਗ ਨੂੰ ਪੂਰਨ ਸ਼ਰਧਾ, ਇਕਾਗਰਤਾ ਤੇ ਸਤਿ-ਸੰਕਲਪ ਨਾਲ ਸੰਪੰਨ ਕੀਤਾ ਹੈ।',
+    pb: 'ਨੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਪਾਵਨ ੧੧-ਚਰਣੀ ਸਵਾਧਿਆਇ ਅਤੇ ਅੰਤਹਕਰਣ ਸਤਿਸੰਗ ਨੂੰ ਪੂਰਨ ਸ਼ਰਧਾ, ਇਕਾਗਰਤਾ ਤੇ ਸਤਿ-ਸੰਕਲਪ ਨਾਲ ਸੰਪੰਨ ਕੀਤਾ ਹੈ।',
     en: "has successfully completed Satguru Kabir Saheb's sacred 11-step Swadhyay and inner contemplation with pure devotion, focus, and divine commitment.",
   },
   verseBoxHeading: {
@@ -341,29 +341,29 @@ export const CERTIFICATE_TEXTS = {
   },
   closingSalutation: {
     hi: '।। साहेब बंदगी साहेब ।।',
-    pb: '।। ਸਾਹਿਬ ਬੰਦਗੀ ਸਾਹਿਬ ।।',
+    pb: '।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।।',
     en: '|| Saheb Bandagi Saheb ||',
   },
   sealTop: {
     hi: 'सत्यनाम',
-    pb: 'ਸਤਿਨਾਮ',
+    pb: 'ਸਤਯਨਾਮ',
     en: 'Satyanam',
   },
   sealBottom: {
     hi: 'साहेब वर्ल्ड',
-    pb: 'ਸਾਹਿਬ ਵਰਲਡ',
+    pb: 'ਸਾਹੇਬ ਵਰਲਡ',
     en: 'Saheb World',
   },
   sealCombined: {
     hi: 'सत्यनाम • साहेब वर्ल्ड',
-    pb: 'ਸਤਿਨਾਮ • ਸਾਹਿਬ ਵਰਲਡ',
+    pb: 'ਸਤਯਨਾਮ • ਸਾਹੇਬ ਵਰਲਡ',
     en: 'Satyanam • Saheb World',
   },
 };
 
 export function getCertificateFooterBrand(language: Language): string {
   return language === 'pb'
-    ? 'ਸਾਹਿਬ ਵਰਲਡ • ਪਾਵਨ ਸਵਾਧਿਆਇ ਮੰਚ'
+    ? 'ਸਾਹੇਬ ਵਰਲਡ • ਪਾਵਨ ਸਵਾਧਿਆਇ ਮੰਚ'
     : language === 'en'
     ? 'Saheb World • Sacred Swadhyay Sanctuary'
     : 'साहेब वर्ल्ड • पावन स्वाध्याय मंच';
@@ -702,7 +702,7 @@ export function drawSacredGoldenSeal(
   ctx.font = `bold ${Math.round(radius * 0.22)}px serif`;
   ctx.fillText('✦', centerX, centerY - radius * 0.44);
 
-  // Seal top sacred word ("सत्यनाम" / "ਸਤਿਨਾਮ" / "Satyanam")
+  // Seal top sacred word ("सत्यनाम" / "ਸਤਯਨਾਮ" / "Satyanam")
   ctx.fillStyle = '#6B1D1D';
   ctx.font = `bold ${Math.round(radius * 0.24)}px ${serifFont}`;
   ctx.fillText(CERTIFICATE_TEXTS.sealTop[language], centerX, centerY - radius * 0.13);
@@ -713,7 +713,7 @@ export function drawSacredGoldenSeal(
   ctx.arc(centerX, centerY + radius * 0.06, Math.max(2, radius * 0.035), 0, Math.PI * 2);
   ctx.fill();
 
-  // Seal bottom brand ("साहेब वर्ल्ड" / "ਸਾਹਿਬ ਵਰਲਡ" / "Saheb World")
+  // Seal bottom brand ("साहेब वर्ल्ड" / "ਸਾਹੇਬ ਵਰਲਡ" / "Saheb World")
   ctx.fillStyle = '#78350F';
   ctx.font = `bold ${Math.round(radius * 0.19)}px ${serifFont}`;
   ctx.fillText(CERTIFICATE_TEXTS.sealBottom[language], centerX, centerY + radius * 0.28);

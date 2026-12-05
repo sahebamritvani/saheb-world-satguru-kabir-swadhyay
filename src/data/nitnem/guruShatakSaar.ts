@@ -401,7 +401,7 @@ export const GURU_SHATAK_SAAR_SECTION: NitnemSection = {
         ],
         pb: [
           "॥ ਸ਼੍ਰੀ ਗੁਰੂ ਸ਼ਤਕ ਸਾਰ ਸੰਪੂਰਨ ॥",
-          "॥ ਸਾਹਿਬ ਬੰਦਗੀ ਸਾਹਿਬ ॥"
+          "॥ ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ॥"
         ],
         en: [
           "|| Sri Guru Shatak Saar Completed ||",

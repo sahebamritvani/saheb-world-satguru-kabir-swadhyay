@@ -22,12 +22,14 @@ export function formatCoupletIntoTwoLines(rawText: string, lang?: 'hi' | 'pb' | 
       s === 'सतनाम' ||
       s === 'ਸਤਯਨਾਮ' ||
       s === 'ਸਤਨਾਮ' ||
+      s === 'ਸਤਿਨਾਮ' ||
       s === 'satyanaam' ||
       s === 'satnaam' ||
       s === 'satnam' ||
       s.includes('साहेब बंदगी') ||
       s.includes('साहेब बन्दगी') ||
       s.includes('ਸਾਹੇਬ ਬੰਦਗੀ') ||
+      s.includes('ਸਾਹਿਬ ਬੰਦਗੀ') ||
       s.includes('saheb bandagi') ||
       s.includes('saheb bandgi')
     );
@@ -206,7 +208,7 @@ export function autoCorrectSacredText(rawText: string): string {
     .replace(/ढूढਿਆ/g, 'ढूंढिया')
     .replace(/बन्दगी/g, 'बंदगी')
     .replace(/सतनाम|सत्नाम/g, 'सत्यनाम')
-    .replace(/ਸਤਨਾਮ/g, 'ਸਤਯਨਾਮ')
+    .replace(/ਸਤਨਾਮ|ਸਤਿਨਾਮ(?!ੁ)/g, 'ਸਤਯਨਾਮ')
     .replace(/\b(Satyaanaam|Satnaam|Satnam)\b/gi, 'Satyanaam')
     .replace(/(?<!गुरु\s+ग्रंथ\s+|जपुजी\s+|सुखमनी\s+|आनंद\s+|रहस\s+)साहिब/g, 'साहेब')
     .replace(/(?<!ਗੁਰੂ\s+ਗ੍ਰੰਥ\s+|ਜਪੁਜੀ\s+|ਸੁਖਮਨੀ\s+|ਅਨੰਦ\s+|ਰਹਰਾਸਿ\s+)ਸਾਹਿਬ/g, 'ਸਾਹੇਬ')
@@ -1205,10 +1207,11 @@ export function cleanTextForSpeech(rawText: string, langCode: 'hi' | 'pb' | 'en'
   text = text
     .replace(/सद्गुरु/g, 'सतगुरु')
     .replace(/ਸਤਿਗੁਰੂ/g, 'ਸਤਗੁਰੂ')
-    .replace(/ਸਤਨਾਮ/g, 'ਸਤਯਨਾਮ')
+    .replace(/ਸਤਨਾਮ|ਸਤਿਨਾਮ(?!ੁ)/g, 'ਸਤਯਨਾਮ')
     .replace(/सतनाम/g, 'सत्यनाम')
     .replace(/साहब/g, 'साहेब')
     .replace(/ਸਾਹਬ/g, 'ਸਾਹੇਬ')
+    .replace(/(?<!ਗੁਰੂ\s+ਗ੍ਰੰਥ\s+|ਜਪੁਜੀ\s+|ਸੁਖਮਨੀ\s+|ਅਨੰਦ\s+|ਰਹਰਾਸਿ\s+)ਸਾਹਿਬ/g, 'ਸਾਹੇਬ')
     .replace(/सोऽहं/g, 'सोहं')
     .replace(/ओऽहं/g, 'ओहं')
     .replace(/ऽ/g, '')

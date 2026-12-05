@@ -8,9 +8,9 @@ export const SEAL_TEXT_BY_LANG: Record<Language, { top: string; bottom: string; 
     combined: 'सत्यनाम • साहेब वर्ल्ड',
   },
   pb: {
-    top: 'ਸਤਿਨਾਮ',
-    bottom: 'ਸਾਹਿਬ ਵਰਲਡ',
-    combined: 'ਸਤਿਨਾਮ • ਸਾਹਿਬ ਵਰਲਡ',
+    top: 'ਸਤਯਨਾਮ',
+    bottom: 'ਸਾਹੇਬ ਵਰਲਡ',
+    combined: 'ਸਤਯਨਾਮ • ਸਾਹੇਬ ਵਰਲਡ',
   },
   en: {
     top: 'Satyanam',

@@ -505,7 +505,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : 'श्री कबीर मंदिर — सत्संग गर्भगृह',
       sub:
         activeLang === 'pb'
-          ? 'ਸਤਿਨਾਮ ਬੰਦੀਛੋੜ ਪਾਵਨ ਦਰਬਾਰ ਤੇ ਸਤਿਸੰਗ ਮੰਡਪ'
+          ? 'ਸਤਯਨਾਮ ਬੰਦੀਛੋੜ ਪਾਵਨ ਦਰਬਾਰ ਤੇ ਸਤਿਸੰਗ ਮੰਡਪ'
           : activeLang === 'en'
           ? 'Satyanaam Bandichhod Sacred Darbar'
           : 'सत्यनाम बंदीछोड़ पावन दरबार व सत्संग मंडप',

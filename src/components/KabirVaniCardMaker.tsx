@@ -204,7 +204,7 @@ export const SACRED_CARD_PHOTO_BACKGROUNDS: SacredCardPhotoBg[] = [
     },
     sub: {
       hi: 'सत्यनाम बंदीछोड़ पावन दरबार',
-      pb: 'ਸਤਿਨਾਮ ਬੰਦੀਛੋੜ ਪਾਵਨ ਦਰਬਾਰ',
+      pb: 'ਸਤਯਨਾਮ ਬੰਦੀਛੋੜ ਪਾਵਨ ਦਰਬਾਰ',
       en: 'Satyanaam Bandichhod Sacred Darbar',
     },
     imgSrc: '/assets/aistudio/images__10__1006637f.jpeg',
