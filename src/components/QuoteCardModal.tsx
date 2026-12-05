@@ -189,6 +189,60 @@ export const QuoteCardModal: React.FC<QuoteCardModalProps> = ({
       bg: '#041724',
       text: '#FFFDF7',
     },
+    {
+      id: 'satyanaam_celestial_palace',
+      label: cardLanguage === 'pb' ? 'ਸਤਯਨਾਮ — ਸੁਨਹਿਰੀ ਸਤਯਲੋਕ ਮਹਿਲ' : cardLanguage === 'en' ? 'Satyanaam — Golden Celestial Palace' : 'सत्यनाम — स्वर्णिम सत्यलोक महल',
+      bg: '#2B1A06',
+      text: '#FFFBEB',
+    },
+    {
+      id: 'satyanaam_rainbow_temples',
+      label: cardLanguage === 'pb' ? 'ਸਤਯਨਾਮ — ਸਤਰੰਗੀ ਸ਼ਵੇਤ ਧਾਮ' : cardLanguage === 'en' ? 'Satyanaam — Rainbow White Dham' : 'सत्यनाम — इंद्रधनुषी श्वेत धाम',
+      bg: '#0C1E2E',
+      text: '#F0F9FF',
+    },
+    {
+      id: 'satyanaam_cosmic_mandir',
+      label: cardLanguage === 'pb' ? 'ਸਤਯਨਾਮ — ਦਿਵਯ ਪ੍ਰਕਾਸ਼ ਮੰਦਿਰ' : cardLanguage === 'en' ? 'Satyanaam — Divine Light Temple' : 'सत्यनाम — दिव्य प्रकाश मंदिर',
+      bg: '#2D1804',
+      text: '#FFFBEB',
+    },
+    {
+      id: 'rose_arch_garden',
+      label: cardLanguage === 'pb' ? 'ਗੁਲਾਬ ਪੁਸ਼ਪ ਮਹਿਰਾਬ ਬਾਗ਼' : cardLanguage === 'en' ? 'Rose Arch Garden' : 'गुलाब पुष्प मेहराब उद्यान',
+      bg: '#2A0812',
+      text: '#FFF1F2',
+    },
+    {
+      id: 'golden_kamal_sarovar_dawn',
+      label: cardLanguage === 'pb' ? 'ਸੁਨਹਿਰੀ ਪ੍ਰਭਾਤ ਕਮਲ ਸਰੋਵਰ' : cardLanguage === 'en' ? 'Golden Dawn Lotus Pond' : 'स्वर्ण प्रभात कमल सरोवर',
+      bg: '#062216',
+      text: '#FEF9C3',
+    },
+    {
+      id: 'reflection_lotus_lake',
+      label: cardLanguage === 'pb' ? 'ਪਾਵਨ ਪ੍ਰਤੀਬਿੰਬ ਸ਼ਵੇਤ ਕਮਲ ਝੀਲ' : cardLanguage === 'en' ? 'Sacred Reflection Lotus Lake' : 'पावन प्रतिबिंब श्वेत कमल झील',
+      bg: '#052E16',
+      text: '#ECFDF5',
+    },
+    {
+      id: 'radiant_white_lotus_bloom',
+      label: cardLanguage === 'pb' ? 'ਖਿੜਿਆ ਸ਼ਵੇਤ ਕਮਲ ਦਰਸ਼ਨ' : cardLanguage === 'en' ? 'Radiant White Lotus Bloom' : 'प्रफुल्लित श्वेत कमल दर्शन',
+      bg: '#022C22',
+      text: '#ECFDF5',
+    },
+    {
+      id: 'misty_emerald_waterfall_lake',
+      label: cardLanguage === 'pb' ? 'ਨੀਲ-ਹਰਿਤ ਵਾਦੀ ਝਰਨਾ ਤੇ ਸਰੋਵਰ' : cardLanguage === 'en' ? 'Emerald Valley Waterfall & Lake' : 'नील-हरित वादी झरना व सरोवर',
+      bg: '#042F2E',
+      text: '#F0FDFA',
+    },
+    {
+      id: 'sacred_framed_white_lotus',
+      label: cardLanguage === 'pb' ? 'ਸੁਨਹਿਰੀ ਫ਼ਰੇਮ — ਦਿਵਯ ਸ਼ਵੇਤ ਕਮਲ' : cardLanguage === 'en' ? 'Golden Frame — White Lotus' : 'स्वर्ण फ्रेम — दिव्य श्वेत कमल',
+      bg: '#FEFCE8',
+      text: '#FFFDF7',
+    },
   ] as const;
 
   const shareTextContent = formatSakhiShareText(

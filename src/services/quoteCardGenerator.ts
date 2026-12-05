@@ -1,15 +1,25 @@
 import { Sakhi, Language, SACRED_BRANDING } from '../types';
 import { formatCoupletIntoTwoLines, formatCoupletString } from '../utils/textSanitizer';
 import { SACRED_SHARE_TEMPLATE } from './shareTemplate';
-import magharDhamWallpaper from '../assets/images/clean_maghar_dham_nature_1794927914335.jpg';
-import kabirChauraKashiWallpaper from '../assets/images/kabir_chaura_kashi_dham_1795824432847.jpg';
-import lahartaraPondWallpaper from '../assets/images/lahartara_lotus_pond_dham_1795824433502.jpg';
-import bandhavgarhHillWallpaper from '../assets/images/bandhavgarh_kabir_hill_dham_1795824434607.jpg';
-import jagannathPuriMathWallpaper from '../assets/images/jagannath_puri_math_dham_1795824434844.jpg';
-import damakhedaDarshanWallpaper from '../assets/images/damakheda_darshan_sthal_dham_1795824435749.jpg';
-import lightLotusWallpaper from '../assets/images/light_lotus_blossom_wallpaper_1794956964295.jpg';
-import lightFloralWallpaper from '../assets/images/light_floral_geometric_wallpaper_1794955840163.jpg';
-import sahebEmblemWallpaper from '../assets/images/saheb_world_emblem_wallpaper_1794954938340.jpg';
+const whiteLotusArchesWallpaper = '/assets/aistudio/image_21bc5373_563d737e.jpg';
+const magharDhamWallpaper = '/assets/aistudio/image_4bb71abb_9844512f.jpg';
+const kabirChauraKashiWallpaper = '/assets/aistudio/image_12fe3132_ce3d8775.jpg';
+const mountainAshramWallpaper = '/assets/aistudio/image_190e3741_03d74806.jpg';
+const samadhiSanctumWallpaper = '/assets/aistudio/image_908ff8d0_1510d7a3.jpg';
+const parijatFloralWallpaper = '/assets/aistudio/image_b7e4b339_ccc770c5.jpg';
+const sahebEmblemWallpaper = '/assets/aistudio/image_7be454e1_cd01fee4.jpg';
+const satyalokDhamWallpaper = '/assets/aistudio/_________________________3f48c913_bafef8aa.png';
+const goldenForestWaterfallWallpaper = '/assets/aistudio/image_42447d30_dd5d9469.jpg';
+const emeraldWaterfallWallpaper = '/assets/aistudio/download_4eb0c87d.jpeg';
+const goldenKamalDawnWallpaper = '/assets/aistudio/download__3__4a883f44.jpeg';
+const reflectionLotusLakeWallpaper = '/assets/aistudio/download__4__93e3fae7.jpeg';
+const radiantWhiteLotusWallpaper = '/assets/aistudio/download__2__c754f29b.jpeg';
+const mistyWaterfallLakeWallpaper = '/assets/aistudio/download__1__073dc25a.jpeg';
+const goldenFramedLotusWallpaper = '/assets/aistudio/image_6af5c4f1_8bfa6799.jpg';
+const roseArchGardenWallpaper = '/assets/aistudio/Rose_flower_garden_wallpaper_8639a00d_7bcf490f.png';
+const satyanaamPalaceWallpaper = '/assets/aistudio/unnamed_ae74dcb7.png';
+const satyanaamRainbowTemplesWallpaper = '/assets/aistudio/unnamed__2__f6fc29a4.png';
+const satyanaamCosmicMandirWallpaper = '/assets/aistudio/unnamed__1__66057f4e.png';
 
 export interface GeneratedCardResult {
   blob: Blob;
@@ -34,12 +44,12 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
   // 🏛️ श्रेणी १: पावन धाम एवं तीर्थ स्थल (Sacred Kabir Dhams & Sthals)
   lahartara_pond: {
     id: 'lahartara_pond',
-    label: 'काशी लहरतारा सरोवर',
+    label: 'श्वेत कमल व सत्यलोक मेहराब',
     bg: '#061824',
     text: '#E0F2FE',
     secondary: '#7DD3FC',
     accent: '#38BDF8',
-    imageSrc: lahartaraPondWallpaper,
+    imageSrc: whiteLotusArchesWallpaper,
   },
   maghar_dham: {
     id: 'maghar_dham',
@@ -61,12 +71,12 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
   },
   saheb_app_icon: {
     id: 'saheb_app_icon',
-    label: 'Saheb World ऐप आइकन',
+    label: 'Saheb World स्वर्ण प्रतीक',
     bg: '#2D0A0A',
     text: '#FEF3C7',
     secondary: '#FDE68A',
     accent: '#FACC15',
-    imageSrc: '/assets/aistudio/image_d117eedc_87c3cb27.jpg',
+    imageSrc: sahebEmblemWallpaper,
   },
   satlok_divya_dham: {
     id: 'satlok_divya_dham',
@@ -75,51 +85,52 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FFFBEB',
     secondary: '#FDE68A',
     accent: '#F59E0B',
+    imageSrc: satyalokDhamWallpaper,
   },
   damakheda_bandhavgarh: {
     id: 'damakheda_bandhavgarh',
-    label: 'बांधवगढ़ पावन साधना स्थली',
+    label: 'पावन पर्वत कबीर आश्रम',
     bg: '#071A12',
     text: '#DCFCE7',
     secondary: '#86EFAC',
     accent: '#10B981',
-    imageSrc: bandhavgarhHillWallpaper,
+    imageSrc: mountainAshramWallpaper,
   },
   neeru_teela_entrance: {
     id: 'neeru_teela_entrance',
-    label: 'कबीर का घर — नीरू टीला',
+    label: 'कबीर आश्रम — प्रभात दर्शन',
     bg: '#1A0D08',
     text: '#FFFDF7',
     secondary: '#FDE68A',
     accent: '#F59E0B',
-    imageSrc: '/assets/aistudio/images__14__4622c227.jpeg',
+    imageSrc: mountainAshramWallpaper,
   },
   kabirchaura_charan_paduka: {
     id: 'kabirchaura_charan_paduka',
-    label: 'आदि मूलगादी — चरण पादुका मंदिर',
+    label: 'आदि मूलगादी — कबीर मंदिर',
     bg: '#1C1205',
     text: '#FFFDF7',
     secondary: '#FEF08A',
     accent: '#FBBF24',
-    imageSrc: '/assets/aistudio/satguru-kabir-mandir-kabirchaura-math-adi-mul-gadi-kabir-chaura-varanasi-temples-HRpGPP9lJX_3c3b6e26.jpg',
+    imageSrc: kabirChauraKashiWallpaper,
   },
   maghar_sunset_samadhi: {
     id: 'maghar_sunset_samadhi',
-    label: 'मगहर धाम — स्वर्णिम संध्या प्रांगण',
+    label: 'मगहर धाम — स्वर्णिम प्रांगण',
     bg: '#240A02',
     text: '#FFFDF7',
     secondary: '#FED7AA',
     accent: '#F97316',
-    imageSrc: '/assets/aistudio/clean_maghar_dham_nature_1794955298410_2cef22f0_9b083189.jpg',
+    imageSrc: magharDhamWallpaper,
   },
   kabirchaura_campus_shikhara: {
     id: 'kabirchaura_campus_shikhara',
-    label: 'कबीर चौरा मठ — मूलगादी परिसर',
+    label: 'कबीर चौरा मठ — वट प्रांगण',
     bg: '#03141F',
     text: '#FFFDF7',
     secondary: '#BAE6FD',
     accent: '#38BDF8',
-    imageSrc: '/assets/aistudio/images__6__c9461543.jpeg',
+    imageSrc: kabirChauraKashiWallpaper,
   },
   kabir_mandir_satsang_garbhagriha: {
     id: 'kabir_mandir_satsang_garbhagriha',
@@ -128,7 +139,7 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FFFDF7',
     secondary: '#FEF08A',
     accent: '#FACC15',
-    imageSrc: '/assets/aistudio/images__10__1006637f.jpeg',
+    imageSrc: samadhiSanctumWallpaper,
   },
   kabir_samadhi_shrine_floral: {
     id: 'kabir_samadhi_shrine_floral',
@@ -137,7 +148,7 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FFFDF7',
     secondary: '#FDE68A',
     accent: '#F59E0B',
-    imageSrc: '/assets/aistudio/images__16__db904e5f.jpeg',
+    imageSrc: samadhiSanctumWallpaper,
   },
   kabir_inner_sanctum_door: {
     id: 'kabir_inner_sanctum_door',
@@ -146,16 +157,16 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FFFDF7',
     secondary: '#BBF7D0',
     accent: '#34D399',
-    imageSrc: '/assets/aistudio/images__13__6f4412f5.jpeg',
+    imageSrc: samadhiSanctumWallpaper,
   },
   tapovan_golden_sunrise_banyan: {
     id: 'tapovan_golden_sunrise_banyan',
-    label: 'तपोवन प्रभात — स्वर्णिम सरिता व महावट',
+    label: 'तपोवन प्रभात — स्वर्णिम वन प्रपात',
     bg: '#241103',
     text: '#FFFDF7',
     secondary: '#FEF08A',
     accent: '#FACC15',
-    imageSrc: '/assets/aistudio/divine_sunrise_wallpaper_ff1927bd.jpg',
+    imageSrc: goldenForestWaterfallWallpaper,
   },
   divine_banyan_portal_light: {
     id: 'divine_banyan_portal_light',
@@ -164,16 +175,16 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FFFDF7',
     secondary: '#BBF7D0',
     accent: '#34D399',
-    imageSrc: '/assets/aistudio/clean_scenic_wallpaper_45a1ec25.jpg',
+    imageSrc: kabirChauraKashiWallpaper,
   },
   sacred_hillside_nature_grove: {
     id: 'sacred_hillside_nature_grove',
-    label: 'पवित्र गिरिकंदरा व उपवन',
+    label: 'पवित्र गिरिकंदरा व जलप्रपात',
     bg: '#041724',
     text: '#FFFDF7',
     secondary: '#BAE6FD',
     accent: '#38BDF8',
-    imageSrc: '/assets/aistudio/images__12__363de244.jpeg',
+    imageSrc: emeraldWaterfallWallpaper,
   },
 
   // 🌸 श्रेणी २: पुष्प उद्यान एवं कमल (Flowers & Sacred Gardens)
@@ -184,7 +195,7 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#ECFDF5',
     secondary: '#6EE7B7',
     accent: '#34D399',
-    imageSrc: lightLotusWallpaper,
+    imageSrc: whiteLotusArchesWallpaper,
   },
   parijat_rose_garden: {
     id: 'parijat_rose_garden',
@@ -193,31 +204,33 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FFF1F2',
     secondary: '#FDA4AF',
     accent: '#E11D48',
-    imageSrc: lightFloralWallpaper,
+    imageSrc: parijatFloralWallpaper,
   },
 
   // 🌿 श्रेणी ३: शांत प्रकृति (Serene Nature)
   brahma_muhurta_dawn: {
     id: 'brahma_muhurta_dawn',
-    label: 'ब्रह्म मुहूर्त सूर्योदय',
+    label: 'ब्रह्म मुहूर्त वन प्रपात',
     bg: '#1A0F03',
     text: '#FEF3C7',
     secondary: '#FDE68A',
     accent: '#FAD074',
+    imageSrc: goldenForestWaterfallWallpaper,
   },
   moonlit_serenity: {
     id: 'moonlit_serenity',
-    label: 'चंद्रमा व शांत निर्झर',
+    label: 'हरित पर्वत झरना',
     bg: '#020817',
     text: '#F0F9FF',
     secondary: '#BAE6FD',
     accent: '#7DD3FC',
+    imageSrc: emeraldWaterfallWallpaper,
   },
 
   // 💠 श्रेणी ४: दिव्य ज्यामितीय पैटर्न (Sacred Geometric Patterns)
   ashtakamal_mandala: {
     id: 'ashtakamal_mandala',
-    label: 'सत्यलोक अष्टकमल मंडल',
+    label: 'सत्यलोक स्वर्ण प्रतीक',
     bg: '#1C0A0A',
     text: '#FEF9C3',
     secondary: '#FDE047',
@@ -226,11 +239,93 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
   },
   royal_arch_lattice: {
     id: 'royal_arch_lattice',
-    label: 'स्वर्ण जाल व पारंपरिक मेहराब',
+    label: 'स्वर्ण जाल व सत्यलोक महल',
     bg: '#200B06',
     text: '#FEF3C7',
     secondary: '#FCD34D',
     accent: '#F59E0B',
+    imageSrc: satyalokDhamWallpaper,
+  },
+  satyanaam_celestial_palace: {
+    id: 'satyanaam_celestial_palace',
+    label: 'सत्यनाम — स्वर्णिम सत्यलोक महल',
+    bg: '#2B1A06',
+    text: '#FFFBEB',
+    secondary: '#FDE68A',
+    accent: '#FACC15',
+    imageSrc: satyanaamPalaceWallpaper,
+  },
+  satyanaam_rainbow_temples: {
+    id: 'satyanaam_rainbow_temples',
+    label: 'सत्यनाम — इंद्रधनुषी श्वेत धाम',
+    bg: '#0C1E2E',
+    text: '#F0F9FF',
+    secondary: '#BAE6FD',
+    accent: '#38BDF8',
+    imageSrc: satyanaamRainbowTemplesWallpaper,
+  },
+  satyanaam_cosmic_mandir: {
+    id: 'satyanaam_cosmic_mandir',
+    label: 'सत्यनाम — दिव्य प्रकाश मंदिर',
+    bg: '#2D1804',
+    text: '#FFFBEB',
+    secondary: '#FEF08A',
+    accent: '#F59E0B',
+    imageSrc: satyanaamCosmicMandirWallpaper,
+  },
+  rose_arch_garden: {
+    id: 'rose_arch_garden',
+    label: 'गुलाब पुष्प मेहराब उद्यान',
+    bg: '#2A0812',
+    text: '#FFF1F2',
+    secondary: '#FDA4AF',
+    accent: '#FB7185',
+    imageSrc: roseArchGardenWallpaper,
+  },
+  golden_kamal_sarovar_dawn: {
+    id: 'golden_kamal_sarovar_dawn',
+    label: 'स्वर्ण प्रभात कमल सरोवर',
+    bg: '#062216',
+    text: '#FEF9C3',
+    secondary: '#FDE047',
+    accent: '#FACC15',
+    imageSrc: goldenKamalDawnWallpaper,
+  },
+  reflection_lotus_lake: {
+    id: 'reflection_lotus_lake',
+    label: 'पावन प्रतिबिंब श्वेत कमल झील',
+    bg: '#052E16',
+    text: '#ECFDF5',
+    secondary: '#86EFAC',
+    accent: '#34D399',
+    imageSrc: reflectionLotusLakeWallpaper,
+  },
+  radiant_white_lotus_bloom: {
+    id: 'radiant_white_lotus_bloom',
+    label: 'प्रफुल्लित श्वेत कमल दर्शन',
+    bg: '#022C22',
+    text: '#ECFDF5',
+    secondary: '#A7F3D0',
+    accent: '#34D399',
+    imageSrc: radiantWhiteLotusWallpaper,
+  },
+  misty_emerald_waterfall_lake: {
+    id: 'misty_emerald_waterfall_lake',
+    label: 'नील-हरित वादी झरना व सरोवर',
+    bg: '#042F2E',
+    text: '#F0FDFA',
+    secondary: '#99F6E4',
+    accent: '#2DD4BF',
+    imageSrc: mistyWaterfallLakeWallpaper,
+  },
+  sacred_framed_white_lotus: {
+    id: 'sacred_framed_white_lotus',
+    label: 'स्वर्ण फ्रेम — दिव्य श्वेत कमल',
+    bg: '#FEFCE8',
+    text: '#FFFDF7',
+    secondary: '#FDE68A',
+    accent: '#FACC15',
+    imageSrc: goldenFramedLotusWallpaper,
   },
 
   // 1. शाही भोजपत्र क्रीम (Royal Bhojpatra Cream & Gold)
@@ -244,12 +339,12 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
   },
   bandhavgarh_forest: {
     id: 'bandhavgarh_forest',
-    label: 'बांधवगढ़ पावन साधना स्थली',
+    label: 'पर्वत कबीर आश्रम दर्शन',
     bg: '#071A12',
     text: '#DCFCE7',
     secondary: '#86EFAC',
     accent: '#10B981',
-    imageSrc: bandhavgarhHillWallpaper,
+    imageSrc: mountainAshramWallpaper,
   },
   jagannath_puri_math: {
     id: 'jagannath_puri_math',
@@ -258,16 +353,16 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FEF9C3',
     secondary: '#FDE047',
     accent: '#EAB308',
-    imageSrc: jagannathPuriMathWallpaper,
+    imageSrc: mountainAshramWallpaper,
   },
   damakheda_darshan: {
     id: 'damakheda_darshan',
-    label: 'दामाखेड़ा दर्शन स्थल',
+    label: 'पावन समाधि एवं अंतःकक्ष',
     bg: '#220804',
     text: '#FFEDD5',
     secondary: '#FDBA74',
     accent: '#F97316',
-    imageSrc: damakhedaDarshanWallpaper,
+    imageSrc: samadhiSanctumWallpaper,
   },
 
   // Backward-compatible aliases

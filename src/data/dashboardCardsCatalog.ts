@@ -1,7 +1,7 @@
 import { AppView } from '../types';
 import { AdminGranthSlotId } from '../services/adminSlotInjectorStore';
 
-export type DashboardCategoryNumber = 1 | 2 | 3 | 4 | 5;
+export type DashboardCategoryNumber = 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface LocalizedText {
   hi: string;
@@ -85,9 +85,9 @@ export const DASHBOARD_CATEGORIES: DashboardCategoryMeta[] = [
       en: 'Scriptures',
     },
     title: {
-      hi: '१. पावन ग्रन्थालय, नित्य पाठ एवं दर्शन',
-      pb: '੧. ਪਾਵਨ ਗ੍ਰੰਥਾਵਲੀ, ਨਿਤਨੇਮ ਪਾਠ ਤੇ ਦਰਸ਼ਨ',
-      en: '1. Holy Scriptures, Daily Paths & Darshan',
+      hi: '१. पावन ग्रन्थालय एवं नित्य पाठ',
+      pb: '੧. ਪਾਵਨ ਗ੍ਰੰਥਾਵਲੀ ਤੇ ਨਿਤਨੇਮ ਪਾਠ',
+      en: '1. Sacred Granths & Nitnem Prayers',
     },
     dotColorClass: 'bg-amber-600',
     accentTextClass: 'text-amber-800 dark:text-amber-300',
@@ -102,7 +102,7 @@ export const DASHBOARD_CATEGORIES: DashboardCategoryMeta[] = [
     title: {
       hi: '२. साधना, सिमरन एवं पावन धुन',
       pb: '੨. ਸਾਧਨਾ, ਸਿਮਰਨ ਤੇ ਪਾਵਨ ਧੁਨ',
-      en: '2. Sadhana, Simran & Sacred Audio',
+      en: '2. Sadhana, Simran & Sacred Dhun',
     },
     dotColorClass: 'bg-emerald-600',
     accentTextClass: 'text-emerald-800 dark:text-emerald-300',
@@ -110,14 +110,14 @@ export const DASHBOARD_CATEGORIES: DashboardCategoryMeta[] = [
   {
     id: 3,
     shortTitle: {
-      hi: 'ज्ञान व प्रश्नोत्तरी',
-      pb: 'ਗਿਆਨ ਤੇ ਕੁਇਜ਼',
+      hi: 'ज्ञान व जीवन चरित्र',
+      pb: 'ਗਿਆਨ ਤੇ ਜੀਵਨ ਚਰਿੱਤਰ',
       en: 'Wisdom',
     },
     title: {
-      hi: '३. ज्ञान, बोध, जीवन चरित्र एवं प्रश्नोत्तरी',
-      pb: '੩. ਗਿਆਨ, ਬੋਧ, ਜੀਵਨ ਚਰਿੱਤਰ ਤੇ ਕੁਇਜ਼',
-      en: '3. Wisdom, Lineage & Quizzes',
+      hi: '३. ज्ञान, बोध एवं जीवन चरित्र',
+      pb: '੩. ਗਿਆਨ, ਬੋਧ ਤੇ ਜੀਵਨ ਚਰਿੱਤਰ',
+      en: '3. Wisdom, Lineage & Life Journey',
     },
     dotColorClass: 'bg-indigo-600',
     accentTextClass: 'text-indigo-800 dark:text-indigo-300',
@@ -125,13 +125,13 @@ export const DASHBOARD_CATEGORIES: DashboardCategoryMeta[] = [
   {
     id: 4,
     shortTitle: {
-      hi: 'अन्वेषण व साधन',
-      pb: 'ਖੋਜ ਤੇ ਸਾਧਨ',
-      en: 'Tools',
+      hi: 'अन्वेषण व जंत्री',
+      pb: 'ਖੋਜ ਤੇ ਜੰਤਰੀ',
+      en: 'Exploration',
     },
     title: {
-      hi: '४. आध्यात्मिक अन्वेषण, जंत्री एवं साधन',
-      pb: '੪. ਰੂਹਾਨੀ ਖੋਜ, ਜੰਤਰੀ ਤੇ ਸਾਧਨ',
+      hi: '४. आध्यात्मिक अन्वेषण एवं जंत्री',
+      pb: '੪. ਰੂਹਾਨੀ ਖੋਜ ਤੇ ਜੰਤਰੀ',
       en: '4. Exploration, Calendar & Tools',
     },
     dotColorClass: 'bg-cyan-600',
@@ -142,15 +142,30 @@ export const DASHBOARD_CATEGORIES: DashboardCategoryMeta[] = [
     shortTitle: {
       hi: 'मार्गदर्शिका व नीतियां',
       pb: 'ਮਾਰਗਦਰਸ਼ਿਕਾ ਤੇ ਨੀਤੀਆਂ',
-      en: 'Guide & Info',
+      en: 'Guide & Policies',
     },
     title: {
-      hi: '५. उपयोगकर्ता मार्गदर्शिका, परिचय एवं नीतियां',
-      pb: '੫. ਉਪਭੋਗਤਾ ਮਾਰਗਦਰਸ਼ਿਕਾ, ਜਾਣ-ਪਛਾਣ ਤੇ ਨੀਤੀਆਂ',
-      en: '5. User Guide, About Us & App Policies',
+      hi: '५. मार्गदर्शिका, परिचय एवं नीतियां',
+      pb: '੫. ਮਾਰਗਦਰਸ਼ਿਕਾ, ਜਾਣ-ਪਛਾਣ ਤੇ ਨੀਤੀਆਂ',
+      en: '5. User Guide, About & Policies',
     },
     dotColorClass: 'bg-stone-600',
     accentTextClass: 'text-stone-700 dark:text-stone-300',
+  },
+  {
+    id: 6,
+    shortTitle: {
+      hi: 'स्टूडियो व संकल्प',
+      pb: 'ਸਟੂਡੀਓ ਤੇ ਸੰਕਲਪ',
+      en: 'Studios & Vows',
+    },
+    title: {
+      hi: '६. विशेष स्टूडियो, संकल्प एवं ज्ञान उत्सव',
+      pb: '੬. ਵਿਸ਼ੇਸ਼ ਸਟੂਡੀਓ, ਸੰਕਲਪ ਤੇ ਗਿਆਨ ਉਤਸਵ',
+      en: '6. Special Studios, Vows & Quizzes',
+    },
+    dotColorClass: 'bg-rose-600',
+    accentTextClass: 'text-rose-800 dark:text-rose-300',
   },
 ];
 
@@ -706,51 +721,8 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
     hoverBorderClass: 'hover:border-red-600',
     action: { kind: 'view', view: 'satsang-video' },
   },
-  {
-    slotId: 'slot-56-satvik-sankalp',
-    slotNumber: 56,
-    categoryId: 2,
-    kicker: { hi: 'साधना संकल्प', pb: 'ਸਾਧਨਾ ਸੰਕਲਪ', en: 'Satvik Vows' },
-    title: {
-      hi: 'सात्विक संकल्प ट्रैकर (नशामुक्ति)',
-      pb: 'ਸਾਤਵਿਕ ਸੰਕਲਪ ਟਰੈਕਰ (ਨਸ਼ਾਮੁਕਤੀ)',
-      en: 'Satvik Sankalp Tracker (Clean Living)',
-    },
-    description: {
-      hi: 'दैनिक हाज़िरी, दिन गणना, मील के पत्थर बैज व प्रेरक साखियों से संकल्प निभाएं।',
-      pb: 'ਰੋਜ਼ਾਨਾ ਹਾਜ਼ਰੀ, ਦਿਨਾਂ ਦੀ ਗਿਣਤੀ, ਮੀਲ ਪੱਥਰ ਬੈਜ ਤੇ ਪ੍ਰੇਰਕ ਸਾਖੀਆਂ ਨਾਲ ਸੰਕਲਪ ਨਿਭਾਓ।',
-      en: 'Track clean living streaks, daily check-ins & unlock milestone badges offline.',
-    },
-    actionLabel: { hi: 'संकल्प ट्रैकर', pb: 'ਸੰਕਲਪ ਟਰੈਕਰ', en: 'Open Tracker' },
-    icon: 'shieldCheck',
-    accentClass: 'text-emerald-700 dark:text-emerald-300',
-    hoverBorderClass: 'hover:border-emerald-600',
-    action: { kind: 'view', view: 'satvik-sankalp' },
-  },
-  {
-    slotId: 'slot-59-satyanaam-panacea',
-    slotNumber: 59,
-    categoryId: 2,
-    kicker: { hi: 'महा-औषधि', pb: 'ਮਹਾ-ਔਸ਼ਧੀ', en: 'Universal Remedy' },
-    title: { 
-      hi: 'सत्यनाम महा-औषधि (Satyanaam Panacea)', 
-      pb: 'ਸਤਯਨਾਮ ਮਹਾ-ਔਸ਼ਧੀ (Satyanaam Panacea)', 
-      en: 'Satyanaam Panacea (Universal Spiritual Remedy)' 
-    },
-    description: {
-      hi: 'श्वेत दिव्य प्रकाश व 3 पावन प्रमाणों के साथ भव-व्याधि और मोह-भ्रम का निवारण।',
-      pb: 'ਸ਼੍ਵੇਤ ਦਿਵਯ ਪ੍ਰਕਾਸ਼ ਅਤੇ 3 ਪਾਵਨ ਪ੍ਰਮਾਣਾਂ ਨਾਲ ਭਵ-ਵਿਆਧੀ ਤੇ ਮੋਹ-ਭਰਮ ਦਾ ਨਿਵਾਰਨ।',
-      en: 'Experience the pure white divine light panacea and canonical verses dissolving all ailments.',
-    },
-    actionLabel: { hi: 'दिव्य प्रकाश अनुभव करें', pb: 'ਦਿਵਯ ਪ੍ਰਕਾਸ਼ ਅਨੁਭਵ ਕਰੋ', en: 'Experience Light' },
-    icon: 'sparkles',
-    accentClass: 'text-amber-700 dark:text-amber-300',
-    hoverBorderClass: 'hover:border-amber-600',
-    action: { kind: 'view', view: 'satyanaam-panacea' },
-  },
-
   // =========================================================================
-  // CATEGORY 3: Wisdom, Lineage & Quizzes (12 Cards: #33 – #42, #57 – #58)
+  // CATEGORY 3: Wisdom, Lineage & Life Journey (10 Cards: #33 – #42)
   // =========================================================================
   {
     slotId: 'slot-33-swadhyay',
@@ -922,43 +894,8 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
     hoverBorderClass: 'hover:border-emerald-600',
     action: { kind: 'view', view: 'nitnem-gutka' },
   },
-  {
-    slotId: 'slot-57-kabir-gyan-quiz',
-    slotNumber: 57,
-    categoryId: 3,
-    kicker: { hi: 'ज्ञान परीक्षा', pb: 'ਗਿਆਨ ਪ੍ਰੀਖਿਆ', en: 'Spiritual Quiz' },
-    title: { hi: 'सतगुरु कबीर ज्ञान प्रश्नोत्तरी (प्रमाण-पत्र)', pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਗਿਆਨ ਪ੍ਰਸ਼ਨੋਤਰੀ (ਪ੍ਰਮਾਣ-ਪੱਤਰ)', en: 'Satguru Kabir Gyan Quiz (Certificate)' },
-    description: {
-      hi: 'सतगुरु कबीर साहेब, ग्रन्थों व वंश परंपरा पर २५+ रैंडम प्रश्नों की परीक्षा दें व प्रमाण-पत्र पाएं।',
-      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ, ਗ੍ਰੰਥਾਂ ਤੇ ਵੰਸ਼ ਪਰੰਪਰਾ ਉੱਤੇ ੨੫+ ਪ੍ਰਸ਼ਨਾਂ ਦੀ ਪ੍ਰੀਖਿਆ ਦਿਓ ਤੇ ਸਰਟੀਫਿਕੇਟ ਪਾਓ।',
-      en: 'Test your knowledge across 25+ randomized questions and download your certificate.',
-    },
-    actionLabel: { hi: 'प्रश्नोत्तरी खेलें', pb: 'ਪ੍ਰਸ਼ਨੋਤਰੀ ਖੇਡੋ', en: 'Start Quiz' },
-    icon: 'trophy',
-    accentClass: 'text-rose-700 dark:text-rose-300',
-    hoverBorderClass: 'hover:border-rose-600',
-    action: { kind: 'view', view: 'kabir-gyan-quiz' },
-  },
-  {
-    slotId: 'slot-58-vansh-bayalis',
-    slotNumber: 58,
-    categoryId: 3,
-    kicker: { hi: '४२ पीढ़ियाँ', pb: '੪੨ ਪੀੜ੍ਹੀਆਂ', en: '42 Generations' },
-    title: { hi: 'वंश बयालीस की पावन महिमा', pb: 'ਵੰਸ਼ ਬਿਆਲੀਸ ਦੀ ਪਾਵਨ ਮਹਿਮਾ', en: 'Glory of Vansh Bayalis' },
-    description: {
-      hi: 'सतगुरु कबीर साहेब के वरदान, धनी धर्मदास व अटल वंश बयालीस परंपरा का रहस्य।',
-      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਵਰਦਾਨ, ਧਨੀ ਧਰਮਦਾਸ ਤੇ ਅਟੱਲ ਵੰਸ਼ ਬਿਆਲੀਸ ਪਰੰਪਰਾ ਦਾ ਰਹੱਸ।',
-      en: 'Explore the 4-part guide on the eternal 42-generation lineage and divine promise.',
-    },
-    actionLabel: { hi: 'महिमा पढ़ें', pb: 'ਮਹਿਮਾ ਪੜ੍ਹੋ', en: 'Read Guide' },
-    icon: 'crown',
-    accentClass: 'text-orange-700 dark:text-orange-300',
-    hoverBorderClass: 'hover:border-orange-600',
-    action: { kind: 'view', view: 'vansh-bayalis' },
-  },
-
   // =========================================================================
-  // CATEGORY 4: Exploration, Calendar & Tools (9 Cards: #43 – #50, #55)
+  // CATEGORY 4: Exploration, Calendar & Tools (8 Cards: #43 – #50)
   // =========================================================================
   {
     slotId: 'slot-43-jantri',
@@ -1096,24 +1033,6 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
     hoverBorderClass: 'hover:border-emerald-600',
     action: { kind: 'view', view: 'health-diagnostic' },
   },
-  {
-    slotId: 'slot-55-vani-card-maker',
-    slotNumber: 55,
-    categoryId: 4,
-    kicker: { hi: 'कार्ड स्टूडियो', pb: 'ਕਾਰਡ ਸਟੂਡੀਓ', en: 'Card Studio' },
-    title: { hi: 'सतगुरु कबीर वाणी कार्ड मेकर', pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਬਾਣੀ ਕਾਰਡ ਮੇਕਰ', en: 'Satguru Kabir Vani Card Maker' },
-    description: {
-      hi: 'सुंदर आध्यात्मिक थीम व अपने नाम के साथ पावन संदेश कार्ड डाउनलोड एवं शेयर करें।',
-      pb: 'ਸੁੰਦਰ ਰੂਹਾਨੀ ਥੀਮ ਤੇ ਆਪਣੇ ਨਾਮ ਨਾਲ ਪਾਵਨ ਸੰਦੇਸ਼ ਕਾਰਡ ਡਾਊਨਲੋਡ ਅਤੇ ਸਾਂਝਾ ਕਰੋ।',
-      en: 'Design & export spiritual greeting cards with themes and your courtesy name.',
-    },
-    actionLabel: { hi: 'कार्ड बनाएं', pb: 'ਕਾਰਡ ਬਣਾਓ', en: 'Create Card' },
-    icon: 'image',
-    accentClass: 'text-amber-700 dark:text-amber-300',
-    hoverBorderClass: 'hover:border-amber-600',
-    action: { kind: 'view', view: 'vani-card-maker' },
-  },
-
   // =========================================================================
   // CATEGORY 5: User Guide, About Us & App Policies (4 Cards: #51 – #54)
   // =========================================================================
@@ -1185,7 +1104,104 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
     hoverBorderClass: 'hover:border-emerald-600',
     action: { kind: 'about-modal', section: 'privacy' },
   },
+
+  // =========================================================================
+  // CATEGORY 6: Special Studios, Vows & Quizzes (5 Cards: #55 – #59)
+  // =========================================================================
+  {
+    slotId: 'slot-55-vani-card-maker',
+    slotNumber: 55,
+    categoryId: 6,
+    kicker: { hi: 'कार्ड स्टूडियो', pb: 'ਕਾਰਡ ਸਟੂਡੀਓ', en: 'Card Studio' },
+    title: { hi: 'सतगुरु कबीर वाणी कार्ड मेकर', pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਬਾਣੀ ਕਾਰਡ ਮੇਕਰ', en: 'Satguru Kabir Vani Card Maker' },
+    description: {
+      hi: 'सुंदर आध्यात्मिक थीम व अपने नाम के साथ पावन संदेश कार्ड डाउनलोड एवं शेयर करें।',
+      pb: 'ਸੁੰਦਰ ਰੂਹਾਨੀ ਥੀਮ ਤੇ ਆਪਣੇ ਨਾਮ ਨਾਲ ਪਾਵਨ ਸੰਦੇਸ਼ ਕਾਰਡ ਡਾਊਨਲੋਡ ਅਤੇ ਸਾਂਝਾ ਕਰੋ।',
+      en: 'Design & export spiritual greeting cards with themes and your courtesy name.',
+    },
+    actionLabel: { hi: 'कार्ड बनाएं', pb: 'ਕਾਰਡ ਬਣਾਓ', en: 'Create Card' },
+    icon: 'image',
+    accentClass: 'text-amber-700 dark:text-amber-300',
+    hoverBorderClass: 'hover:border-amber-600',
+    action: { kind: 'view', view: 'vani-card-maker' },
+  },
+  {
+    slotId: 'slot-56-satvik-sankalp',
+    slotNumber: 56,
+    categoryId: 6,
+    kicker: { hi: 'साधना संकल्प', pb: 'ਸਾਧਨਾ ਸੰਕਲਪ', en: 'Satvik Vows' },
+    title: {
+      hi: 'सात्विक संकल्प ट्रैकर (नशामुक्ति)',
+      pb: 'ਸਾਤਵਿਕ ਸੰਕਲਪ ਟਰੈਕਰ (ਨਸ਼ਾਮੁਕਤੀ)',
+      en: 'Satvik Sankalp Tracker (Clean Living)',
+    },
+    description: {
+      hi: 'दैनिक हाज़िरी, दिन गणना, मील के पत्थर बैज व प्रेरक साखियों से संकल्प निभाएं।',
+      pb: 'ਰੋਜ਼ਾਨਾ ਹਾਜ਼ਰੀ, ਦਿਨਾਂ ਦੀ ਗਿਣਤੀ, ਮੀਲ ਪੱਥਰ ਬੈਜ ਤੇ ਪ੍ਰੇਰਕ ਸਾਖੀਆਂ ਨਾਲ ਸੰਕਲਪ ਨਿਭਾਓ।',
+      en: 'Track clean living streaks, daily check-ins & unlock milestone badges offline.',
+    },
+    actionLabel: { hi: 'संकल्प ट्रैकर', pb: 'ਸੰਕਲਪ ਟਰੈਕਰ', en: 'Open Tracker' },
+    icon: 'shieldCheck',
+    accentClass: 'text-emerald-700 dark:text-emerald-300',
+    hoverBorderClass: 'hover:border-emerald-600',
+    action: { kind: 'view', view: 'satvik-sankalp' },
+  },
+  {
+    slotId: 'slot-57-kabir-gyan-quiz',
+    slotNumber: 57,
+    categoryId: 6,
+    kicker: { hi: 'ज्ञान परीक्षा', pb: 'ਗਿਆਨ ਪ੍ਰੀਖਿਆ', en: 'Spiritual Quiz' },
+    title: { hi: 'सतगुरु कबीर ज्ञान प्रश्नोत्तरी (प्रमाण-पत्र)', pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਗਿਆਨ ਪ੍ਰਸ਼ਨੋਤਰੀ (ਪ੍ਰਮਾਣ-ਪੱਤਰ)', en: 'Satguru Kabir Gyan Quiz (Certificate)' },
+    description: {
+      hi: 'सतगुरु कबीर साहेब, ग्रन्थों व वंश परंपरा पर २५+ रैंडम प्रश्नों की परीक्षा दें व प्रमाण-पत्र पाएं।',
+      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ, ਗ੍ਰੰਥਾਂ ਤੇ ਵੰਸ਼ ਪਰੰਪਰਾ ਉੱਤੇ ੨੫+ ਪ੍ਰਸ਼ਨਾਂ ਦੀ ਪ੍ਰੀਖਿਆ ਦਿਓ ਤੇ ਸਰਟੀਫਿਕੇਟ ਪਾਓ।',
+      en: 'Test your knowledge across 25+ randomized questions and download your certificate.',
+    },
+    actionLabel: { hi: 'प्रश्नोत्तरी खेलें', pb: 'ਪ੍ਰਸ਼ਨੋਤਰੀ ਖੇਡੋ', en: 'Start Quiz' },
+    icon: 'trophy',
+    accentClass: 'text-rose-700 dark:text-rose-300',
+    hoverBorderClass: 'hover:border-rose-600',
+    action: { kind: 'view', view: 'kabir-gyan-quiz' },
+  },
+  {
+    slotId: 'slot-58-vansh-bayalis',
+    slotNumber: 58,
+    categoryId: 6,
+    kicker: { hi: '४२ पीढ़ियाँ', pb: '੪੨ ਪੀੜ੍ਹੀਆਂ', en: '42 Generations' },
+    title: { hi: 'वंश बयालीस की पावन महिमा', pb: 'ਵੰਸ਼ ਬਿਆਲੀਸ ਦੀ ਪਾਵਨ ਮਹਿਮਾ', en: 'Glory of Vansh Bayalis' },
+    description: {
+      hi: 'सतगुरु कबीर साहेब के वरदान, धनी धर्मदास व अटल वंश बयालीस परंपरा का रहस्य।',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਵਰਦਾਨ, ਧਨੀ ਧਰਮਦਾਸ ਤੇ ਅਟੱਲ ਵੰਸ਼ ਬਿਆਲੀਸ ਪਰੰਪਰਾ ਦਾ ਰਹੱਸ।',
+      en: 'Explore the 4-part guide on the eternal 42-generation lineage and divine promise.',
+    },
+    actionLabel: { hi: 'महिमा पढ़ें', pb: 'ਮਹਿਮਾ ਪੜ੍ਹੋ', en: 'Read Guide' },
+    icon: 'crown',
+    accentClass: 'text-orange-700 dark:text-orange-300',
+    hoverBorderClass: 'hover:border-orange-600',
+    action: { kind: 'view', view: 'vansh-bayalis' },
+  },
+  {
+    slotId: 'slot-59-satyanaam-panacea',
+    slotNumber: 59,
+    categoryId: 6,
+    kicker: { hi: 'महा-औषधि', pb: 'ਮਹਾ-ਔਸ਼ਧੀ', en: 'Universal Remedy' },
+    title: { 
+      hi: 'सत्यनाम महा-औषधि (Satyanaam Panacea)', 
+      pb: 'ਸਤਯਨਾਮ ਮਹਾ-ਔਸ਼ਧੀ (Satyanaam Panacea)', 
+      en: 'Satyanaam Panacea (Universal Spiritual Remedy)' 
+    },
+    description: {
+      hi: 'श्वेत दिव्य प्रकाश व 3 पावन प्रमाणों के साथ भव-व्याधि और मोह-भ्रम का निवारण।',
+      pb: 'ਸ਼੍ਵੇਤ ਦਿਵਯ ਪ੍ਰਕਾਸ਼ ਅਤੇ 3 ਪਾਵਨ ਪ੍ਰਮਾਣਾਂ ਨਾਲ ਭਵ-ਵਿਆਧੀ ਤੇ ਮੋਹ-ਭਰਮ ਦਾ ਨਿਵਾਰਨ।',
+      en: 'Experience the pure white divine light panacea and canonical verses dissolving all ailments.',
+    },
+    actionLabel: { hi: 'दिव्य प्रकाश अनुभव करें', pb: 'ਦਿਵਯ ਪ੍ਰਕਾਸ਼ ਅਨੁਭਵ ਕਰੋ', en: 'Experience Light' },
+    icon: 'sparkles',
+    accentClass: 'text-amber-700 dark:text-amber-300',
+    hoverBorderClass: 'hover:border-amber-600',
+    action: { kind: 'view', view: 'satyanaam-panacea' },
+  },
 ];
 
-// Backward-compatible alias for any callers importing the previous constant name (now 58 cards = 54 + 4 new modules)
+// Backward-compatible alias for any callers importing the previous constant name (59 cards)
 export const ALL_54_DASHBOARD_CARDS = ALL_DASHBOARD_CARDS;

@@ -523,8 +523,15 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
 
   const handleToggleAllCategories = () => {
     sacredHaptics.lightTap();
-    const allCollapsed = [1, 2, 3, 4, 5].every(id => collapsedCategories[id]);
-    const nextState = { 1: !allCollapsed, 2: !allCollapsed, 3: !allCollapsed, 4: !allCollapsed, 5: !allCollapsed };
+    const allCollapsed = [1, 2, 3, 4, 5, 6].every(id => collapsedCategories[id]);
+    const nextState = {
+      1: !allCollapsed,
+      2: !allCollapsed,
+      3: !allCollapsed,
+      4: !allCollapsed,
+      5: !allCollapsed,
+      6: !allCollapsed,
+    };
     setCollapsedCategories(nextState);
     try {
       localStorage.setItem('saheb_features_categories_collapsed', JSON.stringify(nextState));
@@ -2054,7 +2061,7 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
                 title={language === 'pb' ? 'ਸਾਰੀਆਂ ਸ਼੍ਰੇਣੀਆਂ ਖੋਲ੍ਹੋ/ਸਮੇਟੋ' : language === 'en' ? 'Toggle All Categories' : 'सभी श्रेणियां खोलें/समेटें'}
               >
                 <span>
-                  {[1, 2, 3, 4, 5].every(id => collapsedCategories[id])
+                  {[1, 2, 3, 4, 5, 6].every(id => collapsedCategories[id])
                     ? (language === 'pb' ? 'ਸਾਰੇ ਖੋਲ੍ਹੋ' : language === 'en' ? 'Expand All' : 'सभी खोलें')
                     : (language === 'pb' ? 'ਸਾਰੇ ਸਮੇਟੋ' : language === 'en' ? 'Collapse All' : 'सभी समेटें')}
                 </span>
@@ -2267,7 +2274,7 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
                 </button>
               </div>
             ) : (
-              /* 5 Collapsible Category Drawers */
+              /* 6 Collapsible Category Drawers (Synced 1-to-1 with Sidebar Menu) */
               <div className="space-y-6">
                 {DASHBOARD_CATEGORIES.map((category) => {
                   if (dashboardCategoryFilter !== 'all' && dashboardCategoryFilter !== category.id) {

@@ -33,18 +33,25 @@ import { useAppTheme } from '../theme/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { sacredHaptics } from '../services/haptics';
 import { drawProceduralWallpaper, drawReadabilityVignette } from '../services/sacredWallpaperCanvasArt';
-import banyanGhatWallpaper from '../assets/images/clean_banyan_ghat_nature_1794927914606.jpg';
-import magharDhamWallpaper from '../assets/images/clean_maghar_dham_nature_1794927914335.jpg';
-import kabirChauraKashiWallpaper from '../assets/images/kabir_chaura_kashi_dham_1795824432847.jpg';
-import lahartaraPondWallpaper from '../assets/images/lahartara_lotus_pond_dham_1795824433502.jpg';
-import bandhavgarhHillWallpaper from '../assets/images/bandhavgarh_kabir_hill_dham_1795824434607.jpg';
-import jagannathPuriMathWallpaper from '../assets/images/jagannath_puri_math_dham_1795824434844.jpg';
-import damakhedaDarshanWallpaper from '../assets/images/damakheda_darshan_sthal_dham_1795824435749.jpg';
-import sahebEmblemWallpaper from '../assets/images/saheb_world_emblem_wallpaper_1794954938340.jpg';
-import lightFloralWallpaper from '../assets/images/light_floral_geometric_wallpaper_1794955840163.jpg';
-import lightLotusWallpaper from '../assets/images/light_lotus_blossom_wallpaper_1794956964295.jpg';
-
-const magharAuthenticWallpaper = magharDhamWallpaper;
+const whiteLotusArchesWallpaper = '/assets/aistudio/image_21bc5373_563d737e.jpg';
+const magharDhamWallpaper = '/assets/aistudio/image_4bb71abb_9844512f.jpg';
+const kabirChauraKashiWallpaper = '/assets/aistudio/image_12fe3132_ce3d8775.jpg';
+const sahebEmblemWallpaper = '/assets/aistudio/image_7be454e1_cd01fee4.jpg';
+const mountainAshramWallpaper = '/assets/aistudio/image_190e3741_03d74806.jpg';
+const satyalokDhamWallpaper = '/assets/aistudio/_________________________3f48c913_bafef8aa.png';
+const samadhiSanctumWallpaper = '/assets/aistudio/image_908ff8d0_1510d7a3.jpg';
+const parijatFloralWallpaper = '/assets/aistudio/image_b7e4b339_ccc770c5.jpg';
+const goldenForestWaterfallWallpaper = '/assets/aistudio/image_42447d30_dd5d9469.jpg';
+const emeraldWaterfallWallpaper = '/assets/aistudio/download_4eb0c87d.jpeg';
+const goldenKamalDawnWallpaper = '/assets/aistudio/download__3__4a883f44.jpeg';
+const reflectionLotusLakeWallpaper = '/assets/aistudio/download__4__93e3fae7.jpeg';
+const radiantWhiteLotusWallpaper = '/assets/aistudio/download__2__c754f29b.jpeg';
+const mistyWaterfallLakeWallpaper = '/assets/aistudio/download__1__073dc25a.jpeg';
+const goldenFramedLotusWallpaper = '/assets/aistudio/image_6af5c4f1_8bfa6799.jpg';
+const roseArchGardenWallpaper = '/assets/aistudio/Rose_flower_garden_wallpaper_8639a00d_7bcf490f.png';
+const satyanaamPalaceWallpaper = '/assets/aistudio/unnamed_ae74dcb7.png';
+const satyanaamRainbowTemplesWallpaper = '/assets/aistudio/unnamed__2__f6fc29a4.png';
+const satyanaamCosmicMandirWallpaper = '/assets/aistudio/unnamed__1__66057f4e.png';
 
 interface NatureWallpaperEngineProps {
   language: Language;
@@ -71,18 +78,27 @@ export type WallpaperPreset =
   | 'kabir_mandir_satsang_garbhagriha'
   | 'kabir_samadhi_shrine_floral'
   | 'kabir_inner_sanctum_door'
+  | 'satyanaam_celestial_palace'
+  | 'satyanaam_rainbow_temples'
+  | 'satyanaam_cosmic_mandir'
   // 🌸 श्रेणी २: पुष्प उद्यान एवं कमल (Flowers & Sacred Gardens)
   | 'white_lotus_sanctuary'
   | 'parijat_rose_garden'
+  | 'rose_arch_garden'
+  | 'golden_kamal_sarovar_dawn'
+  | 'reflection_lotus_lake'
+  | 'radiant_white_lotus_bloom'
   // 🌿 श्रेणी ३: शांत प्रकृति (Serene Nature)
   | 'brahma_muhurta_dawn'
   | 'moonlit_serenity'
   | 'tapovan_golden_sunrise_banyan'
   | 'divine_banyan_portal_light'
   | 'sacred_hillside_nature_grove'
+  | 'misty_emerald_waterfall_lake'
   // 💠 श्रेणी ४: दिव्य ज्यामितीय पैटर्न (Sacred Geometric Patterns)
   | 'ashtakamal_mandala'
   | 'royal_arch_lattice'
+  | 'sacred_framed_white_lotus'
   | 'royal_bhojpatra'
   // 📸 गैलरी से कस्टम चित्र
   | 'custom_photo'
@@ -327,17 +343,17 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
       category: 'dhams',
       title:
         activeLang === 'pb'
-          ? 'ਕਾਸ਼ੀ ਲਹਿਰਤਾਰਾ ਸਰੋਵਰ'
+          ? 'ਸ਼ਵੇਤ ਕਮਲ ਤੇ ਸਤਿਲੋਕ ਮਹਿਰਾਬ'
           : activeLang === 'en'
-          ? 'Lahartara Sacred Pond, Kashi'
-          : 'काशी लहरतारा सरोवर',
+          ? 'White Lotus & Satyalok Arches'
+          : 'श्वेत कमल व सत्यलोक मेहराब',
       sub:
         activeLang === 'pb'
-          ? 'ਪ੍ਰਗਟਾਸ ਨੀਰ, ਪ੍ਰਾਚੀਨ ਘਾਟ ਤੇ ਸ਼ਵੇਤ ਕਮਲ'
+          ? 'ਨਿਰਮਲ ਜਲ, ਸ਼ਵੇਤ ਮਹਿਰਾਬ ਤੇ ਖਿੜੇ ਕਮਲ'
           : activeLang === 'en'
-          ? 'Tranquil Lotus Waters & Ancient Ghats'
-          : 'प्राकट्य नीर, प्राचीन घाट एवं श्वेत कमल',
-      imgSrc: lahartaraPondWallpaper,
+          ? 'Tranquil Floating Lotuses & White Marble Arches'
+          : 'प्राकट्य नीर, पावन श्वेत मेहराब एवं कमल',
+      imgSrc: whiteLotusArchesWallpaper,
       accent: '#38BDF8',
       previewGradient: 'linear-gradient(135deg, #01121C 0%, #042838 50%, #0A4C5D 100%)',
     },
@@ -352,10 +368,10 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : 'मगहर निर्वाण स्थली',
       sub:
         activeLang === 'pb'
-          ? 'ਸ਼ਾਂਤ ਸ਼ਵੇਤ ਗੁੰਬਦ ਤੇ ਪਾਵਨ ਵੇਹੜਾ'
+          ? 'ਸ਼ਾਂਤ ਸ਼ਵੇਤ ਗੁੰਬਦ, ਸੁਨਹਿਰੀ ਬਾਰਡਰ ਤੇ ਪ੍ਰਾਂਗਣ'
           : activeLang === 'en'
-          ? 'Peaceful Marble Dome & Courtyard'
-          : 'शांत संगमरमर गुंबद व पावन प्रांगण',
+          ? 'Peaceful Marble Domes & Golden Frame'
+          : 'शांत संगमरमर गुंबद, स्वर्ण बॉर्डर व प्रांगण',
       imgSrc: magharDhamWallpaper,
       accent: '#F59E0B',
       previewGradient: 'linear-gradient(135deg, #1C0D05 0%, #481E09 50%, #B4571A 100%)',
@@ -371,10 +387,10 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : 'कबीर चौरा मठ मूलगादी',
       sub:
         activeLang === 'pb'
-          ? 'ਇਤਿਹਾਸਕ ਪ੍ਰਾਂਗਣ ਤੇ ਜਗਮਗ ਦੀਪ'
+          ? 'ਪਾਵਨ ਬਰਗਦ ਛਾਂ, ਸ਼ਵੇਤ ਮੰਦਿਰ ਤੇ ਸੁਨਹਿਰੀ ਫ੍ਰੇਮ'
           : activeLang === 'en'
-          ? 'Sandstone Courtyard & Glowing Diyas'
-          : 'हेरिटेज बलुआ पत्थर प्रांगण व पावन दीप',
+          ? 'Sunlit Banyan Canopy & White Marble Shrine'
+          : 'पावन वट छाया, श्वेत मंदिर व स्वर्ण फ्रेम',
       imgSrc: kabirChauraKashiWallpaper,
       accent: '#FBBF24',
       previewGradient: 'linear-gradient(135deg, #160904 0%, #39170A 50%, #682912 100%)',
@@ -384,17 +400,17 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
       category: 'dhams',
       title:
         activeLang === 'pb'
-          ? 'Saheb World ਐਪ ਆਈਕਨ'
+          ? 'Saheb World ਸੁਨਹਿਰੀ ਪ੍ਰਤੀਕ'
           : activeLang === 'en'
-          ? 'Saheb World App Emblem'
-          : 'Saheb World ऐप आइकन',
+          ? 'Saheb World Golden Emblem'
+          : 'Saheb World स्वर्ण प्रतीक',
       sub:
         activeLang === 'pb'
-          ? '੩ਡੀ ਸੁਨਹਿਰੀ-ਸੰਗਮਰਮਰ ਤ੍ਰਿ-ਭਾਸ਼ੀ ਪ੍ਰਤੀਕ'
+          ? '।। ਸਤਯਨਾਮ ।। ਸ਼ਵੇਤ ਕਮਲ ਤੇ ਸੁਨਹਿਰੀ ਪ੍ਰਤੀਕ'
           : activeLang === 'en'
-          ? 'Official 3D Trilingual Gold-Marble Emblem'
-          : '३डी स्वर्ण-संगमरमर त्रिभाषी पावन प्रतीक',
-      imgSrc: '/assets/aistudio/image_d117eedc_87c3cb27.jpg',
+          ? 'Official Trilingual Golden Medallion on Lotus Lake'
+          : '।। सत्यनाम ।। श्वेत कमल सरोवर स्वर्ण पदक',
+      imgSrc: sahebEmblemWallpaper,
       accent: '#FACC15',
       previewGradient: 'linear-gradient(135deg, #2D0A0A 0%, #5C1910 50%, #B45309 100%)',
     },
@@ -403,153 +419,38 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
       category: 'dhams',
       title:
         activeLang === 'pb'
-          ? 'ਬਾਂਧਵਗੜ੍ਹ ਪਾਵਨ ਸਾਧਨਾ ਅਸਥਲੀ'
+          ? 'ਪਾਵਨ ਪਰਬਤ ਕਬੀਰ ਆਸ਼ਰਮ'
           : activeLang === 'en'
-          ? 'Bandhavgarh Sacred Sadhana Sthal'
-          : 'बांधवगढ़ पावन साधना स्थली',
+          ? 'Misty Mountain Kabir Ashram'
+          : 'पावन पर्वत कबीर आश्रम',
       sub:
         activeLang === 'pb'
-          ? 'ਹਰੇ ਪਰਬਤ, ਪਾਵਨ ਬਰਗਦ ਤੇ ਧਿਆਨ ਤਪੋਵਨ'
+          ? 'ਪਰਬਤ ਵਾਦੀ ਤੇ ਪ੍ਰਭਾਤ ਸੁਨਹਿਰੀ ਮਹਿਰਾਬ ਆਸ਼ਰਮ'
           : activeLang === 'en'
-          ? 'Lush Green Hills & Sacred Banyan Grove'
-          : 'हरित पर्वत श्रृंखला व पावन वट वृक्ष साधना तपोवन',
-      imgSrc: bandhavgarhHillWallpaper,
-      useProceduralCanvas: true,
+          ? 'Misty Hills Dawn Kabir Ashram & Golden Arch'
+          : 'धुंध-छादित पर्वत व प्रभात कबीर आश्रम',
+      imgSrc: mountainAshramWallpaper,
       accent: '#34D399',
       previewGradient: 'linear-gradient(135deg, #041A12 0%, #0D3B26 50%, #14532D 100%)',
-    },
-    {
-      id: 'neeru_teela_entrance',
-      category: 'dhams',
-      title:
-        activeLang === 'pb'
-          ? 'ਕਬੀਰ ਕਾ ਘਰ — ਨੀਰੂ ਟੀਲਾ'
-          : activeLang === 'en'
-          ? "Kabir's Abode — Neeru Teela"
-          : 'कबीर का घर — नीरू टीला',
-      sub:
-        activeLang === 'pb'
-          ? 'ਪ੍ਰਾਚੀਨ ਇਤਿਹਾਸਕ ਪ੍ਰਵੇਸ਼ ਦੁਆਰ, ਕਬੀਰ ਚੌਰਾ ਕਾਸ਼ੀ'
-          : activeLang === 'en'
-          ? 'Ancient Heritage Gateway, Kabir Chaura Kashi'
-          : 'प्राचीन ऐतिहासिक प्रवेश द्वार, कबीर चौरा काशी',
-      imgSrc: '/assets/aistudio/images__14__4622c227.jpeg',
-      accent: '#F59E0B',
-      previewGradient: 'linear-gradient(135deg, #1A0D08 0%, #451E10 50%, #8C3E1E 100%)',
-    },
-    {
-      id: 'kabirchaura_charan_paduka',
-      category: 'dhams',
-      title:
-        activeLang === 'pb'
-          ? 'ਆਦਿ ਮੂਲਗੱਦੀ ਕਬੀਰ ਚੌਰਾ — ਚਰਨ ਪਾਦੁਕਾ'
-          : activeLang === 'en'
-          ? 'Adi Mool Gadi Kabir Chaura — Charan Paduka'
-          : 'आदि मूलगादी कबीर चौरा — चरण पादुका',
-      sub:
-        activeLang === 'pb'
-          ? 'ਪਾਵਨ ਚਰਨ ਪਾਦੁਕਾ, ਸੰਗਮਰਮਰ ਮਹਿਰਾਬ ਤੇ ਸਰੂਪ'
-          : activeLang === 'en'
-          ? 'Holy Charan Paduka & Divine Marble Shrine'
-          : 'पावन चरण पादुका, संगमरमर मेहराब व स्वरूप',
-      imgSrc: '/assets/aistudio/satguru-kabir-mandir-kabirchaura-math-adi-mul-gadi-kabir-chaura-varanasi-temples-HRpGPP9lJX_3c3b6e26.jpg',
-      accent: '#FBBF24',
-      previewGradient: 'linear-gradient(135deg, #1C1205 0%, #4D320C 50%, #B87C21 100%)',
-    },
-    {
-      id: 'maghar_sunset_samadhi',
-      category: 'dhams',
-      title:
-        activeLang === 'pb'
-          ? 'ਮਗਹਰ ਧਾਮ — ਸੁਨਹਿਰੀ ਸੰਧਿਆ ਪ੍ਰਾਂਗਣ'
-          : activeLang === 'en'
-          ? 'Maghar Dham — Golden Sunset Sanctuary'
-          : 'मगहर धाम — स्वर्णिम संध्या प्रांगण',
-      sub:
-        activeLang === 'pb'
-          ? 'ਪਵਿੱਤਰ ਕਮਲ ਸਰੋਵਰ, ਸ਼ਵੇਤ ਮੰਦਿਰ ਤੇ ਸਮਾਧੀ'
-          : activeLang === 'en'
-          ? 'Sacred Lotus Pond, White Shrines & Sunset Rays'
-          : 'पवित्र कमल सरोवर, श्वेत मंदिर व समाधि',
-      imgSrc: '/assets/aistudio/clean_maghar_dham_nature_1794955298410_2cef22f0_9b083189.jpg',
-      accent: '#F97316',
-      previewGradient: 'linear-gradient(135deg, #240A02 0%, #5E1F0B 50%, #D95A1E 100%)',
-    },
-    {
-      id: 'kabirchaura_campus_shikhara',
-      category: 'dhams',
-      title:
-        activeLang === 'pb'
-          ? 'ਕਬੀਰ ਚੌਰਾ ਮਠ — ਮੂਲਗੱਦੀ ਪਰਿਸਰ'
-          : activeLang === 'en'
-          ? 'Kabir Chaura Math Campus, Kashi'
-          : 'कबीर चौरा मठ — मूलगादी परिसर',
-      sub:
-        activeLang === 'pb'
-          ? 'ਇਤਿਹਾਸਕ ਸ਼ਵੇਤ ਸ਼ਿਖਰ, ਪ੍ਰਾਂਗਣ ਤੇ ਪਾਵਨ ਤਪੋਭੂਮੀ'
-          : activeLang === 'en'
-          ? 'Historic Shikhara, Sacred Courtyard & Ashram'
-          : 'ऐतिहासिक श्वेत शिखर, प्रांगण व कबीर तपोभूमि',
-      imgSrc: '/assets/aistudio/images__6__c9461543.jpeg',
-      accent: '#38BDF8',
-      previewGradient: 'linear-gradient(135deg, #03141F 0%, #0C344E 50%, #196495 100%)',
-    },
-    {
-      id: 'kabir_mandir_satsang_garbhagriha',
-      category: 'dhams',
-      title:
-        activeLang === 'pb'
-          ? 'ਸ੍ਰੀ ਕਬੀਰ ਮੰਦਿਰ — ਸਤਿਸੰਗ ਗਰਭਗ੍ਰਹਿ'
-          : activeLang === 'en'
-          ? 'Sri Kabir Mandir Sacred Sanctum'
-          : 'श्री कबीर मंदिर — सत्संग गर्भगृह',
-      sub:
-        activeLang === 'pb'
-          ? 'ਸਤਯਨਾਮ ਬੰਦੀਛੋੜ ਪਾਵਨ ਦਰਬਾਰ ਤੇ ਸਤਿਸੰਗ ਮੰਡਪ'
-          : activeLang === 'en'
-          ? 'Satyanaam Bandichhod Sacred Darbar'
-          : 'सत्यनाम बंदीछोड़ पावन दरबार व सत्संग मंडप',
-      imgSrc: '/assets/aistudio/images__10__1006637f.jpeg',
-      accent: '#FACC15',
-      previewGradient: 'linear-gradient(135deg, #1C1508 0%, #4A3A16 50%, #A6802C 100%)',
-    },
-    {
-      id: 'kabir_samadhi_shrine_floral',
-      category: 'dhams',
-      title:
-        activeLang === 'pb'
-          ? 'ਸ੍ਰੀ ਸਤਗੁਰੂ ਕਬੀਰ ਪਾਵਨ ਸਮਾਧੀ ਅਸਥਾਨ'
-          : activeLang === 'en'
-          ? 'Satguru Kabir Sacred Samadhi Shrine'
-          : 'श्री सतगुरु कबीर पावन समाधि स्थल',
-      sub:
-        activeLang === 'pb'
-          ? 'ਪੁਸ਼ਪ ਅਰਪਨ, ਅਖੰਡ ਦੀਪ ਤੇ ਦਿਵਯ ਪਾਵਨ ਛਤਰ'
-          : activeLang === 'en'
-          ? 'Sacred Floral Shrine, Eternal Lamp & Chhatra'
-          : 'पुष्प अर्पण, अखंड दीप व दिव्य पावन छत्र',
-      imgSrc: '/assets/aistudio/images__16__db904e5f.jpeg',
-      accent: '#F59E0B',
-      previewGradient: 'linear-gradient(135deg, #1F1008 0%, #4D2614 50%, #9E4F28 100%)',
     },
     {
       id: 'kabir_inner_sanctum_door',
       category: 'dhams',
       title:
         activeLang === 'pb'
-          ? 'ਮੂਲ ਸਮਾਧੀ ਅਸਥਾਨ — ਅੰਦਰੂਨੀ ਕਕਸ਼'
+          ? 'ਪਾਵਨ ਸਮਾਧੀ ਤੇ ਅੰਦਰੂਨੀ ਦਰਸ਼ਨ'
           : activeLang === 'en'
-          ? 'Inner Sanctum Holy Samadhi'
-          : 'मूल समाधि स्थल — अंतःकक्ष',
+          ? 'Sacred Samadhi & Inner Sanctum'
+          : 'पावन समाधि एवं अंतःकक्ष',
       sub:
         activeLang === 'pb'
-          ? 'ਪੁਸ਼ਪਹਾਰ ਸੁਸੱਜਿਤ ਪਾਵਨ ਸਮਾਧੀ ਤੇ ਦਰਸ਼ਨ'
+          ? 'ਸਤਗੁਰੂ ਦਰਸ਼ਨ, ਪੁਸ਼ਪ ਅਰਪਨ ਤੇ ਅਖੰਡ ਦੀਪ'
           : activeLang === 'en'
-          ? 'Sacred Floral Garlanded Samadhi & Darshan'
-          : 'पुष्पहार सुसज्जित पावन समाधि व दर्शन',
-      imgSrc: '/assets/aistudio/images__13__6f4412f5.jpeg',
-      accent: '#34D399',
-      previewGradient: 'linear-gradient(135deg, #021B12 0%, #063F2C 50%, #107A57 100%)',
+          ? 'Satguru Darshan, Floral Offering & Eternal Diya'
+          : 'सतगुरु दर्शन, पुष्प अर्पण व अखंड दीप',
+      imgSrc: samadhiSanctumWallpaper,
+      accent: '#F59E0B',
+      previewGradient: 'linear-gradient(135deg, #1F1008 0%, #4D2614 50%, #9E4F28 100%)',
     },
     {
       id: 'satlok_divya_dham',
@@ -558,17 +459,74 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
         activeLang === 'pb'
           ? 'ਸਤਿਲੋਕ ਦਿਵਯ ਧਾਮ'
           : activeLang === 'en'
-          ? 'Satlok Divine Abode'
+          ? 'Satyalok Divya Dham'
           : 'सत्यलोक दिव्य धाम',
       sub:
         activeLang === 'pb'
-          ? 'ਸੁਨਹਿਰੀ-ਕਰੀਮ ਪ੍ਰਕਾਸ਼ ਮੰਡਪ ਤੇ ਦਿਵਯ ਆਭਾ'
+          ? 'ਸੁਨਹਿਰੀ ਪ੍ਰਕਾਸ਼ ਮਹਿਲ ਤੇ ਦਿਵਯ ਸੋਪਾਨ'
           : activeLang === 'en'
-          ? 'Golden-Cream Celestial Light Pavilion'
-          : 'स्वर्णिम-क्रीम दिव्य प्रकाश मंडप व अनंत आभा',
-      useProceduralCanvas: true,
+          ? 'Celestial Golden Palace & Radiant Steps'
+          : 'स्वर्णिम प्रकाश महल व अनंत दिव्य सोपान',
+      imgSrc: satyalokDhamWallpaper,
       accent: '#F59E0B',
       previewGradient: 'linear-gradient(135deg, #2B1704 0%, #92400E 50%, #FDE68A 100%)',
+    },
+    {
+      id: 'satyanaam_celestial_palace',
+      category: 'dhams',
+      title:
+        activeLang === 'pb'
+          ? 'ਸਤਯਨਾਮ — ਸੁਨਹਿਰੀ ਸਤਿਲੋਕ ਮਹਿਲ'
+          : activeLang === 'en'
+          ? 'Satyanaam — Golden Satyalok Palace'
+          : 'सत्यनाम — स्वर्णिम सत्यलोक महल',
+      sub:
+        activeLang === 'pb'
+          ? 'ਸੁਨਹਿਰੀ ਸੂਰਜ ਮੰਡਲ, ਝਰਨੇ ਤੇ ਕਮਲ ਮਾਰਗ'
+          : activeLang === 'en'
+          ? 'Golden Satyanaam Sun Halo & Celestial Palace'
+          : 'स्वर्ण सूर्य आभा, निर्झर व कमल सोपान',
+      imgSrc: satyanaamPalaceWallpaper,
+      accent: '#FACC15',
+      previewGradient: 'linear-gradient(135deg, #2B1A06 0%, #9A6418 50%, #FDE68A 100%)',
+    },
+    {
+      id: 'satyanaam_rainbow_temples',
+      category: 'dhams',
+      title:
+        activeLang === 'pb'
+          ? 'ਸਤਯਨਾਮ — ਸਤਰੰਗੀ ਸ਼ਵੇਤ ਧਾਮ'
+          : activeLang === 'en'
+          ? 'Satyanaam — Celestial Rainbow Dham'
+          : 'सत्यनाम — इंद्रधनुषी श्वेत धाम',
+      sub:
+        activeLang === 'pb'
+          ? 'ਸ਼ਵੇਤ ਮੰਦਿਰ, ਸਤਰੰਗੀ ਕਿਰਨਾਂ ਤੇ ਕਮਲ ਝਰਨੇ'
+          : activeLang === 'en'
+          ? 'White Marble Sanctuaries & Rainbow Skies'
+          : 'श्वेत मंदिर शिखर, इंद्रधनुषी आभा व कमल सरोवर',
+      imgSrc: satyanaamRainbowTemplesWallpaper,
+      accent: '#38BDF8',
+      previewGradient: 'linear-gradient(135deg, #1E293B 0%, #0284C7 50%, #FDE68A 100%)',
+    },
+    {
+      id: 'satyanaam_cosmic_mandir',
+      category: 'dhams',
+      title:
+        activeLang === 'pb'
+          ? 'ਸਤਯਨਾਮ — ਦਿਵਯ ਪ੍ਰਕਾਸ਼ ਮੰਦਿਰ'
+          : activeLang === 'en'
+          ? 'Satyanaam — Cosmic Golden Mandir'
+          : 'सत्यनाम — दिव्य प्रकाश मंदिर',
+      sub:
+        activeLang === 'pb'
+          ? 'ਬ੍ਰਹਮੰਡੀ ਪ੍ਰਕਾਸ਼, ਸੁਨਹਿਰੀ ਕਲਸ਼ ਤੇ ਧਿਆਨ ਮਾਰਗ'
+          : activeLang === 'en'
+          ? 'Radiant Cosmic Temple & Golden Lotus River'
+          : 'अनंत दिव्य प्रकाश, स्वर्ण मंदिर व कमल सरिता',
+      imgSrc: satyanaamCosmicMandirWallpaper,
+      accent: '#F59E0B',
+      previewGradient: 'linear-gradient(135deg, #2D1804 0%, #B45309 50%, #FEF08A 100%)',
     },
 
     // 🌸 श्रेणी २: पुष्प उद्यान एवं कमल (Flowers & Sacred Gardens)
@@ -583,11 +541,11 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : 'श्वेत कमल सरोवर',
       sub:
         activeLang === 'pb'
-          ? 'ਨਿਰਮਲ ਜਲ ਤੇ ਖਿੜੇ ਸ਼ਵੇਤ ਕਮਲ'
+          ? 'ਨਿਰਮਲ ਜਲ ਤੇ ਖਿੜੇ ਸ਼ਵੇਤ ਕਮਲ ਤੇ ਮਹਿਰਾਬ'
           : activeLang === 'en'
-          ? 'Pure White Blooming Lotuses on Calm Water'
-          : 'निर्मल सरोवर जल पर प्रफुल्लित शुद्ध श्वेत कमल',
-      useProceduralCanvas: true,
+          ? 'Pure White Blooming Lotuses & White Arches'
+          : 'निर्मल सरोवर व सत्यलोक मेहराब दर्शन',
+      imgSrc: whiteLotusArchesWallpaper,
       accent: '#34D399',
       previewGradient: 'linear-gradient(135deg, #04221C 0%, #073B30 50%, #0D5C4B 100%)',
     },
@@ -596,22 +554,136 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
       category: 'gardens',
       title:
         activeLang === 'pb'
-          ? 'ਪਾਰਿਜਾਤ ਤੇ ਗੁਲਾਬ ਬਗ਼ੀਚਾ'
+          ? 'ਪਾਰਿਜਾਤ ਤੇ ਗੁਲਾਬ ਮੰਦਿਰ ਬਗ਼ੀਚਾ'
           : activeLang === 'en'
-          ? 'Parijat & Rose Garden'
-          : 'पारिजात व गुलाब उद्यान',
+          ? 'Parijat & Rose Temple Garden'
+          : 'पारिजात व गुलाब मंदिर उद्यान',
       sub:
         activeLang === 'pb'
-          ? 'ਸਿਤਾਰਾ-ਨੁਮਾ ਸ਼ਵੇਤ ਪਾਰਿਜਾਤ ਤੇ ਗੁਲਾਬ ਪੁਸ਼ਪ'
+          ? 'ਤਾਜ਼ੇ ਸ਼ਵੇਤ ਪਾਰਿਜਾਤ ਤੇ ਗੁਲਾਬੀ ਗੁਲਾਬ ਫੁੱਲ'
           : activeLang === 'en'
-          ? 'Starry White Parijat & Crimson Rose Blossoms'
-          : 'ताज़े श्वेत पारिजात (हरसिंगार) व गुलाब पुष्पों की माला',
-      useProceduralCanvas: true,
+          ? 'Sunlit White Parijat Jasmine & Soft Pink Roses'
+          : 'सुगंधित पारिजात, गुलाबी गुलाब व प्रभात किरणें',
+      imgSrc: parijatFloralWallpaper,
       accent: '#E11D48',
       previewGradient: 'linear-gradient(135deg, #1B070D 0%, #3B0D19 50%, #4A101E 100%)',
     },
+    {
+      id: 'rose_arch_garden',
+      category: 'gardens',
+      title:
+        activeLang === 'pb'
+          ? 'ਗੁਲਾਬ ਪੁਸ਼ਪ ਮਹਿਰਾਬ ਬਗ਼ੀਚਾ'
+          : activeLang === 'en'
+          ? 'Sunlit Rose Archway Garden'
+          : 'गुलाब पुष्प मेहराब उद्यान',
+      sub:
+        activeLang === 'pb'
+          ? 'ਰੰਗ-ਬਿਰੰਗੇ ਗੁਲਾਬ, ਪੱਥਰ ਪਗਡੰਡੀ ਤੇ ਸਵੇਰ ਦੀ ਧੁੱਪ'
+          : activeLang === 'en'
+          ? 'Blooming Rose Trellis Path & Morning Sunlight'
+          : 'सतरंगी गुलाब कुंज, पावन पथ व सुनहरी किरणें',
+      imgSrc: roseArchGardenWallpaper,
+      accent: '#FB7185',
+      previewGradient: 'linear-gradient(135deg, #2A0812 0%, #881337 50%, #FB7185 100%)',
+    },
+    {
+      id: 'golden_kamal_sarovar_dawn',
+      category: 'gardens',
+      title:
+        activeLang === 'pb'
+          ? 'ਸੁਨਹਿਰੀ ਪ੍ਰਭਾਤ ਕਮਲ ਸਰੋਵਰ'
+          : activeLang === 'en'
+          ? 'Golden Sunlight Lotus Pond'
+          : 'स्वर्ण प्रभात कमल सरोवर',
+      sub:
+        activeLang === 'pb'
+          ? 'ਸਵੇਰ ਦੀ ਸੁਨਹਿਰੀ ਧੁੱਪ ਵਿੱਚ ਖਿੜੇ ਸ਼ਵੇਤ ਕਮਲ'
+          : activeLang === 'en'
+          ? 'Morning Sunbeams over White Lotus Pond'
+          : 'प्रभात स्वर्ण किरणों में खिले पावन श्वेत कमल',
+      imgSrc: goldenKamalDawnWallpaper,
+      accent: '#FACC15',
+      previewGradient: 'linear-gradient(135deg, #062216 0%, #14532D 50%, #CA8A04 100%)',
+    },
+    {
+      id: 'reflection_lotus_lake',
+      category: 'gardens',
+      title:
+        activeLang === 'pb'
+          ? 'ਪਾਵਨ ਪ੍ਰਤਿਬਿੰਬ ਸ਼ਵੇਤ ਕਮਲ ਝੀਲ'
+          : activeLang === 'en'
+          ? 'Mirror Reflection Lotus Lake'
+          : 'पावन प्रतिबिंब श्वेत कमल झील',
+      sub:
+        activeLang === 'pb'
+          ? 'ਸ਼ਾਂਤ ਜਲ ਪ੍ਰਤਿਬਿੰਬ ਤੇ ਹਰੀਆਂ ਟਾਹਣੀਆਂ'
+          : activeLang === 'en'
+          ? 'White Lotuses Reflected in Still Pond Water'
+          : 'निर्मल सरोवर जल पर श्वेत कमल प्रतिबिंब',
+      imgSrc: reflectionLotusLakeWallpaper,
+      accent: '#34D399',
+      previewGradient: 'linear-gradient(135deg, #052E16 0%, #15803D 50%, #86EFAC 100%)',
+    },
+    {
+      id: 'radiant_white_lotus_bloom',
+      category: 'gardens',
+      title:
+        activeLang === 'pb'
+          ? 'ਖਿੜਿਆ ਹੋਇਆ ਸ਼ਵੇਤ ਕਮਲ ਦਰਸ਼ਨ'
+          : activeLang === 'en'
+          ? 'Radiant Blooming White Lotus'
+          : 'प्रफुल्लित श्वेत कमल दर्शन',
+      sub:
+        activeLang === 'pb'
+          ? 'ਸ਼ੁੱਧ ਸ਼ਵੇਤ ਕਮਲ ਦਲ ਤੇ ਹਰਿਆਲੀ'
+          : activeLang === 'en'
+          ? 'Pure Luminous White Lotus on Emerald Leaves'
+          : 'हरित पत्तों पर दैदीप्यमान शुद्ध श्वेत कमल',
+      imgSrc: radiantWhiteLotusWallpaper,
+      accent: '#34D399',
+      previewGradient: 'linear-gradient(135deg, #022C22 0%, #059669 50%, #D1FAE5 100%)',
+    },
 
     // 🌿 श्रेणी ३: शांत प्रकृति (Serene Nature)
+    {
+      id: 'tapovan_golden_sunrise_banyan',
+      category: 'nature',
+      title:
+        activeLang === 'pb'
+          ? 'ਤਪੋਵਨ ਸੁਨਹਿਰੀ ਜੰਗਲ ਝਰਨਾ'
+          : activeLang === 'en'
+          ? 'Sunlit Forest Cascade & Pool'
+          : 'तपोवन स्वर्णिम वन प्रपात',
+      sub:
+        activeLang === 'pb'
+          ? 'ਸੁਨਹਿਰੀ ਕਿਰਨਾਂ, ਸ਼ਵੇਤ ਫੁੱਲ ਤੇ ਨਿਰਮਲ ਝਰਨਾ'
+          : activeLang === 'en'
+          ? 'Golden Sunbeams, White Blossoms & Emerald Cascade'
+          : 'स्वर्ण किरणें, श्वेत पुष्प व निर्मल जलप्रपात',
+      imgSrc: goldenForestWaterfallWallpaper,
+      accent: '#FACC15',
+      previewGradient: 'linear-gradient(135deg, #241103 0%, #63320B 50%, #E08226 100%)',
+    },
+    {
+      id: 'sacred_hillside_nature_grove',
+      category: 'nature',
+      title:
+        activeLang === 'pb'
+          ? 'ਹਰਾ ਪਰਬਤ ਝਰਨਾ'
+          : activeLang === 'en'
+          ? 'Emerald Mountain Waterfall'
+          : 'हरित पर्वत झरना',
+      sub:
+        activeLang === 'pb'
+          ? 'ਹਰੀਆਂ ਪਹਾੜੀਆਂ ਤੇ ਨਿਰਮਲ ਝਰਨਾ ਧਾਰਾ'
+          : activeLang === 'en'
+          ? 'Lush Green Hills & Flowing Cascade'
+          : 'हरियाली, पर्वत शृंखला व स्वच्छ निर्झर धारा',
+      imgSrc: emeraldWaterfallWallpaper,
+      accent: '#38BDF8',
+      previewGradient: 'linear-gradient(135deg, #041724 0%, #0A3654 50%, #156B9E 100%)',
+    },
     {
       id: 'brahma_muhurta_dawn',
       category: 'nature',
@@ -623,69 +695,46 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : 'ब्रह्म मुहूर्त सूर्योदय',
       sub:
         activeLang === 'pb'
-          ? 'ਪਰਬਤ, ਸੁਨਹਿਰੀ ਕਿਰਨਾਂ ਤੇ ਸ਼ਾਂਤ ਨਦੀ'
+          ? 'ਸੁਨਹਿਰੀ ਪ੍ਰਭਾਤ, ਜੰਗਲ ਤੇ ਸ਼ਾਂਤ ਝਰਨਾ'
           : activeLang === 'en'
-          ? 'Golden Sunrise over Mountains & River'
-          : 'धुंध-छादित पर्वत शृंखला, स्वर्णिम किरणें व शांत सरिता',
+          ? 'Golden Sunrise Rays & Tranquil Nature'
+          : 'धुंध-छादित प्रभात, स्वर्णिम किरणें व जलधारा',
+      imgSrc: goldenForestWaterfallWallpaper,
       accent: '#FAD074',
       previewGradient: 'linear-gradient(135deg, #100726 0%, #2D1148 50%, #B45309 100%)',
     },
     {
-      id: 'tapovan_golden_sunrise_banyan',
+      id: 'banyan_ghat',
       category: 'nature',
-      title:
-        activeLang === 'pb'
-          ? 'ਤਪੋਵਨ ਪ੍ਰਭਾਤ — ਸੁਨਹਿਰੀ ਦਰਿਆ ਤੇ ਮਹਾਬਰਗਦ'
-          : activeLang === 'en'
-          ? 'Tapovan Dawn — Sacred River & Great Banyan'
-          : 'तपोवन प्रभात — स्वर्णिम सरिता व महावट',
+      title: t.themeBanyanGhat,
       sub:
         activeLang === 'pb'
-          ? 'ਸੁਨਹਿਰੀ ਕਿਰਨਾਂ, ਤੈਰਦੇ ਕਮਲ ਤੇ ਪਾਵਨ ਤੀਰਥ ਘਾਟ'
+          ? 'ਪਾਵਨ ਬਰਗਦ ਛਾਂ ਤੇ ਸ਼ਵੇਤ ਮੰਦਿਰ'
           : activeLang === 'en'
-          ? 'Golden River Lotus Ghat with Ancient Banyan'
-          : 'स्वर्ण किरणें, तैरते कमल व पावन तीर्थ घाट',
-      imgSrc: '/assets/aistudio/divine_sunrise_wallpaper_ff1927bd.jpg',
+          ? 'Sacred Banyan Shade & White Temple'
+          : 'पावन वट वृक्ष छाया व श्वेत मंदिर',
+      imgSrc: kabirChauraKashiWallpaper,
       accent: '#FACC15',
-      previewGradient: 'linear-gradient(135deg, #241103 0%, #63320B 50%, #E08226 100%)',
+      previewGradient: 'linear-gradient(135deg, #1A120B 0%, #442D15 50%, #8A5B20 100%)',
     },
     {
-      id: 'divine_banyan_portal_light',
+      id: 'misty_emerald_waterfall_lake',
       category: 'nature',
       title:
         activeLang === 'pb'
-          ? 'ਦਿਵਯ ਬਰਗਦ — ਪ੍ਰਕਾਸ਼ ਦੁਆਰ'
+          ? 'ਨੀਲ-ਹਰੀ ਵਾਦੀ ਝਰਨਾ ਤੇ ਸਰੋਵਰ'
           : activeLang === 'en'
-          ? 'Sacred Banyan Portal of Light'
-          : 'दिव्य वट वृक्ष — प्रकाश द्वार',
+          ? 'Misty Emerald Waterfall & Lake'
+          : 'नील-हरित वादी झरना व सरोवर',
       sub:
         activeLang === 'pb'
-          ? 'ਪ੍ਰਾਚੀਨ ਜਟਾ-ਜਾਲ, ਦਿਵਯ ਜੋਤ ਤੇ ਸ਼ਾਂਤ ਜੰਗਲ'
+          ? 'ਧੁੰਦ ਵਾਲੀਆਂ ਪਹਾੜੀਆਂ, ਝਰਨਾ ਤੇ ਸ਼ਾਂਤ ਝੀਲ'
           : activeLang === 'en'
-          ? 'Mystic Banyan Archway with Radiant Golden Glow'
-          : 'प्राचीन जटा-जाल, दिव्य ज्योति व शांत वन',
-      imgSrc: '/assets/aistudio/clean_scenic_wallpaper_45a1ec25.jpg',
-      accent: '#34D399',
-      previewGradient: 'linear-gradient(135deg, #051A0E 0%, #0F4225 50%, #207D49 100%)',
-    },
-    {
-      id: 'sacred_hillside_nature_grove',
-      category: 'nature',
-      title:
-        activeLang === 'pb'
-          ? 'ਪਵਿੱਤਰ ਪਹਾੜੀ ਤੇ ਉਪਵਨ'
-          : activeLang === 'en'
-          ? 'Sacred Hillside & Blooming Meadow'
-          : 'पवित्र गिरिकंदरा व उपवन',
-      sub:
-        activeLang === 'pb'
-          ? 'ਹਰਿਆਵਲ, ਪੀਲੇ ਫੁੱਲ, ਸ਼ਾਂਤ ਅਸਮਾਨ ਤੇ ਨਿਰਮਲ ਪਵਨ'
-          : activeLang === 'en'
-          ? 'Lush Green Hills & Wild Yellow Flowers'
-          : 'हरियाली, पीत पुष्प, शांत गगन व निर्मल पवन',
-      imgSrc: '/assets/aistudio/images__12__363de244.jpeg',
+          ? 'Misty Green Valley Cascade & Tranquil Lake'
+          : 'धुंध से ढकी हरित वादियाँ, प्रपात व शांत जल',
+      imgSrc: mistyWaterfallLakeWallpaper,
       accent: '#38BDF8',
-      previewGradient: 'linear-gradient(135deg, #041724 0%, #0A3654 50%, #156B9E 100%)',
+      previewGradient: 'linear-gradient(135deg, #042F2E 0%, #0F766E 50%, #5EEAD4 100%)',
     },
 
     // 💠 श्रेणी ४: दिव्य ज्यामितीय पैटर्न (Sacred Geometric Patterns)
@@ -694,16 +743,16 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
       category: 'geometry',
       title:
         activeLang === 'pb'
-          ? 'ਸਤਿਲੋਕ ਅਸ਼ਟਕਮਲ ਮੰਡਲ'
+          ? 'ਸਤਿਲੋਕ ਸੁਨਹਿਰੀ ਪ੍ਰਤੀਕ'
           : activeLang === 'en'
-          ? 'Eight-Petal Lotus Mandala'
-          : 'सत्यलोक अष्टकमल मंडल',
+          ? 'Satyalok Golden Medallion'
+          : 'सत्यलोक स्वर्ण प्रतीक',
       sub:
         activeLang === 'pb'
-          ? 'ਮਹਿਰੂਨ ਪਿੱਠਭੂਮੀ ਤੇ ਸੁਨਹਿਰੀ ਅਸ਼ਟਕਮਲ'
+          ? '।। ਸਤਯਨਾਮ ।। ਸੁਨਹਿਰੀ ਫ੍ਰੇਮ ਤੇ ਸ਼ਵੇਤ ਕਮਲ'
           : activeLang === 'en'
-          ? 'Sacred Golden Geometry on Royal Maroon'
-          : 'महरून भोजपत्र पर स्वर्ण अष्टकमल दल ज्यामिति',
+          ? 'Sacred Golden Frame & Trilingual Emblem'
+          : '।। सत्यनाम ।। स्वर्ण फ्रेम व त्रिभाषी प्रतीक',
       imgSrc: sahebEmblemWallpaper,
       accent: '#FACC15',
       previewGradient: 'linear-gradient(135deg, #1A0606 0%, #2D0A0A 50%, #421010 100%)',
@@ -713,21 +762,20 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
       category: 'geometry',
       title:
         activeLang === 'pb'
-          ? 'ਸੁਨਹਿਰੀ ਜਾਲ ਤੇ ਮਹਿਰਾਬ'
+          ? 'ਸੁਨਹਿਰੀ ਜਾਲ ਤੇ ਸਤਿਲੋਕ ਮਹਿਲ'
           : activeLang === 'en'
-          ? 'Royal Arch & Geometric Lattice'
-          : 'स्वर्ण जाल व पारंपरिक मेहराब',
+          ? 'Celestial Palace & Royal Frame'
+          : 'स्वर्ण जाल व सत्यलोक महल',
       sub:
         activeLang === 'pb'
-          ? 'ਪਰੰਪਰਾਗਤ ਮਹਿਰਾਬ ਤੇ ਸੁਨਹਿਰੀ ਜਾਲੀ'
+          ? 'ਸਤਿਲੋਕ ਸੁਨਹਿਰੀ ਮਹਿਲ ਤੇ ਦਿਵਯ ਪ੍ਰਕਾਸ਼'
           : activeLang === 'en'
-          ? 'Traditional Architectural Jali & Arch'
-          : 'पारंपरिक मेहराबदार झरोखा व स्वर्ण जाली किनारी',
+          ? 'Satyalok Celestial Gold Architecture'
+          : 'सत्यलोक स्वर्ण महल व दिव्य प्रकाश सोपान',
+      imgSrc: satyalokDhamWallpaper,
       accent: '#F59E0B',
       previewGradient: 'linear-gradient(135deg, #180B05 0%, #35160A 50%, #522210 100%)',
     },
-
-    // Backward-compatible preserved presets
     {
       id: 'royal_bhojpatra',
       category: 'geometry',
@@ -747,18 +795,23 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
       previewGradient: 'linear-gradient(135deg, #FAF3E0 0%, #F5E6C4 50%, #EBD5A0 100%)',
     },
     {
-      id: 'banyan_ghat',
-      category: 'nature',
-      title: t.themeBanyanGhat,
+      id: 'sacred_framed_white_lotus',
+      category: 'geometry',
+      title:
+        activeLang === 'pb'
+          ? 'ਸੁਨਹਿਰੀ ਫ੍ਰੇਮ — ਦਿਵਯ ਸ਼ਵੇਤ ਕਮਲ'
+          : activeLang === 'en'
+          ? 'Golden Framed Luminous Lotus'
+          : 'स्वर्ण फ्रेम — दिव्य श्वेत कमल',
       sub:
         activeLang === 'pb'
-          ? 'ਪਾਵਨ ਸੂਰਜ-ਉਦੇ ਤੇ ਬਰਗਦ ਤੱਟ'
+          ? 'ਸੁਨਹਿਰੀ ਬਾਰਡਰ ਤੇ ਨਿਰਮਲ ਜਲ ਤੇ ਦਿਵਯ ਕਮਲ'
           : activeLang === 'en'
-          ? 'Sacred Sunrise & Banyan Ghat'
-          : 'पावन सूर्योदय व बरगद तट',
-      imgSrc: banyanGhatWallpaper,
+          ? 'Delicate Golden Border & Glowing White Lotus'
+          : 'पारंपरिक स्वर्ण बॉर्डर व दैदीप्यमान श्वेत कमल',
+      imgSrc: goldenFramedLotusWallpaper,
       accent: '#FACC15',
-      previewGradient: 'linear-gradient(135deg, #1A120B 0%, #442D15 50%, #8A5B20 100%)',
+      previewGradient: 'linear-gradient(135deg, #FEFCE8 0%, #FDE68A 50%, #D97706 100%)',
     },
   ];
 
@@ -789,6 +842,57 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
     // 1. Draw Background: Custom Photo OR Image Asset OR 100% Offline Procedural Sacred Art
     let isLoaded = false;
 
+    const drawImageWithSmartFit = (
+      img: HTMLImageElement,
+      fitMode: 'fit' | 'fill',
+      zoom = 1,
+      offX = 0,
+      offY = 0
+    ) => {
+      const imgRatio = img.naturalWidth / img.naturalHeight;
+      const canvasRatio = width / height;
+
+      if (fitMode === 'fit') {
+        // Draw soft blurred ambient backdrop so framed portrait/square photos never crop or leave blank bars
+        let bgW = width;
+        let bgH = height;
+        if (imgRatio > canvasRatio) {
+          bgH = height;
+          bgW = height * imgRatio;
+        } else {
+          bgW = width;
+          bgH = width / imgRatio;
+        }
+        ctx.save();
+        ctx.filter = 'blur(26px) brightness(0.55)';
+        ctx.drawImage(img, (width - bgW) / 2 - 20, (height - bgH) / 2 - 20, bgW + 40, bgH + 40);
+        ctx.restore();
+      }
+
+      let dw = width;
+      let dh = height;
+      if (fitMode === 'fit') {
+        if (imgRatio > canvasRatio) {
+          dw = width * zoom;
+          dh = (width / imgRatio) * zoom;
+        } else {
+          dh = height * zoom;
+          dw = (height * imgRatio) * zoom;
+        }
+      } else {
+        if (imgRatio > canvasRatio) {
+          dh = height * zoom;
+          dw = (height * imgRatio) * zoom;
+        } else {
+          dw = width * zoom;
+          dh = (width / imgRatio) * zoom;
+        }
+      }
+      const dx = (width - dw) / 2 + offX;
+      const dy = (height - dh) / 2 + offY;
+      ctx.drawImage(img, dx, dy, dw, dh);
+    };
+
     if (selectedPreset === 'custom_photo' && customPhotoSrc) {
       try {
         const img = new Image();
@@ -801,80 +905,11 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
 
         if (img.complete && img.naturalWidth > 0) {
           isLoaded = true;
-          const imgRatio = img.naturalWidth / img.naturalHeight;
-          const canvasRatio = width / height;
-          let dw = width;
-          let dh = height;
-          let dx = 0;
-          let dy = 0;
-
-          if (customImageFit === 'fit') {
-            if (imgRatio > canvasRatio) {
-              dw = width * customZoom;
-              dh = (width / imgRatio) * customZoom;
-            } else {
-              dh = height * customZoom;
-              dw = (height * imgRatio) * customZoom;
-            }
-          } else {
-            if (imgRatio > canvasRatio) {
-              dh = height * customZoom;
-              dw = (height * imgRatio) * customZoom;
-            } else {
-              dw = width * customZoom;
-              dh = (width / imgRatio) * customZoom;
-            }
-          }
-          dx = (width - dw) / 2 + customOffsetX;
-          dy = (height - dh) / 2 + customOffsetY;
-
-          ctx.drawImage(img, dx, dy, dw, dh);
+          drawImageWithSmartFit(img, customImageFit, customZoom, customOffsetX, customOffsetY);
         }
       } catch {
         isLoaded = false;
       }
-    } else if (selectedPreset === 'saheb_app_icon') {
-      // Draw regal mandala background first, then center crisp circular 3D emblem uncropped
-      drawProceduralWallpaper('ashtakamal_mandala', ctx, width, height, accentColor);
-      isLoaded = true;
-      try {
-        const iconImg = new Image();
-        iconImg.crossOrigin = 'anonymous';
-        await new Promise<void>((resolve) => {
-          iconImg.onload = () => resolve();
-          iconImg.onerror = () => resolve();
-          iconImg.src = '/assets/aistudio/image_d117eedc_87c3cb27.jpg';
-        });
-        if (iconImg.complete && iconImg.naturalWidth > 0) {
-          const emblemR = Math.min(width, height) * 0.25;
-          const emblemCx = width / 2;
-          const emblemCy = aspectRatio === '9:16' ? height * 0.44 : height * 0.46;
-
-          ctx.save();
-          ctx.globalAlpha = 0.88;
-          ctx.beginPath();
-          ctx.arc(emblemCx, emblemCy, emblemR, 0, Math.PI * 2);
-          ctx.fillStyle = '#FFFDF8';
-          ctx.fill();
-          ctx.clip();
-          ctx.drawImage(
-            iconImg,
-            emblemCx - emblemR,
-            emblemCy - emblemR,
-            emblemR * 2,
-            emblemR * 2
-          );
-          ctx.restore();
-
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(emblemCx, emblemCy, emblemR + 4, 0, Math.PI * 2);
-          ctx.lineWidth = 5;
-          ctx.strokeStyle = '#FACC15';
-          ctx.stroke();
-          ctx.restore();
-        }
-      } catch {}
     } else if (presetObj.imgSrc && !presetObj.useProceduralCanvas) {
       try {
         const img = new Image();
@@ -887,24 +922,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
 
         if (img.complete && img.naturalWidth > 0) {
           isLoaded = true;
-          const imgRatio = img.naturalWidth / img.naturalHeight;
-          const canvasRatio = width / height;
-          let dw = width;
-          let dh = height;
-          let dx = 0;
-          let dy = 0;
-
-          if (imgRatio > canvasRatio) {
-            dh = height;
-            dw = height * imgRatio;
-            dx = (width - dw) / 2;
-          } else {
-            dw = width;
-            dh = width / imgRatio;
-            dy = (height - dh) / 2;
-          }
-
-          ctx.drawImage(img, dx, dy, dw, dh);
+          drawImageWithSmartFit(img, customImageFit);
         }
       } catch {
         isLoaded = false;
@@ -1231,6 +1249,10 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
   }, [
     selectedPreset,
     customPhotoSrc,
+    customImageFit,
+    customZoom,
+    customOffsetX,
+    customOffsetY,
     aspectRatio,
     textMode,
     selectedSakhiId,
@@ -1567,26 +1589,16 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
                       }`}
                     >
                       {/* Visual Thumbnail */}
-                      {preset.id === 'saheb_app_icon' && preset.imgSrc ? (
-                        <div className="w-12 h-12 rounded-full shrink-0 border-2 border-amber-500/60 shadow-inner overflow-hidden flex items-center justify-center bg-[#FFFDF8]">
-                          <img
-                            src={preset.imgSrc}
-                            alt={preset.title}
-                            className="w-full h-full object-contain"
-                          />
-                        </div>
-                      ) : (
-                        <div
-                          className="w-12 h-12 rounded-xl shrink-0 border border-white/20 shadow-inner overflow-hidden flex items-center justify-center bg-black/40"
-                          style={{
-                            backgroundImage: preset.imgSrc
-                              ? `url(${preset.imgSrc})`
-                              : preset.previewGradient,
-                            backgroundSize: 'cover',
-                            backgroundPosition: 'center',
-                          }}
-                        />
-                      )}
+                      <div
+                        className="w-12 h-12 rounded-xl shrink-0 border border-amber-500/40 shadow-inner overflow-hidden flex items-center justify-center bg-black/50"
+                        style={{
+                          backgroundImage: preset.imgSrc
+                            ? `url(${preset.imgSrc})`
+                            : preset.previewGradient,
+                          backgroundSize: 'cover',
+                          backgroundPosition: 'center',
+                        }}
+                      />
 
                       <div className="min-w-0 flex-1 pr-6">
                         <strong className="block text-xs font-serif font-bold text-amber-950 dark:text-amber-100 truncate">
@@ -1666,6 +1678,46 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
                 >
                   <span className="block font-bold text-xs">{rObj.label}</span>
                   <span className="text-[9px] block opacity-80 mt-0.5">{rObj.desc}</span>
+                </button>
+              ))}
+            </div>
+
+            {/* Smart Image Fit Toggle */}
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              {[
+                {
+                  id: 'fit' as const,
+                  label:
+                    activeLang === 'pb'
+                      ? '🖼️ ਸਮਾਰਟ ਫਿੱਟ (ਪੂਰਾ ਚਿੱਤਰ)'
+                      : activeLang === 'en'
+                      ? '🖼️ Smart Fit (Uncropped)'
+                      : '🖼️ स्मार्ट फिट (पूर्ण चित्र)',
+                },
+                {
+                  id: 'fill' as const,
+                  label:
+                    activeLang === 'pb'
+                      ? '⛶ ਫੁੱਲ ਕਵਰ (Full Fill)'
+                      : activeLang === 'en'
+                      ? '⛶ Full Cover Fill'
+                      : '⛶ फुल कवर (Full Fill)',
+                },
+              ].map((fitOpt) => (
+                <button
+                  key={fitOpt.id}
+                  type="button"
+                  onClick={() => {
+                    sacredHaptics.lightTap();
+                    setCustomImageFit(fitOpt.id);
+                  }}
+                  className={`py-2 px-2.5 rounded-xl border text-[11px] font-bold transition cursor-pointer ${
+                    customImageFit === fitOpt.id
+                      ? 'bg-amber-600/20 border-amber-600 text-amber-950 dark:text-amber-200 shadow-xs'
+                      : 'bg-black/5 dark:bg-white/5 border-black/10 dark:border-white/10 text-gray-700 dark:text-gray-300'
+                  }`}
+                >
+                  {fitOpt.label}
                 </button>
               ))}
             </div>
