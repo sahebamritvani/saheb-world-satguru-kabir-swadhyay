@@ -554,7 +554,7 @@ export async function generateQuoteCardCanvas(options: {
   ctx.textAlign = 'center';
   ctx.fillText(SACRED_SHARE_TEMPLATE.header[language] || SACRED_BRANDING.header[language], width / 2, headerY);
 
-  ctx.font = 'bold 22px "Noto Sans Devanagari", "Noto Sans Gurmukhi", sans-serif';
+  ctx.font = 'bold 24px "Noto Sans Devanagari", "Noto Sans Gurmukhi", sans-serif';
   ctx.fillStyle = imageRendered ? '#FEF3C7' : themeItem.text;
   ctx.fillText(
     language === 'pb'
@@ -563,8 +563,13 @@ export async function generateQuoteCardCanvas(options: {
       ? 'Satguru Kabir Saheb Sacred Sakhi'
       : 'सतगुरु कबीर साहेब पावन साखी',
     width / 2,
-    headerY + 44
+    headerY + 42
   );
+
+  // Ornamental Divider: ✦ ─── ❖ ─── ✦
+  ctx.fillStyle = themeItem.accent || '#D97706';
+  ctx.font = '20px serif';
+  ctx.fillText('✦ ─── ❖ ─── ✦', width / 2, headerY + 76);
 
   // 6. Main Verse Text (Strictly 2 lines ending with double danda ॥ with horizontal auto-fit & colophon removal)
   const cleanVerseSource = (customText || sakhi.text[language] || sakhi.text.hi)
@@ -575,7 +580,7 @@ export async function generateQuoteCardCanvas(options: {
   const rawLines = [l1, l2].filter(Boolean);
 
   const maxVerseWidth = width - 140;
-  let verseFontSize = ratio === '9:16' ? 44 : 38;
+  let verseFontSize = ratio === '9:16' ? 46 : 40;
 
   // Auto-fit check
   ctx.font = `bold italic ${verseFontSize}px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif`;
@@ -587,25 +592,27 @@ export async function generateQuoteCardCanvas(options: {
   }
 
   ctx.fillStyle = imageRendered ? '#FFFFFF' : themeItem.text;
+  if (imageRendered) {
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+    ctx.shadowBlur = 10;
+  }
   const verseLineHeight = verseFontSize * 1.5;
-  let currentY = ratio === '9:16' ? height * 0.28 : height * 0.29;
+  let currentY = ratio === '9:16' ? height * 0.31 : height * 0.32;
 
   rawLines.forEach((line) => {
     ctx.fillText(line.trim(), width / 2, currentY);
     currentY += verseLineHeight;
   });
+  if (imageRendered) {
+    ctx.shadowBlur = 0;
+  }
 
-  // 7. Attribution Line right below Doha: "— सतगुरु कबीर साहेब" with crisp high contrast drop shadow
+  // 7. Attribution Line right below Doha: "— सतगुरु कबीर साहेब" with crisp high contrast and no heavy blurry shadow
   const attributionText = SACRED_SHARE_TEMPLATE.attribution[language];
-  ctx.save();
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
-  ctx.shadowBlur = 8;
-  ctx.shadowOffsetX = 0;
-  ctx.shadowOffsetY = 2;
   ctx.font = 'bold 26px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif';
-  ctx.fillStyle = imageRendered ? '#FFF4B8' : (themeItem.accent || '#D97706');
+  const isLightBg = !imageRendered && (design === 'royal_bhojpatra' || themeItem.bg.startsWith('#FA') || themeItem.bg.startsWith('#FF') || themeItem.bg.startsWith('#FE'));
+  ctx.fillStyle = isLightBg ? '#7F1D1D' : (themeItem.accent || '#FDE047');
   ctx.fillText(attributionText, width / 2, currentY + 12);
-  ctx.restore();
   currentY += 46;
 
   // 8. Auto-Height Dynamic Bhavarth Box (100% visible, never spills or clips)
@@ -613,7 +620,7 @@ export async function generateQuoteCardCanvas(options: {
   if (bhavarth) {
     const boxW = width - 140;
     const boxX = 70;
-    const footerLimit = height * 0.85;
+    const footerLimit = height * 0.82;
     const maxAllowedBoxH = Math.max(140, footerLimit - currentY - 24);
     const titlePadding = 52;
     const bottomPadding = 24;
@@ -655,7 +662,7 @@ export async function generateQuoteCardCanvas(options: {
       ? 'rgba(12, 10, 8, 0.82)'
       : design === 'royal_bhojpatra'
       ? 'rgba(255, 253, 247, 0.92)'
-      : 'rgba(12, 10, 8, 0.75)';
+      : 'rgba(12, 10, 8, 0.78)';
     ctx.strokeStyle = themeItem.accent || '#D97706';
     ctx.lineWidth = 2;
 
@@ -687,7 +694,7 @@ export async function generateQuoteCardCanvas(options: {
     });
   }
 
-  // 9. Clean Unified Localized Footer:
+  // 9. Clean Unified Localized Footer with generous bottom padding so footer lines NEVER touch or overlap lower border:
   if (showBranding) {
     const footerL1 =
       language === 'pb'
@@ -698,7 +705,7 @@ export async function generateQuoteCardCanvas(options: {
 
     ctx.fillStyle = themeItem.accent || '#D97706';
     ctx.font = 'bold 22px "Noto Sans Devanagari", "Noto Sans Gurmukhi", sans-serif';
-    ctx.fillText(footerL1, width / 2, height - (ratio === '9:16' ? 96 : 82));
+    ctx.fillText(footerL1, width / 2, height - (ratio === '9:16' ? 115 : 95));
   }
 
   const footerL2 =
@@ -710,7 +717,7 @@ export async function generateQuoteCardCanvas(options: {
 
   ctx.font = 'bold 28px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif';
   ctx.fillStyle = imageRendered ? '#FFFFFF' : themeItem.text;
-  ctx.fillText(footerL2, width / 2, height - (ratio === '9:16' ? 52 : 44));
+  ctx.fillText(footerL2, width / 2, height - (ratio === '9:16' ? 64 : 52));
 
   return new Promise<GeneratedCardResult>((resolve, reject) => {
     canvas.toBlob((blob) => {

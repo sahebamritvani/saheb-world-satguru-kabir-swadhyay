@@ -135,7 +135,22 @@ export const Layout: React.FC<LayoutProps> = ({
   const [showAdminLoginModal, setShowAdminLoginModal] = useState(false);
   const [showSeekerProfileModal, setShowSeekerProfileModal] = useState(false);
   const [showSahebAssistantModal, setShowSahebAssistantModal] = useState(false);
+  const [showExitConfirmModal, setShowExitConfirmModal] = useState(false);
   const brandTapTimestampsRef = useRef<number[]>([]);
+
+  // Intercept back button on Home Screen (currentView === 'daily')
+  useEffect(() => {
+    const handlePopState = (e: PopStateEvent) => {
+      if (currentView === 'daily') {
+        e.preventDefault();
+        window.history.pushState(null, '', window.location.href);
+        setShowExitConfirmModal(true);
+      }
+    };
+    window.history.pushState(null, '', window.location.href);
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [currentView]);
 
   useEffect(() => {
     const handleOpenAssistant = () => {
@@ -624,6 +639,10 @@ export const Layout: React.FC<LayoutProps> = ({
   // Android Capacitor hardware back button support
   useEffect(() => {
     return registerAndroidBackHandler(() => {
+      if (showExitConfirmModal) {
+        setShowExitConfirmModal(false);
+        return true;
+      }
       if (showInstallModal) {
         setShowInstallModal(false);
         return true;
@@ -660,9 +679,11 @@ export const Layout: React.FC<LayoutProps> = ({
         onSelectView('daily');
         return true;
       }
-      return false;
+      setShowExitConfirmModal(true);
+      return true;
     });
   }, [
+    showExitConfirmModal,
     showInstallModal,
     aboutModalSection,
     showKarNainonDeedarModal,
@@ -1886,6 +1907,25 @@ export const Layout: React.FC<LayoutProps> = ({
               aria-label="Settings"
             >
               <Settings className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" />
+            </button>
+
+            {/* Exit / Close Trigger Button */}
+            <button
+              type="button"
+              id="header-exit-trigger-btn"
+              onClick={() => {
+                sacredHaptics.lightTap();
+                setShowExitConfirmModal(true);
+              }}
+              style={{
+                borderColor: theme.accentGold,
+                backgroundColor: theme.cardBg,
+              }}
+              className="w-7 h-7 sm:w-7.5 sm:h-7.5 rounded-lg border flex items-center justify-center transition cursor-pointer hover:scale-105 shadow-2xs shrink-0"
+              title={language === 'pb' ? 'ਬਾਹਰ ਜਾਓ (Exit App)' : language === 'en' ? 'Exit App' : 'बाहर जाएं (Exit App)'}
+              aria-label="Exit App"
+            >
+              <X className="w-3.5 h-3.5 text-rose-700 dark:text-rose-400" />
             </button>
 
             {/* Majestic Fullscreen Toggle Button - Hidden in standalone / installed PWA / Android TWA / Capacitor mode */}
@@ -3491,6 +3531,86 @@ export const Layout: React.FC<LayoutProps> = ({
             </div>
           </div>
         )}
+
+      {/* Saheb World Trilingual Exit Confirmation Modal */}
+      <AnimatePresence>
+        {showExitConfirmModal && (
+          <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              style={{
+                backgroundColor: theme.cardBg,
+                borderColor: theme.accentGold,
+              }}
+              className="w-full max-w-sm rounded-3xl border-2 p-6 shadow-2xl text-center space-y-5"
+            >
+              <div className="w-14 h-14 mx-auto rounded-full bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-2xl shadow-sm">
+                🕊️
+              </div>
+
+              <div className="space-y-2">
+                <span className="text-xs font-bold font-serif text-amber-600 dark:text-amber-400 block tracking-wider">
+                  🌹 ।। सत्यनाम ।। 🌹
+                </span>
+                <h3
+                  style={{ color: theme.sacredMaroon }}
+                  className="text-base sm:text-lg font-serif font-black leading-snug"
+                >
+                  {language === 'pb'
+                    ? 'ਕੀ ਤੁਸੀਂ Saheb World ਤੋਂ ਬਾਹਰ ਜਾਣਾ ਚਾਹੁੰਦੇ ਹੋ?'
+                    : language === 'en'
+                    ? 'Do you want to exit Saheb World?'
+                    : 'क्या आप Saheb World से बाहर जाना चाहते हैं?'}
+                </h3>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    sacredHaptics.lightTap();
+                    setShowExitConfirmModal(false);
+                  }}
+                  style={{
+                    backgroundColor: theme.bgSecondary,
+                    borderColor: theme.cardBorder,
+                    color: theme.textPrimary,
+                  }}
+                  className="py-3 rounded-xl border font-serif font-bold text-sm hover:opacity-90 active:scale-95 transition cursor-pointer shadow-2xs"
+                >
+                  {language === 'pb' ? 'ਰੁਕੋ' : language === 'en' ? 'Stay' : 'रुकें'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sacredHaptics.mediumTap();
+                    try {
+                      const cap = (window as any).Capacitor;
+                      if (cap?.Plugins?.App?.exitApp) {
+                        cap.Plugins.App.exitApp();
+                        return;
+                      }
+                    } catch {}
+                    try {
+                      window.close();
+                    } catch {}
+                    window.location.href = 'about:blank';
+                  }}
+                  style={{
+                    backgroundColor: '#6B1D1D',
+                    color: '#FFFFFF',
+                  }}
+                  className="py-3 rounded-xl font-serif font-black text-sm hover:bg-[#521313] active:scale-95 transition cursor-pointer shadow-md"
+                >
+                  {language === 'pb' ? 'ਬਾਹਰ ਜਾਓ' : language === 'en' ? 'Exit App' : 'बाहर जाएं'}
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
 
       <AdminLoginModal
         isOpen={showAdminLoginModal}

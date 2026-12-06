@@ -980,12 +980,10 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
         height * 0.125
       );
 
-      ctx.strokeStyle = accentColor;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(width / 2 - 180, height * 0.145);
-      ctx.lineTo(width / 2 + 180, height * 0.145);
-      ctx.stroke();
+      // Ornamental Divider: ✦ ─── ❖ ─── ✦
+      ctx.fillStyle = accentColor;
+      ctx.font = '20px serif';
+      ctx.fillText('✦ ─── ❖ ─── ✦', width / 2, height * 0.16);
 
       // 5. TEXT CONTENT SELECTION & PREPARATION
       let verseText = '';
@@ -1032,7 +1030,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
       if (categoryBadge) {
         ctx.fillStyle = accentColor;
         ctx.font = 'bold 24px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif';
-        ctx.fillText(categoryBadge, width / 2, height * 0.20);
+        ctx.fillText(categoryBadge, width / 2, height * 0.195);
       }
 
       // 6. MAIN VERSE TEXT (CENTER) with strict 2 lines & auto-fit horizontal scaling
@@ -1099,8 +1097,8 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           currentY += lineHeight;
         });
 
-        // Attribution Line right below Doha
-        ctx.font = 'bold 22px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif';
+        // Attribution Line right below Doha: "— सतगुरु कबीर साहेब" with crisp high contrast and no heavy blurry shadow
+        ctx.font = 'bold 24px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif';
         ctx.fillStyle = accentColor;
         ctx.fillText(SACRED_SHARE_TEMPLATE.attribution[activeLang], width / 2, currentY + 12);
         currentY += 34;
@@ -1122,7 +1120,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
             ? 'Essence:'
             : 'भावार्थ:';
 
-        const footerLimit = height * 0.865;
+        const footerLimit = height * 0.82;
         const maxAllowedBoxH = Math.max(140, footerLimit - currentY);
         const titleHeight = 44;
         const topPadding = 20;
@@ -1198,7 +1196,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
         });
       }
 
-      // 8. FOOTER BRANDING (Clean unified localized footer strictly based on activeLang)
+      // 8. FOOTER BRANDING with generous bottom padding so footer lines NEVER touch or overlap lower border
       if (showBranding) {
         const footerL1 =
           activeLang === 'pb'
@@ -1210,12 +1208,12 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
         ctx.textAlign = 'center';
         ctx.fillStyle = accentColor;
         ctx.font = 'bold 22px "Noto Sans Devanagari", "Noto Sans Gurmukhi", sans-serif';
-        ctx.fillText(footerL1, width / 2, height * 0.89);
+        ctx.fillText(footerL1, width / 2, height - 110);
       }
 
       const footerL2 =
         activeLang === 'pb'
-          ? '।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।। 🙏'
+          ? '।। ਸਾਹੇਬ ਬੰਦगी ਸਾਹੇਬ ।। 🙏'
           : activeLang === 'en'
           ? '|| Saheb Bandagi Saheb || 🙏'
           : '।। साहेब बंदगी साहेब ।। 🙏';
@@ -1223,7 +1221,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
       ctx.textAlign = 'center';
       ctx.font = 'bold 26px "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif';
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(footerL2, width / 2, height * 0.935);
+      ctx.fillText(footerL2, width / 2, height - 60);
     }
 
     // Save canvas as Blob URL for immediate preview
