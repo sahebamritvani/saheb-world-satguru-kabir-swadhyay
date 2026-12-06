@@ -121,6 +121,12 @@ function notifyAllListeners(next: DarshanPortraitState) {
   writeIndexedDBCache(next).catch(() => {});
   imageListeners.forEach((listener) => listener(next.imageData));
   stateListeners.forEach((listener) => listener(next));
+  if (typeof window !== 'undefined') {
+    try {
+      window.dispatchEvent(new CustomEvent('saheb-slot-updated', { detail: { slotNumber: 14, slotId: 'slot-14-divine-darshan' } }));
+      window.dispatchEvent(new Event('saheb-data-updated'));
+    } catch {}
+  }
 }
 
 function initCloudAndOfflineHydration() {
@@ -153,22 +159,7 @@ function initCloudAndOfflineHydration() {
       docRef,
       (snapshot) => {
         if (!snapshot.exists()) {
-          // Only clear if snapshot explicitly comes from server when online (never wipe offline cache if fromCache empty)
-          if (!snapshot.metadata.fromCache && currentState.imageData !== null && navigator.onLine) {
-            // Leave offline cache untouched unless doc was genuinely deleted on server
-            getDoc(docRef)
-              .then((fresh) => {
-                if (!fresh.exists() && !fresh.metadata.fromCache) {
-                  notifyAllListeners({
-                    imageData: null,
-                    objectFit: currentState.objectFit,
-                    updatedAt: null,
-                    updatedBy: null,
-                  });
-                }
-              })
-              .catch(() => {});
-          }
+          // Never wipe locally saved portrait when server doc is absent (e.g., PIN-only local admin publish)
           return;
         }
         const data = snapshot.data() as {
@@ -185,6 +176,12 @@ function initCloudAndOfflineHydration() {
               : data.updatedAt && typeof (data.updatedAt as any).toDate === 'function'
                 ? (data.updatedAt as any).toDate().toISOString()
                 : new Date().toISOString();
+
+          const localTs = currentState.updatedAt ? Date.parse(currentState.updatedAt) : 0;
+          const serverTs = updatedAtStr ? Date.parse(updatedAtStr) : 0;
+          if (currentState.imageData && localTs > serverTs && currentState.updatedBy === 'local-admin') {
+            return;
+          }
 
           notifyAllListeners({
             imageData: data.imageData,

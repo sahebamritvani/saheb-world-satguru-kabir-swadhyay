@@ -20,9 +20,15 @@ import { sakhisDatabase } from '../data/sakhis';
 import { ULATVASI_CORE_QUESTIONS, loadAllUlatvasiDatabase, UlatvasiQuestion } from '../data/ulatvasiQuizData';
 import { useVoiceInput } from '../services/speechRecognition';
 import { db, auth } from '../lib/firebase';
-import { formatCoupletString } from '../utils/textSanitizer';
+import { formatCoupletString, stripSmartPasteTags } from '../utils/textSanitizer';
 import { collection, addDoc, query, getDocs, orderBy, limit, serverTimestamp, doc } from 'firebase/firestore';
-import { ADMIN_SLOTS_UPDATED_EVENT } from '../services/adminSlotInjectorStore';
+import {
+  ADMIN_SLOTS_UPDATED_EVENT,
+  SAHEB_DATA_UPDATED_EVENT,
+  CONSOLIDATED_INJECTED_STORAGE_KEY,
+  getResolvedSakhisList,
+} from '../services/adminSlotInjectorStore';
+import { SAHEB_SLOT_UPDATED_EVENT, SAHEB_LOCAL_STORAGE_KEY } from '../utils/sahebDataStore';
 import { mergeUlatvasiWithSlot6Overrides } from '../services/ulatbansiSlot6Store';
 
 interface DeepSearchProps {
@@ -49,12 +55,30 @@ export const DeepSearch: React.FC<DeepSearchProps> = ({
   const [selectedTheme, setSelectedTheme] = useState<string>('all');
   const [selectedGranth, setSelectedGranth] = useState<string>('all');
   const [baseUlatvasiItems, setBaseUlatvasiItems] = useState<UlatvasiQuestion[]>(ULATVASI_CORE_QUESTIONS);
-  const [slot6Ver, setSlot6Ver] = useState(0);
+  const [slotUpdateVer, setSlotUpdateVer] = useState(0);
 
   useEffect(() => {
-    const onUpdate = () => setSlot6Ver((v) => v + 1);
+    const onUpdate = () => setSlotUpdateVer((v) => v + 1);
+    const onStorage = (e: StorageEvent) => {
+      if (
+        !e.key ||
+        e.key === SAHEB_LOCAL_STORAGE_KEY ||
+        e.key === CONSOLIDATED_INJECTED_STORAGE_KEY ||
+        e.key.startsWith('sahebworld_admin_slot_')
+      ) {
+        onUpdate();
+      }
+    };
+    window.addEventListener(SAHEB_SLOT_UPDATED_EVENT, onUpdate);
     window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, onUpdate);
-    return () => window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, onUpdate);
+    window.addEventListener(SAHEB_DATA_UPDATED_EVENT, onUpdate);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener(SAHEB_SLOT_UPDATED_EVENT, onUpdate);
+      window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, onUpdate);
+      window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, onUpdate);
+      window.removeEventListener('storage', onStorage);
+    };
   }, []);
 
   useEffect(() => {
@@ -69,9 +93,14 @@ export const DeepSearch: React.FC<DeepSearchProps> = ({
     };
   }, []);
 
+  const resolvedSakhis = useMemo(
+    () => getResolvedSakhisList(sakhisDatabase),
+    [slotUpdateVer]
+  );
+
   const ulatvasiItems = useMemo(
     () => mergeUlatvasiWithSlot6Overrides(baseUlatvasiItems),
-    [baseUlatvasiItems, slot6Ver]
+    [baseUlatvasiItems, slotUpdateVer]
   );
 
   const [searchHistory, setSearchHistory] = useState<string[]>(() => {
@@ -195,13 +224,13 @@ export const DeepSearch: React.FC<DeepSearchProps> = ({
 
     if (!hasQuery && !hasFilter) {
       return { 
-        sakhis: sakhisDatabase.slice(0, 15), 
+        sakhis: resolvedSakhis.slice(0, 15), 
         ulatvasis: ulatvasiItems.slice(0, 5),
         isDefaultList: true 
       };
     }
 
-    const matchedSakhis = sakhisDatabase.filter(sakhi => {
+    const matchedSakhis = resolvedSakhis.filter(sakhi => {
       // 1. Granth filter
       if (selectedGranth !== 'all' && sakhi.grantha !== selectedGranth) {
         return false;
@@ -264,7 +293,7 @@ export const DeepSearch: React.FC<DeepSearchProps> = ({
     }) : [];
 
     return { sakhis: matchedSakhis, ulatvasis: matchedUlatvasis, isDefaultList: false };
-  }, [searchQuery, selectedTheme, selectedGranth, language, ulatvasiItems]);
+  }, [searchQuery, selectedTheme, selectedGranth, language, resolvedSakhis, ulatvasiItems]);
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -541,7 +570,7 @@ export const DeepSearch: React.FC<DeepSearchProps> = ({
                         <ArrowRight className="w-5 h-5" style={{ color: theme.accentGold }} />
                       </div>
                       <p className="text-base sm:text-lg font-serif leading-relaxed whitespace-pre-line" style={{ color: theme.textPrimary }}>
-                        {formatCoupletString(sakhi.text[language] || sakhi.text.hi)}
+                        {formatCoupletString(stripSmartPasteTags(sakhi.text[language] || sakhi.text.hi))}
                       </p>
                     </motion.div>
                   ))}

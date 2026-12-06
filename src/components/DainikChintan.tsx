@@ -33,9 +33,12 @@ import { useAppTheme } from '../theme/ThemeContext';
 import { UnifiedDohaCard } from './UnifiedDohaCard';
 import {
   ADMIN_SLOTS_UPDATED_EVENT,
+  SAHEB_DATA_UPDATED_EVENT,
   getInjectedGranthChapters,
   hydrateAdminSlotsFromIndexedDB,
 } from '../services/adminSlotInjectorStore';
+import { SAHEB_SLOT_UPDATED_EVENT, SAHEB_LOCAL_STORAGE_KEY } from '../utils/sahebDataStore';
+import { stripSmartPasteTags } from '../utils/textSanitizer';
 
 interface DainikChintanProps {
   language: Language;
@@ -78,21 +81,21 @@ function buildInjectedChintanSeeds(): ChintanSeed[] {
   chapters.forEach((ch, cIdx) => {
     ch.verses.forEach((v, vIdx) => {
       const idxNum = seq++;
-      const verseHi = v.lines.hi.join('\n') || ch.description.hi || ch.title.hi;
-      const versePb = v.lines.pb.join('\n') || ch.description.pb || ch.title.pb;
-      const verseEn = v.lines.en.join('\n') || ch.description.en || ch.title.en;
+      const verseHi = stripSmartPasteTags(v.lines.hi.join('\n') || ch.description.hi || ch.title.hi);
+      const versePb = stripSmartPasteTags(v.lines.pb.join('\n') || ch.description.pb || ch.title.pb);
+      const verseEn = stripSmartPasteTags(v.lines.en.join('\n') || ch.description.en || ch.title.en);
 
-      const coreHi = v.bhavarth?.hi || v.saralBhavarth?.hi || ch.description.hi || verseHi;
-      const corePb = v.bhavarth?.pb || v.saralBhavarth?.pb || ch.description.pb || versePb;
-      const coreEn = v.bhavarth?.en || v.saralBhavarth?.en || ch.description.en || verseEn;
+      const coreHi = stripSmartPasteTags(v.bhavarth?.hi || v.saralBhavarth?.hi || ch.description.hi || verseHi);
+      const corePb = stripSmartPasteTags(v.bhavarth?.pb || v.saralBhavarth?.pb || ch.description.pb || versePb);
+      const coreEn = stripSmartPasteTags(v.bhavarth?.en || v.saralBhavarth?.en || ch.description.en || verseEn);
 
-      const essenceHi = v.contemplation?.hi || v.deepInsight?.hi || coreHi;
-      const essencePb = v.contemplation?.pb || v.deepInsight?.pb || corePb;
-      const essenceEn = v.contemplation?.en || v.deepInsight?.en || coreEn;
+      const essenceHi = stripSmartPasteTags(v.contemplation?.hi || v.deepInsight?.hi || coreHi);
+      const essencePb = stripSmartPasteTags(v.contemplation?.pb || v.deepInsight?.pb || corePb);
+      const essenceEn = stripSmartPasteTags(v.contemplation?.en || v.deepInsight?.en || coreEn);
 
-      const sankalpHi = v.practicalApplication?.hi || v.samarpanPrayer?.hi || 'हम आज सतगुरु कबीर साहेब के सत्यनाम सुमिरन और सात्विक हंस-वृत्ति का पालन करेंगे।';
-      const sankalpPb = v.practicalApplication?.pb || v.samarpanPrayer?.pb || 'ਅਸੀਂ ਅੱਜ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਸਤਯਨਾਮ ਸਿਮਰਨ ਅਤੇ ਸਾਤਵਿਕ ਹੰਸ-ਵ੍ਰਿੱਤੀ ਦਾ ਪਾਲਣ ਕਰਾਂਗੇ।';
-      const sankalpEn = v.practicalApplication?.en || v.samarpanPrayer?.en || 'Today we resolve to practice Satyanaam remembrance and pure conduct inspired by Satguru Kabir Saheb.';
+      const sankalpHi = stripSmartPasteTags(v.practicalApplication?.hi || v.samarpanPrayer?.hi || 'हम आज सतगुरु कबीर साहेब के सत्यनाम सुमिरन और सात्विक हंस-वृत्ति का पालन करेंगे।');
+      const sankalpPb = stripSmartPasteTags(v.practicalApplication?.pb || v.samarpanPrayer?.pb || 'ਅਸੀਂ ਅੱਜ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਸਤਯਨਾਮ ਸਿਮਰਨ ਅਤੇ ਸਾਤਵਿਕ ਹੰਸ-ਵ੍ਰਿੱਤੀ ਦਾ ਪਾਲਣ ਕਰਾਂਗੇ।');
+      const sankalpEn = stripSmartPasteTags(v.practicalApplication?.en || v.samarpanPrayer?.en || 'Today we resolve to practice Satyanaam remembrance and pure conduct inspired by Satguru Kabir Saheb.');
 
       seeds.push({
         id: `injected-chintan-${ch.id || cIdx}-${vIdx}`,
@@ -104,9 +107,9 @@ function buildInjectedChintanSeeds(): ChintanSeed[] {
           en: 'Custom Contemplation (Slot #20)',
         },
         title: {
-          hi: ch.title.hi || `पावन मनन #${idxNum}`,
-          pb: ch.title.pb || `ਪਾਵਨ ਮਨਨ #${idxNum}`,
-          en: ch.title.en || `Sacred Contemplation #${idxNum}`,
+          hi: stripSmartPasteTags(ch.title.hi) || `पावन मनन #${idxNum}`,
+          pb: stripSmartPasteTags(ch.title.pb) || `ਪਾਵਨ ਮਨਨ #${idxNum}`,
+          en: stripSmartPasteTags(ch.title.en) || `Sacred Contemplation #${idxNum}`,
         },
         verse: { hi: verseHi, pb: versePb, en: verseEn },
         coreTeaching: { hi: coreHi, pb: corePb, en: coreEn },
@@ -189,13 +192,33 @@ export const DainikChintan: React.FC<DainikChintanProps> = ({
       .catch(() => {});
 
     const handleSlotUpdate = (e: Event) => {
-      const detail = (e as CustomEvent<{ slotId?: string }>).detail;
-      if (!detail?.slotId || detail.slotId === 'all' || detail.slotId === 'slot-20-dainik-chintan') {
+      const detail = (e as CustomEvent<{ slotId?: string; slotNumber?: number | 'all' }>).detail;
+      if (
+        !detail ||
+        (!detail.slotId && !detail.slotNumber) ||
+        detail.slotId === 'all' ||
+        detail.slotNumber === 'all' ||
+        detail.slotId === 'slot-20-dainik-chintan' ||
+        detail.slotNumber === 20
+      ) {
         syncInjectedChintan();
       }
     };
+    const handleStorage = (e: StorageEvent) => {
+      if (!e.key || e.key === SAHEB_LOCAL_STORAGE_KEY || e.key.startsWith('sahebworld_admin_slot_')) {
+        syncInjectedChintan();
+      }
+    };
+    window.addEventListener(SAHEB_SLOT_UPDATED_EVENT, handleSlotUpdate);
+    window.addEventListener(SAHEB_DATA_UPDATED_EVENT, syncInjectedChintan);
     window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleSlotUpdate);
-    return () => window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleSlotUpdate);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener(SAHEB_SLOT_UPDATED_EVENT, handleSlotUpdate);
+      window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, syncInjectedChintan);
+      window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleSlotUpdate);
+      window.removeEventListener('storage', handleStorage);
+    };
   }, [syncInjectedChintan]);
 
   // Load Saved Journal & Streak on Mount

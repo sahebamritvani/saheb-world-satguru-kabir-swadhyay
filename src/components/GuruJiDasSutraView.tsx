@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { motion } from 'motion/react';
 import {
   Sparkles,
@@ -17,6 +17,23 @@ import { Language, SACRED_BRANDING } from '../types';
 import { TEN_SATYA_VACHAN_SUTRAS, DAS_SUTRAS_METADATA, SatyaVachanSutra } from '../data/dasSutraData';
 import { useAppTheme } from '../theme/ThemeContext';
 import { UnifiedDohaCard } from './UnifiedDohaCard';
+import {
+  SAHEB_SLOT_UPDATED_EVENT,
+  SAHEB_LOCAL_STORAGE_KEY,
+  getSlotBuiltinOverrides,
+  getSlotDeletedIds,
+} from '../utils/sahebDataStore';
+import {
+  ADMIN_SLOTS_UPDATED_EVENT,
+  SAHEB_DATA_UPDATED_EVENT,
+  CONSOLIDATED_INJECTED_STORAGE_KEY,
+  getInjectedGranthChapters,
+} from '../services/adminSlotInjectorStore';
+import { stripSmartPasteTags } from '../utils/textSanitizer';
+
+interface ResolvedSatyaVachanSutra extends SatyaVachanSutra {
+  _id: string;
+}
 
 interface GuruJiDasSutraViewProps {
   language: Language;
@@ -48,10 +65,129 @@ export const GuruJiDasSutraView: React.FC<GuruJiDasSutraViewProps> = ({
   const [currentlyPlayingIndex, setCurrentlyPlayingIndex] = useState<number | null>(null);
   const synthRef = useRef<SpeechSynthesis | null>(null);
 
+  const [slotRevision, setSlotRevision] = useState(0);
+
   // Sync prop changes
   useEffect(() => {
     setActiveLang(language);
   }, [language]);
+
+  // Listen to live Slot #19 admin edits, deletions, and additions
+  useEffect(() => {
+    const bump = () => setSlotRevision((v) => v + 1);
+    const onSlotEvent = (e: Event) => {
+      const detail = (e as CustomEvent<{ slotNumber?: number }>).detail;
+      if (!detail?.slotNumber || detail.slotNumber === 19) bump();
+    };
+    const onStorage = (e: StorageEvent) => {
+      if (
+        !e.key ||
+        e.key === SAHEB_LOCAL_STORAGE_KEY ||
+        e.key === CONSOLIDATED_INJECTED_STORAGE_KEY ||
+        e.key.startsWith('sahebworld_admin_slot_')
+      ) {
+        bump();
+      }
+    };
+    window.addEventListener(SAHEB_SLOT_UPDATED_EVENT, onSlotEvent);
+    window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, bump);
+    window.addEventListener(SAHEB_DATA_UPDATED_EVENT, bump);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener(SAHEB_SLOT_UPDATED_EVENT, onSlotEvent);
+      window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, bump);
+      window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, bump);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, []);
+
+  const resolvedSutras = useMemo<ResolvedSatyaVachanSutra[]>(() => {
+    const deletedSet = new Set(getSlotDeletedIds(19));
+    const overrides = getSlotBuiltinOverrides(19);
+
+    const resolveLocalized = (
+      val: unknown,
+      fallback: Record<Language, string>
+    ): Record<Language, string> => {
+      if (!val || typeof val !== 'object' || Array.isArray(val)) return fallback;
+      const o = val as Record<string, unknown>;
+      return {
+        hi: stripSmartPasteTags(String(o.hi ?? '')) || fallback.hi,
+        pb: stripSmartPasteTags(String(o.pb ?? '')) || fallback.pb,
+        en: stripSmartPasteTags(String(o.en ?? '')) || fallback.en,
+      };
+    };
+
+    const resolveLinesToSingle = (
+      val: unknown,
+      fallback: Record<Language, string>
+    ): Record<Language, string> => {
+      if (!val || typeof val !== 'object' || Array.isArray(val)) return fallback;
+      const o = val as Record<string, unknown>;
+      const joinClean = (arr: unknown, fb: string) =>
+        Array.isArray(arr) && arr.length > 0
+          ? arr.map((l) => stripSmartPasteTags(String(l ?? ''))).filter(Boolean).join('\n') || fb
+          : fb;
+      return {
+        hi: joinClean(o.hi, fallback.hi),
+        pb: joinClean(o.pb, fallback.pb),
+        en: joinClean(o.en, fallback.en),
+      };
+    };
+
+    const builtins: ResolvedSatyaVachanSutra[] = TEN_SATYA_VACHAN_SUTRAS
+      .filter((s) => !deletedSet.has(`das-sutra-${s.num}`))
+      .map((s) => {
+        const id = `das-sutra-${s.num}`;
+        const ov = overrides[id];
+        if (!ov) return { ...s, _id: id };
+        const nextSutra = ov.lines
+          ? resolveLinesToSingle(ov.lines, s.sutra)
+          : resolveLocalized(ov.title, s.sutra);
+        return {
+          ...s,
+          _id: id,
+          sutra: nextSutra,
+          bhavarth: resolveLocalized(ov.bhavarth, s.bhavarth),
+          lifeMessage: resolveLocalized(ov.lifeMessage, s.lifeMessage),
+        };
+      });
+
+    const injectedChapters = getInjectedGranthChapters('slot-19-das-sutra') || [];
+    const injected: ResolvedSatyaVachanSutra[] = [];
+    let nextNum = builtins.reduce((max, s) => Math.max(max, s.num), 0) + 1;
+
+    injectedChapters.forEach((ch) => {
+      if (ch.id && deletedSet.has(ch.id)) return;
+      (ch.verses || []).forEach((v, idx) => {
+        const vId = String(v.id ?? `${ch.id}-v-${idx}`);
+        if (deletedSet.has(vId)) return;
+        const cleanLines = (arr: string[] | undefined) =>
+          (arr || []).map((l) => stripSmartPasteTags(l)).filter(Boolean).join('\n');
+        const hiLine = cleanLines(v.lines?.hi) || stripSmartPasteTags(ch.title.hi);
+        const pbLine = cleanLines(v.lines?.pb) || stripSmartPasteTags(ch.title.pb) || hiLine;
+        const enLine = cleanLines(v.lines?.en) || stripSmartPasteTags(ch.title.en) || hiLine;
+
+        const bhHi = stripSmartPasteTags(v.bhavarth?.hi || ch.description?.hi || '');
+        const bhPb = stripSmartPasteTags(v.bhavarth?.pb || ch.description?.pb || bhHi);
+        const bhEn = stripSmartPasteTags(v.bhavarth?.en || ch.description?.en || bhHi);
+
+        const lmHi = stripSmartPasteTags(v.practicalApplication?.hi || v.contemplation?.hi || 'सत्यनाम एवं विवेक से जीवन का रूपांतरण करें।');
+        const lmPb = stripSmartPasteTags(v.practicalApplication?.pb || v.contemplation?.pb || 'ਸਤਯਨਾਮ ਅਤੇ ਬਿਬੇਕ ਨਾਲ ਜੀਵਨ ਨੂੰ ਨਿਖਾਰੋ।');
+        const lmEn = stripSmartPasteTags(v.practicalApplication?.en || v.contemplation?.en || 'Transform daily life through Satyanaam and awakened wisdom.');
+
+        injected.push({
+          _id: vId,
+          num: nextNum++,
+          sutra: { hi: hiLine, pb: pbLine, en: enLine },
+          bhavarth: { hi: bhHi || hiLine, pb: bhPb || pbLine, en: bhEn || enLine },
+          lifeMessage: { hi: lmHi, pb: lmPb, en: lmEn },
+        });
+      });
+    });
+
+    return [...builtins, ...injected];
+  }, [slotRevision]);
 
   // Initialize SpeechSynthesis
   useEffect(() => {
@@ -124,14 +260,14 @@ export const GuruJiDasSutraView: React.FC<GuruJiDasSutraViewProps> = ({
     let currentIndex = 0;
 
     const speakNext = () => {
-      if (currentIndex >= TEN_SATYA_VACHAN_SUTRAS.length) {
+      if (currentIndex >= resolvedSutras.length) {
         setIsPlayingAll(false);
         setCurrentlyPlayingIndex(null);
         return;
       }
 
       setCurrentlyPlayingIndex(currentIndex);
-      const item = TEN_SATYA_VACHAN_SUTRAS[currentIndex];
+      const item = resolvedSutras[currentIndex];
       const textToSpeak = `सूत्र संख्या ${item.num}: ${item.sutra[targetLang]}. ${item.bhavarth[targetLang]}`;
 
       const utterance = new SpeechSynthesisUtterance(textToSpeak);
@@ -164,7 +300,7 @@ export const GuruJiDasSutraView: React.FC<GuruJiDasSutraViewProps> = ({
         'सतगुरु कबीर साहेब के १० पावन सत्य वचन सूत्र (त्रिभाषी / Tri-lingual)',
         '====================================================',
         '',
-        ...TEN_SATYA_VACHAN_SUTRAS.map((s) => {
+        ...resolvedSutras.map((s) => {
           return [
             `【 सूत्र ${s.num} 】`,
             `🇮🇳 हिंदी: ${s.sutra.hi}`,
@@ -189,7 +325,7 @@ export const GuruJiDasSutraView: React.FC<GuruJiDasSutraViewProps> = ({
         DAS_SUTRAS_METADATA.subtitle[activeLang],
         '',
         '====================================================',
-        ...TEN_SATYA_VACHAN_SUTRAS.map(
+        ...resolvedSutras.map(
           (s) =>
             `${s.num}. ${s.sutra[activeLang]}\n   ${DAS_SUTRAS_METADATA.bhavarthLabel[activeLang]} ${s.bhavarth[activeLang]}\n   🌱 ${DAS_SUTRAS_METADATA.lifeMessageLabel[activeLang]} ${s.lifeMessage[activeLang]}\n`
         ),
@@ -229,7 +365,7 @@ export const GuruJiDasSutraView: React.FC<GuruJiDasSutraViewProps> = ({
       SACRED_BRANDING.header[activeLang],
       DAS_SUTRAS_METADATA.title[activeLang],
       '',
-      ...TEN_SATYA_VACHAN_SUTRAS.map((s) => `${s.num}. ${s.sutra[activeLang]}`),
+      ...resolvedSutras.map((s) => `${s.num}. ${s.sutra[activeLang]}`),
       '',
       DAS_SUTRAS_METADATA.salutation[activeLang],
     ].join('\n');
@@ -480,12 +616,12 @@ export const GuruJiDasSutraView: React.FC<GuruJiDasSutraViewProps> = ({
 
       {/* 4. CONTENT CARDS (TEN SATYA VACHAN SUTRAS) */}
       <div className="p-4 sm:p-6 space-y-5">
-        {TEN_SATYA_VACHAN_SUTRAS.map((item, index) => {
+        {resolvedSutras.map((item, index) => {
           const isAudioActive = currentlyPlayingIndex === index;
 
           return (
             <motion.div
-              key={item.num}
+              key={item._id}
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-50px' }}
@@ -694,7 +830,7 @@ export const GuruJiDasSutraView: React.FC<GuruJiDasSutraViewProps> = ({
                       : activeLang === 'en'
                       ? '10 Divine Truth Sutras Pledge'
                       : '१० पावन सत्य वचन सूत्र संकल्प',
-                    TEN_SATYA_VACHAN_SUTRAS.map((s) => `${s.num}. ${s.sutra[activeLang]}`).join('\n')
+                    resolvedSutras.map((s) => `${s.num}. ${s.sutra[activeLang]}`).join('\n')
                   )
                 }
                 style={{

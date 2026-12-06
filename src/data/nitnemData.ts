@@ -1,6 +1,9 @@
 import { NitnemSection } from '../types';
 import { MASTER_NITNEM_INDEX } from './nitnemMasterIndex';
 import { getInjectedNitnemSections } from '../services/adminSlotInjectorStore';
+import { getSlotBuiltinOverrides, getSlotDeletedIds } from '../utils/sahebDataStore';
+import { stripSmartPasteTags } from '../utils/textSanitizer';
+import { devanagariToGurmukhi } from '../services/transliteration';
 
 export interface MajorGranthCategory {
   id: string;
@@ -114,8 +117,73 @@ export const NITNEM_SECTION_STUBS: NitnemSection[] = MASTER_NITNEM_INDEX.granth_
   }));
 });
 
+function resolveNitnemSections(): NitnemSection[] {
+  const deletedSet = new Set(getSlotDeletedIds(1));
+  const overrides = getSlotBuiltinOverrides(1);
+
+  const patchedStubs = NITNEM_SECTION_STUBS.filter((sec) => !deletedSet.has(sec.id)).map((sec) => {
+    const ov = overrides[sec.id] as Record<string, unknown> | undefined;
+    if (!ov) return sec;
+    const rawTitle = ov.title as Record<string, string> | string | undefined;
+    const titleHi = stripSmartPasteTags(
+      typeof rawTitle === 'string' ? rawTitle : rawTitle?.hi || sec.title.hi
+    );
+    const titlePb = stripSmartPasteTags(
+      typeof rawTitle === 'object' && rawTitle?.pb ? rawTitle.pb : devanagariToGurmukhi(titleHi)
+    );
+    const titleEn = stripSmartPasteTags(
+      typeof rawTitle === 'object' && rawTitle?.en ? rawTitle.en : sec.title.en
+    );
+
+    const rawLines = ov.lines as Record<string, string[]> | string[] | undefined;
+    const linesHi = (
+      Array.isArray(rawLines) ? rawLines : Array.isArray(rawLines?.hi) ? rawLines.hi : []
+    )
+      .map((l) => stripSmartPasteTags(String(l)))
+      .filter(Boolean);
+
+    const bhObj = ov.bhavarth as Record<string, string> | string | undefined;
+    const bhHi = stripSmartPasteTags(typeof bhObj === 'string' ? bhObj : bhObj?.hi || '');
+    const bhEn = stripSmartPasteTags(
+      typeof ov.englishTranslation === 'string'
+        ? ov.englishTranslation
+        : typeof bhObj === 'object' && bhObj?.en
+        ? bhObj.en
+        : ''
+    );
+
+    return {
+      ...sec,
+      title: { hi: titleHi, pb: titlePb, en: titleEn },
+      ...(linesHi.length > 0
+        ? {
+            totalVerses: 1,
+            verses: [
+              {
+                id: `${sec.id}-override-v1`,
+                type: 'sakhi' as const,
+                lines: {
+                  hi: linesHi,
+                  pb: linesHi.map((l) => devanagariToGurmukhi(l)),
+                  en: linesHi,
+                },
+                bhavarth: {
+                  hi: bhHi || sec.subtitle?.hi || sec.title.hi,
+                  pb: devanagariToGurmukhi(bhHi || sec.subtitle?.hi || sec.title.hi),
+                  en: bhEn || bhHi || sec.subtitle?.en || sec.title.en,
+                },
+              },
+            ],
+          }
+        : {}),
+    };
+  });
+
+  return getInjectedNitnemSections(patchedStubs).filter((sec) => !deletedSet.has(sec.id));
+}
+
 export async function loadNitnemCategorySections(categoryId: string): Promise<NitnemSection[]> {
-  const resolved = getInjectedNitnemSections(NITNEM_SECTION_STUBS);
+  const resolved = resolveNitnemSections();
   if (!categoryId || categoryId === 'all') {
     return resolved;
   }
@@ -123,7 +191,7 @@ export async function loadNitnemCategorySections(categoryId: string): Promise<Ni
 }
 
 export async function loadAllNitnemSections(): Promise<NitnemSection[]> {
-  return getInjectedNitnemSections(NITNEM_SECTION_STUBS);
+  return resolveNitnemSections();
 }
 
 export async function loadNitnemSectionById(id: string): Promise<NitnemSection | undefined> {
@@ -131,7 +199,7 @@ export async function loadNitnemSectionById(id: string): Promise<NitnemSection |
 }
 
 export function getNitnemSectionById(id: string): NitnemSection | undefined {
-  const resolved = getInjectedNitnemSections(NITNEM_SECTION_STUBS);
+  const resolved = resolveNitnemSections();
   if (!id) return resolved[0];
   const exact = resolved.find((s) => s.id === id);
   if (exact) return exact;

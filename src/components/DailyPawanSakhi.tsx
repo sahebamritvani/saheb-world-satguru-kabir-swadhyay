@@ -72,6 +72,7 @@ import { DailyAffirmationsWidget } from './DailyAffirmationsWidget';
 import { analytics } from '../services/analytics';
 import { ChetawaniSaarang } from './ChetawaniSaarang';
 import { DailyHukamnamaCard } from './DailyHukamnamaCard';
+import { SacredDedicationCard } from './SacredDedicationCard';
 import { sacredHaptics } from '../services/haptics';
 import { getHaziriState, markTodayHaziri, subscribeToHaziri, HaziriState } from '../services/haziriStore';
 import {
@@ -88,7 +89,9 @@ import {
   AdminGranthSlotId,
   SlotStatusInfo,
   getAllSlotStatuses,
+  getResolvedSakhisList,
 } from '../services/adminSlotInjectorStore';
+import { SAHEB_SLOT_UPDATED_EVENT, SAHEB_LOCAL_STORAGE_KEY } from '../utils/sahebDataStore';
 
 interface DailyPawanSakhiProps {
   sakhi: Sakhi;
@@ -152,22 +155,47 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
   const [bookmarkedToast, setBookmarkedToast] = useState(false);
   const [showCardModal, setShowCardModal] = useState(false);
   const [showBhavarth, setShowBhavarth] = useState(true);
-  const [sakhisList, setSakhisList] = useState<Sakhi[]>(STARTER_SAKHIS);
+  const [baseSakhisList, setBaseSakhisList] = useState<Sakhi[]>(STARTER_SAKHIS);
+  const [sakhiStoreRev, setSakhiStoreRev] = useState(0);
 
   useEffect(() => {
     let active = true;
     loadFullSakhisModule()
       .then((mod) => {
         if (active && mod.sakhisDatabase?.length) {
-          setSakhisList(mod.sakhisDatabase);
+          setBaseSakhisList(mod.sakhisDatabase);
         }
       })
       .catch(() => {});
+    const onSlotsUpdate = () => setSakhiStoreRev((v) => v + 1);
+    const onStorageSync = (e: StorageEvent) => {
+      if (
+        !e.key ||
+        e.key === CONSOLIDATED_INJECTED_STORAGE_KEY ||
+        e.key === SAHEB_LOCAL_STORAGE_KEY ||
+        e.key.startsWith('sahebworld_admin_slot_')
+      ) {
+        onSlotsUpdate();
+      }
+    };
+    window.addEventListener(SAHEB_SLOT_UPDATED_EVENT, onSlotsUpdate);
+    window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, onSlotsUpdate);
+    window.addEventListener(SAHEB_DATA_UPDATED_EVENT, onSlotsUpdate);
+    window.addEventListener('storage', onStorageSync);
     return () => {
       active = false;
       speechReciter.stop();
+      window.removeEventListener(SAHEB_SLOT_UPDATED_EVENT, onSlotsUpdate);
+      window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, onSlotsUpdate);
+      window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, onSlotsUpdate);
+      window.removeEventListener('storage', onStorageSync);
     };
   }, []);
+
+  const sakhisList = useMemo(
+    () => getResolvedSakhisList(baseSakhisList),
+    [baseSakhisList, sakhiStoreRev]
+  );
 
   // Telemetry: Log Sakhi Read
   useEffect(() => {
@@ -548,14 +576,21 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
   useEffect(() => {
     const syncStatuses = () => setAdminSlotStatuses(getAllSlotStatuses());
     const handleStorage = (e: StorageEvent) => {
-      if (!e.key || e.key === CONSOLIDATED_INJECTED_STORAGE_KEY || e.key.startsWith('sahebworld_admin_slot_')) {
+      if (
+        !e.key ||
+        e.key === CONSOLIDATED_INJECTED_STORAGE_KEY ||
+        e.key === SAHEB_LOCAL_STORAGE_KEY ||
+        e.key.startsWith('sahebworld_admin_slot_')
+      ) {
         syncStatuses();
       }
     };
+    window.addEventListener(SAHEB_SLOT_UPDATED_EVENT, syncStatuses);
     window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, syncStatuses);
     window.addEventListener(SAHEB_DATA_UPDATED_EVENT, syncStatuses);
     window.addEventListener('storage', handleStorage);
     return () => {
+      window.removeEventListener(SAHEB_SLOT_UPDATED_EVENT, syncStatuses);
       window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, syncStatuses);
       window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, syncStatuses);
       window.removeEventListener('storage', handleStorage);
@@ -2481,6 +2516,20 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
           </div>
         )}
       </section>
+
+      {/* ========================================================================= */}
+      {/* HOME SCREEN FOOTER CARD: पावन समर्पण एवं वसुधैव कुटुम्बकम्              */}
+      {/* ========================================================================= */}
+      <SacredDedicationCard
+        language={language}
+        variant="home"
+        onOpenCardMaker={() => {
+          if (onNavigateView) {
+            onNavigateView('vani-card-maker');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }}
+      />
 
       {/* SAKHI CATEGORIES EXPLORATION MODAL */}
       {showCategorySelector && (

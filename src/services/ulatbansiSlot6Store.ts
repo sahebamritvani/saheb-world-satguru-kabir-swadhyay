@@ -6,7 +6,9 @@ import {
   devanagariToRoman,
   enforceCollectivePronouns,
   sanitizeEnglishSacredText,
+  stripSmartPasteTags,
 } from '../utils/textSanitizer';
+import { getSlotBuiltinOverrides, getSlotDeletedIds } from '../utils/sahebDataStore';
 
 export interface UlatbansiSlot6Item {
   id: string;
@@ -115,22 +117,23 @@ export const ULATBANSI_INTRO_BLOCKS: Record<
 
 export function purifyUlatbansiSacredSpelling(text: string, lang: 'hi' | 'pb' | 'en'): string {
   if (!text) return '';
+  const cleaned = stripSmartPasteTags(text);
   if (lang === 'hi') {
-    const pre = text
+    const pre = cleaned
       .replace(/सद्गुरु|सदगुरु/g, 'सतगुरु')
       .replace(/सतनाम|सत्नाम/g, 'सत्यनाम')
       .replace(/(?<!गुरु\s+ग्रंथ\s+|जपुजी\s+|सुखमनी\s+|आनंद\s+|रहस\s+)(?:साहब|साहीब|साहिब)/g, 'साहेब');
     return autoCorrectSacredText(pre);
   }
   if (lang === 'pb') {
-    return text
+    return cleaned
       .replace(/ਸਦਗੁਰੂ|ਸਤਿਗੁਰੂ/g, 'ਸਤਗੁਰੂ')
       .replace(/ਸਤਨਾਮ|ਸਤਿਨਾਮ/g, 'ਸਤਯਨਾਮ')
       .replace(/(?<!ਗੁਰੂ\s+ਗ੍ਰੰਥ\s+|ਜਪੁਜੀ\s+|ਸੁਖਮਨੀ\s+|ਅਨੰਦ\s+|ਰਹਰਾਸਿ\s+)ਸਾਹਿਬ/g, 'ਸਾਹੇਬ')
       .replace(/\s+\n/g, '\n')
       .trim();
   }
-  return sanitizeEnglishSacredText(text);
+  return sanitizeEnglishSacredText(cleaned);
 }
 
 export function purifyUlatbansiCommentary(text: string, lang: 'hi' | 'pb' | 'en'): string {
@@ -655,24 +658,29 @@ function buildQuestionFromSlot6Item(
  * without ever losing or wiping any built-in verse.
  */
 export function mergeUlatvasiWithSlot6Overrides(baseQuestions: UlatvasiQuestion[]): UlatvasiQuestion[] {
+  const deletedSet = new Set(getSlotDeletedIds(6));
+  const unifiedOverrides = getSlotBuiltinOverrides(6);
   const raw = getSlotRawJson('slot-6-ulatbaasi');
-  if (!raw || !raw.trim()) return baseQuestions;
+  const slotItems = raw && raw.trim() ? parseSlot6RawToItems(raw) : [];
 
-  const slotItems = parseSlot6RawToItems(raw);
-  if (slotItems.length === 0) return baseQuestions;
+  const filteredBase = baseQuestions.filter((q) => !deletedSet.has(q.id));
+  if (slotItems.length === 0 && Object.keys(unifiedOverrides).length === 0) {
+    return filteredBase;
+  }
 
   const baseById = new Map<string, UlatvasiQuestion>();
   const baseByNum = new Map<number, UlatvasiQuestion>();
-  baseQuestions.forEach((q) => {
+  filteredBase.forEach((q) => {
     baseById.set(q.id, q);
     baseByNum.set(q.number, q);
   });
 
   const overrideByBaseId = new Map<string, UlatbansiSlot6Item>();
   const customAdditions: UlatvasiQuestion[] = [];
-  let nextCustomNumber = Math.max(250, ...baseQuestions.map((q) => q.number)) + 1;
+  let nextCustomNumber = Math.max(250, ...filteredBase.map((q) => q.number)) + 1;
 
   for (const sItem of slotItems) {
+    if (deletedSet.has(sItem.id)) continue;
     const matchedBase =
       baseById.get(sItem.id) ||
       (!sItem.id.startsWith('slot6-') && sItem.number >= 1 && sItem.number <= 250
@@ -694,9 +702,15 @@ export function mergeUlatvasiWithSlot6Overrides(baseQuestions: UlatvasiQuestion[
     }
   }
 
-  const mergedBuiltins = baseQuestions.map((baseQ) => {
+  const mergedBuiltins = filteredBase.map((baseQ) => {
     const ov = overrideByBaseId.get(baseQ.id);
-    return ov ? buildQuestionFromSlot6Item(ov, baseQ) : baseQ;
+    if (ov) return buildQuestionFromSlot6Item(ov, baseQ);
+    const uOv = unifiedOverrides[baseQ.id] as Record<string, unknown> | undefined;
+    if (uOv) {
+      const parsedSingle = parseSlot6RawToItems(JSON.stringify([uOv]))[0];
+      if (parsedSingle) return buildQuestionFromSlot6Item({ ...parsedSingle, id: baseQ.id, number: baseQ.number }, baseQ);
+    }
+    return baseQ;
   });
 
   return [...mergedBuiltins, ...customAdditions].sort((a, b) => a.number - b.number);

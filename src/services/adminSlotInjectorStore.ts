@@ -14,13 +14,27 @@ import {
   enforceCollectivePronouns,
   gurmukhiToDevanagari,
   devanagariToRoman,
+  stripSmartPasteTags,
 } from '../utils/textSanitizer';
+import {
+  SAHEB_LOCAL_STORAGE_KEY,
+  getSlotBuiltinOverrides,
+  getSlotDeletedIds,
+  getSlotRecord,
+  hydrateSahebMasterStore,
+  purgeAllSlotsData,
+  purgeSlotData,
+  resolveCanonicalSlotId,
+  resolveSlotNumber,
+  sanitizeRawPayloadTags,
+  setSlotInjectedPayload,
+} from '../utils/sahebDataStore';
 import { db } from '../lib/firebase';
 import { doc, setDoc, onSnapshot, deleteField, collection, deleteDoc } from 'firebase/firestore';
 
 export const ADMIN_SLOTS_UPDATED_EVENT = 'sahebworld:admin-slots-updated';
 export const SAHEB_DATA_UPDATED_EVENT = 'saheb-data-updated';
-export const CONSOLIDATED_INJECTED_STORAGE_KEY = 'saheb_world_injected_data_v1';
+export const CONSOLIDATED_INJECTED_STORAGE_KEY = SAHEB_LOCAL_STORAGE_KEY;
 export const OPEN_ADMIN_INJECTOR_EVENT = 'sahebworld:open-admin-injector';
 
 export type NitnemSectionScopeId =
@@ -1713,49 +1727,16 @@ function dispatchSlotSyncEvents(
 }
 
 export async function hydrateAdminSlotsFromIndexedDB(): Promise<void> {
-  const db = await openAdminDb();
-  if (!db) return;
-  try {
-    await new Promise<void>((resolve) => {
-      const tx = db.transaction(IDB_STORE, 'readonly');
-      const store = tx.objectStore(IDB_STORE);
-      const req = store.openCursor();
-      let changed = false;
-      req.onsuccess = () => {
-        const cursor = req.result;
-        if (cursor) {
-          const slotId = cursor.key as AdminGranthSlotId;
-          const val = cursor.value as StoredSlotEnvelope | undefined;
-          if (val && typeof val.rawJson === 'string' && !memoryRawStore.has(slotId)) {
-            let finalEnv = val;
-            if (slotId === 'slot-1-nitnem') {
-              const mig = migrateNitnemSlotRawJson(val.rawJson);
-              if (mig.migrated) {
-                finalEnv = { ...val, rawJson: mig.rawJson };
-                idbPutSlot(slotId, finalEnv).catch(() => {});
-                try {
-                  localStorage.setItem(getStorageKey(slotId), JSON.stringify(finalEnv));
-                } catch {}
-              }
-            }
-            memoryRawStore.set(slotId, finalEnv);
-            changed = true;
-          }
-          cursor.continue();
-        } else {
-          if (changed) {
-            syncConsolidatedLocalStorage();
-            dispatchSlotSyncEvents('all', 'hydrate');
-          }
-          resolve();
-        }
-      };
-      req.onerror = () => resolve();
-    });
-  } catch {
-    // Ignore IDB failures gracefully
-  } finally {
-    db.close();
+  await hydrateSahebMasterStore();
+  for (const slot of ADMIN_GRANTH_SLOTS) {
+    const rec = getSlotRecord(slot.slotNumber);
+    if (rec && rec.rawJson) {
+      memoryRawStore.set(slot.id, {
+        rawJson: rec.rawJson,
+        updatedAt: rec.updatedAt,
+        itemCount: rec.itemCount || 1,
+      });
+    }
   }
 }
 
@@ -1781,12 +1762,15 @@ export function initFirestoreSlotsSync() {
                     envelope = { ...envelope, rawJson: mig.rawJson };
                   }
                 }
-                const existing = memoryRawStore.get(slotId);
-                if (!existing || existing.updatedAt < envelope.updatedAt) {
-                  memoryRawStore.set(slotId, envelope);
+                const canonicalId = (resolveCanonicalSlotId(slotId) as AdminGranthSlotId | null) || slotId;
+                const unifiedRec = getSlotRecord(canonicalId);
+                const existing = memoryRawStore.get(canonicalId);
+                const bestExistingTs = Math.max(existing?.updatedAt || 0, unifiedRec?.updatedAt || 0);
+                if (bestExistingTs < envelope.updatedAt) {
+                  memoryRawStore.set(canonicalId, envelope);
                   try {
-                    localStorage.setItem(getStorageKey(slotId), JSON.stringify(envelope));
-                    idbPutSlot(slotId, envelope).catch(() => {});
+                    localStorage.setItem(getStorageKey(canonicalId), JSON.stringify(envelope));
+                    idbPutSlot(canonicalId, envelope).catch(() => {});
                   } catch {}
                   changed = true;
                 }
@@ -1794,25 +1778,28 @@ export function initFirestoreSlotsSync() {
             }
           } else {
             // Per-slot document (e.g. 'slot-1-nitnem', 'slot-2-sakhi', etc.)
-            const slotId = (data.slotId || docId) as AdminGranthSlotId;
+            const rawSlotId = (data.slotId || docId) as AdminGranthSlotId;
+            const canonicalId = (resolveCanonicalSlotId(rawSlotId) as AdminGranthSlotId | null) || rawSlotId;
             if (typeof data.rawJson === 'string') {
               let envelope: StoredSlotEnvelope = {
                 rawJson: data.rawJson,
                 updatedAt: typeof data.updatedAt === 'number' ? data.updatedAt : Date.now(),
                 itemCount: typeof data.itemCount === 'number' ? data.itemCount : 1,
               };
-              if (slotId === 'slot-1-nitnem') {
+              if (canonicalId === 'slot-1-nitnem') {
                 const mig = migrateNitnemSlotRawJson(envelope.rawJson);
                 if (mig.migrated) {
                   envelope = { ...envelope, rawJson: mig.rawJson };
                 }
               }
-              const existing = memoryRawStore.get(slotId);
-              if (!existing || existing.updatedAt < envelope.updatedAt) {
-                memoryRawStore.set(slotId, envelope);
+              const unifiedRec = getSlotRecord(canonicalId);
+              const existing = memoryRawStore.get(canonicalId);
+              const bestExistingTs = Math.max(existing?.updatedAt || 0, unifiedRec?.updatedAt || 0);
+              if (bestExistingTs < envelope.updatedAt) {
+                memoryRawStore.set(canonicalId, envelope);
                 try {
-                  localStorage.setItem(getStorageKey(slotId), JSON.stringify(envelope));
-                  idbPutSlot(slotId, envelope).catch(() => {});
+                  localStorage.setItem(getStorageKey(canonicalId), JSON.stringify(envelope));
+                  idbPutSlot(canonicalId, envelope).catch(() => {});
                 } catch {}
                 changed = true;
               }
@@ -1858,34 +1845,48 @@ function maybeMigrateNitnemEnvelope(slotId: AdminGranthSlotId, env: StoredSlotEn
 }
 
 function readEnvelope(slotId: AdminGranthSlotId): StoredSlotEnvelope | null {
-  if (memoryRawStore.has(slotId)) {
-    return maybeMigrateNitnemEnvelope(slotId, memoryRawStore.get(slotId)!);
+  const canonicalId = (resolveCanonicalSlotId(slotId) as AdminGranthSlotId | null) || slotId;
+  const unifiedRec = getSlotRecord(canonicalId);
+  if (unifiedRec && unifiedRec.rawJson && unifiedRec.rawJson.trim()) {
+    const unifiedEnv: StoredSlotEnvelope = {
+      rawJson: unifiedRec.rawJson,
+      updatedAt: unifiedRec.updatedAt,
+      itemCount: unifiedRec.itemCount || countParsedItems(safeJsonParse(unifiedRec.rawJson)),
+    };
+    const finalEnv = maybeMigrateNitnemEnvelope(canonicalId, unifiedEnv);
+    memoryRawStore.set(canonicalId, finalEnv);
+    return finalEnv;
+  }
+
+  if (memoryRawStore.has(canonicalId)) {
+    return maybeMigrateNitnemEnvelope(canonicalId, memoryRawStore.get(canonicalId)!);
   }
   if (typeof window === 'undefined') return null;
   try {
-    let raw = localStorage.getItem(getStorageKey(slotId));
+    let raw = localStorage.getItem(getStorageKey(canonicalId));
     if (!raw) {
       const consolidatedRaw = localStorage.getItem(CONSOLIDATED_INJECTED_STORAGE_KEY);
       if (consolidatedRaw) {
         const consolidated = JSON.parse(consolidatedRaw);
-        if (consolidated && typeof consolidated === 'object' && consolidated[slotId]) {
-          const entry = consolidated[slotId];
-          if (entry && typeof entry.rawJson === 'string') {
-            raw = JSON.stringify(entry);
-          }
+        const slotNum = resolveSlotNumber(canonicalId);
+        const slotsMap = consolidated?.slots && typeof consolidated.slots === 'object' ? consolidated.slots : consolidated;
+        const entry = (slotNum && slotsMap?.[String(slotNum)]) || slotsMap?.[canonicalId];
+        if (entry && typeof entry.rawJson === 'string' && entry.rawJson.trim()) {
+          raw = JSON.stringify(entry);
         }
       }
     }
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed.rawJson === 'string') {
+      if (!parsed.rawJson.trim()) return null;
       const envelope: StoredSlotEnvelope = {
         rawJson: parsed.rawJson,
         updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : Date.now(),
         itemCount: typeof parsed.itemCount === 'number' ? parsed.itemCount : countParsedItems(JSON.parse(parsed.rawJson)),
       };
-      memoryRawStore.set(slotId, envelope);
-      return maybeMigrateNitnemEnvelope(slotId, envelope);
+      memoryRawStore.set(canonicalId, envelope);
+      return maybeMigrateNitnemEnvelope(canonicalId, envelope);
     }
     const itemCount = countParsedItems(parsed);
     const envelope: StoredSlotEnvelope = {
@@ -1893,8 +1894,16 @@ function readEnvelope(slotId: AdminGranthSlotId): StoredSlotEnvelope | null {
       updatedAt: Date.now(),
       itemCount,
     };
-    memoryRawStore.set(slotId, envelope);
-    return maybeMigrateNitnemEnvelope(slotId, envelope);
+    memoryRawStore.set(canonicalId, envelope);
+    return maybeMigrateNitnemEnvelope(canonicalId, envelope);
+  } catch {
+    return null;
+  }
+}
+
+function safeJsonParse(raw: string): unknown {
+  try {
+    return JSON.parse(raw);
   } catch {
     return null;
   }
@@ -2080,12 +2089,7 @@ export async function recoverNitnemSlotData(): Promise<{
       itemCount: finalCount,
     };
     memoryRawStore.set(slotId, updatedEnv);
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem(getStorageKey(slotId), JSON.stringify(updatedEnv));
-        syncConsolidatedLocalStorage();
-      } catch {}
-    }
+    await setSlotInjectedPayload(slotId, sortedJson, finalCount);
     await idbPutSlot(slotId, updatedEnv);
     dispatchSlotSyncEvents(slotId, 'recover', finalCount);
     return {
@@ -2215,9 +2219,6 @@ export function getAllSlotStatuses(): Record<AdminGranthSlotId, SlotStatusInfo> 
   const result = {} as Record<AdminGranthSlotId, SlotStatusInfo>;
   for (const slot of ADMIN_GRANTH_SLOTS) {
     result[slot.id] = getSlotStatus(slot.id);
-  }
-  for (const ch of SGGS_21_CHAPTERS) {
-    result[ch.slotId] = getSlotStatus(ch.slotId);
   }
   return result;
 }
@@ -2635,6 +2636,7 @@ export async function injectSlotJson(
   slotId: AdminGranthSlotId,
   rawJson: string
 ): Promise<{ ok: boolean; errorHi?: string; errorEn?: string; itemCount?: number; offlineSaved?: boolean }> {
+  const canonicalId = (resolveCanonicalSlotId(slotId) as AdminGranthSlotId | null) || slotId;
   const validation = validateAdminSlotJson(rawJson);
   if (!validation.valid) {
     return {
@@ -2644,113 +2646,70 @@ export async function injectSlotJson(
     };
   }
 
-  let normalizedRaw = rawJson.trim();
+  let normalizedRaw = sanitizeRawPayloadTags(rawJson.trim());
   try {
     const sortedObj = sortSlotPayloadAscending(JSON.parse(normalizedRaw));
     normalizedRaw = JSON.stringify(sortedObj, null, 2);
   } catch {}
 
-  if (slotId === 'slot-1-nitnem') {
+  if (canonicalId === 'slot-1-nitnem') {
     const mig = migrateNitnemSlotRawJson(normalizedRaw);
     if (mig.migrated) {
       normalizedRaw = mig.rawJson;
     }
   }
+
   const envelope: StoredSlotEnvelope = {
     rawJson: normalizedRaw,
     updatedAt: Date.now(),
     itemCount: validation.itemCount || 1,
   };
+  memoryRawStore.set(canonicalId, envelope);
 
-  memoryRawStore.set(slotId, envelope);
+  const unifiedRes = await setSlotInjectedPayload(canonicalId, normalizedRaw, envelope.itemCount);
+  await idbPutSlot(canonicalId, envelope);
 
-  if (typeof window !== 'undefined') {
-    try {
-      localStorage.setItem(getStorageKey(slotId), JSON.stringify(envelope));
-    } catch {
-      // Fallback safely to IndexedDB if localStorage quota is tight
-    }
-    syncConsolidatedLocalStorage();
+  // Also mirror into slots aggregate doc if compact
+  if (!isPerDocOnlySlot(canonicalId) && normalizedRaw.length <= 200_000) {
+    const slotsDocRef = doc(db, 'saheb_world_public_data', 'slots');
+    syncPromiseWithTimeout(
+      setDoc(slotsDocRef, { [canonicalId]: envelope, updatedAt: Date.now() }, { merge: true }),
+      1800
+    ).catch(() => {});
   }
 
-  await idbPutSlot(slotId, envelope);
-
-  dispatchSlotSyncEvents(slotId, 'inject', envelope.itemCount);
-
-  const cloudWritePromise = (async () => {
-    const slotDocRef = doc(db, 'saheb_world_public_data', slotId);
-    await setDoc(slotDocRef, {
-      rawJson: envelope.rawJson,
-      updatedAt: envelope.updatedAt,
-      itemCount: envelope.itemCount,
-      slotId,
-    });
-    // Per-doc-only slots (e.g. slot-sggs-1..21) are synced via collection listener
-    // to keep the consolidated `slots` doc strictly within the <= 70 keys security rule.
-    if (!isPerDocOnlySlot(slotId)) {
-      const slotsDocRef = doc(db, 'saheb_world_public_data', 'slots');
-      await setDoc(slotsDocRef, { [slotId]: envelope, updatedAt: Date.now() }, { merge: true });
-    }
-  })().catch((err) => {
-    console.warn('Firestore slot write notice (queued offline or timed out):', err);
-    throw err;
-  });
-
-  const syncedInTime = await syncPromiseWithTimeout(cloudWritePromise, 2500);
-  const offlineSaved = !syncedInTime || (typeof navigator !== 'undefined' && !navigator.onLine);
-
-  return { ok: true, itemCount: envelope.itemCount, offlineSaved };
+  return { ok: unifiedRes.ok, itemCount: envelope.itemCount, offlineSaved: unifiedRes.offlineSaved };
 }
 
 export async function purgeSingleInjectedSlot(slotId: AdminGranthSlotId): Promise<void> {
-  memoryRawStore.delete(slotId);
-  if (typeof window !== 'undefined') {
-    try {
-      localStorage.removeItem(getStorageKey(slotId));
-    } catch {}
-    removeSlotFromConsolidatedLocalStorage(slotId);
+  const canonicalId = (resolveCanonicalSlotId(slotId) as AdminGranthSlotId | null) || slotId;
+  memoryRawStore.delete(canonicalId);
+  await purgeSlotData(canonicalId);
+  await idbDeleteSlot(canonicalId);
+
+  if (!isPerDocOnlySlot(canonicalId)) {
+    const slotsDocRef = doc(db, 'saheb_world_public_data', 'slots');
+    await syncPromiseWithTimeout(
+      setDoc(slotsDocRef, { [canonicalId]: deleteField(), updatedAt: Date.now() }, { merge: true }),
+      1800
+    ).catch(() => {});
   }
-  await idbDeleteSlot(slotId);
-
-  dispatchSlotSyncEvents(slotId, 'purge-single');
-
-  const cloudDeletePromise = (async () => {
-    const slotDocRef = doc(db, 'saheb_world_public_data', slotId);
-    await deleteDoc(slotDocRef).catch(() => {});
-    if (!isPerDocOnlySlot(slotId)) {
-      const slotsDocRef = doc(db, 'saheb_world_public_data', 'slots');
-      await setDoc(slotsDocRef, { [slotId]: deleteField(), updatedAt: Date.now() }, { merge: true });
-    }
-  })().catch((err) => {
-    console.warn('Firestore slot delete notice:', err);
-  });
-
-  await syncPromiseWithTimeout(cloudDeletePromise, 2500);
 }
 
 export async function purgeAllInjectedSlots(): Promise<void> {
   memoryRawStore.clear();
+  await purgeAllSlotsData();
+  await idbClearAllSlots();
+
   const allPossibleSlotIds: AdminGranthSlotId[] = [
     ...ADMIN_GRANTH_SLOTS.map((s) => s.id),
     ...SGGS_21_CHAPTERS.map((c) => c.slotId),
   ];
-  if (typeof window !== 'undefined') {
-    for (const sId of allPossibleSlotIds) {
-      try {
-        localStorage.removeItem(getStorageKey(sId));
-      } catch {}
-    }
-    try {
-      localStorage.removeItem(CONSOLIDATED_INJECTED_STORAGE_KEY);
-    } catch {}
-  }
-  await idbClearAllSlots();
-
-  dispatchSlotSyncEvents('all', 'purge');
 
   const cloudPurgePromise = (async () => {
     for (const sId of allPossibleSlotIds) {
       deleteDoc(doc(db, 'saheb_world_public_data', sId)).catch(() => {});
+      deleteDoc(doc(db, 'injected_slots', sId)).catch(() => {});
     }
     const slotsDocRef = doc(db, 'saheb_world_public_data', 'slots');
     const updatePayload: Record<string, any> = { updatedAt: Date.now() };
@@ -2773,7 +2732,7 @@ export async function purgeAllInjectedSlots(): Promise<void> {
 
 function toLocalizedText(val: unknown, fallbackHi = ''): LocalizedText {
   if (typeof val === 'string') {
-    const trimmed = val.trim();
+    const trimmed = stripSmartPasteTags(val).trim();
     return {
       hi: trimmed,
       pb: devanagariToGurmukhi(trimmed),
@@ -2782,15 +2741,16 @@ function toLocalizedText(val: unknown, fallbackHi = ''): LocalizedText {
   }
   if (val && typeof val === 'object' && !Array.isArray(val)) {
     const obj = val as Record<string, unknown>;
-    const hi = String(obj.hi ?? obj.hindi ?? obj.original_text ?? obj.en ?? fallbackHi).trim();
-    const pb = String(obj.pb ?? obj.pa ?? obj.punjabi ?? '').trim() || devanagariToGurmukhi(hi);
-    const en = String(obj.en ?? obj.english ?? '').trim() || hi;
+    const hi = stripSmartPasteTags(String(obj.hi ?? obj.hindi ?? obj.original_text ?? obj.en ?? fallbackHi)).trim();
+    const pb = stripSmartPasteTags(String(obj.pb ?? obj.pa ?? obj.punjabi ?? '')).trim() || devanagariToGurmukhi(hi);
+    const en = stripSmartPasteTags(String(obj.en ?? obj.english ?? '')).trim() || hi;
     return { hi, pb, en };
   }
+  const cleanFb = stripSmartPasteTags(fallbackHi);
   return {
-    hi: fallbackHi,
-    pb: devanagariToGurmukhi(fallbackHi),
-    en: fallbackHi,
+    hi: cleanFb,
+    pb: devanagariToGurmukhi(cleanFb),
+    en: cleanFb,
   };
 }
 
@@ -2799,13 +2759,13 @@ function toStringLines(val: unknown): string[] {
     return val
       .map((item) => (typeof item === 'string' ? item : String(item ?? '')))
       .flatMap((s) => s.split('\n'))
-      .map((s) => s.trim())
+      .map((s) => stripSmartPasteTags(s).trim())
       .filter(Boolean);
   }
   if (typeof val === 'string') {
     return val
       .split('\n')
-      .map((s) => s.trim())
+      .map((s) => stripSmartPasteTags(s).trim())
       .filter(Boolean);
   }
   return [];
@@ -3588,27 +3548,36 @@ export function getInjectedSakhis(): Sakhi[] {
   let seq = 9001;
 
   for (const slotId of sakhiSlotIds) {
+    const slotNum = slotId === 'slot-2-sakhi' ? 2 : 13;
+    const deletedSet = new Set(getSlotDeletedIds(slotNum));
     const chapters = getInjectedGranthChapters(slotId);
     if (!chapters) continue;
     chapters.forEach((ch) => {
+      if (ch.id && deletedSet.has(ch.id)) return;
       ch.verses.forEach((v) => {
+        if (v.id && deletedSet.has(String(v.id))) return;
         const numId = typeof v.id === 'number' ? v.id : seq++;
+        const cleanLines = (arr: string[]) => arr.map((l) => stripSmartPasteTags(l)).filter(Boolean);
         sakhis.push({
           id: `injected-sakhi-${slotId}-${numId}`,
           number: numId,
           grantha: 'Sakhi Sangrah',
           category: ch.id || 'shabd-ko-ang',
-          categoryTitle: ch.title,
-          text: {
-            hi: v.lines.hi.join('\n'),
-            pb: v.lines.pb.join('\n'),
-            en: v.lines.en.join('\n'),
+          categoryTitle: {
+            hi: stripSmartPasteTags(ch.title.hi),
+            pb: stripSmartPasteTags(ch.title.pb),
+            en: stripSmartPasteTags(ch.title.en),
           },
-          transliteration: v.lines.en.join(' '),
-          bhavarth: v.bhavarth || {
-            hi: ch.description.hi || '',
-            pb: ch.description.pb || '',
-            en: ch.description.en || '',
+          text: {
+            hi: cleanLines(v.lines.hi).join('\n'),
+            pb: cleanLines(v.lines.pb).join('\n'),
+            en: cleanLines(v.lines.en).join('\n'),
+          },
+          transliteration: cleanLines(v.lines.en).join(' '),
+          bhavarth: {
+            hi: stripSmartPasteTags(v.bhavarth?.hi || ch.description.hi || ''),
+            pb: stripSmartPasteTags(v.bhavarth?.pb || ch.description.pb || ''),
+            en: stripSmartPasteTags(v.bhavarth?.en || ch.description.en || ''),
           },
           wordMeanings: {
             hi: v.shabdarth?.hi || [],
@@ -3629,6 +3598,74 @@ export function getInjectedSakhis(): Sakhi[] {
   }
 
   return sakhis;
+}
+
+/**
+ * Merges injected Sakhis (Slot #13 & Slot #2) with base Sakhis while applying
+ * Slot #13 admin overrides and deletion tombstones.
+ */
+export function getResolvedSakhisList(baseSakhis: Sakhi[]): Sakhi[] {
+  const deletedSet = new Set([
+    ...getSlotDeletedIds(13),
+    ...getSlotDeletedIds(2),
+  ]);
+  const overrides = {
+    ...getSlotBuiltinOverrides(2),
+    ...getSlotBuiltinOverrides(13),
+  };
+
+  const applyOv = (sakhi: Sakhi): Sakhi => {
+    const ov = overrides[sakhi.id];
+    if (!ov) return sakhi;
+    const ovLines = ov.lines && typeof ov.lines === 'object' ? (ov.lines as Record<string, unknown>) : null;
+    const joinClean = (arr: unknown, fb: string) =>
+      Array.isArray(arr) && arr.length > 0
+        ? arr.map((l) => stripSmartPasteTags(String(l ?? ''))).filter(Boolean).join('\n')
+        : fb;
+    const resolveLoc = (val: unknown, fb: LocalizedText): LocalizedText => {
+      if (!val || typeof val !== 'object' || Array.isArray(val)) return fb;
+      const o = val as Record<string, unknown>;
+      return {
+        hi: stripSmartPasteTags(String(o.hi ?? '')) || fb.hi,
+        pb: stripSmartPasteTags(String(o.pb ?? '')) || fb.pb,
+        en: stripSmartPasteTags(String(o.en ?? '')) || fb.en,
+      };
+    };
+
+    return {
+      ...sakhi,
+      text: ovLines
+        ? {
+            hi: joinClean(ovLines.hi, sakhi.text.hi),
+            pb: joinClean(ovLines.pb, sakhi.text.pb),
+            en: joinClean(ovLines.en, sakhi.text.en),
+          }
+        : sakhi.text,
+      bhavarth: resolveLoc(ov.bhavarth, sakhi.bhavarth),
+      categoryTitle: resolveLoc(ov.categoryTitle, sakhi.categoryTitle),
+      contemplation: resolveLoc(ov.contemplation ?? ov.chintan, sakhi.contemplation),
+      practicalApplication: sakhi.practicalApplication
+        ? resolveLoc(ov.practicalApplication ?? ov.acharana, sakhi.practicalApplication)
+        : undefined,
+      samarpanPrayer: sakhi.samarpanPrayer
+        ? resolveLoc(ov.samarpanPrayer ?? ov.samarpan, sakhi.samarpanPrayer)
+        : undefined,
+    };
+  };
+
+  const resolvedBase = baseSakhis
+    .filter((s) => s && !deletedSet.has(s.id))
+    .map(applyOv);
+
+  const injected = getInjectedSakhis().filter((s) => !deletedSet.has(s.id));
+  const seen = new Set<string>();
+  const combined: Sakhi[] = [];
+  for (const s of [...injected, ...resolvedBase]) {
+    if (!s.id || seen.has(s.id)) continue;
+    seen.add(s.id);
+    combined.push(s);
+  }
+  return combined;
 }
 
 function extractSggsRawEntries(parsed: unknown): Record<string, unknown>[] {
@@ -3870,6 +3907,7 @@ function normalizeRawToSggsVerse(
 export function getInjectedSggsVerses(): SggsKabirVerse[] {
   const result: SggsKabirVerse[] = [];
   const seenIds = new Set<string>();
+  const deletedSet = new Set(getSlotDeletedIds(8));
 
   const appendFromSlot = (slotId: AdminGranthSlotId, forcedChapterNum: number | null) => {
     const parsed = getSlotParsedData(slotId);
@@ -3877,7 +3915,7 @@ export function getInjectedSggsVerses(): SggsKabirVerse[] {
     const rawEntries = sortItemsAscending(extractSggsRawEntries(parsed));
     rawEntries.forEach((raw, idx) => {
       const normalized = normalizeRawToSggsVerse(raw, slotId, forcedChapterNum, idx);
-      if (!normalized) return;
+      if (!normalized || deletedSet.has(normalized.id)) return;
       let uniqueId = normalized.id;
       if (seenIds.has(uniqueId)) {
         uniqueId = `${slotId}-${idx + 1}-${uniqueId}`;
@@ -3887,12 +3925,7 @@ export function getInjectedSggsVerses(): SggsKabirVerse[] {
     });
   };
 
-  // All 21 dedicated Raga & Chapter slots (#1 to #21)
-  SGGS_21_CHAPTERS.forEach((ch) => {
-    appendFromSlot(ch.slotId, ch.number);
-  });
-
-  // Preserve 100% compatibility with any legacy data saved in slot-8-sggs
+  // Canonical Slot #8 (contains all admin-uploaded & migrated SGGS chapters)
   appendFromSlot('slot-8-sggs', null);
 
   return result;
@@ -3908,17 +3941,37 @@ export function getLoadedInjectedPanelsForView(view: AppView): InjectedViewPanel
     const status = getSlotStatus(slot.id);
     if (!status.loaded) continue;
 
+    const deletedSet = new Set(getSlotDeletedIds(slot.slotNumber));
     const chapters = getInjectedGranthChapters(slot.id);
     if (!chapters || chapters.length === 0) continue;
 
     const entries: InjectedCardEntry[] = [];
     chapters.forEach((ch, cIdx) => {
+      if (ch.id && deletedSet.has(ch.id)) return;
       ch.verses.forEach((v, vIdx) => {
+        if (v.id && deletedSet.has(String(v.id))) return;
+        const cleanContext = v.bhavarth || (ch.description.hi !== ch.title.hi ? ch.description : undefined);
         entries.push({
           id: `${slot.id}-${cIdx}-${vIdx}`,
-          title: ch.title,
-          lines: v.lines,
-          context: v.bhavarth || (ch.description.hi !== ch.title.hi ? ch.description : undefined),
+          title: {
+            hi: stripSmartPasteTags(ch.title.hi),
+            pb: stripSmartPasteTags(ch.title.pb),
+            en: stripSmartPasteTags(ch.title.en),
+          },
+          lines: {
+            hi: v.lines.hi.map((l) => stripSmartPasteTags(l)).filter(Boolean),
+            pb: v.lines.pb.map((l) => stripSmartPasteTags(l)).filter(Boolean),
+            en: v.lines.en.map((l) => stripSmartPasteTags(l)).filter(Boolean),
+          },
+          ...(cleanContext
+            ? {
+                context: {
+                  hi: stripSmartPasteTags(cleanContext.hi),
+                  pb: stripSmartPasteTags(cleanContext.pb),
+                  en: stripSmartPasteTags(cleanContext.en),
+                },
+              }
+            : {}),
         });
       });
     });

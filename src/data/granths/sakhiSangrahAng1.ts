@@ -90,6 +90,66 @@ export const SAKHI_SANGRAH_ANG_1_VERSES: GranthVerse[] = [
     }
   },
   {
+    id: 'ang-1-v-samarpan',
+    type: 'sakhi',
+    lines: {
+      hi: [
+        'ना हम किया ना कर सके, ना करने योग सरीर।',
+        'जो कुछ किया साहेब किया, कहत कबीर कबीर॥'
+      ],
+      pb: [
+        'ਨਾ ਹਮ ਕੀਆ ਨਾ ਕਰ ਸਕੇ, ਨਾ ਕਰਨੇ ਯੋਗ ਸਰੀਰ।',
+        'ਜੋ ਕੁਛ ਕੀਆ ਸਾਹੇਬ ਕੀਆ, ਕਹਤ ਕਬੀਰ ਕਬੀਰ॥'
+      ],
+      en: [
+        'Naa ham kiyaa naa kar sake, naa karne yog sareer |',
+        'Jo kuchh kiyaa Saheb kiyaa, kahat Kabir Kabir ||'
+      ]
+    },
+    shabdarth: {
+      hi: [
+        { word: 'ना हम किया', meaning: 'मैंने स्वयं कुछ नहीं किया (कर्तापन से रहित)' },
+        { word: 'करने योग सरीर', meaning: 'यह शरीर अपने बल पर कुछ करने योग्य नहीं' },
+        { word: 'साहेब किया', meaning: 'जो कुछ भी शुभ कार्य हुआ वह केवल साहेब की कृपा से हुआ' }
+      ],
+      pb: [
+        { word: 'ਨਾ ਹਮ ਕੀਆ', meaning: 'ਅਸੀਂ ਆਪਣੇ ਆਪ ਕੁਝ ਨਹੀਂ ਕੀਤਾ' },
+        { word: 'ਕਰਨੇ ਯੋਗ ਸਰੀਰ', meaning: 'ਇਹ ਸਰੀਰ ਖੁਦ ਕੁਝ ਕਰਨ ਦੇ ਯੋਗ ਨਹੀਂ' },
+        { word: 'ਸਾਹੇਬ ਕੀਆ', meaning: 'ਜੋ ਕੁਝ ਵੀ ਸ਼ੁਭ ਕਾਰਜ ਹੋਇਆ ਉਹ ਸਾਹੇਬ ਦੀ ਕਿਰਪਾ ਨਾਲ ਹੋਇਆ' }
+      ],
+      en: [
+        { word: 'Naa ham kiyaa', meaning: 'Nothing was done by personal ego' },
+        { word: 'Karne yog sareer', meaning: 'This body has no capability on its own' },
+        { word: 'Saheb kiyaa', meaning: 'All good is accomplished by Saheb’s grace' }
+      ]
+    },
+    bhavarth: {
+      hi: 'हे साहेब! न तो हमने कुछ किया है और न ही यह शरीर स्वयं कुछ करने योग्य है; जो कुछ भी शुभ कार्य संपन्न हुआ है, वह केवल आपकी ही असीम कृपा से हुआ है।',
+      pb: 'ਹੇ ਸਾਹੇਬ! ਨਾ ਤਾਂ ਅਸੀਂ ਕੁਝ ਕੀਤਾ ਹੈ ਅਤੇ ਨਾ ਹੀ ਇਹ ਸਰੀਰ ਖੁਦ ਕੁਝ ਕਰਨ ਦੇ ਯੋਗ ਹੈ; ਜੋ ਕੁਝ ਵੀ ਸ਼ੁਭ ਕਾਰਜ ਸੰਪੰਨ ਹੋਇਆ ਹੈ, ਉਹ ਕੇਵਲ ਆਪ ਜੀ ਦੀ ਹੀ ਅਸੀਮ ਕਿਰਪਾ ਨਾਲ ਹੋਇਆ ਹੈ।',
+      en: 'O Saheb! Neither have we accomplished anything, nor is this mortal body capable on its own; whatever auspicious work has come to fruition is solely through Your boundless grace.'
+    },
+    contemplation: {
+      hi: 'क्या मैं अपने सभी शुभ कर्मों का श्रेय विनम्रता से सतगुरु साहेब की कृपा को समर्पित करता हूँ?',
+      pb: 'ਕੀ ਮੈਂ ਆਪਣੇ ਸਾਰੇ ਸ਼ੁਭ ਕਰਮਾਂ ਦਾ ਸਿਹਰਾ ਨਿਮਰਤਾ ਨਾਲ ਸਤਿਗੁਰੂ ਸਾਹੇਬ ਦੀ ਕਿਰਪਾ ਨੂੰ ਸਮਰਪਿਤ ਕਰਦਾ ਹਾਂ?',
+      en: 'Do I humbly dedicate the credit of every virtuous deed to the grace of Satguru Saheb?'
+    },
+    practicalApplication: {
+      hi: 'किसी भी सेवा या सफलता का अभिमान न करें; हर कार्य को साहेब की कृपा मानकर वसुधैव कुटुम्बकम् के भाव से सेवा करें।',
+      pb: 'ਕਿਸੇ ਵੀ ਸੇਵਾ ਜਾਂ ਸਫਲਤਾ ਦਾ ਹੰਕਾਰ ਨਾ ਕਰੋ; ਹਰ ਕਾਰਜ ਨੂੰ ਸਾਹੇਬ ਦੀ ਕਿਰਪਾ ਮੰਨ ਕੇ ਸਭ ਦੀ ਸੇਵਾ ਕਰੋ।',
+      en: 'Stay free of ego in service; treat every accomplishment as Satguru’s grace in service of the human family.'
+    },
+    samarpanPrayer: {
+      hi: 'हे सतगुरु कबीर साहेब! जो कुछ भी शुभ संपन्न हुआ है, वह केवल आपकी कृपा का प्रसाद है। ।। साहेब बंदगी साहेब ।।',
+      pb: 'ਹੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ! ਜੋ ਕੁਝ ਵੀ ਸ਼ੁਭ ਸੰਪੰਨ ਹੋਇਆ ਹੈ, ਉਹ ਕੇਵਲ ਆਪ ਜੀ ਦੀ ਕਿਰਪਾ ਦਾ ਪ੍ਰਸਾਦ ਹੈ। ।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।।',
+      en: 'O Satguru Kabir Saheb! Everything auspicious is purely the blessing of Your grace. || Saheb Bandagi Saheb ||'
+    },
+    spiritualEssence: {
+      hi: 'निरहंकारी समर्पण: कर्ता केवल साहेब हैं; जीव निमित्त मात्र होकर प्रेम व सेवा करता है।',
+      pb: 'ਨਿਰਹੰਕਾਰੀ ਸਮਰਪਣ: ਕਰਤਾ ਕੇਵਲ ਸਾਹੇਬ ਹਨ; ਜੀਵ ਨਿਮਿੱਤ ਮਾਤਰ ਹੋ ਕੇ ਪ੍ਰੇਮ ਤੇ ਸੇਵਾ ਕਰਦਾ ਹੈ।',
+      en: 'Egoless surrender: Saheb alone is the Doer; the seeker serves serenely as an instrument.'
+    }
+  },
+  {
     id: 'ang-1-v2',
     type: 'sakhi',
     lines: {

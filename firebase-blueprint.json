@@ -113,6 +113,21 @@
       },
       "required": ["updatedAt"]
     },
+    "injectedSlot": {
+      "title": "Injected Granth Slot",
+      "description": "Unified slot document storing admin-injected verses, built-in overrides, and deletions for Slots #1 to #59.",
+      "type": "object",
+      "properties": {
+        "slotNumber": { "type": "integer" },
+        "slotId": { "type": "string", "maxLength": 128 },
+        "rawJson": { "type": "string", "maxLength": 900000 },
+        "overridesJson": { "type": "string", "maxLength": 900000 },
+        "deletedIds": { "type": "array" },
+        "itemCount": { "type": "integer" },
+        "updatedAt": { "type": "integer" }
+      },
+      "required": ["slotNumber", "slotId", "updatedAt"]
+    },
     "sadhanaProfile": {
       "title": "Seeker Sadhana Profile",
       "description": "Cloud-synced Sadhana Streak, Daily Minutes, and Badges for signed-in Saheb World seekers.",
@@ -136,6 +151,10 @@
     "/saheb_world_public_data/{slotId}": {
       "schema": { "$ref": "#/entities/publicSlot" },
       "description": "Public scripture slot documents and master slots catalog published by Admin. Public read-only; admin/slot writes."
+    },
+    "/injected_slots/{slotId}": {
+      "schema": { "$ref": "#/entities/injectedSlot" },
+      "description": "Unified 59-slot scripture storage documents (injected verses, overrides, deletions) published by Admin for Saheb World."
     },
     "/sakhis/{sakhiId}": {
       "schema": { "$ref": "#/entities/sakhi" },

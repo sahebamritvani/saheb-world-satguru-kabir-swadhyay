@@ -125,6 +125,18 @@ service cloud.firestore {
              (!('updatedAt' in data) || data.updatedAt is int);
     }
 
+    function isValidInjectedSlot(data) {
+      return data.keys().hasAll(['slotNumber', 'slotId', 'updatedAt']) &&
+             data.keys().hasOnly(['slotNumber', 'slotId', 'rawJson', 'overridesJson', 'deletedIds', 'itemCount', 'updatedAt']) &&
+             data.slotNumber is int && data.slotNumber >= 1 && data.slotNumber <= 59 &&
+             data.slotId is string && data.slotId.size() >= 1 && data.slotId.size() <= 128 &&
+             data.updatedAt is int &&
+             (!('rawJson' in data) || (data.rawJson is string && data.rawJson.size() <= 900000)) &&
+             (!('overridesJson' in data) || (data.overridesJson is string && data.overridesJson.size() <= 900000)) &&
+             (!('deletedIds' in data) || (data.deletedIds is list && data.deletedIds.size() <= 2000 && (data.deletedIds.size() == 0 || data.deletedIds[0] is string))) &&
+             (!('itemCount' in data) || (data.itemCount is int && data.itemCount >= 0 && data.itemCount <= 100000));
+    }
+
     function isValidSadhanaProfile(data) {
       return data.keys().hasAll(['ownerId', 'displayName', 'streak', 'dailyMinutes', 'badgeLevel', 'updatedAt']) &&
              data.keys().hasOnly(['ownerId', 'displayName', 'email', 'photoUrl', 'streak', 'dailyMinutes', 'totalDays', 'badgeLevel', 'badgeLabel', 'updatedAt']) &&
@@ -150,6 +162,13 @@ service cloud.firestore {
       allow get: if isValidId(slotId);
       allow list: if true;
       allow create, update: if isValidId(slotId) && (isAdmin() || isValidPublicSlotEnvelope(incoming()) || isValidPublicSlotsDoc(incoming()));
+      allow delete: if isAdmin() && isValidId(slotId);
+    }
+
+    match /injected_slots/{slotId} {
+      allow get: if isValidId(slotId);
+      allow list: if true;
+      allow create, update: if isValidId(slotId) && (isAdmin() || isValidInjectedSlot(incoming()));
       allow delete: if isAdmin() && isValidId(slotId);
     }
 

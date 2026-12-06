@@ -237,6 +237,89 @@ const INITIAL_SAKHIS: Sakhi[] = [
   },
 
   {
+    id: 'sakhi-samarpan',
+    number: 7,
+    grantha: 'Sakhi Sangrah',
+    category: 'guru-mahima',
+    categoryTitle: {
+      hi: 'गुरु महिमा एवं समर्पण अंग',
+      pb: 'ਗੁਰੂ ਮਹਿਮਾ ਤੇ ਸਮਰਪਣ ਅੰਗ',
+      en: 'Glory of Satguru & Surrender (Samarpan)',
+    },
+    text: {
+      hi: 'ना हम किया ना कर सके, ना करने योग सरीर।\nजो कुछ किया साहेब किया, कहत कबीर कबीर॥',
+      pb: 'ਨਾ ਹਮ ਕੀਆ ਨਾ ਕਰ ਸਕੇ, ਨਾ ਕਰਨੇ ਯੋਗ ਸਰੀਰ।\nਜੋ ਕੁਛ ਕੀਆ ਸਾਹੇਬ ਕੀਆ, ਕਹਤ ਕਬੀਰ ਕਬੀਰ॥',
+      en: 'Naa ham kiyaa naa kar sake, naa karne yog sareer |\nJo kuchh kiyaa Saheb kiyaa, kahat Kabir Kabir ||',
+    },
+    transliteration:
+      'Naa ham kiyaa naa kar sake, naa karne yog sareer. Jo kuchh kiyaa Saheb kiyaa, kahat Kabir Kabir.',
+    bhavarth: {
+      hi: 'हे साहेब! न तो हमने कुछ किया है और न ही यह शरीर स्वयं कुछ करने योग्य है; जो कुछ भी शुभ कार्य संपन्न हुआ है, वह केवल आपकी ही असीम कृपा से हुआ है। सच्चा साधक सदा कर्तापन के अहंकार से मुक्त होकर प्रत्येक सत्कर्म का श्रेय अपने सतगुरु कबीर साहेब के चरणों में समर्पित करता है।',
+      pb: 'ਹੇ ਸਾਹੇਬ! ਨਾ ਤਾਂ ਅਸੀਂ ਕੁਝ ਕੀਤਾ ਹੈ ਅਤੇ ਨਾ ਹੀ ਇਹ ਸਰੀਰ ਖੁਦ ਕੁਝ ਕਰਨ ਦੇ ਯੋਗ ਹੈ; ਜੋ ਕੁਝ ਵੀ ਸ਼ੁਭ ਕਾਰਜ ਸੰਪੰਨ ਹੋਇਆ ਹੈ, ਉਹ ਕੇਵਲ ਆਪ ਜੀ ਦੀ ਹੀ ਅਸੀਮ ਕਿਰਪਾ ਨਾਲ ਹੋਇਆ ਹੈ। ਸੱਚਾ ਸਾਧਕ ਕਰਤਾਪਨ ਦੇ ਹੰਕਾਰ ਤੋਂ ਮੁਕਤ ਰਹਿ ਕੇ ਹਰ ਸਤਕਰਮ ਦਾ ਸਿਹਰਾ ਸਤਿਗੁਰੂ ਚਰਨਾਂ ਵਿੱਚ ਅਰਪਿਤ ਕਰਦਾ ਹੈ।',
+      en: 'O Saheb! Neither have we accomplished anything, nor is this mortal body capable on its own; whatever auspicious work has come to fruition is solely through Your boundless grace. True surrender frees the seeker from egoistic doership.',
+    },
+    wordMeanings: {
+      hi: [
+        { word: 'ना हम किया (Naa ham kiyaa)', meaning: 'मैंने स्वयं कुछ नहीं किया (कर्ताभाव से रहित)' },
+        { word: 'करने योग सरीर (Karne yog sareer)', meaning: 'यह नश्वर शरीर अपने बल पर कुछ करने योग्य नहीं' },
+        { word: 'साहेब किया (Saheb kiyaa)', meaning: 'जो कुछ भी शुभ हुआ वह केवल सतगुरु साहेब की दया से हुआ' },
+        { word: 'कहत कबीर (Kahat Kabir)', meaning: 'सतगुरु कबीर साहेब का अटल सत्य उपदेश' },
+      ],
+      pb: [
+        { word: 'ਨਾ ਹਮ ਕੀਆ (Naa ham kiyaa)', meaning: 'ਅਸੀਂ ਆਪਣੇ ਆਪ ਕੁਝ ਨਹੀਂ ਕੀਤਾ' },
+        { word: 'ਕਰਨੇ ਯੋਗ ਸਰੀਰ (Karne yog sareer)', meaning: 'ਇਹ ਸਰੀਰ ਖੁਦ ਕੁਝ ਕਰਨ ਦੇ ਸਮਰੱਥ ਨਹੀਂ' },
+        { word: 'ਸਾਹੇਬ ਕੀਆ (Saheb kiyaa)', meaning: 'ਜੋ ਕੁਝ ਵੀ ਭਲਾ ਹੋਇਆ ਉਹ ਸਾਹੇਬ ਜੀ ਦੀ ਕਿਰਪਾ ਨਾਲ ਹੋਇਆ' },
+      ],
+      en: [
+        { word: 'Naa ham kiyaa', meaning: 'Not done by the individual ego' },
+        { word: 'Karne yog sareer', meaning: 'This mortal frame is powerless on its own' },
+        { word: 'Saheb kiyaa', meaning: 'Accomplished purely by the Divine Grace of Saheb' },
+      ],
+    },
+    contemplation: {
+      hi: 'क्या हम अपने जीवन की सफलताओं और सेवाओं का श्रेय स्वयं लेने के बजाय विनम्रता से सतगुरु की कृपा को समर्पित करते हैं?',
+      pb: 'ਕੀ ਅਸੀਂ ਆਪਣੇ ਜੀਵਨ ਦੇ ਚੰਗੇ ਕਾਰਜਾਂ ਦਾ ਸਿਹਰਾ ਖੁਦ ਲੈਣ ਦੀ ਬਜਾਏ ਨਿਮਰਤਾ ਨਾਲ ਸਤਿਗੁਰੂ ਦੀ ਕਿਰਪਾ ਨੂੰ ਸਮਰਪਿਤ ਕਰਦੇ ਹਾਂ?',
+      en: 'Do we humbly attribute every virtuous accomplishment in life to Satguru’s grace rather than personal pride?',
+    },
+    practicalApplication: {
+      hi: 'आज किसी भी सेवा या शुभ कार्य के पूर्ण होने पर हृदय से कहें — "यह सब सतगुरु कबीर साहेब की दया से संपन्न हुआ है।"',
+      pb: 'ਅੱਜ ਕਿਸੇ ਵੀ ਸ਼ੁਭ ਸੇਵਾ ਦੇ ਪੂਰੇ ਹੋਣ ਤੇ ਸੱਚੇ ਦਿਲੋਂ ਸ਼ੁਕਰਾਨਾ ਕਰੋ ਕਿ ਇਹ ਸਭ ਸਤਿਗੁਰੂ ਜੀ ਦੀ ਦਇਆ ਨਾਲ ਹੀ ਹੋਇਆ ਹੈ।',
+      en: 'Whenever a good deed or service is fulfilled today, silently offer all credit unto Satguru Saheb with deep gratitude.',
+    },
+    samarpanPrayer: {
+      hi: 'हे परम दयालु सतगुरु कबीर साहेब! मुझ में से कर्तापन का अभिमान सदा दूर रहे और सारा जीवन वसुधैव कुटुम्बकम् की सेवा में समर्पित रहे। ।। साहेब बंदगी साहेब ।।',
+      pb: 'ਹੇ ਪਰਮ ਦਿਆਲੂ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ! ਮੇਰੇ ਅੰਦਰੋਂ ਹਉਮੈ ਸਦਾ ਦੂਰ ਰਹੇ ਅਤੇ ਸਾਰਾ ਜੀਵਨ ਸੇਵਾ ਤੇ ਸਮਰਪਣ ਵਿੱਚ ਬੀਤੇ। ।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।।',
+      en: 'O Merciful Satguru Kabir Saheb! Keep egoistic pride away from my heart and dedicate my life to selfless service of all beings. Saheb Bandagi Saheb!',
+    },
+    contextNote: {
+      hi: 'यह पावन साखी साहेब वर्ल्ड के मूल समर्पण भाव (निरहंकारी सेवा एवं वसुधैव कुटुम्बकम्) की आधारशिला है।',
+      pb: 'ਇਹ ਪਾਵਨ ਸਾਖੀ ਸਾਹੇਬ ਵਰਲਡ ਦੇ ਮੂਲ ਸਮਰਪਣ ਭਾਵ ਅਤੇ ਨਿਰਹੰਕਾਰੀ ਸੇਵਾ ਦੀ ਨੀਂਹ ਹੈ।',
+      en: 'This sacred Sakhi serves as the spiritual cornerstone of egoless service and universal kinship.',
+    },
+    quiz: [
+      {
+        id: 'q-samarpan-1',
+        question: {
+          hi: '"ना हम किया ना कर सके" साखी में सतगुरु कबीर साहेब समस्त शुभ कार्यों का कर्ता किसे बताते हैं?',
+          pb: '"ਨਾ ਹਮ ਕੀਆ ਨਾ ਕਰ ਸਕੇ" ਸਾਖੀ ਵਿੱਚ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਸਾਰੇ ਸ਼ੁਭ ਕਾਰਜਾਂ ਦਾ ਕਰਤਾ ਕਿਸ ਨੂੰ ਦੱਸਦੇ ਹਨ?',
+          en: 'In "Naa ham kiyaa naa kar sake", to whom does Satguru Kabir Saheb credit every virtuous deed?',
+        },
+        options: {
+          hi: ['केवल अपने शरीर को', 'सतगुरु साहेब की कृपा को', 'सांसारिक अहंकार को', 'धन-संपत्ति को'],
+          pb: ['ਕੇਵਲ ਆਪਣੇ ਸਰੀਰ ਨੂੰ', 'ਸਤਿਗੁਰੂ ਸਾਹੇਬ ਦੀ ਕਿਰਪਾ ਨੂੰ', 'ਹੰਕਾਰ ਨੂੰ', 'ਧਨ-ਦੌਲਤ ਨੂੰ'],
+          en: ['Bodily strength alone', 'The Grace of Saheb (Satguru)', 'Worldly ego', 'Material wealth'],
+        },
+        correctIndex: 1,
+        explanation: {
+          hi: '"जो कुछ किया साहेब किया" — जो भी शुभ संपन्न हुआ है, वह केवल साहेब की ही कृपा से हुआ है।',
+          pb: '"ਜੋ ਕੁਛ ਕੀਆ ਸਾਹੇਬ ਕੀਆ" — ਜੋ ਵੀ ਸ਼ੁਭ ਕਾਰਜ ਹੋਇਆ ਹੈ, ਉਹ ਕੇਵਲ ਸਾਹੇਬ ਜੀ ਦੀ ਕਿਰਪਾ ਨਾਲ ਹੋਇਆ ਹੈ।',
+          en: '"Jo kuchh kiyaa Saheb kiyaa" teaches that every auspicious act flows solely from Saheb’s grace.',
+        },
+      },
+    ],
+  },
+
+  {
     id: 'sakhi-2',
     number: 2,
     grantha: 'Sakhi Sangrah',

@@ -61,6 +61,7 @@ import {
   SAHEB_DATA_UPDATED_EVENT,
   CONSOLIDATED_INJECTED_STORAGE_KEY,
 } from '../services/adminSlotInjectorStore';
+import { SAHEB_SLOT_UPDATED_EVENT } from '../utils/sahebDataStore';
 import { SacredLoader } from './SacredLoader';
 import { 
   MASTER_NITNEM_INDEX, 
@@ -500,14 +501,21 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
         .catch(() => {});
     };
     const handleStorage = (e: StorageEvent) => {
-      if (!e.key || e.key === CONSOLIDATED_INJECTED_STORAGE_KEY || e.key.startsWith('sahebworld_admin_slot_')) {
+      if (
+        !e.key ||
+        e.key === CONSOLIDATED_INJECTED_STORAGE_KEY ||
+        e.key === 'saheb_world_injected_data_v1' ||
+        e.key.startsWith('sahebworld_admin_slot_')
+      ) {
         handleAdminSlotsUpdated();
       }
     };
+    window.addEventListener(SAHEB_SLOT_UPDATED_EVENT, handleAdminSlotsUpdated);
     window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleAdminSlotsUpdated);
     window.addEventListener(SAHEB_DATA_UPDATED_EVENT, handleAdminSlotsUpdated);
     window.addEventListener('storage', handleStorage);
     return () => {
+      window.removeEventListener(SAHEB_SLOT_UPDATED_EVENT, handleAdminSlotsUpdated);
       window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleAdminSlotsUpdated);
       window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, handleAdminSlotsUpdated);
       window.removeEventListener('storage', handleStorage);

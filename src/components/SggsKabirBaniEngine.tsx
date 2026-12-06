@@ -41,7 +41,62 @@ import {
   CONSOLIDATED_INJECTED_STORAGE_KEY,
   getInjectedSggsVerses,
 } from '../services/adminSlotInjectorStore';
+import {
+  SAHEB_SLOT_UPDATED_EVENT,
+  getSlotBuiltinOverrides,
+  getSlotDeletedIds,
+} from '../utils/sahebDataStore';
+import { stripSmartPasteTags } from '../utils/textSanitizer';
 import { isAdminAuthenticated } from '../services/adminAuth';
+
+function buildMergedSggsVerses(baseVerses: SggsKabirVerse[]): SggsKabirVerse[] {
+  const deletedSet = new Set(getSlotDeletedIds(8));
+  const overrides = getSlotBuiltinOverrides(8);
+
+  const patchedBase = baseVerses
+    .filter((v) => !deletedSet.has(v.id))
+    .map((v) => {
+      const ov = overrides[v.id] as Record<string, unknown> | undefined;
+      if (!ov) return v;
+      const readLoc = (val: unknown, fb: { pb: string; hi: string; en: string }) => {
+        if (!val) return fb;
+        if (typeof val === 'string') {
+          const clean = stripSmartPasteTags(val);
+          return { pb: clean, hi: clean, en: clean };
+        }
+        const obj = val as Record<string, string>;
+        return {
+          pb: stripSmartPasteTags(obj.pb ?? fb.pb),
+          hi: stripSmartPasteTags(obj.hi ?? fb.hi),
+          en: stripSmartPasteTags(obj.en ?? fb.en),
+        };
+      };
+      return {
+        ...v,
+        ang: typeof ov.ang === 'number' ? ov.ang : v.ang,
+        title: readLoc(ov.title, v.title),
+        moolGurmukhi: Array.isArray(ov.moolGurmukhi)
+          ? (ov.moolGurmukhi as string[]).map((l) => stripSmartPasteTags(String(l)))
+          : v.moolGurmukhi,
+        moolDevanagari: Array.isArray(ov.moolDevanagari)
+          ? (ov.moolDevanagari as string[]).map((l) => stripSmartPasteTags(String(l)))
+          : v.moolDevanagari,
+        moolRoman: Array.isArray(ov.moolRoman)
+          ? (ov.moolRoman as string[]).map((l) => stripSmartPasteTags(String(l)))
+          : v.moolRoman,
+        bhavarth: readLoc(ov.bhavarth, v.bhavarth),
+        chintan: readLoc(ov.chintan, v.chintan),
+        acharana: readLoc(ov.acharana, v.acharana),
+        samarpan: readLoc(ov.samarpan, v.samarpan),
+        shabdarth: Array.isArray(ov.shabdarth)
+          ? (ov.shabdarth as SggsKabirVerse['shabdarth'])
+          : v.shabdarth,
+      };
+    });
+
+  const injected = getInjectedSggsVerses().filter((v) => !deletedSet.has(v.id));
+  return [...injected, ...patchedBase];
+}
 
 interface SggsKabirBaniEngineProps {
   onBack?: () => void;
@@ -94,7 +149,7 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
       .then((mod) => {
         if (!cancelled) {
           setBaseVerses(mod.SGGS_KABIR_VERSES_COLLECTION);
-          setVersesCollection([...getInjectedSggsVerses(), ...mod.SGGS_KABIR_VERSES_COLLECTION]);
+          setVersesCollection(buildMergedSggsVerses(mod.SGGS_KABIR_VERSES_COLLECTION));
         }
       })
       .catch((err) => {
@@ -113,17 +168,24 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
 
   useEffect(() => {
     const handleSlotsUpdated = () => {
-      setVersesCollection([...getInjectedSggsVerses(), ...baseVerses]);
+      setVersesCollection(buildMergedSggsVerses(baseVerses));
     };
     const handleStorage = (e: StorageEvent) => {
-      if (!e.key || e.key === CONSOLIDATED_INJECTED_STORAGE_KEY || e.key.startsWith('sahebworld_admin_slot_')) {
+      if (
+        !e.key ||
+        e.key === CONSOLIDATED_INJECTED_STORAGE_KEY ||
+        e.key === 'saheb_world_injected_data_v1' ||
+        e.key.startsWith('sahebworld_admin_slot_')
+      ) {
         handleSlotsUpdated();
       }
     };
+    window.addEventListener(SAHEB_SLOT_UPDATED_EVENT, handleSlotsUpdated);
     window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleSlotsUpdated);
     window.addEventListener(SAHEB_DATA_UPDATED_EVENT, handleSlotsUpdated);
     window.addEventListener('storage', handleStorage);
     return () => {
+      window.removeEventListener(SAHEB_SLOT_UPDATED_EVENT, handleSlotsUpdated);
       window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleSlotsUpdated);
       window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, handleSlotsUpdated);
       window.removeEventListener('storage', handleStorage);

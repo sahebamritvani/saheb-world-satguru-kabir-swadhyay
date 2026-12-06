@@ -23,10 +23,17 @@ import {
 import { sacredHaptics } from '../services/haptics';
 import {
   ADMIN_SLOTS_UPDATED_EVENT,
+  SAHEB_DATA_UPDATED_EVENT,
   getInjectedGranthChapters,
   getSlotRawJson,
 } from '../services/adminSlotInjectorStore';
-import { autoCorrectSacredText, sanitizeSacredText, sanitizeEnglishSacredText } from '../utils/textSanitizer';
+import { SAHEB_SLOT_UPDATED_EVENT, SAHEB_LOCAL_STORAGE_KEY } from '../utils/sahebDataStore';
+import {
+  autoCorrectSacredText,
+  sanitizeSacredText,
+  sanitizeEnglishSacredText,
+  stripSmartPasteTags,
+} from '../utils/textSanitizer';
 
 // Custom Full Moon icon (पूर्णिमा - Glowing Orb)
 const FullMoonIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
@@ -56,7 +63,7 @@ type JantriFilter = 'all' | 'purnima' | 'amavasya' | 'kabir-parva' | 'sangrand';
 
 function normalizeLocalized(val: unknown, fallback = ''): Record<Language, string> {
   if (typeof val === 'string') {
-    const cleanHi = autoCorrectSacredText(val);
+    const cleanHi = autoCorrectSacredText(stripSmartPasteTags(val));
     return {
       hi: cleanHi,
       pb: sanitizeSacredText(cleanHi),
@@ -65,9 +72,9 @@ function normalizeLocalized(val: unknown, fallback = ''): Record<Language, strin
   }
   if (val && typeof val === 'object') {
     const obj = val as Record<string, unknown>;
-    const hiRaw = String(obj.hi ?? obj.hindi ?? obj.pb ?? obj.en ?? fallback);
-    const pbRaw = String(obj.pb ?? obj.punjabi ?? hiRaw);
-    const enRaw = String(obj.en ?? obj.english ?? hiRaw);
+    const hiRaw = stripSmartPasteTags(String(obj.hi ?? obj.hindi ?? obj.pb ?? obj.en ?? fallback));
+    const pbRaw = stripSmartPasteTags(String(obj.pb ?? obj.punjabi ?? hiRaw));
+    const enRaw = stripSmartPasteTags(String(obj.en ?? obj.english ?? hiRaw));
     return {
       hi: autoCorrectSacredText(hiRaw),
       pb: sanitizeSacredText(pbRaw),
@@ -97,8 +104,21 @@ export const SpiritualCalendar: React.FC<SpiritualCalendarProps> = ({ language }
 
   useEffect(() => {
     const handleUpdate = () => setSlotTick((v) => v + 1);
+    const handleStorage = (e: StorageEvent) => {
+      if (!e.key || e.key === SAHEB_LOCAL_STORAGE_KEY || e.key.startsWith('sahebworld_admin_slot_')) {
+        handleUpdate();
+      }
+    };
+    window.addEventListener(SAHEB_SLOT_UPDATED_EVENT, handleUpdate);
+    window.addEventListener(SAHEB_DATA_UPDATED_EVENT, handleUpdate);
     window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleUpdate);
-    return () => window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleUpdate);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener(SAHEB_SLOT_UPDATED_EVENT, handleUpdate);
+      window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, handleUpdate);
+      window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleUpdate);
+      window.removeEventListener('storage', handleStorage);
+    };
   }, []);
 
   // Parse Slot #43 injected events & festival notes without discarding base calendar data

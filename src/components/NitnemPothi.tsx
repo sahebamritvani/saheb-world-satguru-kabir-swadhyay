@@ -29,7 +29,11 @@ import {
   MAJOR_GRANTH_CATEGORIES,
   loadNitnemCategorySections,
 } from '../data/nitnemData';
-import { ADMIN_SLOTS_UPDATED_EVENT } from '../services/adminSlotInjectorStore';
+import {
+  ADMIN_SLOTS_UPDATED_EVENT,
+  SAHEB_DATA_UPDATED_EVENT,
+} from '../services/adminSlotInjectorStore';
+import { SAHEB_SLOT_UPDATED_EVENT } from '../utils/sahebDataStore';
 import { getSmartNitnemRecommendation } from '../data/nitnemMasterIndex';
 import { triggerSacredFlowerShower } from '../services/flowerShower';
 import {
@@ -479,8 +483,14 @@ export const NitnemPothi: React.FC<{
 
   useEffect(() => {
     const handleSlotUpdate = () => setSlotRefreshTick((t) => t + 1);
+    window.addEventListener(SAHEB_SLOT_UPDATED_EVENT, handleSlotUpdate);
     window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleSlotUpdate);
-    return () => window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleSlotUpdate);
+    window.addEventListener(SAHEB_DATA_UPDATED_EVENT, handleSlotUpdate);
+    return () => {
+      window.removeEventListener(SAHEB_SLOT_UPDATED_EVENT, handleSlotUpdate);
+      window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleSlotUpdate);
+      window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, handleSlotUpdate);
+    };
   }, []);
 
   // Gutka Comfort Tools State

@@ -22,6 +22,13 @@ import {
   SAHEB_DATA_UPDATED_EVENT,
   getInjectedGranthChapters,
 } from '../services/adminSlotInjectorStore';
+import {
+  SAHEB_SLOT_UPDATED_EVENT,
+  SAHEB_LOCAL_STORAGE_KEY,
+  getSlotBuiltinOverrides,
+  getSlotDeletedIds,
+} from '../utils/sahebDataStore';
+import { stripSmartPasteTags } from '../utils/textSanitizer';
 import { buildStandardShareText } from '../services/shareTemplate';
 
 interface ChoukaAartiMangalViewProps {
@@ -81,15 +88,26 @@ export const ChoukaAartiMangalView: React.FC<ChoukaAartiMangalViewProps> = ({ la
 
   useEffect(() => {
     const refresh = () => setSyncVersion((v) => v + 1);
+    const onSlotUpdated = (e: Event) => {
+      const sn = (e as CustomEvent<{ slotNumber?: number | 'all' }>).detail?.slotNumber;
+      if (!sn || sn === 'all' || sn === 22) refresh();
+    };
     const onStorage = (e: StorageEvent) => {
-      if (!e.key || e.key.includes('saheb_world_injected_data') || e.key.includes('sahebworld_admin_slot')) {
+      if (
+        !e.key ||
+        e.key === SAHEB_LOCAL_STORAGE_KEY ||
+        e.key.includes('saheb_world_injected_data') ||
+        e.key.includes('sahebworld_admin_slot')
+      ) {
         refresh();
       }
     };
+    window.addEventListener(SAHEB_SLOT_UPDATED_EVENT, onSlotUpdated);
     window.addEventListener(SAHEB_DATA_UPDATED_EVENT, refresh);
     window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, refresh);
     window.addEventListener('storage', onStorage);
     return () => {
+      window.removeEventListener(SAHEB_SLOT_UPDATED_EVENT, onSlotUpdated);
       window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, refresh);
       window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, refresh);
       window.removeEventListener('storage', onStorage);
@@ -98,10 +116,45 @@ export const ChoukaAartiMangalView: React.FC<ChoukaAartiMangalViewProps> = ({ la
     };
   }, []);
 
-  const injectedSlot22Chapters = useMemo(
-    () => getInjectedGranthChapters('slot-22-bhajan-repository') || [],
-    [syncVersion]
-  );
+  const slot22DeletedSet = useMemo(() => new Set(getSlotDeletedIds(22)), [syncVersion]);
+  const slot22Overrides = useMemo(() => getSlotBuiltinOverrides(22), [syncVersion]);
+
+  const mangalVerses = useMemo(() => {
+    return [...POONAM_MANGAL_VERSES, ...POONAM_KAHRA_VERSES]
+      .filter((v) => !slot22DeletedSet.has(String(v.id)))
+      .map((v) => {
+        const ov = slot22Overrides[String(v.id)];
+        if (!ov) return v;
+        const ovLines = ov.lines && typeof ov.lines === 'object' ? (ov.lines as Record<string, unknown>) : null;
+        const cleanArr = (arr: unknown, fb: string[]) =>
+          Array.isArray(arr) && arr.length > 0
+            ? arr.map((l) => stripSmartPasteTags(String(l ?? ''))).filter(Boolean)
+            : fb;
+        const ovBhav = ov.bhavarth && typeof ov.bhavarth === 'object' ? (ov.bhavarth as Record<string, unknown>) : null;
+        return {
+          ...v,
+          lines: ovLines
+            ? {
+                hi: cleanArr(ovLines.hi, v.lines.hi),
+                pb: cleanArr(ovLines.pb, v.lines.pb ?? v.lines.hi),
+                en: cleanArr(ovLines.en, v.lines.en ?? v.lines.hi),
+              }
+            : v.lines,
+          bhavarth: ovBhav
+            ? {
+                hi: stripSmartPasteTags(String(ovBhav.hi ?? '')) || v.bhavarth?.hi || '',
+                pb: stripSmartPasteTags(String(ovBhav.pb ?? '')) || v.bhavarth?.pb || '',
+                en: stripSmartPasteTags(String(ovBhav.en ?? '')) || v.bhavarth?.en || '',
+              }
+            : v.bhavarth,
+        };
+      });
+  }, [slot22DeletedSet, slot22Overrides]);
+
+  const injectedSlot22Chapters = useMemo(() => {
+    const raw = getInjectedGranthChapters('slot-22-bhajan-repository') || [];
+    return raw.filter((ch) => !ch.id || !slot22DeletedSet.has(ch.id));
+  }, [syncVersion, slot22DeletedSet]);
 
   const aartiTabs: Array<{ id: AartiSection; label: { hi: string; pb: string; en: string } }> = [
     { id: 'aarti1', label: { hi: 'आरती-१ (जय जय सत्य कबीर)', pb: 'ਆਰਤੀ-੧ (ਜੈ ਜੈ ਸਤਯ ਕਬੀਰ)', en: 'Aarti 1 (Jai Jai Satya Kabir)' } },
@@ -157,7 +210,23 @@ export const ChoukaAartiMangalView: React.FC<ChoukaAartiMangalViewProps> = ({ la
 
   const choukaGuide = CHOUKA_SECTIONS[language] || CHOUKA_SECTIONS.hi;
   const activeAartiText = AUTHENTIC_AARTI_DEFAULTS[selectedAartiKey]?.[language] || AUTHENTIC_AARTI_DEFAULTS.aarti1.hi;
-  const activeArdas = ARDAS_TEXT[language] || ARDAS_TEXT.hi;
+  const activeArdas = useMemo(() => {
+    const base = ARDAS_TEXT[language] || ARDAS_TEXT.hi;
+    const ov = slot22Overrides['chouka-ardas-main'];
+    if (!ov) return base;
+    const ovTitle = ov.title && typeof ov.title === 'object' ? (ov.title as Record<string, unknown>) : null;
+    const ovBhav = ov.bhavarth && typeof ov.bhavarth === 'object' ? (ov.bhavarth as Record<string, unknown>) : null;
+    const ovLines = ov.lines && typeof ov.lines === 'object' ? (ov.lines as Record<string, unknown>) : null;
+    const customStanzasRaw = ovLines?.[language] ?? ovLines?.hi;
+    const customStanzas = Array.isArray(customStanzasRaw) && customStanzasRaw.length > 0
+      ? customStanzasRaw.map((l) => stripSmartPasteTags(String(l ?? ''))).filter(Boolean)
+      : base.stanzas;
+    return {
+      title: ovTitle ? stripSmartPasteTags(String(ovTitle[language] ?? ovTitle.hi ?? '')) || base.title : base.title,
+      subtitle: ovBhav ? stripSmartPasteTags(String(ovBhav[language] ?? ovBhav.hi ?? '')) || base.subtitle : base.subtitle,
+      stanzas: customStanzas,
+    };
+  }, [language, slot22Overrides]);
 
   return (
     <div className="w-full max-w-5xl mx-auto space-y-5 pb-10 animate-fadeIn">
@@ -357,7 +426,7 @@ export const ChoukaAartiMangalView: React.FC<ChoukaAartiMangalViewProps> = ({ la
       {/* Tab 2: Mangal Path & Kahra */}
       {activeTab === 'mangal' && (
         <div className="space-y-4">
-          {[...POONAM_MANGAL_VERSES, ...POONAM_KAHRA_VERSES].map((v, idx) => {
+          {mangalVerses.map((v, idx) => {
             const lines = v.lines[language]?.length ? v.lines[language] : v.lines.hi;
             const meaning = v.bhavarth?.[language] || v.bhavarth?.hi || '';
             const reciteId = `mangal-${v.id}`;
@@ -495,15 +564,17 @@ export const ChoukaAartiMangalView: React.FC<ChoukaAartiMangalViewProps> = ({ la
                   className="p-4 rounded-2xl border space-y-2"
                 >
                   <h4 style={{ color: theme.sacredMaroon }} className="text-sm font-black font-serif">
-                    {ch.title[language] || ch.title.hi}
+                    {stripSmartPasteTags(ch.title[language] || ch.title.hi)}
                   </h4>
                   <div className="space-y-1 font-serif text-sm sm:text-base">
                     {(v.lines[language]?.length ? v.lines[language] : v.lines.hi).map((l, i) => (
-                      <p key={i}>{l}</p>
+                      <p key={i}>{stripSmartPasteTags(l)}</p>
                     ))}
                   </div>
                   {(v.bhavarth?.[language] || v.bhavarth?.hi) && (
-                    <p className="text-xs font-serif opacity-85 pt-1">{v.bhavarth?.[language] || v.bhavarth?.hi}</p>
+                    <p className="text-xs font-serif opacity-85 pt-1">
+                      {stripSmartPasteTags(v.bhavarth?.[language] || v.bhavarth?.hi || '')}
+                    </p>
                   )}
                 </div>
               ))

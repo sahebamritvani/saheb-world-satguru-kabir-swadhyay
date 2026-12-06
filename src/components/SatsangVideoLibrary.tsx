@@ -33,10 +33,17 @@ import {
 } from '../services/sacredMediaService';
 import {
   ADMIN_SLOTS_UPDATED_EVENT,
+  SAHEB_DATA_UPDATED_EVENT,
   getInjectedGranthChapters,
   getSlotRawJson,
 } from '../services/adminSlotInjectorStore';
-import { autoCorrectSacredText, sanitizeSacredText, sanitizeEnglishSacredText } from '../utils/textSanitizer';
+import { SAHEB_SLOT_UPDATED_EVENT, SAHEB_LOCAL_STORAGE_KEY } from '../utils/sahebDataStore';
+import {
+  autoCorrectSacredText,
+  sanitizeSacredText,
+  sanitizeEnglishSacredText,
+  stripSmartPasteTags,
+} from '../utils/textSanitizer';
 
 interface SatsangVideoLibraryProps {
   language: Language;
@@ -69,7 +76,7 @@ function mapCategoryToken(raw?: unknown): SatsangVideo['category'] {
 
 function localizeInjectedField(val: unknown, fallback = ''): Record<Language, string> {
   if (typeof val === 'string') {
-    const cleanHi = autoCorrectSacredText(val);
+    const cleanHi = autoCorrectSacredText(stripSmartPasteTags(val));
     return {
       hi: cleanHi,
       pb: sanitizeSacredText(cleanHi),
@@ -78,9 +85,9 @@ function localizeInjectedField(val: unknown, fallback = ''): Record<Language, st
   }
   if (val && typeof val === 'object') {
     const obj = val as Record<string, unknown>;
-    const hiRaw = String(obj.hi ?? obj.hindi ?? obj.pb ?? obj.en ?? fallback);
-    const pbRaw = String(obj.pb ?? obj.punjabi ?? hiRaw);
-    const enRaw = String(obj.en ?? obj.english ?? hiRaw);
+    const hiRaw = stripSmartPasteTags(String(obj.hi ?? obj.hindi ?? obj.pb ?? obj.en ?? fallback));
+    const pbRaw = stripSmartPasteTags(String(obj.pb ?? obj.punjabi ?? hiRaw));
+    const enRaw = stripSmartPasteTags(String(obj.en ?? obj.english ?? hiRaw));
     return {
       hi: autoCorrectSacredText(hiRaw),
       pb: sanitizeSacredText(pbRaw),
@@ -115,14 +122,26 @@ export const SatsangVideoLibrary: React.FC<SatsangVideoLibraryProps> = ({ langua
   useEffect(() => {
     const handleAuth = () => setIsAdmin(isAdminAuthenticated());
     const handleSlotUpdate = () => setSlotTick((v) => v + 1);
+    const handleStorage = (e: StorageEvent) => {
+      handleAuth();
+      if (!e.key || e.key === SAHEB_LOCAL_STORAGE_KEY || e.key.startsWith('sahebworld_admin_slot_')) {
+        handleSlotUpdate();
+      }
+    };
     window.addEventListener('sahebworld:admin-auth-change', handleAuth);
+    window.addEventListener(SAHEB_SLOT_UPDATED_EVENT, handleSlotUpdate);
+    window.addEventListener(SAHEB_DATA_UPDATED_EVENT, handleSlotUpdate);
     window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleSlotUpdate);
+    window.addEventListener('storage', handleStorage);
     const unsubMedia = subscribeToSacredMedia((items) => {
       setCloudItems(items.filter((it) => it.mediaType === 'video'));
     });
     return () => {
       window.removeEventListener('sahebworld:admin-auth-change', handleAuth);
+      window.removeEventListener(SAHEB_SLOT_UPDATED_EVENT, handleSlotUpdate);
+      window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, handleSlotUpdate);
       window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleSlotUpdate);
+      window.removeEventListener('storage', handleStorage);
       unsubMedia();
     };
   }, []);

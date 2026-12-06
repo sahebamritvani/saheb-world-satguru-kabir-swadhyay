@@ -484,16 +484,19 @@ export const SACRED_CARD_PHOTO_BACKGROUNDS: SacredCardPhotoBg[] = [
 
 const PRELOADED_QUOTES: Record<Language, string[]> = {
   hi: [
+    'ना हम किया ना कर सके, ना करने योग सरीर।\nजो कुछ किया साहेब किया, कहत कबीर कबीर॥',
     'गुरु गोविन्द दोऊ खड़े, काके लागू पाँय।\nबलिहारी गुरु आपने, गोविन्द दियो बताय॥',
     'ऐसी वाणी बोलिए, मन का आपा खोय।\nऔरन को शीतल करे, आपहुं शीतल होय॥',
     'माटी कहे कुम्हार से, तू क्या रूँदे मोहि।\nइक दिन ऐसा आएगा, मैं रूँदूंगी तोहि॥',
   ],
   pb: [
+    'ਨਾ ਹਮ ਕੀਆ ਨਾ ਕਰ ਸਕੇ, ਨਾ ਕਰਨੇ ਯੋਗ ਸਰੀਰ।\nਜੋ ਕੁਛ ਕੀਆ ਸਾਹੇਬ ਕੀਆ, ਕਹਤ ਕਬੀਰ ਕਬੀਰ॥',
     'ਗੁਰੂ ਗੋਵਿੰਦ ਦੋਊ ਖੜੇ, ਕਾਕੇ ਲਾਗੂ ਪਾਂਇ।\nਬਲਿਹਾਰੀ ਗੁਰੂ ਆਪਨੇ, ਗੋਵਿੰਦ ਦਿਓ ਬਤਾਇ॥',
     'ਐਸੀ ਬਾਣੀ ਬੋਲੀਏ, ਮਨ ਕਾ ਆਪਾ ਖੋਇ।\nਔਰਨ ਕੋ ਸੀਤਲ ਕਰੇ, ਆਪਹੁਂ ਸੀਤਲ ਹੋਇ॥',
     'ਮਾਟੀ ਕਹੇ ਕੁਮ੍ਹਾਰ ਸੇ, ਤੂ ਕਿਆ ਰੂੰਦੇ ਮੋਹਿ।\nਇਕ ਦਿਨ ਐਸਾ ਆਏਗਾ, ਮੈਂ ਰੂੰਦੂੰਗੀ ਤੋਹਿ॥',
   ],
   en: [
+    'Naa ham kiyaa naa kar sake, naa karne yog sareer |\nJo kuchh kiyaa Saheb kiyaa, kahat Kabir Kabir ||',
     'Guru and God both stand before me, to whom should I bow first?\nGlory to the Guru, who showed me the path to God.',
     'Speak such sacred words that dissolve personal pride;\nSoothing the hearts of others while filling yourself with divine peace.',
     'Clay says to the potter, why do you trample me?\nA day shall come, when I shall trample thee.',
@@ -1028,7 +1031,7 @@ export const KabirVaniCardMaker: React.FC<KabirVaniCardMakerProps> = ({
                       }}
                       className="w-full text-left p-3 rounded-xl border text-xs sm:text-sm font-serif leading-relaxed transition cursor-pointer flex items-start justify-between gap-2"
                     >
-                      <span>{q}</span>
+                      <span className="whitespace-pre-line">{q}</span>
                       {selected && <Check className="w-4 h-4 text-[#D97706] shrink-0 mt-0.5" />}
                     </button>
                   );

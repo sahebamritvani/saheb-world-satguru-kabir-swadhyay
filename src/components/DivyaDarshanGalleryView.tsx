@@ -19,6 +19,13 @@ import {
   SAHEB_DATA_UPDATED_EVENT,
   getInjectedGranthChapters,
 } from '../services/adminSlotInjectorStore';
+import {
+  SAHEB_SLOT_UPDATED_EVENT,
+  SAHEB_LOCAL_STORAGE_KEY,
+  getSlotBuiltinOverrides,
+  getSlotDeletedIds,
+} from '../utils/sahebDataStore';
+import { stripSmartPasteTags } from '../utils/textSanitizer';
 import { sacredHaptics } from '../services/haptics';
 
 interface DivyaDarshanGalleryViewProps {
@@ -222,17 +229,29 @@ export const DivyaDarshanGalleryView: React.FC<DivyaDarshanGalleryViewProps> = (
       setSyncVersion((v) => v + 1);
       readLocalGalleryItems().then(setLocalItems).catch(() => {});
     };
+    const onSlotUpdated = (e: Event) => {
+      const sn = (e as CustomEvent<{ slotNumber?: number | 'all' }>).detail?.slotNumber;
+      if (!sn || sn === 'all' || sn === 21) refresh();
+    };
     const onStorage = (e: StorageEvent) => {
-      if (!e.key || e.key.includes('saheb_world_injected_data') || e.key.includes('sahebworld_divya_gallery')) {
+      if (
+        !e.key ||
+        e.key === SAHEB_LOCAL_STORAGE_KEY ||
+        e.key.includes('saheb_world_injected_data') ||
+        e.key.includes('sahebworld_divya_gallery') ||
+        e.key.includes('sahebworld_admin_slot')
+      ) {
         refresh();
       }
     };
 
+    window.addEventListener(SAHEB_SLOT_UPDATED_EVENT, onSlotUpdated);
     window.addEventListener(SAHEB_DATA_UPDATED_EVENT, refresh);
     window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, refresh);
     window.addEventListener('storage', onStorage);
     return () => {
       unsub();
+      window.removeEventListener(SAHEB_SLOT_UPDATED_EVENT, onSlotUpdated);
       window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, refresh);
       window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, refresh);
       window.removeEventListener('storage', onStorage);
@@ -317,17 +336,52 @@ export const DivyaDarshanGalleryView: React.FC<DivyaDarshanGalleryViewProps> = (
     [language]
   );
 
+  const resolvedBuiltinFrames: GalleryItem[] = useMemo(() => {
+    const deletedSet = new Set(getSlotDeletedIds(21));
+    const overrides = getSlotBuiltinOverrides(21);
+    const pickLoc = (val: unknown, fb: string): string => {
+      if (!val) return fb;
+      if (typeof val === 'string') return stripSmartPasteTags(val) || fb;
+      if (typeof val === 'object' && !Array.isArray(val)) {
+        const o = val as Record<string, unknown>;
+        return stripSmartPasteTags(String(o[language] ?? o.hi ?? o.pb ?? o.en ?? '')) || fb;
+      }
+      return fb;
+    };
+
+    return builtinFrames
+      .filter((f) => !deletedSet.has(f.id))
+      .map((f) => {
+        const ov = overrides[f.id];
+        if (!ov) return f;
+        const lines = ov.lines && typeof ov.lines === 'object' ? (ov.lines as Record<string, unknown>).hi : undefined;
+        const firstLine = Array.isArray(lines) && lines.length > 0 ? stripSmartPasteTags(String(lines[0] || '')) : '';
+        const urlCandidate =
+          (typeof ov.imageUrl === 'string' && ov.imageUrl.trim()) ||
+          firstLine.match(/(data:image\/[^\s]+|https?:\/\/[^\s]+\.(?:png|jpe?g|webp|gif))/i)?.[1];
+        return {
+          ...f,
+          title: pickLoc(ov.title, f.title),
+          subtitle: pickLoc(ov.bhavarth, firstLine || f.subtitle || ''),
+          ...(urlCandidate ? { imageUrl: urlCandidate, sacredSvgType: undefined } : {}),
+        };
+      });
+  }, [builtinFrames, syncVersion, language]);
+
   const injectedItems: GalleryItem[] = useMemo(() => {
+    const deletedSet = new Set(getSlotDeletedIds(21));
     const chapters = getInjectedGranthChapters('slot-21-damakheda-index') || [];
     const list: GalleryItem[] = [];
     chapters.forEach((ch, cIdx) => {
+      if (ch.id && deletedSet.has(ch.id)) return;
       ch.verses.forEach((v, vIdx) => {
-        const joined = v.lines.hi.join(' ').trim();
+        if (v.id && deletedSet.has(String(v.id))) return;
+        const joined = v.lines.hi.map((l) => stripSmartPasteTags(l)).join(' ').trim();
         const urlMatch = joined.match(/(data:image\/[^\s]+|https?:\/\/[^\s]+\.(?:png|jpe?g|webp|gif))/i);
         list.push({
           id: `inj-gal-${cIdx}-${vIdx}`,
-          title: ch.title[language] || ch.title.hi,
-          subtitle: v.bhavarth?.[language] || v.bhavarth?.hi || (!urlMatch ? joined : ''),
+          title: stripSmartPasteTags(ch.title[language] || ch.title.hi),
+          subtitle: stripSmartPasteTags(v.bhavarth?.[language] || v.bhavarth?.hi || (!urlMatch ? joined : '')),
           imageUrl: urlMatch ? urlMatch[1] : undefined,
           sacredSvgType: urlMatch ? undefined : 'lotus',
           source: 'injected',
@@ -347,8 +401,8 @@ export const DivyaDarshanGalleryView: React.FC<DivyaDarshanGalleryViewProps> = (
       source: 'cloud',
       createdAt: Date.parse(m.createdAt) || Date.now(),
     }));
-    return [...localItems, ...injectedItems, ...fromCloud, ...builtinFrames];
-  }, [localItems, injectedItems, cloudMedia, builtinFrames]);
+    return [...localItems, ...injectedItems, ...fromCloud, ...resolvedBuiltinFrames];
+  }, [localItems, injectedItems, cloudMedia, resolvedBuiltinFrames]);
 
   const handleUploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

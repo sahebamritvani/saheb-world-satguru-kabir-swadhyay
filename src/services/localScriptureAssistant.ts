@@ -3,9 +3,16 @@ import { SggsKabirVerse } from '../data/sggsKabirMetadata';
 import { STARTER_SAKHIS, loadFullSakhisModule } from '../data/sakhiStarterData';
 import { loadAllNitnemSections } from '../data/nitnemData';
 import {
-  getInjectedSakhis,
+  ADMIN_SLOTS_UPDATED_EVENT,
+  SAHEB_DATA_UPDATED_EVENT,
+  CONSOLIDATED_INJECTED_STORAGE_KEY,
   getInjectedSggsVerses,
+  getResolvedSakhisList,
 } from './adminSlotInjectorStore';
+import {
+  SAHEB_SLOT_UPDATED_EVENT,
+  SAHEB_LOCAL_STORAGE_KEY,
+} from '../utils/sahebDataStore';
 import type { KoshaEntry } from '../components/ShabdKosha';
 
 export type AssistantTopicId =
@@ -186,6 +193,27 @@ interface IndexedVault {
 let cachedVault: IndexedVault | null = null;
 let vaultLoadPromise: Promise<IndexedVault> | null = null;
 
+export function invalidateOfflineScriptureVaultCache(): void {
+  cachedVault = null;
+  vaultLoadPromise = null;
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener(SAHEB_SLOT_UPDATED_EVENT, invalidateOfflineScriptureVaultCache);
+  window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, invalidateOfflineScriptureVaultCache);
+  window.addEventListener(SAHEB_DATA_UPDATED_EVENT, invalidateOfflineScriptureVaultCache);
+  window.addEventListener('storage', (e: StorageEvent) => {
+    if (
+      !e.key ||
+      e.key === SAHEB_LOCAL_STORAGE_KEY ||
+      e.key === CONSOLIDATED_INJECTED_STORAGE_KEY ||
+      e.key.startsWith('sahebworld_admin_slot_')
+    ) {
+      invalidateOfflineScriptureVaultCache();
+    }
+  });
+}
+
 /**
  * Synonyms & Life-Question Expansion Map (100% offline local intelligence)
  */
@@ -313,16 +341,15 @@ export async function preloadOfflineScriptureVault(): Promise<IndexedVault> {
       import('../components/ShabdKosha').catch(() => ({ GLOSSARY_DB: [] as KoshaEntry[] })),
     ]);
 
-    // 1. Sakhis (deduped by id)
-    const sakhiMap = new Map<string, Sakhi>();
+    // 1. Sakhis (deduped by id, then resolved with Slot #2/#13 overrides, deletions & injections)
+    const baseSakhiMap = new Map<string, Sakhi>();
     [
       ...STARTER_SAKHIS,
       ...(fullSakhiMod.sakhisDatabase || []),
-      ...getInjectedSakhis(),
     ].forEach((s) => {
-      if (s && s.id) sakhiMap.set(s.id, s);
+      if (s && s.id) baseSakhiMap.set(s.id, s);
     });
-    const sakhis = Array.from(sakhiMap.values());
+    const sakhis = getResolvedSakhisList(Array.from(baseSakhiMap.values()));
 
     // 2. SGGS Saloks & Shabads (deduped by id)
     const sggsMap = new Map<string, SggsKabirVerse>();

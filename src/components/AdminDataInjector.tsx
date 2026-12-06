@@ -64,17 +64,29 @@ import {
   sanitizeEnglishSacredText,
   autoCorrectSacredText,
   enforceCollectivePronouns,
+  stripSmartPasteTags,
   devanagariToGurmukhi,
   gurmukhiToDevanagari,
   devanagariToRoman,
 } from '../utils/textSanitizer';
+import {
+  SAHEB_SLOT_UPDATED_EVENT,
+  SahebSlotItem,
+  ensureSlotBuiltinsLoaded,
+  getSlotBuiltinOverrides,
+  getSlotDeletedIds,
+  getSlotItems,
+  resolveCanonicalSlotId,
+  restoreBuiltinItem,
+  sanitizeRawPayloadTags,
+  updateOrDeleteAnyItem,
+} from '../utils/sahebDataStore';
 import { pinAudioBlobForOffline, pinAudioForOffline } from '../services/offlineAudioCache';
 import { isAdminAuthenticated } from '../services/adminAuth';
-import { loadAllNitnemSections } from '../data/nitnemData';
-import { loadMasterGranth, SAKHI_SANGRAH_ANG_METADATA } from '../data/granths/masterGranthIndex';
+import { SAKHI_SANGRAH_ANG_METADATA } from '../data/granths/masterGranthIndex';
 import { KABIR_SAGAR_BODHS } from '../data/granths/kabirSagar';
 import { BIJAK_11_SECTIONS } from '../data/granths/bijakGranth';
-import { SGGS_21_CHAPTERS, SggsSectionSlotId } from '../data/sggsKabirMetadata';
+import { SGGS_21_CHAPTERS } from '../data/sggsKabirMetadata';
 import { loadAllUlatvasiDatabase } from '../data/ulatvasiQuizData';
 import { UlatvasiQuestion, UlatvasiRealm } from '../data/ulatvasiMetadata';
 import {
@@ -110,14 +122,6 @@ interface EasyHindiItem {
   extra?: Record<string, unknown>;
 }
 
-const BUILTIN_GRANTH_SLUGS = new Set([
-  'bijak',
-  'kabir-sagar',
-  'shabdawali',
-  'granthavali',
-  'sakhi-sangrah',
-]);
-
 function getNitnemItemScope(item: EasyHindiItem): NitnemSectionScopeId {
   return inferNitnemScopeForEntry({
     id: item.id,
@@ -139,13 +143,13 @@ function getNitnemParentInfo(item: EasyHindiItem): { scope: NitnemSectionScopeId
 
 function extractTitleString(rawTitle: unknown, fallbackIndex: number): string {
   if (typeof rawTitle === 'string') {
-    return rawTitle.trim() || `खंड ${fallbackIndex + 1}`;
+    return stripSmartPasteTags(rawTitle).trim() || `खंड ${fallbackIndex + 1}`;
   }
   if (rawTitle && typeof rawTitle === 'object' && !Array.isArray(rawTitle)) {
     const t = rawTitle as Record<string, unknown>;
     const candidate = t.hi ?? t.hindi ?? t.pb ?? t.en ?? t.original_text;
     if (typeof candidate === 'string' && candidate.trim()) {
-      return candidate.trim();
+      return stripSmartPasteTags(candidate).trim() || `खंड ${fallbackIndex + 1}`;
     }
   }
   return `खंड ${fallbackIndex + 1}`;
@@ -155,38 +159,47 @@ function extractLinesArray(item: Record<string, unknown>): string[] {
   if (Array.isArray(item.lines)) {
     return item.lines
       .map((l) => (typeof l === 'string' ? l : l && typeof l === 'object' && 'hi' in (l as Record<string, unknown>) ? String((l as Record<string, unknown>).hi) : String(l ?? '')))
-      .map((s) => s.trimEnd())
+      .map((s) => stripSmartPasteTags(s).trimEnd())
       .filter((s) => s.trim().length > 0);
   }
   if (typeof item.content === 'string') {
-    return item.content.split('\n').filter((l) => l.trim().length > 0);
+    return item.content
+      .split('\n')
+      .map((l) => stripSmartPasteTags(l))
+      .filter((l) => l.trim().length > 0);
   }
   if (item.content && typeof item.content === 'object' && !Array.isArray(item.content)) {
     const c = item.content as Record<string, unknown>;
     const hiText = typeof c.hi === 'string' ? c.hi : typeof c.pb === 'string' ? c.pb : typeof c.en === 'string' ? c.en : '';
     if (hiText.trim()) {
-      return hiText.split('\n').filter((l) => l.trim().length > 0);
+      return hiText
+        .split('\n')
+        .map((l) => stripSmartPasteTags(l))
+        .filter((l) => l.trim().length > 0);
     }
   }
   if (typeof item.moolVani === 'string' && item.moolVani.trim()) {
-    return item.moolVani.split('\n').filter((l) => l.trim().length > 0);
+    return item.moolVani
+      .split('\n')
+      .map((l) => stripSmartPasteTags(l))
+      .filter((l) => l.trim().length > 0);
   }
   if (Array.isArray(item.verses)) {
     const collected: string[] = [];
     for (const v of item.verses) {
       if (typeof v === 'string') {
-        collected.push(...v.split('\n').filter((l) => l.trim().length > 0));
+        collected.push(...v.split('\n').map((l) => stripSmartPasteTags(l)).filter((l) => l.trim().length > 0));
       } else if (v && typeof v === 'object') {
         const vo = v as Record<string, unknown>;
         if (Array.isArray(vo.lines)) {
-          collected.push(...vo.lines.map(String).filter((l) => l.trim().length > 0));
+          collected.push(...vo.lines.map((x) => stripSmartPasteTags(String(x))).filter((l) => l.trim().length > 0));
         } else if (vo.lines && typeof vo.lines === 'object') {
           const vl = vo.lines as Record<string, unknown>;
           if (Array.isArray(vl.hi)) {
-            collected.push(...vl.hi.map(String).filter((l) => l.trim().length > 0));
+            collected.push(...vl.hi.map((x) => stripSmartPasteTags(String(x))).filter((l) => l.trim().length > 0));
           }
         } else if (typeof vo.text === 'string') {
-          collected.push(...vo.text.split('\n').filter((l) => l.trim().length > 0));
+          collected.push(...vo.text.split('\n').map((l) => stripSmartPasteTags(l)).filter((l) => l.trim().length > 0));
         }
       }
     }
@@ -284,8 +297,8 @@ function parseJsonToEasyItems(raw: string): EasyHindiItem[] {
               : undefined,
           title,
           lines,
-          bhavarth: bhavarth.trim() || undefined,
-          englishTranslation: englishTranslation.trim() || undefined,
+          bhavarth: stripSmartPasteTags(bhavarth).trim() || undefined,
+          englishTranslation: stripSmartPasteTags(englishTranslation).trim() || undefined,
           extra: Object.keys(extra).length > 0 ? extra : undefined,
         };
       });
@@ -298,13 +311,13 @@ function parseJsonToEasyItems(raw: string): EasyHindiItem[] {
 function compileEasyItemsToJson(items: EasyHindiItem[], slotId?: AdminGranthSlotId): string {
   const orderedItems = sortItemsAscending(items);
   const normalized = orderedItems.map((it) => {
-    const cleanTitle = sanitizeSacredText(it.title).trim();
+    const cleanTitle = sanitizeSacredText(stripSmartPasteTags(it.title)).trim();
     const cleanLines = it.lines
-      .map((l) => sanitizeSacredText(l).trim())
+      .map((l) => sanitizeSacredText(stripSmartPasteTags(l)).trim())
       .filter(Boolean);
-    const cleanBhavarth = it.bhavarth ? sanitizeSacredText(it.bhavarth).trim() : '';
+    const cleanBhavarth = it.bhavarth ? sanitizeSacredText(stripSmartPasteTags(it.bhavarth)).trim() : '';
     const cleanEnglish = it.englishTranslation?.trim()
-      ? sanitizeEnglishSacredText(it.englishTranslation.trim())
+      ? sanitizeEnglishSacredText(stripSmartPasteTags(it.englishTranslation).trim())
       : '';
 
     const isNitnem = slotId === 'slot-1-nitnem';
@@ -353,12 +366,12 @@ interface SggsEasyItem {
   extra?: Record<string, unknown>;
 }
 
-function getSggsChapterFromSlotId(slotId: AdminGranthSlotId): number {
-  if (slotId.startsWith('slot-sggs-')) {
+function getSggsChapterFromSlotId(slotId: AdminGranthSlotId, activeSggsChapterNum = 1): number {
+  if (typeof slotId === 'string' && slotId.startsWith('slot-sggs-')) {
     const n = Number(slotId.replace('slot-sggs-', ''));
     if (n >= 1 && n <= 21) return n;
   }
-  return 21;
+  return activeSggsChapterNum >= 1 && activeSggsChapterNum <= 21 ? activeSggsChapterNum : 1;
 }
 
 function toCleanLinesArray(val: unknown): string[] {
@@ -366,13 +379,13 @@ function toCleanLinesArray(val: unknown): string[] {
     return val
       .map((x) => (typeof x === 'string' ? x : String(x ?? '')))
       .flatMap((s) => s.split('\n'))
-      .map((s) => s.trim())
+      .map((s) => stripSmartPasteTags(s).trim())
       .filter(Boolean);
   }
   if (typeof val === 'string') {
     return val
       .split('\n')
-      .map((s) => s.trim())
+      .map((s) => stripSmartPasteTags(s).trim())
       .filter(Boolean);
   }
   return [];
@@ -380,22 +393,26 @@ function toCleanLinesArray(val: unknown): string[] {
 
 function readLocTriple(val: unknown): { hi: string; pb: string; en: string } {
   if (typeof val === 'string') {
-    return { hi: val.trim(), pb: '', en: '' };
+    return { hi: stripSmartPasteTags(val).trim(), pb: '', en: '' };
   }
   if (val && typeof val === 'object' && !Array.isArray(val)) {
     const o = val as Record<string, unknown>;
     return {
-      hi: String(o.hi ?? o.hindi ?? '').trim(),
-      pb: String(o.pb ?? o.pa ?? o.punjabi ?? '').trim(),
-      en: String(o.en ?? o.english ?? '').trim(),
+      hi: stripSmartPasteTags(String(o.hi ?? o.hindi ?? '')).trim(),
+      pb: stripSmartPasteTags(String(o.pb ?? o.pa ?? o.punjabi ?? '')).trim(),
+      en: stripSmartPasteTags(String(o.en ?? o.english ?? '')).trim(),
     };
   }
   return { hi: '', pb: '', en: '' };
 }
 
-function parseSggsJsonToItems(raw: string, slotId: AdminGranthSlotId): SggsEasyItem[] {
+function parseSggsJsonToItems(
+  raw: string,
+  slotId: AdminGranthSlotId,
+  activeSggsChapterNum = 1
+): SggsEasyItem[] {
   if (!raw.trim()) return [];
-  const defaultChNum = getSggsChapterFromSlotId(slotId);
+  const defaultChNum = getSggsChapterFromSlotId(slotId, activeSggsChapterNum);
   const defaultMeta = SGGS_21_CHAPTERS.find((c) => c.number === defaultChNum) || SGGS_21_CHAPTERS[0];
   try {
     const parsed = JSON.parse(raw);
@@ -498,37 +515,46 @@ function parseSggsJsonToItems(raw: string, slotId: AdminGranthSlotId): SggsEasyI
   }
 }
 
-function compileSggsItemsToJson(items: SggsEasyItem[], slotId: AdminGranthSlotId): string {
-  const defaultCh = getSggsChapterFromSlotId(slotId);
+function compileSggsItemsToJson(
+  items: SggsEasyItem[],
+  slotId: AdminGranthSlotId,
+  activeSggsChapterNum = 1
+): string {
+  const defaultCh = getSggsChapterFromSlotId(slotId, activeSggsChapterNum);
   const normalized = items.map((it) => {
     const chNum = it.chapterNum >= 1 && it.chapterNum <= 21 ? it.chapterNum : defaultCh;
     const chMeta = SGGS_21_CHAPTERS.find((c) => c.number === chNum) || SGGS_21_CHAPTERS[0];
 
     // Preserve verbatim scripture lines cleanly without collective pronoun changes
-    const devLines = it.moolDevanagari.map((l) => l.trim()).filter(Boolean);
+    const devLines = it.moolDevanagari.map((l) => stripSmartPasteTags(l).trim()).filter(Boolean);
     const gurLines =
-      it.moolGurmukhi.map((l) => l.trim()).filter(Boolean).length > 0
-        ? it.moolGurmukhi.map((l) => l.trim()).filter(Boolean)
+      it.moolGurmukhi.map((l) => stripSmartPasteTags(l).trim()).filter(Boolean).length > 0
+        ? it.moolGurmukhi.map((l) => stripSmartPasteTags(l).trim()).filter(Boolean)
         : devLines.map((l) => devanagariToGurmukhi(l));
     const finalDevLines =
       devLines.length > 0 ? devLines : gurLines.map((l) => gurmukhiToDevanagari(l));
     const romanLines =
-      it.moolRoman.map((l) => l.trim()).filter(Boolean).length > 0
-        ? it.moolRoman.map((l) => l.trim()).filter(Boolean)
+      it.moolRoman.map((l) => stripSmartPasteTags(l).trim()).filter(Boolean).length > 0
+        ? it.moolRoman.map((l) => stripSmartPasteTags(l).trim()).filter(Boolean)
         : finalDevLines.map((l) => devanagariToRoman(l));
 
-    const cleanHiCommentary = (txt: string) =>
-      txt.trim() ? enforceCollectivePronouns(autoCorrectSacredText(txt.trim()), 'hi') : '';
+    const cleanHiCommentary = (txt: string) => {
+      const clean = stripSmartPasteTags(txt).trim();
+      return clean ? enforceCollectivePronouns(autoCorrectSacredText(clean), 'hi') : '';
+    };
     const cleanPbCommentary = (txt: string, fallbackHi: string) => {
-      const base = txt.trim()
-        ? autoCorrectSacredText(txt.trim())
+      const cleanedTxt = stripSmartPasteTags(txt).trim();
+      const base = cleanedTxt
+        ? autoCorrectSacredText(cleanedTxt)
         : fallbackHi
         ? devanagariToGurmukhi(fallbackHi)
         : '';
       return base ? enforceCollectivePronouns(base, 'pb') : '';
     };
-    const cleanEnCommentary = (txt: string) =>
-      txt.trim() ? enforceCollectivePronouns(sanitizeEnglishSacredText(txt.trim()), 'en') : '';
+    const cleanEnCommentary = (txt: string) => {
+      const clean = stripSmartPasteTags(txt).trim();
+      return clean ? enforceCollectivePronouns(sanitizeEnglishSacredText(clean), 'en') : '';
+    };
 
     const bhHi = cleanHiCommentary(it.bhavarthHi);
     const chHi = cleanHiCommentary(it.chintanHi);
@@ -639,12 +665,18 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
   const [cmsMode, setCmsMode] = useState<CmsMode>('easy');
   const [jsonInput, setJsonInput] = useState<string>('');
   const [itemsList, setItemsList] = useState<EasyHindiItem[]>([]);
-  const [builtinItems, setBuiltinItems] = useState<EasyHindiItem[]>([]);
-  const [showBuiltinList, setShowBuiltinList] = useState<boolean>(false);
+  const [selectedSggsChapterNum, setSelectedSggsChapterNum] = useState<number>(1);
+  const [unifiedSlotItems, setUnifiedSlotItems] = useState<SahebSlotItem[]>([]);
+  const [slotOverrides, setSlotOverrides] = useState<Record<string, Record<string, unknown>>>({});
+  const [slotDeletedIds, setSlotDeletedIds] = useState<string[]>([]);
+  const [itemSearchQuery, setItemSearchQuery] = useState<string>('');
+  const [visibleUnifiedCount, setVisibleUnifiedCount] = useState<number>(40);
 
   // Direct Easy Hindi Form State
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [editingId, setEditingId] = useState<string | undefined>(undefined);
+  const [editingBuiltinSource, setEditingBuiltinSource] = useState<boolean>(false);
+  const [editingRawOrder, setEditingRawOrder] = useState<number | undefined>(undefined);
   const [nitnemFormSectionScope, setNitnemFormSectionScope] = useState<NitnemSectionScopeId>('prabhat');
   const [sectionTitleInput, setSectionTitleInput] = useState<string>('');
   const [sectionLinesInput, setSectionLinesInput] = useState<string>('');
@@ -753,16 +785,15 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
   const formCardRef = useRef<HTMLDivElement>(null);
   const titleInputRef = useRef<HTMLInputElement>(null);
 
-  const isSggsSlot = selectedSlotId === 'slot-8-sggs' || selectedSlotId.startsWith('slot-sggs-');
+  const isSggsSlot = selectedSlotId === 'slot-8-sggs';
   const isUlatbansiSlot = selectedSlotId === 'slot-6-ulatbaasi';
   const isSakhiSangrahSlot = selectedSlotId === 'slot-2-sakhi';
   const isBijakSlot = selectedSlotId === 'slot-3-bijak';
   const isKabirSagarSlot = selectedSlotId === 'slot-5-kabir-sagar';
   const activeSggsChapterMeta = useMemo(() => {
     if (!isSggsSlot) return null;
-    const chNum = getSggsChapterFromSlotId(selectedSlotId);
-    return SGGS_21_CHAPTERS.find((c) => c.number === chNum) || SGGS_21_CHAPTERS[0];
-  }, [isSggsSlot, selectedSlotId]);
+    return SGGS_21_CHAPTERS.find((c) => c.number === selectedSggsChapterNum) || SGGS_21_CHAPTERS[0];
+  }, [isSggsSlot, selectedSggsChapterNum]);
 
   useEffect(() => {
     const syncAdmin = () => setIsAdmin(isAdminAuthenticated());
@@ -788,7 +819,14 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
 
   useEffect(() => {
     if (isOpen && initialSlotId) {
-      setSelectedSlotId(initialSlotId);
+      if (typeof initialSlotId === 'string' && initialSlotId.startsWith('slot-sggs-')) {
+        const ch = Number(initialSlotId.replace('slot-sggs-', ''));
+        if (ch >= 1 && ch <= 21) setSelectedSggsChapterNum(ch);
+      }
+      const canonical = (resolveCanonicalSlotId(initialSlotId) as AdminGranthSlotId) || initialSlotId;
+      setSelectedSlotId(
+        ADMIN_GRANTH_SLOTS.some((s) => s.id === canonical) ? canonical : 'slot-1-nitnem'
+      );
       setSelectedCategory('all');
       setStatusFilter('all');
       setSearchQuery('');
@@ -796,41 +834,26 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
   }, [isOpen, initialSlotId]);
 
   const selectedSlotMeta: AdminGranthSlotDefinition = useMemo(() => {
-    const direct = ADMIN_GRANTH_SLOTS.find((s) => s.id === selectedSlotId);
-    if (direct) return direct;
-    if (selectedSlotId.startsWith('slot-sggs-')) {
-      const chNum = getSggsChapterFromSlotId(selectedSlotId);
-      const ch = SGGS_21_CHAPTERS.find((c) => c.number === chNum) || SGGS_21_CHAPTERS[0];
-      return {
-        id: ch.slotId,
-        slotNumber: 8,
-        category: 'scriptures-darshan',
-        label: `SGGS #${ch.number}: ${ch.title.hi} (${ch.angRange.hi})`,
-        title: {
-          hi: `SGGS #${ch.number}: ${ch.title.hi} (${ch.angRange.hi})`,
-          pb: `SGGS #${ch.number}: ${ch.title.pb} (${ch.angRange.pb})`,
-          en: `SGGS #${ch.number}: ${ch.title.en} (${ch.angRange.en})`,
-        },
-        targetSlug: 'sggs-kabir-bani',
-        targetViews: ['sggs-kabir-bani'],
-        nativeReaderHandled: true,
-        description: ch.shortDesc,
-      };
-    }
-    return ADMIN_GRANTH_SLOTS[0];
+    return ADMIN_GRANTH_SLOTS.find((s) => s.id === selectedSlotId) || ADMIN_GRANTH_SLOTS[0];
   }, [selectedSlotId]);
+
+  const refreshUnifiedSlotState = useCallback((slotNum: number) => {
+    setUnifiedSlotItems(getSlotItems(slotNum));
+    setSlotOverrides(getSlotBuiltinOverrides(slotNum));
+    setSlotDeletedIds(getSlotDeletedIds(slotNum));
+  }, []);
 
   // Sync slot data & optional built-in preloaded items when slot changes
   useEffect(() => {
     if (!isOpen) return;
     refreshStatuses();
+    refreshUnifiedSlotState(selectedSlotMeta.slotNumber);
     const existingRaw = getSlotRawJson(selectedSlotId);
     setJsonInput(existingRaw);
     setItemsList(parseJsonToEasyItems(existingRaw));
-    if (selectedSlotId === 'slot-8-sggs' || selectedSlotId.startsWith('slot-sggs-')) {
-      setSggsItemsList(parseSggsJsonToItems(existingRaw, selectedSlotId));
-      const chNum = getSggsChapterFromSlotId(selectedSlotId);
-      const chMeta = SGGS_21_CHAPTERS.find((c) => c.number === chNum) || SGGS_21_CHAPTERS[0];
+    if (selectedSlotId === 'slot-8-sggs') {
+      setSggsItemsList(parseSggsJsonToItems(existingRaw, selectedSlotId, selectedSggsChapterNum));
+      const chMeta = SGGS_21_CHAPTERS.find((c) => c.number === selectedSggsChapterNum) || SGGS_21_CHAPTERS[0];
       setSggsAngInput(String(chMeta.angStart));
     } else {
       setSggsItemsList([]);
@@ -863,6 +886,10 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     setUbSadhanaEnInput('');
     setEditingIndex(null);
     setEditingId(undefined);
+    setEditingBuiltinSource(false);
+    setEditingRawOrder(undefined);
+    setItemSearchQuery('');
+    setVisibleUnifiedCount(40);
     setNitnemFormSectionScope('prabhat');
     setSectionTitleInput('');
     setSectionLinesInput('');
@@ -908,11 +935,14 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     setSanitizeFeedback(null);
     setActionError(null);
     setShowPurgeConfirm(false);
-    setShowBuiltinList(false);
 
     let cancelled = false;
     const loadBuiltin = async () => {
       try {
+        await ensureSlotBuiltinsLoaded(selectedSlotMeta.slotNumber);
+        if (!cancelled) {
+          refreshUnifiedSlotState(selectedSlotMeta.slotNumber);
+        }
         if (selectedSlotId === 'slot-6-ulatbaasi') {
           setIsLoadingUlatbansiBase(true);
           try {
@@ -932,103 +962,34 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
           }
           return;
         }
-        if (selectedSlotId === 'slot-1-nitnem') {
-          const nitnemSecs = await loadAllNitnemSections();
-          if (!cancelled) {
-            setBuiltinItems(
-              nitnemSecs.map((sec) => {
-                const secScope = getScopeFromCategoryId(sec.majorCategoryId);
-                const combinedBhavarth = sec.verses.map((v) => v.bhavarth?.hi?.trim()).filter(Boolean).join('\n\n');
-                const combinedEnglish = sec.verses
-                  .map((v) => {
-                    const directEn = v.englishTranslation?.trim() || v.translationEn?.trim();
-                    if (directEn) return directEn;
-                    const en = v.bhavarth?.en?.trim() || '';
-                    const hi = v.bhavarth?.hi?.trim() || '';
-                    return en && en !== hi ? en : '';
-                  })
-                  .filter(Boolean)
-                  .join('\n\n');
-                return {
-                  id: sec.id,
-                  sectionId: secScope,
-                  compositeKey: getNitnemCompositeKey(secScope, sec.title.hi),
-                  title: sec.title.hi,
-                  lines: sec.verses.flatMap((v) => v.lines.hi),
-                  ...(combinedBhavarth ? { bhavarth: combinedBhavarth } : {}),
-                  ...(combinedEnglish ? { englishTranslation: combinedEnglish } : {}),
-                };
-              })
-            );
-          }
-          return;
-        }
-        if (BUILTIN_GRANTH_SLUGS.has(selectedSlotMeta.targetSlug)) {
-          const granth = await loadMasterGranth(selectedSlotMeta.targetSlug);
-          if (!cancelled) {
-            setBuiltinItems(
-              granth.chapters.map((ch) => {
-                const firstV = ch.verses[0];
-                const combinedBhavarth = ch.verses.map((v) => (v.saralBhavarth?.hi || v.bhavarth?.hi || '').trim()).filter(Boolean).join('\n\n');
-                const combinedEnglish = ch.verses
-                  .map((v) => {
-                    const directEn = v.englishTranslation?.trim() || v.translationEn?.trim();
-                    if (directEn) return directEn;
-                    const en = (v.saralBhavarth?.en || v.bhavarth?.en || '').trim();
-                    const hi = (v.saralBhavarth?.hi || v.bhavarth?.hi || '').trim();
-                    return en && en !== hi ? en : '';
-                  })
-                  .filter(Boolean)
-                  .join('\n\n');
-                const extra: Record<string, unknown> = {};
-                if (firstV?.shabdarth?.hi?.length) extra.shabdarth = firstV.shabdarth;
-                if (firstV?.contemplation?.hi) extra.contemplation = firstV.contemplation;
-                if (firstV?.practicalApplication?.hi) extra.practicalApplication = firstV.practicalApplication;
-                if (firstV?.samarpanPrayer?.hi) extra.samarpanPrayer = firstV.samarpanPrayer;
-                if (firstV?.prasangPrishthabhumi?.hi) extra.prasangPrishthabhumi = firstV.prasangPrishthabhumi;
-                if (firstV?.dialogues?.length) extra.dialogues = firstV.dialogues;
-                if (firstV?.saralBhavarth) extra.saralBhavarth = firstV.saralBhavarth;
-                if (firstV?.deepInsight?.hi) extra.deepInsight = firstV.deepInsight;
-                if (firstV?.dailyDiscipline) extra.dailyDiscipline = firstV.dailyDiscipline;
-
-                return {
-                  id: ch.id,
-                  sectionId: ch.sectionId || ch.id,
-                  title: ch.title.hi,
-                  lines: ch.verses.flatMap((v) => v.lines.hi),
-                  ...(combinedBhavarth ? { bhavarth: combinedBhavarth } : {}),
-                  ...(combinedEnglish ? { englishTranslation: combinedEnglish } : {}),
-                  ...(Object.keys(extra).length > 0 ? { extra } : {}),
-                };
-              })
-            );
-          }
-          return;
-        }
       } catch {
         // Ignore built-in preview errors silently
-      }
-      if (!cancelled) {
-        setBuiltinItems([]);
       }
     };
     loadBuiltin();
     return () => {
       cancelled = true;
     };
-  }, [isOpen, selectedSlotId, selectedSlotMeta.targetSlug, refreshStatuses]);
+  }, [isOpen, selectedSlotId, selectedSlotMeta.slotNumber, refreshStatuses, refreshUnifiedSlotState]);
+
+  useEffect(() => {
+    if (!isOpen || !isSggsSlot || editingIndex !== null || editingId) return;
+    const chMeta = SGGS_21_CHAPTERS.find((c) => c.number === selectedSggsChapterNum) || SGGS_21_CHAPTERS[0];
+    setSggsAngInput(String(chMeta.angStart));
+  }, [isOpen, isSggsSlot, selectedSggsChapterNum, editingIndex, editingId]);
 
   useEffect(() => {
     if (!isOpen) return;
     hydrateAdminSlotsFromIndexedDB()
       .then(() => {
         refreshStatuses();
+        refreshUnifiedSlotState(selectedSlotMeta.slotNumber);
         const latestRaw = getSlotRawJson(selectedSlotId);
         if (latestRaw && latestRaw !== jsonInput && editingIndex === null && !editingId && !sectionTitleInput.trim()) {
           setJsonInput(latestRaw);
           setItemsList(parseJsonToEasyItems(latestRaw));
-          if (selectedSlotId === 'slot-8-sggs' || selectedSlotId.startsWith('slot-sggs-')) {
-            setSggsItemsList(parseSggsJsonToItems(latestRaw, selectedSlotId));
+          if (selectedSlotId === 'slot-8-sggs') {
+            setSggsItemsList(parseSggsJsonToItems(latestRaw, selectedSlotId, selectedSggsChapterNum));
           }
           if (selectedSlotId === 'slot-6-ulatbaasi') {
             setUlatbansiOverridesList(parseSlot6RawToItems(latestRaw));
@@ -1036,19 +997,20 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
         }
       })
       .catch(() => {});
-  }, [isOpen, selectedSlotId, refreshStatuses]);
+  }, [isOpen, selectedSlotId, selectedSlotMeta.slotNumber, selectedSggsChapterNum, refreshStatuses, refreshUnifiedSlotState]);
 
   useEffect(() => {
     const handleUpdated = (ev: Event) => {
       refreshStatuses();
+      refreshUnifiedSlotState(selectedSlotMeta.slotNumber);
       const action = (ev as CustomEvent<{ action?: string }>)?.detail?.action;
       if (action === 'firestore-sync' || action === 'hydrate') {
         const latestRaw = getSlotRawJson(selectedSlotId);
         if (latestRaw && editingIndex === null && !editingId && !sectionTitleInput.trim()) {
           setJsonInput(latestRaw);
           setItemsList(parseJsonToEasyItems(latestRaw));
-          if (selectedSlotId === 'slot-8-sggs' || selectedSlotId.startsWith('slot-sggs-')) {
-            setSggsItemsList(parseSggsJsonToItems(latestRaw, selectedSlotId));
+          if (selectedSlotId === 'slot-8-sggs') {
+            setSggsItemsList(parseSggsJsonToItems(latestRaw, selectedSlotId, selectedSggsChapterNum));
           }
           if (selectedSlotId === 'slot-6-ulatbaasi') {
             setUlatbansiOverridesList(parseSlot6RawToItems(latestRaw));
@@ -1057,19 +1019,36 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
       }
     };
     const handleStorage = (e: StorageEvent) => {
-      if (!e.key || e.key === CONSOLIDATED_INJECTED_STORAGE_KEY || e.key.startsWith('sahebworld_admin_slot_')) {
+      if (
+        !e.key ||
+        e.key === CONSOLIDATED_INJECTED_STORAGE_KEY ||
+        e.key === 'saheb_world_injected_data_v1' ||
+        e.key.startsWith('sahebworld_admin_slot_')
+      ) {
         refreshStatuses();
+        refreshUnifiedSlotState(selectedSlotMeta.slotNumber);
       }
     };
+    window.addEventListener(SAHEB_SLOT_UPDATED_EVENT, handleUpdated);
     window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleUpdated);
     window.addEventListener(SAHEB_DATA_UPDATED_EVENT, handleUpdated);
     window.addEventListener('storage', handleStorage);
     return () => {
+      window.removeEventListener(SAHEB_SLOT_UPDATED_EVENT, handleUpdated);
       window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleUpdated);
       window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, handleUpdated);
       window.removeEventListener('storage', handleStorage);
     };
-  }, [refreshStatuses, selectedSlotId, editingIndex, editingId, sectionTitleInput]);
+  }, [
+    refreshStatuses,
+    refreshUnifiedSlotState,
+    selectedSlotId,
+    selectedSlotMeta.slotNumber,
+    selectedSggsChapterNum,
+    editingIndex,
+    editingId,
+    sectionTitleInput,
+  ]);
 
   const validation = useMemo(() => validateAdminSlotJson(jsonInput), [jsonInput]);
 
@@ -1105,31 +1084,73 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
   }, [searchQuery, selectedCategory, statusFilter, slotStatuses]);
 
   const displayedItemsList = useMemo(() => {
-    if (selectedSlotId !== 'slot-1-nitnem' || nitnemSectionFilter === 'all') {
-      return itemsList;
-    }
+    const q = itemSearchQuery.trim().toLowerCase();
     return itemsList.filter((item) => {
-      const parent = getNitnemParentInfo(item);
-      return parent.id === nitnemSectionFilter;
+      if (selectedSlotId === 'slot-1-nitnem' && nitnemSectionFilter !== 'all') {
+        const parent = getNitnemParentInfo(item);
+        if (parent.id !== nitnemSectionFilter) return false;
+      }
+      if (!q) return true;
+      const hay = [item.title, ...item.lines, item.bhavarth || ''].join(' ').toLowerCase();
+      return hay.includes(q);
     });
-  }, [itemsList, selectedSlotId, nitnemSectionFilter]);
+  }, [itemsList, selectedSlotId, nitnemSectionFilter, itemSearchQuery]);
 
-  const displayedBuiltinItems = useMemo(() => {
-    if (selectedSlotId !== 'slot-1-nitnem' || nitnemSectionFilter === 'all') {
-      return builtinItems;
-    }
-    return builtinItems.filter((item) => {
-      const parent = getNitnemParentInfo(item);
-      return parent.id === nitnemSectionFilter;
+  const displayedBuiltinUnifiedItems = useMemo(() => {
+    const q = itemSearchQuery.trim().toLowerCase();
+    return unifiedSlotItems.filter((item) => {
+      if (item.source === 'injected') return false;
+      if (selectedSlotId === 'slot-1-nitnem' && nitnemSectionFilter !== 'all') {
+        const secMatch = getNitnemItemScope({
+          id: item.id,
+          sectionId: item.sectionId,
+          compositeKey: item.compositeKey,
+          title: item.title.hi,
+          lines: item.lines.hi,
+        });
+        const meta = getCategoryMetaForScope(secMatch);
+        if (meta.categoryId !== nitnemSectionFilter) return false;
+      }
+      if (!q) return true;
+      const hay = [item.title.hi, item.title.pb, ...item.lines.hi, item.bhavarth?.hi || ''].join(' ').toLowerCase();
+      return hay.includes(q);
     });
-  }, [builtinItems, selectedSlotId, nitnemSectionFilter]);
+  }, [unifiedSlotItems, selectedSlotId, nitnemSectionFilter, itemSearchQuery]);
+
+  const displayedSggsInjectedWithIdx = useMemo(() => {
+    const q = itemSearchQuery.trim().toLowerCase();
+    return sggsItemsList
+      .map((item, idx) => ({ item, idx }))
+      .filter(({ item }) => {
+        if (item.chapterNum !== selectedSggsChapterNum) return false;
+        if (!q) return true;
+        return [item.titleHi, ...item.moolDevanagari, ...item.moolGurmukhi, item.bhavarthHi]
+          .join(' ')
+          .toLowerCase()
+          .includes(q);
+      });
+  }, [sggsItemsList, selectedSggsChapterNum, itemSearchQuery]);
+
+  const displayedSggsBuiltinItems = useMemo(() => {
+    if (!isSggsSlot) return [];
+    const q = itemSearchQuery.trim().toLowerCase();
+    return unifiedSlotItems.filter((item) => {
+      if (item.source === 'injected') return false;
+      if ((item.chapterNum || 1) !== selectedSggsChapterNum) return false;
+      if (!q) return true;
+      return [item.title.hi, ...item.lines.hi, item.bhavarth?.hi || ''].join(' ').toLowerCase().includes(q);
+    });
+  }, [isSggsSlot, unifiedSlotItems, selectedSggsChapterNum, itemSearchQuery]);
 
   const ulatbansiUnifiedList = useMemo<UlatbansiUnifiedManagerEntry[]>(() => {
     if (!isUlatbansiSlot) return [];
     const compiledOverrides =
       ulatbansiOverridesList.length > 0 ? compileSlot6ItemsToJson(ulatbansiOverridesList) : '';
-    return buildAdminUlatbansiManagerList(ulatbansiBase250, compiledOverrides);
-  }, [isUlatbansiSlot, ulatbansiBase250, ulatbansiOverridesList]);
+    const deletedSet = new Set(slotDeletedIds);
+    return buildAdminUlatbansiManagerList(ulatbansiBase250, compiledOverrides).filter(
+      (entry) => !deletedSet.has(entry.id)
+    );
+  }, [isUlatbansiSlot, ulatbansiBase250, ulatbansiOverridesList, slotDeletedIds]);
 
   const ulatbansiNextCustomNumber = useMemo(() => {
     const maxNum = ulatbansiUnifiedList.reduce((acc, e) => Math.max(acc, e.number), 250);
@@ -1214,11 +1235,11 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
         return;
       }
       if (isSggsSlot) {
-        const parsedSggs = parseSggsJsonToItems(jsonInput, selectedSlotId);
+        const parsedSggs = parseSggsJsonToItems(jsonInput, selectedSlotId, selectedSggsChapterNum);
         if (parsedSggs.length > 0) {
-          const cleaned = compileSggsItemsToJson(parsedSggs, selectedSlotId);
+          const cleaned = compileSggsItemsToJson(parsedSggs, selectedSlotId, selectedSggsChapterNum);
           setJsonInput(cleaned);
-          setSggsItemsList(parseSggsJsonToItems(cleaned, selectedSlotId));
+          setSggsItemsList(parseSggsJsonToItems(cleaned, selectedSlotId, selectedSggsChapterNum));
           showInlineSanitizeStatus('✓ SGGS व्याख्या व वर्तनी शुद्ध की गई (मूलवाणी अक्षुण्ण है)!');
           return;
         }
@@ -1488,11 +1509,12 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
         setItemsList([]);
         setJsonInput('');
         refreshStatuses();
+        refreshUnifiedSlotState(8);
         showSuccessToast(successMsg);
         return true;
       }
 
-      const payload = compileSggsItemsToJson(nextItems, selectedSlotId);
+      const payload = compileSggsItemsToJson(nextItems, selectedSlotId, selectedSggsChapterNum);
       const valResult = validateAdminSlotJson(payload);
       if (!valResult.valid) {
         setActionError(valResult.errorHi || valResult.errorEn || 'अमान्य डेटा संरचना');
@@ -1505,10 +1527,11 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
         return false;
       }
 
-      setSggsItemsList(parseSggsJsonToItems(payload, selectedSlotId));
+      setSggsItemsList(parseSggsJsonToItems(payload, selectedSlotId, selectedSggsChapterNum));
       setItemsList(parseJsonToEasyItems(payload));
       setJsonInput(payload);
       refreshStatuses();
+      refreshUnifiedSlotState(8);
       showSuccessToast(
         result.offlineSaved
           ? `${successMsg} (ऑफ़लाइन सहेजा गया — इंटरनेट जुड़ते ही क्लाउड में सिंक होगा)`
@@ -1521,7 +1544,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
   };
 
   const resetSggsFormFields = () => {
-    const chNum = getSggsChapterFromSlotId(selectedSlotId);
+    const chNum = getSggsChapterFromSlotId(selectedSlotId, selectedSggsChapterNum);
     const chMeta = SGGS_21_CHAPTERS.find((c) => c.number === chNum) || SGGS_21_CHAPTERS[0];
     setSggsAngInput(String(chMeta.angStart));
     setSectionTitleInput('');
@@ -1550,6 +1573,11 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     if (!target) return;
     setEditingIndex(idx);
     setEditingId(target.id);
+    setEditingBuiltinSource(false);
+    setEditingRawOrder(undefined);
+    if (target.chapterNum >= 1 && target.chapterNum <= 21) {
+      setSelectedSggsChapterNum(target.chapterNum);
+    }
     setSggsAngInput(String(target.ang || activeSggsChapterMeta?.angStart || 91));
     setSectionTitleInput(target.titleHi);
     setSggsTitlePbInput(target.titlePb);
@@ -1570,6 +1598,58 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     setSggsSamarpanHiInput(target.samarpanHi);
     setSggsSamarpanPbInput(target.samarpanPb);
     setSggsSamarpanEnInput(target.samarpanEn);
+    setActionError(null);
+    formCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    window.setTimeout(() => titleInputRef.current?.focus(), 120);
+  };
+
+  const handleEditBuiltinSggsItem = (uItem: SahebSlotItem) => {
+    const raw = (uItem.raw || {}) as Record<string, unknown>;
+    const chNum = uItem.chapterNum || Number(raw.chapterNum) || selectedSggsChapterNum || 21;
+    setEditingIndex(null);
+    setEditingId(uItem.id);
+    setEditingBuiltinSource(true);
+    setEditingRawOrder(uItem.order);
+    if (chNum >= 1 && chNum <= 21) {
+      setSelectedSggsChapterNum(chNum);
+    }
+    setSggsAngInput(String(uItem.ang || raw.ang || activeSggsChapterMeta?.angStart || 1364));
+    setSectionTitleInput(stripSmartPasteTags(uItem.title.hi));
+    setSggsTitlePbInput(stripSmartPasteTags(uItem.title.pb));
+    setSggsTitleEnInput(stripSmartPasteTags(uItem.title.en));
+    setSggsGurmukhiInput((Array.isArray(raw.moolGurmukhi) ? (raw.moolGurmukhi as string[]) : uItem.lines.pb).map((l) => stripSmartPasteTags(String(l))).join('\n'));
+    setSectionLinesInput((Array.isArray(raw.moolDevanagari) ? (raw.moolDevanagari as string[]) : uItem.lines.hi).map((l) => stripSmartPasteTags(String(l))).join('\n'));
+    setSggsRomanInput((Array.isArray(raw.moolRoman) ? (raw.moolRoman as string[]) : uItem.lines.en).map((l) => stripSmartPasteTags(String(l))).join('\n'));
+    const rawShab = raw.shabdarth;
+    const shabLines = Array.isArray(rawShab)
+      ? rawShab
+          .map((sh) => {
+            if (!sh || typeof sh !== 'object') return '';
+            const so = sh as Record<string, unknown>;
+            const m = readLocTriple(so.meaning);
+            const w = String(so.word || '').trim();
+            return w ? `${w} : ${m.hi}${m.pb ? ` | ${m.pb}` : ''}${m.en ? ` | ${m.en}` : ''}` : '';
+          })
+          .filter(Boolean)
+          .join('\n')
+      : '';
+    setSggsShabdarthInput(shabLines);
+    const bh = readLocTriple(raw.bhavarth);
+    const ch = readLocTriple(raw.chintan);
+    const ac = readLocTriple(raw.acharana);
+    const sm = readLocTriple(raw.samarpan);
+    setSectionBhavarthInput(bh.hi || uItem.bhavarth?.hi || '');
+    setSggsBhavarthPbInput(bh.pb || uItem.bhavarth?.pb || '');
+    setSectionEnglishInput(bh.en || uItem.bhavarth?.en || '');
+    setSggsChintanHiInput(ch.hi);
+    setSggsChintanPbInput(ch.pb);
+    setSggsChintanEnInput(ch.en);
+    setSggsAcharanaHiInput(ac.hi);
+    setSggsAcharanaPbInput(ac.pb);
+    setSggsAcharanaEnInput(ac.en);
+    setSggsSamarpanHiInput(sm.hi);
+    setSggsSamarpanPbInput(sm.pb);
+    setSggsSamarpanEnInput(sm.en);
     setActionError(null);
     formCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     window.setTimeout(() => titleInputRef.current?.focus(), 120);
@@ -1814,12 +1894,12 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     }
 
     if (isSggsSlot) {
-      const chNum = getSggsChapterFromSlotId(selectedSlotId);
+      const chNum = getSggsChapterFromSlotId(selectedSlotId, selectedSggsChapterNum);
       const chMeta = SGGS_21_CHAPTERS.find((c) => c.number === chNum) || SGGS_21_CHAPTERS[0];
       const gurLines = toCleanLinesArray(sggsGurmukhiInput);
       const devLines = toCleanLinesArray(sectionLinesInput);
       const romLines = toCleanLinesArray(sggsRomanInput);
-      const trimmedTitleHi = autoCorrectSacredText(sectionTitleInput).trim();
+      const trimmedTitleHi = autoCorrectSacredText(stripSmartPasteTags(sectionTitleInput)).trim();
 
       if (!trimmedTitleHi) {
         setActionError('कृपया पहले "शीर्षक (Title)" लिखें।');
@@ -1832,29 +1912,123 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
       }
 
       const parsedAng = parseInt(sggsAngInput.trim(), 10);
+      const resolvedAng = Number.isFinite(parsedAng) && parsedAng > 0 ? parsedAng : chMeta.angStart;
+
+      if (editingBuiltinSource && editingId) {
+        setIsSaving(true);
+        try {
+          const parsedShab = sggsShabdarthInput
+            .split('\n')
+            .map((l) => l.trim())
+            .filter(Boolean)
+            .map((l) => {
+              const ci = l.indexOf(':');
+              if (ci <= 0) return null;
+              const word = l.slice(0, ci).trim();
+              const rest = l.slice(ci + 1).trim();
+              const segs = rest.split('|').map((s) => s.trim());
+              const hi = stripSmartPasteTags(segs[0] || '');
+              const pb = stripSmartPasteTags(segs[1] || '') || devanagariToGurmukhi(hi);
+              const en = stripSmartPasteTags(segs[2] || '') || hi;
+              return word && hi ? { word, meaning: { hi, pb, en } } : null;
+            })
+            .filter((x): x is NonNullable<typeof x> => Boolean(x));
+
+          const bhHi = stripSmartPasteTags(sectionBhavarthInput).trim();
+          const bhPb = stripSmartPasteTags(sggsBhavarthPbInput).trim() || (bhHi ? devanagariToGurmukhi(bhHi) : '');
+          const bhEn = stripSmartPasteTags(sectionEnglishInput).trim() || bhHi;
+
+          const overrideRecord: Record<string, unknown> = {
+            id: editingId,
+            slotNumber: 8,
+            chapterNum: chNum,
+            ang: resolvedAng,
+            title: {
+              hi: trimmedTitleHi,
+              pb: stripSmartPasteTags(sggsTitlePbInput).trim() || devanagariToGurmukhi(trimmedTitleHi),
+              en: stripSmartPasteTags(sggsTitleEnInput).trim() || trimmedTitleHi,
+            },
+            moolGurmukhi: gurLines.length > 0 ? gurLines : devLines.map((l) => devanagariToGurmukhi(l)),
+            moolDevanagari: devLines.length > 0 ? devLines : gurLines.map((l) => gurmukhiToDevanagari(l)),
+            moolRoman: romLines.length > 0 ? romLines : devLines.map((l) => devanagariToRoman(l)),
+            lines: {
+              hi: devLines.length > 0 ? devLines : gurLines.map((l) => gurmukhiToDevanagari(l)),
+              pb: gurLines.length > 0 ? gurLines : devLines.map((l) => devanagariToGurmukhi(l)),
+              en: romLines.length > 0 ? romLines : devLines.map((l) => devanagariToRoman(l)),
+            },
+            ...(parsedShab.length > 0 ? { shabdarth: parsedShab } : {}),
+            ...(bhHi ? { bhavarth: { hi: bhHi, pb: bhPb, en: bhEn } } : {}),
+            ...(sggsChintanHiInput.trim()
+              ? {
+                  chintan: {
+                    hi: stripSmartPasteTags(sggsChintanHiInput).trim(),
+                    pb: stripSmartPasteTags(sggsChintanPbInput).trim() || devanagariToGurmukhi(sggsChintanHiInput.trim()),
+                    en: stripSmartPasteTags(sggsChintanEnInput).trim() || sggsChintanHiInput.trim(),
+                  },
+                }
+              : {}),
+            ...(sggsAcharanaHiInput.trim()
+              ? {
+                  acharana: {
+                    hi: stripSmartPasteTags(sggsAcharanaHiInput).trim(),
+                    pb: stripSmartPasteTags(sggsAcharanaPbInput).trim() || devanagariToGurmukhi(sggsAcharanaHiInput.trim()),
+                    en: stripSmartPasteTags(sggsAcharanaEnInput).trim() || sggsAcharanaHiInput.trim(),
+                  },
+                }
+              : {}),
+            ...(sggsSamarpanHiInput.trim()
+              ? {
+                  samarpan: {
+                    hi: stripSmartPasteTags(sggsSamarpanHiInput).trim(),
+                    pb: stripSmartPasteTags(sggsSamarpanPbInput).trim() || devanagariToGurmukhi(sggsSamarpanHiInput.trim()),
+                    en: stripSmartPasteTags(sggsSamarpanEnInput).trim() || sggsSamarpanHiInput.trim(),
+                  },
+                }
+              : {}),
+          };
+
+          const res = await updateOrDeleteAnyItem(8, editingId, overrideRecord);
+          if (!res.ok) {
+            setActionError(res.errorHi || 'बदलाव सहेजने में त्रुटि हुई');
+            return;
+          }
+          refreshStatuses();
+          refreshUnifiedSlotState(8);
+          setEditingBuiltinSource(false);
+          setEditingRawOrder(undefined);
+          setEditingId(undefined);
+          setEditingIndex(null);
+          resetSggsFormFields();
+          showSuccessToast(`✓ मूल SGGS वाणी "${trimmedTitleHi}" संपादित व सहेजी गई!`);
+        } finally {
+          setIsSaving(false);
+        }
+        return;
+      }
+
       const newEntry: SggsEasyItem = {
-        id: editingId || `${selectedSlotId}-${Date.now()}`,
+        id: editingId || `slot-sggs-${chNum}-${Date.now()}`,
         chapterNum: chNum,
-        ang: Number.isFinite(parsedAng) && parsedAng > 0 ? parsedAng : chMeta.angStart,
+        ang: resolvedAng,
         titleHi: trimmedTitleHi,
-        titlePb: sggsTitlePbInput.trim(),
-        titleEn: sggsTitleEnInput.trim(),
+        titlePb: stripSmartPasteTags(sggsTitlePbInput).trim(),
+        titleEn: stripSmartPasteTags(sggsTitleEnInput).trim(),
         moolGurmukhi: gurLines,
         moolDevanagari: devLines,
         moolRoman: romLines,
-        shabdarthLines: sggsShabdarthInput.trim(),
-        bhavarthHi: sectionBhavarthInput.trim(),
-        bhavarthPb: sggsBhavarthPbInput.trim(),
-        bhavarthEn: sectionEnglishInput.trim(),
-        chintanHi: sggsChintanHiInput.trim(),
-        chintanPb: sggsChintanPbInput.trim(),
-        chintanEn: sggsChintanEnInput.trim(),
-        acharanaHi: sggsAcharanaHiInput.trim(),
-        acharanaPb: sggsAcharanaPbInput.trim(),
-        acharanaEn: sggsAcharanaEnInput.trim(),
-        samarpanHi: sggsSamarpanHiInput.trim(),
-        samarpanPb: sggsSamarpanPbInput.trim(),
-        samarpanEn: sggsSamarpanEnInput.trim(),
+        shabdarthLines: stripSmartPasteTags(sggsShabdarthInput).trim(),
+        bhavarthHi: stripSmartPasteTags(sectionBhavarthInput).trim(),
+        bhavarthPb: stripSmartPasteTags(sggsBhavarthPbInput).trim(),
+        bhavarthEn: stripSmartPasteTags(sectionEnglishInput).trim(),
+        chintanHi: stripSmartPasteTags(sggsChintanHiInput).trim(),
+        chintanPb: stripSmartPasteTags(sggsChintanPbInput).trim(),
+        chintanEn: stripSmartPasteTags(sggsChintanEnInput).trim(),
+        acharanaHi: stripSmartPasteTags(sggsAcharanaHiInput).trim(),
+        acharanaPb: stripSmartPasteTags(sggsAcharanaPbInput).trim(),
+        acharanaEn: stripSmartPasteTags(sggsAcharanaEnInput).trim(),
+        samarpanHi: stripSmartPasteTags(sggsSamarpanHiInput).trim(),
+        samarpanPb: stripSmartPasteTags(sggsSamarpanPbInput).trim(),
+        samarpanEn: stripSmartPasteTags(sggsSamarpanEnInput).trim(),
       };
 
       const nextSggs =
@@ -1871,21 +2045,23 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
       if (ok) {
         setEditingIndex(null);
         setEditingId(undefined);
+        setEditingBuiltinSource(false);
+        setEditingRawOrder(undefined);
         resetSggsFormFields();
       }
       return;
     }
 
-    const trimmedTitle = sanitizeSacredText(sectionTitleInput).trim();
-    let lines = sanitizeSacredText(sectionLinesInput)
+    const trimmedTitle = sanitizeSacredText(stripSmartPasteTags(sectionTitleInput)).trim();
+    let lines = sanitizeSacredText(stripSmartPasteTags(sectionLinesInput))
       .split('\n')
       .map((l) => l.trim())
       .filter((l) => l.length > 0);
     const bhavarth = sectionBhavarthInput.trim()
-      ? enforceCollectivePronouns(sanitizeSacredText(sectionBhavarthInput), 'hi').trim()
+      ? enforceCollectivePronouns(sanitizeSacredText(stripSmartPasteTags(sectionBhavarthInput)), 'hi').trim()
       : '';
     const englishTranslation = sectionEnglishInput.trim()
-      ? enforceCollectivePronouns(sanitizeEnglishSacredText(sectionEnglishInput), 'en').trim()
+      ? enforceCollectivePronouns(sanitizeEnglishSacredText(stripSmartPasteTags(sectionEnglishInput)), 'en').trim()
       : '';
     const isAudioSlot = selectedSlotId === 'slot-31-audio-library';
     const trimmedAudioUrl = sectionAudioUrlInput.trim();
@@ -2064,6 +2240,79 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
         ? { ...(audioExtra || {}), ...(bijakExtra || {}), ...(ksExtra || {}) }
         : undefined;
 
+    if (editingBuiltinSource && editingId) {
+      setIsSaving(true);
+      try {
+        const overrideRecord: Record<string, unknown> = {
+          id: editingId,
+          slotNumber: selectedSlotMeta.slotNumber,
+          ...(editingRawOrder !== undefined ? { order: editingRawOrder } : {}),
+          ...(targetScope ? { sectionId: targetScope } : {}),
+          ...(targetCompositeKey ? { compositeKey: targetCompositeKey } : {}),
+          title: {
+            hi: trimmedTitle,
+            pb: devanagariToGurmukhi(trimmedTitle),
+            en: trimmedTitle,
+          },
+          lines: {
+            hi: lines,
+            pb: lines.map((l) => devanagariToGurmukhi(l)),
+            en: lines,
+          },
+          ...(bhavarth
+            ? {
+                bhavarth: {
+                  hi: bhavarth,
+                  pb: devanagariToGurmukhi(bhavarth),
+                  en: englishTranslation || bhavarth,
+                },
+              }
+            : {}),
+          ...(englishTranslation ? { englishTranslation } : {}),
+          ...(mergedExtra || {}),
+        };
+        const res = await updateOrDeleteAnyItem(
+          selectedSlotMeta.slotNumber,
+          editingId,
+          overrideRecord
+        );
+        if (!res.ok) {
+          setActionError(res.errorHi || 'मूल पाठ सहेजने में त्रुटि हुई');
+          return;
+        }
+        refreshStatuses();
+        refreshUnifiedSlotState(selectedSlotMeta.slotNumber);
+        setEditingIndex(null);
+        setEditingId(undefined);
+        setEditingBuiltinSource(false);
+        setEditingRawOrder(undefined);
+        setSectionTitleInput('');
+        setSectionLinesInput('');
+        setSectionBhavarthInput('');
+        setSectionEnglishInput('');
+        setSectionAudioUrlInput('');
+        setSectionAudioArtistInput('पूज्य पंथ श्री हुजूर आचार्य श्री');
+        setSectionAudioDurationInput('05:00');
+        setSectionAudioCategoryInput('satsang');
+        setBijakShabdarthInput('');
+        setBijakChintanInput('');
+        setBijakAcharanaInput('');
+        setBijakSamarpanInput('');
+        setKsPrasangInput('');
+        setKsDialoguesInput([
+          { role: 'seeker', speakerHi: 'धनी धर्मदास साहेब (जिज्ञासा)', textHi: '', embeddedVerseHi: '' },
+          { role: 'satguru', speakerHi: 'सतगुरु कबीर साहेब (सतगुरु वाणी)', textHi: '', embeddedVerseHi: '' },
+        ]);
+        setKsSaralBhavarthPbInput('');
+        setKsDeepInsightInput('');
+        setKsDailyDisciplineInput('');
+        showSuccessToast(`✓ मूल पाठ "${trimmedTitle}" संपादित व सुरक्षित सहेजा गया!`);
+      } finally {
+        setIsSaving(false);
+      }
+      return;
+    }
+
     let nextItems: EasyHindiItem[];
     if (editingIndex !== null) {
       nextItems = itemsList.map((item, idx) =>
@@ -2132,8 +2381,11 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     );
 
     if (ok) {
+      refreshUnifiedSlotState(selectedSlotMeta.slotNumber);
       setEditingIndex(null);
       setEditingId(undefined);
+      setEditingBuiltinSource(false);
+      setEditingRawOrder(undefined);
       setSectionTitleInput('');
       setSectionLinesInput('');
       setSectionBhavarthInput('');
@@ -2245,6 +2497,8 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     if (!target) return;
     setEditingIndex(idx);
     setEditingId(target.id);
+    setEditingBuiltinSource(false);
+    setEditingRawOrder(target.order);
     if (selectedSlotId === 'slot-1-nitnem') {
       setNitnemFormSectionScope(getNitnemItemScope(target));
     }
@@ -2270,46 +2524,86 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     window.setTimeout(() => titleInputRef.current?.focus(), 120);
   };
 
-  const handleEditBuiltinItem = (item: EasyHindiItem) => {
+  const handleEditUnifiedBuiltinItem = (uItem: SahebSlotItem) => {
+    const easyConverted: EasyHindiItem = {
+      id: uItem.id,
+      order: uItem.order,
+      sectionId: uItem.sectionId,
+      compositeKey: uItem.compositeKey,
+      title: stripSmartPasteTags(uItem.title.hi || uItem.title.pb || uItem.title.en),
+      lines: uItem.lines.hi.map((l) => stripSmartPasteTags(l)).filter(Boolean),
+      bhavarth: uItem.bhavarth?.hi ? stripSmartPasteTags(uItem.bhavarth.hi) : undefined,
+      englishTranslation: uItem.englishTranslation
+        ? stripSmartPasteTags(uItem.englishTranslation)
+        : uItem.bhavarth?.en
+        ? stripSmartPasteTags(uItem.bhavarth.en)
+        : undefined,
+      extra: uItem.raw || {},
+    };
+
     const isNitnemSlot = selectedSlotId === 'slot-1-nitnem';
-    const itemScope = isNitnemSlot ? getNitnemItemScope(item) : undefined;
-    const itemComposite =
-      isNitnemSlot && itemScope ? getNitnemCompositeKey(itemScope, item.title) : undefined;
-
-    const existingIdx = itemsList.findIndex((it) => {
-      if (item.id && it.id === item.id) return true;
-      if (isNitnemSlot && itemComposite) {
-        const itComposite = it.compositeKey || getNitnemCompositeKey(getNitnemItemScope(it), it.title);
-        return itComposite === itemComposite;
-      }
-      if (!isNitnemSlot) {
-        return it.title.trim() === item.title.trim();
-      }
-      return false;
-    });
-
-    if (existingIdx >= 0) {
-      handleEditLoadedItem(existingIdx);
-      return;
-    }
-
+    const itemScope = isNitnemSlot ? getNitnemItemScope(easyConverted) : undefined;
     setEditingIndex(null);
-    setEditingId(item.id);
+    setEditingId(uItem.id);
+    setEditingBuiltinSource(true);
+    setEditingRawOrder(uItem.order);
     if (itemScope) {
       setNitnemFormSectionScope(itemScope);
     }
-    setSectionTitleInput(item.title);
-    setSectionLinesInput(item.lines.join('\n'));
-    setSectionBhavarthInput(item.bhavarth || '');
-    setSectionEnglishInput(item.englishTranslation || '');
-    setSectionAudioUrlInput('');
-    setSectionAudioArtistInput('पूज्य पंथ श्री हुजूर आचार्य श्री');
-    setSectionAudioDurationInput('05:00');
-    setSectionAudioCategoryInput('satsang');
-    populateSpecialSlotExtra(item);
+    setSectionTitleInput(easyConverted.title);
+    setSectionLinesInput(easyConverted.lines.join('\n'));
+    setSectionBhavarthInput(easyConverted.bhavarth || '');
+    setSectionEnglishInput(easyConverted.englishTranslation || '');
+    const ex = easyConverted.extra || {};
+    setSectionAudioUrlInput(String(ex.mediaUrl || ex.audioUrl || ex.url || ex.src || ''));
+    setSectionAudioArtistInput(String(ex.artist || ex.speakerOrArtist || 'पूज्य पंथ श्री हुजूर आचार्य श्री'));
+    setSectionAudioDurationInput(String(ex.duration || '05:00'));
+    const exCat = String(ex.category || 'satsang');
+    setSectionAudioCategoryInput(exCat === 'granth' || exCat === 'bhajan' ? exCat : 'satsang');
+    populateSpecialSlotExtra(easyConverted);
     setActionError(null);
     formCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     window.setTimeout(() => titleInputRef.current?.focus(), 120);
+  };
+
+  const handleDeleteAnyBuiltinItem = async (itemId: string, titleLabel: string) => {
+    setIsSaving(true);
+    setActionError(null);
+    try {
+      const res = await updateOrDeleteAnyItem(selectedSlotMeta.slotNumber, itemId, null);
+      if (!res.ok) {
+        setActionError(res.errorHi || 'हटाने में त्रुटि हुई');
+        return;
+      }
+      if (editingId === itemId) {
+        handleCancelEdit();
+      }
+      refreshStatuses();
+      refreshUnifiedSlotState(selectedSlotMeta.slotNumber);
+      showSuccessToast(`🗑️ "${stripSmartPasteTags(titleLabel)}" स्लॉट #${selectedSlotMeta.slotNumber} से हटाया गया!`);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleRestoreAnyBuiltinItem = async (itemId: string) => {
+    setIsSaving(true);
+    setActionError(null);
+    try {
+      const res = await restoreBuiltinItem(selectedSlotMeta.slotNumber, itemId);
+      if (!res.ok) {
+        setActionError(res.errorHi || 'बहाल करने में त्रुटि हुई');
+        return;
+      }
+      if (editingId === itemId) {
+        handleCancelEdit();
+      }
+      refreshStatuses();
+      refreshUnifiedSlotState(selectedSlotMeta.slotNumber);
+      showSuccessToast('↺ मूल पाठ सफलतापूर्वक बहाल किया गया!');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleDeleteLoadedItem = async (idx: number) => {
@@ -2318,6 +2612,8 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     if (editingIndex === idx) {
       setEditingIndex(null);
       setEditingId(undefined);
+      setEditingBuiltinSource(false);
+      setEditingRawOrder(undefined);
       setSectionTitleInput('');
       setSectionLinesInput('');
       setSectionBhavarthInput('');
@@ -2330,6 +2626,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
       nextItems,
       target ? `🗑️ "${target.title}" हटाया गया!` : '🗑️ पाठ हटाया गया!'
     );
+    refreshUnifiedSlotState(selectedSlotMeta.slotNumber);
   };
 
   const handleMoveLoadedItem = async (idx: number, direction: -1 | 1) => {
@@ -2341,12 +2638,14 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     cloned[swapIdx] = temp;
     const normalized = cloned.map((it, i) => ({ ...it, order: i + 1 }));
     await persistEasyItems(normalized, '✓ पाठ का क्रम सफलतापूर्वक व्यवस्थित किया गया!');
+    refreshUnifiedSlotState(selectedSlotMeta.slotNumber);
   };
 
   const handleSetLoadedItemOrder = async (idx: number, newOrderValue: number) => {
     if (!Number.isFinite(newOrderValue) || newOrderValue < 1) return;
     const nextItems = itemsList.map((it, i) => (i === idx ? { ...it, order: Math.round(newOrderValue) } : it));
     await persistEasyItems(nextItems, `✓ क्रम संख्या #${Math.round(newOrderValue)} पर व्यवस्थित किया गया!`);
+    refreshUnifiedSlotState(selectedSlotMeta.slotNumber);
   };
 
   const handleRunSmartPaste = async () => {
@@ -2360,14 +2659,20 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
       }
       refreshStatuses();
       const targetAfter = res.slotsTouched[0] || selectedSlotId;
-      if (targetAfter !== selectedSlotId) {
-        setSelectedSlotId(targetAfter);
+      if (typeof targetAfter === 'string' && targetAfter.startsWith('slot-sggs-')) {
+        const ch = Number(targetAfter.replace('slot-sggs-', ''));
+        if (ch >= 1 && ch <= 21) setSelectedSggsChapterNum(ch);
+      }
+      const canonicalTarget = (resolveCanonicalSlotId(targetAfter) as AdminGranthSlotId) || selectedSlotId;
+      if (canonicalTarget !== selectedSlotId && ADMIN_GRANTH_SLOTS.some((s) => s.id === canonicalTarget)) {
+        setSelectedSlotId(canonicalTarget);
       } else {
         const refreshedRaw = getSlotRawJson(selectedSlotId);
         setJsonInput(refreshedRaw);
         setItemsList(parseJsonToEasyItems(refreshedRaw));
-        if (isSggsSlot) setSggsItemsList(parseSggsJsonToItems(refreshedRaw, selectedSlotId));
+        if (isSggsSlot) setSggsItemsList(parseSggsJsonToItems(refreshedRaw, selectedSlotId, selectedSggsChapterNum));
         if (isUlatbansiSlot) setUlatbansiOverridesList(parseSlot6RawToItems(refreshedRaw));
+        refreshUnifiedSlotState(selectedSlotMeta.slotNumber);
       }
       setSmartPasteInput('');
       setShowSmartPasteBox(false);
@@ -2383,6 +2688,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     try {
       const res = await recoverNitnemSlotData();
       refreshStatuses();
+      refreshUnifiedSlotState(1);
       if (selectedSlotId === 'slot-1-nitnem') {
         const refreshedRaw = getSlotRawJson('slot-1-nitnem');
         setJsonInput(refreshedRaw);
@@ -2397,6 +2703,8 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
   const handleCancelEdit = () => {
     setEditingIndex(null);
     setEditingId(undefined);
+    setEditingBuiltinSource(false);
+    setEditingRawOrder(undefined);
     if (isUlatbansiSlot) {
       resetUlatbansiFormFields();
       setActionError(null);
@@ -2500,7 +2808,8 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
       return;
     }
 
-    const valResult = validateAdminSlotJson(jsonInput);
+    const cleanRawInput = sanitizeRawPayloadTags(jsonInput);
+    const valResult = validateAdminSlotJson(cleanRawInput);
     if (!valResult.valid) {
       setActionError(valResult.errorHi || valResult.errorEn || 'अमान्य JSON डेटा संरचना');
       return;
@@ -2508,21 +2817,21 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
 
     setIsSaving(true);
     try {
-      let sanitizedPayload = jsonInput;
+      let sanitizedPayload = cleanRawInput;
       if (isUlatbansiSlot) {
-        const parsedUb = parseSlot6RawToItems(jsonInput);
+        const parsedUb = parseSlot6RawToItems(cleanRawInput);
         if (parsedUb.length > 0) {
           sanitizedPayload = compileSlot6ItemsToJson(parsedUb);
         }
       } else if (isSggsSlot) {
-        const parsedSggs = parseSggsJsonToItems(jsonInput, selectedSlotId);
+        const parsedSggs = parseSggsJsonToItems(cleanRawInput, selectedSlotId, selectedSggsChapterNum);
         if (parsedSggs.length > 0) {
-          sanitizedPayload = compileSggsItemsToJson(parsedSggs, selectedSlotId);
+          sanitizedPayload = compileSggsItemsToJson(parsedSggs, selectedSlotId, selectedSggsChapterNum);
         }
       } else {
-        const parsedEasy = parseJsonToEasyItems(jsonInput);
+        const parsedEasy = parseJsonToEasyItems(cleanRawInput);
         sanitizedPayload =
-          parsedEasy.length > 0 ? compileEasyItemsToJson(parsedEasy, selectedSlotId) : jsonInput;
+          parsedEasy.length > 0 ? compileEasyItemsToJson(parsedEasy, selectedSlotId) : cleanRawInput;
       }
 
       const result = await injectSlotJson(selectedSlotId, sanitizedPayload);
@@ -2536,9 +2845,10 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
         setUlatbansiOverridesList(parseSlot6RawToItems(sanitizedPayload));
       }
       if (isSggsSlot) {
-        setSggsItemsList(parseSggsJsonToItems(sanitizedPayload, selectedSlotId));
+        setSggsItemsList(parseSggsJsonToItems(sanitizedPayload, selectedSlotId, selectedSggsChapterNum));
       }
       refreshStatuses();
+      refreshUnifiedSlotState(selectedSlotMeta.slotNumber);
       showSuccessToast(
         result.offlineSaved
           ? `✓ #${selectedSlotMeta.slotNumber} (${selectedSlotMeta.label}) ऑफ़लाइन सहेजा गया! इंटरनेट चालू होते ही पब्लिक क्लाउड में सिंक होगा।`
@@ -2572,7 +2882,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     const reader = new FileReader();
     reader.onload = async (event) => {
       try {
-        const rawContent = event.target?.result as string;
+        const rawContent = sanitizeRawPayloadTags(event.target?.result as string);
         const parsed = JSON.parse(rawContent);
         if (typeof parsed !== 'object' || parsed === null) {
           setActionError('बैकअप फाइल अमान्य JSON है।');
@@ -2587,16 +2897,18 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
           let count = 0;
           for (const [sId, rawJson] of Object.entries(parsed)) {
             if (typeof sId === 'string' && (sId.startsWith('slot-') || sId === 'slot-mool-siddhant')) {
+              const targetSlotId = (resolveCanonicalSlotId(sId) as AdminGranthSlotId) || (sId as AdminGranthSlotId);
               if (typeof rawJson === 'string') {
-                await injectSlotJson(sId as AdminGranthSlotId, rawJson);
+                await injectSlotJson(targetSlotId, sanitizeRawPayloadTags(rawJson));
                 count++;
               } else if (Array.isArray(rawJson) || (rawJson && typeof rawJson === 'object')) {
-                await injectSlotJson(sId as AdminGranthSlotId, JSON.stringify(rawJson, null, 2));
+                await injectSlotJson(targetSlotId, sanitizeRawPayloadTags(JSON.stringify(rawJson, null, 2)));
                 count++;
               }
             }
           }
           refreshStatuses();
+          refreshUnifiedSlotState(selectedSlotMeta.slotNumber);
           const existingRaw = getSlotRawJson(selectedSlotId);
           setJsonInput(existingRaw);
           setItemsList(parseJsonToEasyItems(existingRaw));
@@ -2604,7 +2916,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
             setUlatbansiOverridesList(parseSlot6RawToItems(existingRaw));
           }
           if (isSggsSlot) {
-            setSggsItemsList(parseSggsJsonToItems(existingRaw, selectedSlotId));
+            setSggsItemsList(parseSggsJsonToItems(existingRaw, selectedSlotId, selectedSggsChapterNum));
           }
           showSuccessToast(`✓ डेटा बैकअप (${count} स्लॉट्स) सफलतापूर्वक लोड और सिंक हो गया!`);
         } else {
@@ -2616,9 +2928,9 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
               payloadToInject = compileSlot6ItemsToJson(parsedUb);
             }
           } else if (isSggsSlot) {
-            const parsedSggs = parseSggsJsonToItems(rawContent, selectedSlotId);
+            const parsedSggs = parseSggsJsonToItems(rawContent, selectedSlotId, selectedSggsChapterNum);
             if (parsedSggs.length > 0) {
-              payloadToInject = compileSggsItemsToJson(parsedSggs, selectedSlotId);
+              payloadToInject = compileSggsItemsToJson(parsedSggs, selectedSlotId, selectedSggsChapterNum);
             }
           } else {
             const parsedEasy = parseJsonToEasyItems(rawContent);
@@ -2629,6 +2941,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
           const res = await injectSlotJson(selectedSlotId, payloadToInject);
           if (res.ok) {
             refreshStatuses();
+            refreshUnifiedSlotState(selectedSlotMeta.slotNumber);
             const existingRaw = getSlotRawJson(selectedSlotId);
             setJsonInput(existingRaw);
             setItemsList(parseJsonToEasyItems(existingRaw));
@@ -2636,7 +2949,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
               setUlatbansiOverridesList(parseSlot6RawToItems(existingRaw));
             }
             if (isSggsSlot) {
-              setSggsItemsList(parseSggsJsonToItems(existingRaw, selectedSlotId));
+              setSggsItemsList(parseSggsJsonToItems(existingRaw, selectedSlotId, selectedSggsChapterNum));
             }
             showSuccessToast(
               `✓ फ़ाइल सफलतापुर्वक #${selectedSlotMeta.slotNumber} (${selectedSlotMeta.label}) में लोड व सहेजी गई!`
@@ -2835,12 +3148,12 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
               {selectedSlotMeta.description[language] || selectedSlotMeta.description.hi}
             </p>
 
-            {/* Quick 21-Chapter Navigator for Guru Granth Sahib Kabir Bani (#1 to #21) */}
+            {/* Quick 21-Chapter Navigator for Guru Granth Sahib Kabir Bani (Slot #8) */}
             {isSggsSlot && (
               <div className="p-3 rounded-xl border border-amber-500/35 bg-amber-500/5 space-y-2">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <span className="text-xs font-black font-serif text-amber-950 dark:text-amber-200">
-                    ☬ गुरु ग्रंथ साहिब कबीर वाणी — २१ राग एवं अध्याय स्लॉट (#1–#21)
+                    ☬ स्लॉट #8: गुरु ग्रंथ साहिब कबीर वाणी — २१ राग एवं अध्याय (#1–#21)
                   </span>
                   <span className="text-[10px] font-serif font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded-md">
                     #21 के २४३ सलोक १००% सुरक्षित हैं
@@ -2848,15 +3161,22 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-44 overflow-y-auto pr-1">
                   {SGGS_21_CHAPTERS.map((ch) => {
-                    const chStatus = slotStatuses[ch.slotId];
-                    const isActiveCh = selectedSlotId === ch.slotId;
+                    const chInjectedCount = sggsItemsList.filter((it) => it.chapterNum === ch.number).length;
+                    const chBuiltinCount = unifiedSlotItems.filter(
+                      (it) => it.source !== 'injected' && (it.chapterNum || 1) === ch.number
+                    ).length;
+                    const chTotal = chInjectedCount + chBuiltinCount;
+                    const isActiveCh = selectedSggsChapterNum === ch.number;
                     return (
                       <button
                         key={ch.slotId}
                         type="button"
                         onClick={() => {
-                          setSelectedCategory('all');
-                          setSelectedSlotId(ch.slotId as SggsSectionSlotId);
+                          setSelectedSggsChapterNum(ch.number);
+                          setEditingIndex(null);
+                          setEditingId(undefined);
+                          setEditingBuiltinSource(false);
+                          setEditingRawOrder(undefined);
                         }}
                         className={`px-2.5 py-1.5 rounded-xl border text-left transition cursor-pointer flex items-center justify-between gap-1 ${
                           isActiveCh
@@ -2872,13 +3192,13 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                             {ch.angRange.hi}
                           </span>
                         </div>
-                        {chStatus?.loaded && (
+                        {chTotal > 0 && (
                           <span
                             className={`px-1.5 py-0.5 rounded text-[9px] font-mono font-bold shrink-0 ${
                               isActiveCh ? 'bg-white/20 text-white' : 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-300'
                             }`}
                           >
-                            {chStatus.itemCount}
+                            {chTotal}
                           </span>
                         )}
                       </button>
@@ -2995,7 +3315,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                   rows={6}
                   value={smartPasteInput}
                   onChange={(e) => setSmartPasteInput(e.target.value)}
-                  placeholder={`[SLOT: ${selectedSlotId}]\n[ORDER: 1]\n[TITLE_HI: मंगलाचरण वंदना]\n[DEVANAGARI]\nसतगुरु कबीर साहेब बंदगी...\n[BHAVARTH]\nसतगुरु के चरणों में वंदना...\n===NEXT===\n[SLOT: slot-sggs-1]\n[ANG: 323]\n[TITLE_HI: राग सिरी राग कबीर वाणी]\n...`}
+                  placeholder={`[SLOT: ${selectedSlotMeta.slotNumber}]\n[ORDER: 1]\n[TITLE_HI: मंगलाचरण वंदना]\n[DEVANAGARI]\nसतगुरु कबीर साहेब बंदगी...\n[BHAVARTH]\nसतगुरु के चरणों में वंदना...\n===NEXT===\n[SLOT: 8]\n[ANG: 323]\n[TITLE_HI: राग सिरी राग कबीर वाणी]\n...`}
                   style={{
                     backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
                     borderColor: theme.cardBorder,
@@ -3061,7 +3381,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                     if (isUlatbansiSlot && ulatbansiOverridesList.length > 0) {
                       setJsonInput(compileSlot6ItemsToJson(ulatbansiOverridesList));
                     } else if (isSggsSlot && sggsItemsList.length > 0) {
-                      setJsonInput(compileSggsItemsToJson(sggsItemsList, selectedSlotId));
+                      setJsonInput(compileSggsItemsToJson(sggsItemsList, selectedSlotId, selectedSggsChapterNum));
                     } else if (!isSggsSlot && !isUlatbansiSlot && itemsList.length > 0) {
                       setJsonInput(compileEasyItemsToJson(itemsList, selectedSlotId));
                     }
@@ -3091,7 +3411,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                     setUlatbansiOverridesList(parseSlot6RawToItems(sample));
                   }
                   if (isSggsSlot) {
-                    setSggsItemsList(parseSggsJsonToItems(sample, selectedSlotId));
+                    setSggsItemsList(parseSggsJsonToItems(sample, selectedSlotId, selectedSggsChapterNum));
                   }
                 }}
                 className="text-xs font-serif font-bold text-amber-700 dark:text-amber-300 underline cursor-pointer"
@@ -3125,17 +3445,19 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                       <span>
                         {editingIndex !== null
                           ? `SGGS #${activeSggsChapterMeta?.number} प्रविष्टि #${editingIndex + 1} संपादित करें`
+                          : editingBuiltinSource && editingId
+                          ? `SGGS #${activeSggsChapterMeta?.number} मूल वाणी संपादित करें`
                           : `SGGS #${activeSggsChapterMeta?.number}: ${activeSggsChapterMeta?.title.hi} (${activeSggsChapterMeta?.angRange.hi})`}
                       </span>
                     </h3>
                     {activeSggsChapterMeta?.number === 21 && (
                       <p className="text-[11px] font-serif text-emerald-800 dark:text-emerald-300 font-bold">
-                        ✓ सलोक १ से २४३ (अंग १३६४–१३७७) पहले से सुरक्षित हैं — यहाँ नई प्रविष्टियाँ जोड़ें या संपादित करें।
+                        ✓ सलोक १ से २४३ (अंग १३६४–१३७७) पहले से सुरक्षित हैं — किसी भी सलोक को संपादित/हटाएं या नया जोड़ें।
                       </p>
                     )}
                   </div>
 
-                  {editingIndex !== null && (
+                  {(editingIndex !== null || editingId) && (
                     <button
                       type="button"
                       onClick={handleCancelEdit}
@@ -3464,7 +3786,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                     disabled={isSaving}
                     className="min-h-[42px] px-5 py-2 rounded-xl bg-[#8B2500] hover:bg-amber-700 text-white text-xs sm:text-sm font-bold font-serif flex items-center gap-1.5 shadow-sm transition cursor-pointer disabled:opacity-50"
                   >
-                    {editingIndex !== null ? (
+                    {editingIndex !== null || editingId ? (
                       <>
                         <Save className="w-4 h-4 shrink-0" />
                         <span>{isSaving ? 'सहेजा जा रहा है...' : 'बदलाव सहेजें'}</span>
@@ -3479,20 +3801,53 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                 </div>
               </form>
 
-              {/* Saved SGGS Entries for Active Slot */}
-              <div className="space-y-2.5">
-                <h4 style={{ color: theme.sacredMaroon }} className="text-xs sm:text-sm font-black font-serif">
-                  {selectedSlotMeta.label} में सहेजी गई वाणियाँ ({sggsItemsList.length})
-                </h4>
-                {sggsItemsList.length === 0 ? (
-                  <div className="p-5 text-center rounded-2xl border border-dashed border-amber-500/35 text-xs font-serif opacity-80">
-                    {activeSggsChapterMeta?.number === 21
-                      ? 'सभी २४३ मूल सलोक पहले से ऐप में सुरक्षित हैं। अतिरिक्त सलोक/टीका जोड़ने हेतु ऊपर का फॉर्म भरें।'
-                      : 'इस अध्याय में अभी कोई प्रविष्टि नहीं जोड़ी गई है। ऊपर का 3-in-1 फॉर्म भरकर "+ पावन वाणी जोड़ें" दबाएं।'}
+              {/* Unified Saved + Built-in SGGS Entries for Selected Chapter */}
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h4 style={{ color: theme.sacredMaroon }} className="text-xs sm:text-sm font-black font-serif">
+                    SGGS #{selectedSggsChapterNum} ({activeSggsChapterMeta?.title.hi}) — सहेजी ({displayedSggsInjectedWithIdx.length}) + मूल वाणी ({displayedSggsBuiltinItems.length})
+                  </h4>
+                  <input
+                    type="text"
+                    value={itemSearchQuery}
+                    onChange={(e) => {
+                      setItemSearchQuery(e.target.value);
+                      setVisibleUnifiedCount(40);
+                    }}
+                    placeholder="SGGS वाणी खोजें..."
+                    style={{
+                      backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                      borderColor: theme.cardBorder,
+                      color: theme.textPrimary,
+                    }}
+                    className="px-3 py-1.5 rounded-xl border text-xs font-serif outline-none min-w-[180px]"
+                  />
+                </div>
+
+                {slotDeletedIds.length > 0 && (
+                  <div className="p-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 flex flex-wrap items-center gap-1.5 text-[11px] font-serif">
+                    <span className="font-bold text-amber-900 dark:text-amber-200">
+                      हटाई गई मूल वाणियाँ ({slotDeletedIds.length}):
+                    </span>
+                    {slotDeletedIds.slice(0, 6).map((delId) => (
+                      <button
+                        key={delId}
+                        type="button"
+                        onClick={() => handleRestoreAnyBuiltinItem(delId)}
+                        className="px-2 py-0.5 rounded-lg bg-white/80 dark:bg-zinc-900 border border-amber-500/40 text-amber-900 dark:text-amber-200 font-bold cursor-pointer hover:bg-amber-500/20"
+                      >
+                        ↺ {delId} बहाल करें
+                      </button>
+                    ))}
                   </div>
-                ) : (
-                  <div className="space-y-2.5">
-                    {sggsItemsList.map((sItem, sIdx) => (
+                )}
+
+                {displayedSggsInjectedWithIdx.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="text-[11px] font-bold font-serif text-emerald-800 dark:text-emerald-300">
+                      जोड़ी गई वाणियाँ ({displayedSggsInjectedWithIdx.length}):
+                    </p>
+                    {displayedSggsInjectedWithIdx.map(({ item: sItem, idx: sIdx }) => (
                       <div
                         key={sItem.id || sIdx}
                         style={{
@@ -3505,6 +3860,9 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="px-2 py-0.5 rounded text-[11px] font-black bg-[#8B2500] text-white">
                               अंग {sItem.ang}
+                            </span>
+                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-800 dark:text-emerald-300">
+                              नई प्रविष्टि
                             </span>
                             <h5 className="font-serif font-bold text-xs sm:text-sm text-amber-950 dark:text-amber-100">
                               {sItem.titleHi}
@@ -3552,6 +3910,97 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                       </div>
                     ))}
                   </div>
+                )}
+
+                {displayedSggsBuiltinItems.length > 0 ? (
+                  <div className="space-y-2">
+                    <p className="text-[11px] font-bold font-serif text-amber-900 dark:text-amber-200">
+                      ऐप में पहले से लोड मूल SGGS वाणियाँ ({displayedSggsBuiltinItems.length}):
+                    </p>
+                    {displayedSggsBuiltinItems.slice(0, visibleUnifiedCount).map((bItem) => {
+                      const isOverridden = Boolean(slotOverrides[bItem.id]);
+                      const isEditingThis = editingBuiltinSource && editingId === bItem.id;
+                      return (
+                        <div
+                          key={bItem.id}
+                          style={{
+                            backgroundColor: isEditingThis ? (isDarkMode ? '#241B12' : '#FFFBEB') : theme.cardBg,
+                            borderColor: isEditingThis ? theme.accentGold : theme.cardBorder,
+                          }}
+                          className="p-3 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                        >
+                          <div className="space-y-1 min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              {bItem.ang && (
+                                <span className="px-2 py-0.5 rounded text-[10px] font-black bg-[#8B2500] text-white">
+                                  अंग {bItem.ang}
+                                </span>
+                              )}
+                              <span
+                                className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                                  isOverridden
+                                    ? 'bg-blue-500/15 text-blue-800 dark:text-blue-200 border border-blue-500/30'
+                                    : 'bg-stone-500/10 text-stone-700 dark:text-stone-300'
+                                }`}
+                              >
+                                {isOverridden ? 'संपादित मूल पाठ' : 'मूल पाठ'}
+                              </span>
+                              <h5 className="font-serif font-bold text-xs sm:text-sm truncate">
+                                {bItem.title.hi}
+                              </h5>
+                            </div>
+                            <p className="text-xs font-serif opacity-80 line-clamp-2">
+                              {bItem.lines.hi[0] || bItem.lines.pb[0]}
+                            </p>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleEditBuiltinSggsItem(bItem)}
+                              className="min-h-[34px] px-2.5 py-1 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-600/35 text-amber-950 dark:text-amber-200 text-xs font-bold font-serif cursor-pointer"
+                            >
+                              ✏️ संपादित करें
+                            </button>
+                            {isOverridden && (
+                              <button
+                                type="button"
+                                onClick={() => handleRestoreAnyBuiltinItem(bItem.id)}
+                                disabled={isSaving}
+                                className="min-h-[34px] px-2.5 py-1 rounded-xl bg-stone-500/10 hover:bg-stone-500/20 border border-stone-500/30 text-xs font-bold font-serif cursor-pointer"
+                              >
+                                ↺ बहाल करें
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteAnyBuiltinItem(bItem.id, bItem.title.hi)}
+                              disabled={isSaving}
+                              className="min-h-[34px] px-2.5 py-1 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-600/30 text-red-700 dark:text-red-300 text-xs font-bold font-serif cursor-pointer"
+                            >
+                              🗑️ हटाएं
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                    {displayedSggsBuiltinItems.length > visibleUnifiedCount && (
+                      <div className="text-center pt-1">
+                        <button
+                          type="button"
+                          onClick={() => setVisibleUnifiedCount((prev) => prev + 40)}
+                          className="px-4 py-1.5 rounded-xl border border-amber-600/40 bg-amber-500/15 text-xs font-bold font-serif cursor-pointer"
+                        >
+                          +40 और दिखाएं (शेष {displayedSggsBuiltinItems.length - visibleUnifiedCount})
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  displayedSggsInjectedWithIdx.length === 0 && (
+                    <div className="p-5 text-center rounded-2xl border border-dashed border-amber-500/35 text-xs font-serif opacity-80">
+                      इस अध्याय में अभी कोई प्रविष्टि नहीं जोड़ी गई है। ऊपर का 3-in-1 फॉर्म भरकर "+ पावन वाणी जोड़ें" दबाएं।
+                    </div>
+                  )
                 )}
               </div>
             </div>
@@ -4015,10 +4464,19 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                                 ↺ मूल रूप पर रीसेट
                               </button>
                             )}
-                            {entry.source === 'custom' && (
+                            {entry.source === 'custom' ? (
                               <button
                                 type="button"
                                 onClick={() => handleDeleteUlatbansiCustom(entry.id)}
+                                disabled={isSaving}
+                                className="min-h-[36px] px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-600/30 text-red-700 dark:text-red-300 text-xs font-bold font-serif cursor-pointer disabled:opacity-50"
+                              >
+                                🗑️ हटाएं
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteAnyBuiltinItem(entry.id, entry.item.titleHi)}
                                 disabled={isSaving}
                                 className="min-h-[36px] px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-600/30 text-red-700 dark:text-red-300 text-xs font-bold font-serif cursor-pointer disabled:opacity-50"
                               >
@@ -4029,6 +4487,23 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                         </div>
                       );
                     })}
+                    {slotDeletedIds.length > 0 && (
+                      <div className="p-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 flex flex-wrap items-center gap-1.5 text-[11px] font-serif">
+                        <span className="font-bold text-amber-900 dark:text-amber-200">
+                          हटाए गए मूल पद ({slotDeletedIds.length}):
+                        </span>
+                        {slotDeletedIds.slice(0, 6).map((delId) => (
+                          <button
+                            key={delId}
+                            type="button"
+                            onClick={() => handleRestoreAnyBuiltinItem(delId)}
+                            className="px-2 py-0.5 rounded-lg bg-white/80 dark:bg-zinc-900 border border-amber-500/40 font-bold cursor-pointer"
+                          >
+                            ↺ {delId} बहाल करें
+                          </button>
+                        ))}
+                      </div>
+                    )}
 
                     {filteredUlatbansiList.length > ulatbansiVisibleCount && (
                       <div className="pt-2 text-center">
@@ -4775,27 +5250,31 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                 </div>
               </form>
 
-              {/* Saved / Loaded Items List with explicit Edit & Delete buttons */}
-              <div className="space-y-2.5">
+              {/* Unified Saved + Built-in Slot Manager List */}
+              <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <h4
                     style={{ color: theme.sacredMaroon }}
                     className="text-xs sm:text-sm font-black font-serif"
                   >
-                    इस स्लॉट में सहेजे गए पाठ ({itemsList.length}) {nitnemSectionFilter !== 'all' ? `(फ़िल्टर्ड: ${displayedItemsList.length})` : ''}
+                    स्लॉट #{selectedSlotMeta.slotNumber} — जोड़े गए ({itemsList.length}) + मूल पाठ ({displayedBuiltinUnifiedItems.length})
                   </h4>
 
-                  {builtinItems.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setShowBuiltinList((prev) => !prev)}
-                      className="px-3 py-1 rounded-lg border border-amber-600/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-900 dark:text-amber-200 text-[11px] font-bold font-serif cursor-pointer transition"
-                    >
-                      {showBuiltinList
-                        ? 'मूल पाठ सूची छुपाएं'
-                        : `पहले से लोड मूल पाठ देखें (${builtinItems.length}) — मात्रा सुधार हेतु`}
-                    </button>
-                  )}
+                  <input
+                    type="text"
+                    value={itemSearchQuery}
+                    onChange={(e) => {
+                      setItemSearchQuery(e.target.value);
+                      setVisibleUnifiedCount(40);
+                    }}
+                    placeholder="पाठ या पंक्ति खोजें..."
+                    style={{
+                      backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                      borderColor: theme.cardBorder,
+                      color: theme.textPrimary,
+                    }}
+                    className="px-3 py-1.5 rounded-xl border text-xs font-serif outline-none min-w-[180px]"
+                  />
                 </div>
 
                 {/* Nitnem Section Filter Pills */}
@@ -4820,6 +5299,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                           type="button"
                           onClick={() => {
                             setNitnemSectionFilter(tab.id);
+                            setVisibleUnifiedCount(40);
                             if (editingIndex === null && !editingId && tab.id !== 'all') {
                               setNitnemFormSectionScope(getScopeFromCategoryId(tab.id));
                             }
@@ -4837,185 +5317,262 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                   </div>
                 )}
 
-                {itemsList.length === 0 ? (
-                  <div className="p-6 text-center rounded-2xl border border-dashed border-amber-500/35 space-y-2">
-                    <BookOpen className="w-8 h-8 mx-auto text-amber-600 opacity-60" />
-                    <p className="text-xs font-serif opacity-80">
-                      इस स्लॉट में अभी कोई नया/संपादित पाठ सहेजा नहीं गया है। ऊपर दिए गए बॉक्स में <b>"खंड/अध्याय का शीर्षक"</b> और <b>"मुख्य वाणी/पाठ"</b> लिखकर <b>"+ नया खंड जोड़ें"</b> दबाएं।
-                    </p>
-                  </div>
-                ) : displayedItemsList.length === 0 ? (
-                  <div className="p-6 text-center rounded-2xl border border-dashed border-amber-500/35 space-y-2">
-                    <BookOpen className="w-8 h-8 mx-auto text-amber-600 opacity-60" />
-                    <p className="text-xs font-serif opacity-80">
-                      इस चयनित खंड (Section Filter) में कोई पाठ नहीं मिला। सभी पाठ देखने के लिए ऊपर "सभी खण्ड (All)" चुनें।
-                    </p>
-                  </div>
-                ) : (
-                  <div className="space-y-2.5">
-                    {displayedItemsList.map((item, filteredIdx) => {
-                      const realIdx = itemsList.indexOf(item);
-                      const parentInfo = selectedSlotId === 'slot-1-nitnem' ? getNitnemParentInfo(item) : null;
-                      const compositeKeyLabel =
-                        selectedSlotId === 'slot-1-nitnem' && parentInfo
-                          ? item.compositeKey || getNitnemCompositeKey(parentInfo.scope, item.title)
-                          : null;
-                      return (
-                      <div
-                        key={compositeKeyLabel || item.id || `${item.title}-${realIdx}`}
-                        style={{
-                          backgroundColor: editingIndex === realIdx ? (isDarkMode ? '#241B12' : '#FFFBEB') : theme.cardBg,
-                          borderColor: editingIndex === realIdx ? theme.accentGold : theme.cardBorder,
-                        }}
-                        className="p-3.5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs transition"
+                {slotDeletedIds.length > 0 && (
+                  <div className="p-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 flex flex-wrap items-center gap-1.5 text-[11px] font-serif">
+                    <span className="font-bold text-amber-900 dark:text-amber-200">
+                      हटाए गए मूल पाठ ({slotDeletedIds.length}):
+                    </span>
+                    {slotDeletedIds.slice(0, 6).map((delId) => (
+                      <button
+                        key={delId}
+                        type="button"
+                        onClick={() => handleRestoreAnyBuiltinItem(delId)}
+                        className="px-2 py-0.5 rounded-lg bg-white/80 dark:bg-zinc-900 border border-amber-500/40 text-amber-900 dark:text-amber-200 font-bold cursor-pointer hover:bg-amber-500/20"
                       >
-                        <div className="space-y-1 min-w-0 flex-1">
-                          {parentInfo && (
-                            <div className="mb-1 flex flex-wrap items-center gap-1.5">
-                              <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold font-serif bg-amber-600/20 text-amber-900 dark:text-amber-200 border border-amber-600/30">
-                                {parentInfo.hi}
-                              </span>
-                              {compositeKeyLabel && (
-                                <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-mono bg-stone-500/10 text-stone-700 dark:text-stone-300 border border-stone-500/20">
-                                  {compositeKeyLabel}
-                                </span>
-                              )}
-                            </div>
-                          )}
-                          {isSakhiSangrahSlot && (() => {
-                            const matchedAngIdx = item.sectionId
-                              ? SAKHI_SANGRAH_ANG_METADATA.findIndex((a) => a.id === item.sectionId)
-                              : 0;
-                            const angIdx = matchedAngIdx >= 0 ? matchedAngIdx : 0;
-                            const angMeta = SAKHI_SANGRAH_ANG_METADATA[angIdx];
-                            return (
-                              <div className="mb-1 flex flex-wrap items-center gap-1.5">
-                                <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold font-serif bg-amber-600/20 text-amber-900 dark:text-amber-200 border border-amber-600/30">
-                                  अंग #{angIdx + 1}: {angMeta.title.hi}
-                                </span>
-                              </div>
-                            );
-                          })()}
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="px-2 py-0.5 rounded text-[11px] font-black bg-[#8B2500] text-white shrink-0">
-                              #{filteredIdx + 1}
-                            </span>
-                            <h5 className="font-serif font-bold text-xs sm:text-sm text-amber-950 dark:text-amber-100">
-                              {item.title}
-                            </h5>
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 shrink-0">
-                              {item.lines.length} पंक्तियाँ
-                            </span>
-                          </div>
-                          {item.lines.length > 0 && (
-                            <p className="text-xs font-serif opacity-80 line-clamp-2 leading-relaxed">
-                              {item.lines.slice(0, 2).join(' · ')}
-                            </p>
-                          )}
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                          <input
-                            type="number"
-                            min={1}
-                            title="क्रम संख्या बदलें (Edit Order #)"
-                            defaultValue={item.order || realIdx + 1}
-                            key={`ord-${item.id || realIdx}-${item.order || realIdx + 1}`}
-                            onBlur={(e) => {
-                              const val = Number(e.target.value);
-                              if (Number.isFinite(val) && val >= 1 && val !== (item.order || realIdx + 1)) {
-                                handleSetLoadedItemOrder(realIdx, val);
-                              }
-                            }}
-                            style={{
-                              backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
-                              borderColor: theme.cardBorder,
-                              color: theme.textPrimary,
-                            }}
-                            className="w-12 h-8 px-1.5 rounded-lg border text-xs font-mono font-bold text-center outline-none"
-                          />
-                          <button
-                            type="button"
-                            disabled={realIdx === 0 || isSaving}
-                            onClick={() => handleMoveLoadedItem(realIdx, -1)}
-                            title="ऊपर ले जाएं (Move Up)"
-                            className="min-h-[34px] w-8 rounded-lg border border-amber-500/35 hover:bg-amber-500/15 flex items-center justify-center cursor-pointer disabled:opacity-35"
-                          >
-                            <ArrowUp className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            disabled={realIdx === itemsList.length - 1 || isSaving}
-                            onClick={() => handleMoveLoadedItem(realIdx, 1)}
-                            title="नीचे ले जाएं (Move Down)"
-                            className="min-h-[34px] w-8 rounded-lg border border-amber-500/35 hover:bg-amber-500/15 flex items-center justify-center cursor-pointer disabled:opacity-35"
-                          >
-                            <ArrowDown className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleEditLoadedItem(realIdx)}
-                            className="min-h-[36px] px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-600/35 text-amber-950 dark:text-amber-200 text-xs font-bold font-serif flex items-center gap-1.5 transition cursor-pointer"
-                          >
-                            <Edit2 className="w-3.5 h-3.5" />
-                            <span>✏️ संपादित करें</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteLoadedItem(realIdx)}
-                            disabled={isSaving}
-                            className="min-h-[36px] px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-600/30 text-red-700 dark:text-red-300 text-xs font-bold font-serif flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                            <span>🗑️ हटाएं</span>
-                          </button>
-                        </div>
-                      </div>
-                      );
-                    })}
+                        ↺ {delId} बहाल करें
+                      </button>
+                    ))}
                   </div>
                 )}
 
-                {/* Built-in Preloaded Chapters List (for fixing matras on pre-loaded texts) */}
-                {showBuiltinList && displayedBuiltinItems.length > 0 && (
-                  <div className="p-3.5 rounded-2xl border border-amber-500/30 bg-amber-500/5 space-y-2.5">
-                    <p className="text-xs font-bold font-serif text-amber-900 dark:text-amber-200">
-                      ऐप में पहले से लोड मूल पाठ ({displayedBuiltinItems.length}) — किसी भी पाठ पर "✏️ संपादित करें" दबाकर उसकी मात्राएं सुधारें:
+                {displayedItemsList.length === 0 && displayedBuiltinUnifiedItems.length === 0 ? (
+                  <div className="p-6 text-center rounded-2xl border border-dashed border-amber-500/35 space-y-2">
+                    <BookOpen className="w-8 h-8 mx-auto text-amber-600 opacity-60" />
+                    <p className="text-xs font-serif opacity-80">
+                      {itemsList.length === 0 && unifiedSlotItems.length === 0
+                        ? 'इस स्लॉट में अभी कोई पाठ नहीं है। ऊपर दिए गए बॉक्स में शीर्षक व वाणी लिखकर "+ नया खंड जोड़ें" दबाएं।'
+                        : 'इस खोज या फ़िल्टर में कोई पाठ नहीं मिला।'}
                     </p>
-                    <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
-                      {displayedBuiltinItems.map((bItem, bIdx) => {
-                        const bParent = selectedSlotId === 'slot-1-nitnem' ? getNitnemParentInfo(bItem) : null;
-                        return (
-                        <div
-                          key={bItem.compositeKey || bItem.id || bIdx}
-                          style={{ backgroundColor: theme.cardBg, borderColor: theme.cardBorder }}
-                          className="p-2.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-                        >
-                          <div className="min-w-0 flex-1">
-                            {bParent && (
-                              <span className="inline-block mb-1 px-2 py-0.5 rounded text-[10px] font-bold font-serif bg-amber-600/15 text-amber-900 dark:text-amber-200">
-                                {bParent.hi}
-                              </span>
-                            )}
-                            <p className="text-xs font-bold font-serif truncate">{bItem.title}</p>
-                            <p className="text-[11px] font-serif opacity-75 truncate">
-                              {bItem.lines.length > 0
-                                ? bItem.lines.slice(0, 2).join(' · ')
-                                : 'अभी पाठ रिक्त है — जोड़ने हेतु संपादित करें'}
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => handleEditBuiltinItem(bItem)}
-                            className="min-h-[34px] px-3 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-600/35 text-amber-950 dark:text-amber-200 text-xs font-bold font-serif flex items-center gap-1 shrink-0 cursor-pointer"
-                          >
-                            <Edit2 className="w-3 h-3" />
-                            <span>✏️ संपादित करें</span>
-                          </button>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {displayedItemsList.length > 0 && (
+                      <div className="space-y-2.5">
+                        <p className="text-[11px] font-bold font-serif text-emerald-800 dark:text-emerald-300">
+                          प्रशासक द्वारा जोड़े गए पाठ ({displayedItemsList.length}):
+                        </p>
+                        {displayedItemsList.map((item, filteredIdx) => {
+                          const realIdx = itemsList.indexOf(item);
+                          const parentInfo = selectedSlotId === 'slot-1-nitnem' ? getNitnemParentInfo(item) : null;
+                          const compositeKeyLabel =
+                            selectedSlotId === 'slot-1-nitnem' && parentInfo
+                              ? item.compositeKey || getNitnemCompositeKey(parentInfo.scope, item.title)
+                              : null;
+                          return (
+                            <div
+                              key={compositeKeyLabel || item.id || `${item.title}-${realIdx}`}
+                              style={{
+                                backgroundColor: editingIndex === realIdx ? (isDarkMode ? '#241B12' : '#FFFBEB') : theme.cardBg,
+                                borderColor: editingIndex === realIdx ? theme.accentGold : theme.cardBorder,
+                              }}
+                              className="p-3.5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs transition"
+                            >
+                              <div className="space-y-1 min-w-0 flex-1">
+                                {parentInfo && (
+                                  <div className="mb-1 flex flex-wrap items-center gap-1.5">
+                                    <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold font-serif bg-amber-600/20 text-amber-900 dark:text-amber-200 border border-amber-600/30">
+                                      {parentInfo.hi}
+                                    </span>
+                                    {compositeKeyLabel && (
+                                      <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-mono bg-stone-500/10 text-stone-700 dark:text-stone-300 border border-stone-500/20">
+                                        {compositeKeyLabel}
+                                      </span>
+                                    )}
+                                  </div>
+                                )}
+                                {isSakhiSangrahSlot && (() => {
+                                  const matchedAngIdx = item.sectionId
+                                    ? SAKHI_SANGRAH_ANG_METADATA.findIndex((a) => a.id === item.sectionId)
+                                    : 0;
+                                  const angIdx = matchedAngIdx >= 0 ? matchedAngIdx : 0;
+                                  const angMeta = SAKHI_SANGRAH_ANG_METADATA[angIdx];
+                                  return (
+                                    <div className="mb-1 flex flex-wrap items-center gap-1.5">
+                                      <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold font-serif bg-amber-600/20 text-amber-900 dark:text-amber-200 border border-amber-600/30">
+                                        अंग #{angIdx + 1}: {angMeta.title.hi}
+                                      </span>
+                                    </div>
+                                  );
+                                })()}
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="px-2 py-0.5 rounded text-[11px] font-black bg-[#8B2500] text-white shrink-0">
+                                    #{filteredIdx + 1}
+                                  </span>
+                                  <h5 className="font-serif font-bold text-xs sm:text-sm text-amber-950 dark:text-amber-100">
+                                    {item.title}
+                                  </h5>
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 shrink-0">
+                                    {item.lines.length} पंक्तियाँ
+                                  </span>
+                                </div>
+                                {item.lines.length > 0 && (
+                                  <p className="text-xs font-serif opacity-80 line-clamp-2 leading-relaxed">
+                                    {item.lines.slice(0, 2).join(' · ')}
+                                  </p>
+                                )}
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                                <input
+                                  type="number"
+                                  min={1}
+                                  title="क्रम संख्या बदलें (Edit Order #)"
+                                  defaultValue={item.order || realIdx + 1}
+                                  key={`ord-${item.id || realIdx}-${item.order || realIdx + 1}`}
+                                  onBlur={(e) => {
+                                    const val = Number(e.target.value);
+                                    if (Number.isFinite(val) && val >= 1 && val !== (item.order || realIdx + 1)) {
+                                      handleSetLoadedItemOrder(realIdx, val);
+                                    }
+                                  }}
+                                  style={{
+                                    backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                                    borderColor: theme.cardBorder,
+                                    color: theme.textPrimary,
+                                  }}
+                                  className="w-12 h-8 px-1.5 rounded-lg border text-xs font-mono font-bold text-center outline-none"
+                                />
+                                <button
+                                  type="button"
+                                  disabled={realIdx === 0 || isSaving}
+                                  onClick={() => handleMoveLoadedItem(realIdx, -1)}
+                                  title="ऊपर ले जाएं (Move Up)"
+                                  className="min-h-[34px] w-8 rounded-lg border border-amber-500/35 hover:bg-amber-500/15 flex items-center justify-center cursor-pointer disabled:opacity-35"
+                                >
+                                  <ArrowUp className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={realIdx === itemsList.length - 1 || isSaving}
+                                  onClick={() => handleMoveLoadedItem(realIdx, 1)}
+                                  title="नीचे ले जाएं (Move Down)"
+                                  className="min-h-[34px] w-8 rounded-lg border border-amber-500/35 hover:bg-amber-500/15 flex items-center justify-center cursor-pointer disabled:opacity-35"
+                                >
+                                  <ArrowDown className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleEditLoadedItem(realIdx)}
+                                  className="min-h-[36px] px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-600/35 text-amber-950 dark:text-amber-200 text-xs font-bold font-serif flex items-center gap-1.5 transition cursor-pointer"
+                                >
+                                  <Edit2 className="w-3.5 h-3.5" />
+                                  <span>✏️ संपादित करें</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteLoadedItem(realIdx)}
+                                  disabled={isSaving}
+                                  className="min-h-[36px] px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-600/30 text-red-700 dark:text-red-300 text-xs font-bold font-serif flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <span>🗑️ हटाएं</span>
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Always-Visible Built-in Preloaded Items for Full Edit / Delete / Restore */}
+                    {displayedBuiltinUnifiedItems.length > 0 && (
+                      <div className="p-3.5 rounded-2xl border border-amber-500/30 bg-amber-500/5 space-y-2.5">
+                        <p className="text-xs font-bold font-serif text-amber-900 dark:text-amber-200">
+                          ऐप में पहले से लोड मूल पाठ ({displayedBuiltinUnifiedItems.length}) — किसी भी पाठ को संपादित या हटाएं:
+                        </p>
+                        <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
+                          {displayedBuiltinUnifiedItems.slice(0, visibleUnifiedCount).map((bItem, bIdx) => {
+                            const isOverridden = Boolean(slotOverrides[bItem.id]);
+                            const isEditingThis = editingBuiltinSource && editingId === bItem.id;
+                            const bParent =
+                              selectedSlotId === 'slot-1-nitnem'
+                                ? getNitnemParentInfo({
+                                    id: bItem.id,
+                                    sectionId: bItem.sectionId,
+                                    compositeKey: bItem.compositeKey,
+                                    title: bItem.title.hi,
+                                    lines: bItem.lines.hi,
+                                  })
+                                : null;
+                            return (
+                              <div
+                                key={bItem.compositeKey || bItem.id || bIdx}
+                                style={{
+                                  backgroundColor: isEditingThis ? (isDarkMode ? '#241B12' : '#FFFBEB') : theme.cardBg,
+                                  borderColor: isEditingThis ? theme.accentGold : theme.cardBorder,
+                                }}
+                                className="p-2.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                              >
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-center gap-1.5 flex-wrap mb-0.5">
+                                    {bParent && (
+                                      <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold font-serif bg-amber-600/15 text-amber-900 dark:text-amber-200">
+                                        {bParent.hi}
+                                      </span>
+                                    )}
+                                    <span
+                                      className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                                        isOverridden
+                                          ? 'bg-blue-500/15 text-blue-800 dark:text-blue-200 border border-blue-500/30'
+                                          : 'bg-stone-500/10 text-stone-700 dark:text-stone-300'
+                                      }`}
+                                    >
+                                      {isOverridden ? 'संपादित मूल पाठ' : 'मूल पाठ'}
+                                    </span>
+                                  </div>
+                                  <p className="text-xs font-bold font-serif truncate">{bItem.title.hi}</p>
+                                  <p className="text-[11px] font-serif opacity-75 truncate">
+                                    {bItem.lines.hi.length > 0
+                                      ? bItem.lines.hi.slice(0, 2).join(' · ')
+                                      : 'पाठ संपादन हेतु उपलब्ध'}
+                                  </p>
+                                </div>
+                                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleEditUnifiedBuiltinItem(bItem)}
+                                    className="min-h-[34px] px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-600/35 text-amber-950 dark:text-amber-200 text-xs font-bold font-serif flex items-center gap-1 cursor-pointer"
+                                  >
+                                    <Edit2 className="w-3 h-3" />
+                                    <span>✏️ संपादित करें</span>
+                                  </button>
+                                  {isOverridden && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleRestoreAnyBuiltinItem(bItem.id)}
+                                      disabled={isSaving}
+                                      className="min-h-[34px] px-2.5 py-1 rounded-lg bg-stone-500/10 hover:bg-stone-500/20 border border-stone-500/30 text-xs font-bold font-serif cursor-pointer"
+                                    >
+                                      ↺ बहाल करें
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteAnyBuiltinItem(bItem.id, bItem.title.hi)}
+                                    disabled={isSaving}
+                                    className="min-h-[34px] px-2.5 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-600/30 text-red-700 dark:text-red-300 text-xs font-bold font-serif flex items-center gap-1 cursor-pointer"
+                                  >
+                                    <Trash2 className="w-3 h-3" />
+                                    <span>🗑️ हटाएं</span>
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
                         </div>
-                        );
-                      })}
-                    </div>
+                        {displayedBuiltinUnifiedItems.length > visibleUnifiedCount && (
+                          <div className="text-center pt-1">
+                            <button
+                              type="button"
+                              onClick={() => setVisibleUnifiedCount((prev) => prev + 40)}
+                              className="px-4 py-1.5 rounded-xl border border-amber-600/40 bg-amber-500/15 text-xs font-bold font-serif cursor-pointer"
+                            >
+                              +40 और दिखाएं (शेष {displayedBuiltinUnifiedItems.length - visibleUnifiedCount})
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -5057,7 +5614,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                     setUlatbansiOverridesList(parseSlot6RawToItems(e.target.value));
                   }
                   if (isSggsSlot) {
-                    setSggsItemsList(parseSggsJsonToItems(e.target.value, selectedSlotId));
+                    setSggsItemsList(parseSggsJsonToItems(e.target.value, selectedSlotId, selectedSggsChapterNum));
                   }
                   setActionError(null);
                 }}
@@ -5116,6 +5673,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                     setUlatbansiOverridesList([]);
                     setShowPurgeConfirm(false);
                     refreshStatuses();
+                    refreshUnifiedSlotState(selectedSlotMeta.slotNumber);
                     setIsSaving(false);
                     showSuccessToast('✓ सभी स्लॉट्स रिक्त कर दिए गए!');
                   }}

@@ -16,6 +16,7 @@ import {
   gurmukhiToDevanagari,
   sanitizeEnglishSacredText,
   sanitizeSacredText,
+  stripSmartPasteTags,
 } from '../utils/textSanitizer';
 import { SGGS_21_CHAPTERS } from '../data/sggsKabirMetadata';
 import { compileSlot6ItemsToJson, parseSlot6RawToItems, purifyUlatbansiCommentary, purifyUlatbansiSacredSpelling, UlatbansiSlot6Item } from './ulatbansiSlot6Store';
@@ -34,31 +35,62 @@ export interface SmartPasteExecutionResult {
   errorHi?: string;
 }
 
-function resolveSmartSlotId(rawHint: string, fallbackSlotId: AdminGranthSlotId): AdminGranthSlotId {
+function normalizeFallbackSlot(fallbackSlotId: AdminGranthSlotId): {
+  slotId: AdminGranthSlotId;
+  sggsChapterNum?: number;
+} {
+  if (fallbackSlotId.startsWith('slot-sggs-')) {
+    const n = Number(fallbackSlotId.replace('slot-sggs-', ''));
+    return {
+      slotId: 'slot-8-sggs',
+      sggsChapterNum: Number.isFinite(n) && n >= 1 && n <= 21 ? n : 1,
+    };
+  }
+  return { slotId: fallbackSlotId };
+}
+
+function resolveSmartSlotId(
+  rawHint: string,
+  fallbackSlotId: AdminGranthSlotId
+): { slotId: AdminGranthSlotId; sggsChapterNum?: number } {
+  const normalizedFallback = normalizeFallbackSlot(fallbackSlotId);
   const hint = rawHint.trim();
-  if (!hint) return fallbackSlotId;
+  if (!hint) return normalizedFallback;
 
   const lower = hint.toLowerCase();
-  const exactId = ADMIN_GRANTH_SLOTS.find((s) => s.id.toLowerCase() === lower);
-  if (exactId) return exactId.id;
 
-  // Match SGGS slot references like "SGGS #1", "sggs 3", "श्री राग"
+  // Route SGGS sub-chapter hints (e.g. "SGGS #1", "slot-sggs-3", "sggs 5") into canonical Slot #8
+  const legacySggsIdMatch = lower.match(/^slot-sggs-(\d{1,2})$/);
+  if (legacySggsIdMatch) {
+    const chNum = Number(legacySggsIdMatch[1]);
+    return {
+      slotId: 'slot-8-sggs',
+      sggsChapterNum: Number.isFinite(chNum) && chNum >= 1 && chNum <= 21 ? chNum : 1,
+    };
+  }
+
   const sggsMatch = toAsciiDigits(lower).match(/sggs\s*#?\s*(\d{1,2})/);
   if (sggsMatch) {
     const chNum = Number(sggsMatch[1]);
     const chSlot = SGGS_21_CHAPTERS.find((c) => c.number === chNum);
-    if (chSlot) return chSlot.slotId;
+    if (chSlot) {
+      return { slotId: 'slot-8-sggs', sggsChapterNum: chSlot.number };
+    }
+    return { slotId: 'slot-8-sggs', sggsChapterNum: 1 };
   }
 
-  // Match explicit slot numbers "#1", "slot 5", "स्लॉट #2"
-  const numMatch = toAsciiDigits(lower).match(/^(?:slot|स्लॉट)?\s*#?\s*(\d{1,3})\b/);
+  const exactId = ADMIN_GRANTH_SLOTS.find((s) => s.id.toLowerCase() === lower);
+  if (exactId) return { slotId: exactId.id };
+
+  // Match explicit slot numbers "#1", "slot 5", "स्लॉट #2" (strictly 1..59)
+  const numMatch = toAsciiDigits(lower).match(/^(?:slot|स्लॉट)?\s*#?\s*(\d{1,2})\b/);
   if (numMatch) {
     const n = Number(numMatch[1]);
     const byNum = ADMIN_GRANTH_SLOTS.find((s) => s.slotNumber === n);
-    if (byNum) return byNum.id;
+    if (byNum) return { slotId: byNum.id };
   }
 
-  // Fuzzy title/label/keyword match
+  // Fuzzy title/label/keyword match across the exact 59 slots
   const byTitle = ADMIN_GRANTH_SLOTS.find(
     (s) =>
       s.label.toLowerCase().includes(lower) ||
@@ -66,9 +98,9 @@ function resolveSmartSlotId(rawHint: string, fallbackSlotId: AdminGranthSlotId):
       s.title.en.toLowerCase().includes(lower) ||
       s.title.pb.toLowerCase().includes(lower)
   );
-  if (byTitle) return byTitle.id;
+  if (byTitle) return { slotId: byTitle.id };
 
-  return fallbackSlotId;
+  return normalizedFallback;
 }
 
 function parseBlockTags(blockText: string): Record<string, string> {
@@ -79,32 +111,45 @@ function parseBlockTags(blockText: string): Record<string, string> {
 
   const flush = () => {
     if (currentKey) {
-      const val = buffer.join('\n').trim();
-      if (val) fields[currentKey] = val;
+      const val = stripSmartPasteTags(buffer.join('\n')).trim();
+      if (val) {
+        fields[currentKey] = fields[currentKey] ? `${fields[currentKey]}\n${val}` : val;
+      }
     }
     buffer = [];
   };
 
   for (const line of lines) {
     const trimmed = line.trim();
+
+    // Handle closing tags like [/DEVANAGARI], [/BHAVARTH], [/GURMUKHI], [/SHABDARTH], etc.
+    const closeMatch = trimmed.match(/^\[\/([A-Za-z0-9_ -]+)\]$/);
+    if (closeMatch) {
+      flush();
+      currentKey = '';
+      continue;
+    }
+
     // Match "[TAG: inline value]" or "[TAG]"
     const tagMatch = trimmed.match(/^\[([A-Za-z0-9_ -]+)(?::\s*(.*))?\]$/);
     if (tagMatch) {
       flush();
       currentKey = tagMatch[1].trim().toUpperCase().replace(/[\s-]+/g, '_');
       if (tagMatch[2] && tagMatch[2].trim()) {
-        buffer.push(tagMatch[2].trim());
+        const cleanedInline = stripSmartPasteTags(tagMatch[2]).trim();
+        if (cleanedInline) buffer.push(cleanedInline);
       }
       continue;
     }
 
     // Also match "SLOT: value" style lines at start
-    const colonMatch = trimmed.match(/^(SLOT|ANG|ORDER|INDEX|SECTION|SECTION_ID|TITLE|TITLE_HI|TITLE_PA|TITLE_PB|TITLE_EN|GURMUKHI|DEVANAGARI|MOOL_VANI|ROMAN|SHABDARTH|BHAVARTH|CHINTAN|ACHARAN|ACHARANA|SAMARPAN|ENGLISH|ENGLISH_TRANSLATION|PRASANG)\s*:\s*(.*)$/i);
+    const colonMatch = trimmed.match(/^(SLOT|ANG|ORDER|INDEX|SECTION|SECTION_ID|CHAPTER|TITLE|TITLE_HI|TITLE_PA|TITLE_PB|TITLE_EN|GURMUKHI|DEVANAGARI|MOOL_VANI|ROMAN|SHABDARTH|BHAVARTH|CHINTAN|ACHARAN|ACHARANA|SAMARPAN|ENGLISH|ENGLISH_TRANSLATION|PRASANG)\s*:\s*(.*)$/i);
     if (colonMatch && !currentKey.match(/^(GURMUKHI|DEVANAGARI|MOOL_VANI|ROMAN|SHABDARTH|BHAVARTH|CHINTAN|ACHARAN|ACHARANA|SAMARPAN)$/)) {
       flush();
       currentKey = colonMatch[1].trim().toUpperCase();
       if (colonMatch[2] && colonMatch[2].trim()) {
-        buffer.push(colonMatch[2].trim());
+        const cleanedInline = stripSmartPasteTags(colonMatch[2]).trim();
+        if (cleanedInline) buffer.push(cleanedInline);
       }
       continue;
     }
@@ -122,22 +167,30 @@ function parseBlockTags(blockText: string): Record<string, string> {
 function buildSggsItemFromFields(
   fields: Record<string, string>,
   slotId: AdminGranthSlotId,
-  existingCount: number
+  existingCount: number,
+  forcedChapterNum?: number
 ): Record<string, unknown> {
-  const chNum = slotId.startsWith('slot-sggs-') ? Number(slotId.replace('slot-sggs-', '')) : 1;
+  const chNumFromField = Number(toAsciiDigits(fields.CHAPTER || fields.RAAG || ''));
+  const chNum =
+    forcedChapterNum ||
+    (Number.isFinite(chNumFromField) && chNumFromField >= 1 && chNumFromField <= 21
+      ? chNumFromField
+      : slotId.startsWith('slot-sggs-')
+      ? Number(slotId.replace('slot-sggs-', ''))
+      : 1);
   const chMeta = SGGS_21_CHAPTERS.find((c) => c.number === chNum) || SGGS_21_CHAPTERS[0];
   const angRaw = Number(toAsciiDigits(fields.ANG || ''));
   const ang = Number.isFinite(angRaw) && angRaw > 0 ? angRaw : chMeta.angStart;
   const orderRaw = Number(toAsciiDigits(fields.ORDER || fields.INDEX || fields.NUM || ''));
   const order = Number.isFinite(orderRaw) && orderRaw > 0 ? orderRaw : ang;
 
-  let moolDevanagari = (fields.DEVANAGARI || fields.MOOL_VANI || fields.LINES || fields.RAW_BODY || '')
+  let moolDevanagari = stripSmartPasteTags(fields.DEVANAGARI || fields.MOOL_VANI || fields.LINES || fields.RAW_BODY || '')
     .split('\n')
-    .map((l) => sanitizeSacredText(l).trim())
+    .map((l) => sanitizeSacredText(stripSmartPasteTags(l)).trim())
     .filter(Boolean);
-  let moolGurmukhi = (fields.GURMUKHI || '')
+  let moolGurmukhi = stripSmartPasteTags(fields.GURMUKHI || '')
     .split('\n')
-    .map((l) => sanitizeSacredText(l).trim())
+    .map((l) => sanitizeSacredText(stripSmartPasteTags(l)).trim())
     .filter(Boolean);
   let moolRoman = (fields.ROMAN || '')
     .split('\n')
@@ -283,19 +336,22 @@ export async function executeSmartMultiSlotPaste(
     };
   }
 
-  const groupedBySlot = new Map<AdminGranthSlotId, Record<string, string>[]>();
+  const groupedBySlot = new Map<
+    AdminGranthSlotId,
+    Array<{ fields: Record<string, string>; sggsChapterNum?: number }>
+  >();
   rawBlocks.forEach((blk) => {
     const fields = parseBlockTags(blk);
     const slotHint = fields.SLOT || fields.TARGET_SLOT || '';
-    const resolvedSlot = resolveSmartSlotId(slotHint, defaultSlotId);
-    if (!groupedBySlot.has(resolvedSlot)) groupedBySlot.set(resolvedSlot, []);
-    groupedBySlot.get(resolvedSlot)!.push(fields);
+    const resolved = resolveSmartSlotId(slotHint, defaultSlotId);
+    if (!groupedBySlot.has(resolved.slotId)) groupedBySlot.set(resolved.slotId, []);
+    groupedBySlot.get(resolved.slotId)!.push({ fields, sggsChapterNum: resolved.sggsChapterNum });
   });
 
   let totalSaved = 0;
   const touched: AdminGranthSlotId[] = [];
 
-  for (const [slotId, blockFieldsList] of groupedBySlot.entries()) {
+  for (const [slotId, blockEntries] of groupedBySlot.entries()) {
     const existingRaw = getSlotRawJson(slotId);
 
     // Special Slot #6 (Ulatbaasi)
@@ -303,34 +359,51 @@ export async function executeSmartMultiSlotPaste(
       const existingList = parseSlot6RawToItems(existingRaw);
       const nextList: UlatbansiSlot6Item[] = [...existingList];
 
-      blockFieldsList.forEach((fields, idx) => {
+      blockEntries.forEach(({ fields }, idx) => {
         const orderNum = Number(toAsciiDigits(fields.ORDER || fields.NUM || fields.INDEX || '')) || (nextList.reduce((m, it) => Math.max(m, it.number), 250) + idx + 1);
-        const titleHi = purifyUlatbansiSacredSpelling(fields.TITLE_HI || fields.TITLE || `उलटबांसी #${orderNum}`, 'hi');
+        const titleHi = purifyUlatbansiSacredSpelling(
+          stripSmartPasteTags(fields.TITLE_HI || fields.TITLE || `उलटबांसी #${orderNum}`),
+          'hi'
+        );
         const verseHi = purifyUlatbansiSacredSpelling(
-          fields.DEVANAGARI || fields.MOOL_VANI || fields.LINES || fields.RAW_BODY || '',
+          stripSmartPasteTags(fields.DEVANAGARI || fields.MOOL_VANI || fields.LINES || fields.RAW_BODY || ''),
           'hi'
         );
         if (!verseHi) return;
-        const outwardHi = purifyUlatbansiCommentary(fields.OUTWARD || fields.SHABDARTH || '', 'hi');
-        const inwardHi = purifyUlatbansiCommentary(fields.INWARD || fields.BHAVARTH || '', 'hi');
-        const sadhanaHi = purifyUlatbansiCommentary(fields.SADHANA || fields.ACHARAN || fields.CHINTAN || '', 'hi');
+        const outwardHi = purifyUlatbansiCommentary(stripSmartPasteTags(fields.OUTWARD || fields.SHABDARTH || ''), 'hi');
+        const inwardHi = purifyUlatbansiCommentary(stripSmartPasteTags(fields.INWARD || fields.BHAVARTH || ''), 'hi');
+        const sadhanaHi = purifyUlatbansiCommentary(
+          stripSmartPasteTags(fields.SADHANA || fields.ACHARAN || fields.CHINTAN || ''),
+          'hi'
+        );
 
         const entry: UlatbansiSlot6Item = {
           id: `ulatvasi-${orderNum}`,
           number: orderNum,
           realm: fields.REALM === 'antaryog' || fields.REALM === 'shunya-samadhi' ? fields.REALM : 'kautuhal',
           titleHi,
-          titlePb: purifyUlatbansiSacredSpelling(fields.TITLE_PA || fields.TITLE_PB || devanagariToGurmukhi(titleHi), 'pb'),
-          titleEn: purifyUlatbansiSacredSpelling(fields.TITLE_EN || titleHi, 'en'),
+          titlePb: purifyUlatbansiSacredSpelling(
+            stripSmartPasteTags(fields.TITLE_PA || fields.TITLE_PB || devanagariToGurmukhi(titleHi)),
+            'pb'
+          ),
+          titleEn: purifyUlatbansiSacredSpelling(stripSmartPasteTags(fields.TITLE_EN || titleHi), 'en'),
           verseHi,
-          versePb: purifyUlatbansiSacredSpelling(fields.GURMUKHI || devanagariToGurmukhi(verseHi), 'pb'),
-          verseEn: purifyUlatbansiSacredSpelling(fields.ROMAN || devanagariToRoman(verseHi), 'en'),
+          versePb: purifyUlatbansiSacredSpelling(
+            stripSmartPasteTags(fields.GURMUKHI || devanagariToGurmukhi(verseHi)),
+            'pb'
+          ),
+          verseEn: purifyUlatbansiSacredSpelling(
+            stripSmartPasteTags(fields.ROMAN || devanagariToRoman(verseHi)),
+            'en'
+          ),
           outwardImageryHi: outwardHi,
           outwardImageryPb: devanagariToGurmukhi(outwardHi),
           outwardImageryEn: sanitizeEnglishSacredText(outwardHi),
           inwardEssenceHi: inwardHi,
           inwardEssencePb: devanagariToGurmukhi(inwardHi),
-          inwardEssenceEn: sanitizeEnglishSacredText(fields.ENGLISH || fields.ENGLISH_TRANSLATION || inwardHi),
+          inwardEssenceEn: sanitizeEnglishSacredText(
+            stripSmartPasteTags(fields.ENGLISH || fields.ENGLISH_TRANSLATION || inwardHi)
+          ),
           practicalSadhanaHi: sadhanaHi,
           practicalSadhanaPb: devanagariToGurmukhi(sadhanaHi),
           practicalSadhanaEn: sanitizeEnglishSacredText(sadhanaHi),
@@ -349,7 +422,7 @@ export async function executeSmartMultiSlotPaste(
       continue;
     }
 
-    // Special SGGS 21 Slots
+    // Canonical Slot #8 (SGGS Kabir Bani — 21 Chapters inside Slot #8)
     if (slotId.startsWith('slot-sggs-') || slotId === 'slot-8-sggs') {
       let existingArr: Record<string, unknown>[] = [];
       try {
@@ -366,19 +439,19 @@ export async function executeSmartMultiSlotPaste(
       } catch {}
 
       const merged = [...existingArr];
-      blockFieldsList.forEach((fields) => {
-        const built = buildSggsItemFromFields(fields, slotId, merged.length);
+      blockEntries.forEach(({ fields, sggsChapterNum }) => {
+        const built = buildSggsItemFromFields(fields, 'slot-8-sggs', merged.length, sggsChapterNum);
         merged.push(built);
         totalSaved++;
       });
 
       const sortedMerged = sortItemsAscending(merged);
-      const res = await injectSlotJson(slotId, JSON.stringify(sortedMerged, null, 2));
-      if (res.ok) touched.push(slotId);
+      const res = await injectSlotJson('slot-8-sggs', JSON.stringify(sortedMerged, null, 2));
+      if (res.ok) touched.push('slot-8-sggs');
       continue;
     }
 
-    // Standard Slot Envelope (Nitnem, Sakhi Sangrah, Bijak, Kabir Sagar, and all other slots)
+    // Standard Slot Envelope (Nitnem, Sakhi Sangrah, Bijak, Kabir Sagar, and all other 59 slots)
     let existingItems: Record<string, unknown>[] = [];
     try {
       if (existingRaw.trim()) {
@@ -395,30 +468,32 @@ export async function executeSmartMultiSlotPaste(
     } catch {}
 
     const nextItems = [...existingItems];
-    blockFieldsList.forEach((fields, idx) => {
+    blockEntries.forEach(({ fields }, idx) => {
       const orderNum = Number(toAsciiDigits(fields.ORDER || fields.INDEX || fields.NUM || ''));
-      const rawLinesText =
-        fields.DEVANAGARI || fields.MOOL_VANI || fields.LINES || fields.GURMUKHI || fields.RAW_BODY || '';
+      const rawLinesText = stripSmartPasteTags(
+        fields.DEVANAGARI || fields.MOOL_VANI || fields.LINES || fields.GURMUKHI || fields.RAW_BODY || ''
+      );
       const lines = rawLinesText
         .split('\n')
-        .map((l) => sanitizeSacredText(l).trim())
+        .map((l) => sanitizeSacredText(stripSmartPasteTags(l)).trim())
         .filter(Boolean);
       const rawTitle = sanitizeSacredText(
-        fields.TITLE_HI || fields.TITLE || `प्रविष्टि ${nextItems.length + 1}`
+        stripSmartPasteTags(fields.TITLE_HI || fields.TITLE || `प्रविष्टि ${nextItems.length + 1}`)
       ).trim();
-      const bhavarth = fields.BHAVARTH || fields.SARAL_BHAVARTH
-        ? enforceCollectivePronouns(autoCorrectSacredText(fields.BHAVARTH || fields.SARAL_BHAVARTH), 'hi')
+      const bhavarthRaw = stripSmartPasteTags(fields.BHAVARTH || fields.SARAL_BHAVARTH || '');
+      const bhavarth = bhavarthRaw
+        ? enforceCollectivePronouns(autoCorrectSacredText(bhavarthRaw), 'hi')
         : '';
-      const englishTranslation = fields.ENGLISH || fields.ENGLISH_TRANSLATION || fields.BHAVARTH_EN
-        ? enforceCollectivePronouns(
-            sanitizeEnglishSacredText(fields.ENGLISH || fields.ENGLISH_TRANSLATION || fields.BHAVARTH_EN),
-            'en'
-          )
+      const englishRaw = stripSmartPasteTags(
+        fields.ENGLISH || fields.ENGLISH_TRANSLATION || fields.BHAVARTH_EN || ''
+      );
+      const englishTranslation = englishRaw
+        ? enforceCollectivePronouns(sanitizeEnglishSacredText(englishRaw), 'en')
         : '';
 
       if (lines.length === 0 && !bhavarth && !rawTitle) return;
 
-      const sectionHint = fields.SECTION_ID || fields.SECTION || fields.ANG || '';
+      const sectionHint = stripSmartPasteTags(fields.SECTION_ID || fields.SECTION || fields.ANG || '');
       const isNitnem = slotId === 'slot-1-nitnem';
       const nitnemScope = isNitnem
         ? inferNitnemScopeForEntry({ sectionId: sectionHint, title: rawTitle })
@@ -426,10 +501,10 @@ export async function executeSmartMultiSlotPaste(
       const compositeKey =
         isNitnem && nitnemScope ? getNitnemCompositeKey(nitnemScope, rawTitle) : undefined;
 
-      const chintanText = fields.CHINTAN || fields.CONTEMPLATION;
-      const acharanText = fields.ACHARAN || fields.ACHARANA || fields.PRACTICAL;
-      const samarpanText = fields.SAMARPAN || fields.PRAYER;
-      const shabdarthRaw = fields.SHABDARTH || '';
+      const chintanText = stripSmartPasteTags(fields.CHINTAN || fields.CONTEMPLATION || '');
+      const acharanText = stripSmartPasteTags(fields.ACHARAN || fields.ACHARANA || fields.PRACTICAL || '');
+      const samarpanText = stripSmartPasteTags(fields.SAMARPAN || fields.PRAYER || '');
+      const shabdarthRaw = stripSmartPasteTags(fields.SHABDARTH || '');
       const shabdarthArr = shabdarthRaw
         .split('\n')
         .map((l) => l.trim())

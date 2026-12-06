@@ -14,6 +14,124 @@ import {
   getInjectedGranthChapters,
   getSlotIdForGranthSlug,
 } from '../../services/adminSlotInjectorStore';
+import {
+  SAHEB_SLOT_UPDATED_EVENT,
+  getSlotBuiltinOverrides,
+  getSlotDeletedIds,
+} from '../../utils/sahebDataStore';
+import { stripSmartPasteTags } from '../../utils/textSanitizer';
+
+function getSlotNumberForGranthSlug(slug: string): number {
+  switch (slug) {
+    case 'sakhi-sangrah':
+      return 2;
+    case 'bijak':
+      return 3;
+    case 'shabdawali':
+      return 4;
+    case 'kabir-sagar':
+      return 5;
+    case 'ulatbaasi':
+      return 6;
+    case 'granthavali':
+      return 7;
+    default:
+      return 2;
+  }
+}
+
+function applyOverrideToGranthVerse(
+  verse: GranthVerse,
+  ov: Record<string, unknown> | undefined
+): GranthVerse {
+  if (!ov) return verse;
+  const rawLines = ov.lines as Record<string, string[]> | string[] | undefined;
+  const linesHi = (Array.isArray(rawLines) ? rawLines : Array.isArray(rawLines?.hi) ? rawLines.hi : verse.lines.hi)
+    .map((l) => stripSmartPasteTags(String(l)))
+    .filter(Boolean);
+  const linesPb = (Array.isArray(rawLines) ? linesHi.map((l) => devanagariToGurmukhi(l)) : Array.isArray(rawLines?.pb) ? rawLines.pb : verse.lines.pb)
+    .map((l) => stripSmartPasteTags(String(l)))
+    .filter(Boolean);
+  const linesEn = (Array.isArray(rawLines) ? linesHi : Array.isArray(rawLines?.en) ? rawLines.en : verse.lines.en)
+    .map((l) => stripSmartPasteTags(String(l)))
+    .filter(Boolean);
+
+  const readTriple = (val: unknown, fallback?: { hi: string; pb: string; en: string }) => {
+    if (typeof val === 'string') {
+      const hi = stripSmartPasteTags(val);
+      return { hi, pb: devanagariToGurmukhi(hi), en: fallback?.en || hi };
+    }
+    if (val && typeof val === 'object') {
+      const obj = val as Record<string, unknown>;
+      const hi = stripSmartPasteTags(String(obj.hi ?? fallback?.hi ?? ''));
+      const pb = stripSmartPasteTags(String(obj.pb ?? fallback?.pb ?? devanagariToGurmukhi(hi)));
+      const en = stripSmartPasteTags(String(obj.en ?? fallback?.en ?? hi));
+      return { hi, pb, en };
+    }
+    return fallback;
+  };
+
+  return {
+    ...verse,
+    lines: {
+      hi: linesHi.length > 0 ? linesHi : verse.lines.hi,
+      pb: linesPb.length > 0 ? linesPb : verse.lines.pb,
+      en: linesEn.length > 0 ? linesEn : verse.lines.en,
+    },
+    bhavarth: readTriple(ov.bhavarth, verse.bhavarth),
+    contemplation: readTriple(ov.contemplation, verse.contemplation),
+    practicalApplication: readTriple(ov.practicalApplication, verse.practicalApplication),
+    samarpanPrayer: readTriple(ov.samarpanPrayer, verse.samarpanPrayer),
+  };
+}
+
+function applySlotOverridesAndDeletionsToGranth(
+  granth: MasterGranth,
+  slotNumber: number
+): MasterGranth {
+  const deletedSet = new Set(getSlotDeletedIds(slotNumber));
+  const overrides = getSlotBuiltinOverrides(slotNumber);
+  if (deletedSet.size === 0 && Object.keys(overrides).length === 0) {
+    return granth;
+  }
+
+  const nextChapters = granth.chapters
+    .filter((ch) => !deletedSet.has(ch.id))
+    .map((ch) => {
+      const chOverride = overrides[ch.id] as Record<string, unknown> | undefined;
+      const rawTitle = chOverride?.title as Record<string, string> | string | undefined;
+      const nextTitle = rawTitle
+        ? {
+            hi: stripSmartPasteTags(typeof rawTitle === 'string' ? rawTitle : rawTitle.hi || ch.title.hi),
+            pb: stripSmartPasteTags(
+              typeof rawTitle === 'object' && rawTitle.pb ? rawTitle.pb : ch.title.pb
+            ),
+            en: stripSmartPasteTags(
+              typeof rawTitle === 'object' && rawTitle.en ? rawTitle.en : ch.title.en
+            ),
+          }
+        : ch.title;
+
+      const nextVerses = (ch.verses || [])
+        .filter((v) => !deletedSet.has(String(v.id)))
+        .map((v) => {
+          const vOv = (overrides[String(v.id)] || chOverride) as Record<string, unknown> | undefined;
+          return applyOverrideToGranthVerse(v, vOv);
+        });
+
+      return {
+        ...ch,
+        title: nextTitle,
+        verses: nextVerses,
+      };
+    });
+
+  return {
+    ...granth,
+    totalChapters: nextChapters.length,
+    chapters: nextChapters,
+  };
+}
 
 function sakhiToGranthVerse(s: Sakhi): GranthVerse {
   return {
@@ -337,6 +455,9 @@ export function clearMasterGranthCaches(): void {
 }
 
 if (typeof window !== 'undefined') {
+  window.addEventListener(SAHEB_SLOT_UPDATED_EVENT, () => {
+    clearMasterGranthCaches();
+  });
   window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, () => {
     clearMasterGranthCaches();
   });
@@ -344,7 +465,12 @@ if (typeof window !== 'undefined') {
     clearMasterGranthCaches();
   });
   window.addEventListener('storage', (e) => {
-    if (!e.key || e.key === CONSOLIDATED_INJECTED_STORAGE_KEY || e.key.startsWith('sahebworld_admin_slot_')) {
+    if (
+      !e.key ||
+      e.key === CONSOLIDATED_INJECTED_STORAGE_KEY ||
+      e.key === 'saheb_world_injected_data_v1' ||
+      e.key.startsWith('sahebworld_admin_slot_')
+    ) {
       clearMasterGranthCaches();
     }
   });
@@ -410,14 +536,19 @@ async function loadRawAngVerses(angId: string): Promise<GranthVerse[]> {
 
   const angMeta = SAKHI_SANGRAH_ANG_METADATA.find((a) => a.id === angId);
   const enriched = raw.map((v) => enrichVerseWith5Steps(v, angMeta?.title.hi || 'साखी संग्रह'));
-  angVersesMemoryCache.set(angId, enriched);
+  const deletedSet = new Set(getSlotDeletedIds(2));
+  const overrides = getSlotBuiltinOverrides(2);
+  const resolved = enriched
+    .filter((v) => !deletedSet.has(String(v.id)))
+    .map((v) => applyOverrideToGranthVerse(v, overrides[String(v.id)] as Record<string, unknown> | undefined));
+  angVersesMemoryCache.set(angId, resolved);
 
   // Cache opened chapter safely with LRU cap
   offlineScriptureCache
-    .cacheOpenedChapter(`granth:sakhi-sangrah:${angId}`, enriched, angMeta?.title.hi)
+    .cacheOpenedChapter(`granth:sakhi-sangrah:${angId}`, resolved, angMeta?.title.hi)
     .catch(() => {});
 
-  return enriched;
+  return resolved;
 }
 
 /**
@@ -540,6 +671,7 @@ export async function loadMasterGranth(slug: string): Promise<MasterGranth> {
     }
   }
 
+  granth = applySlotOverridesAndDeletionsToGranth(granth, getSlotNumberForGranthSlug(slug));
   granthMemoryCache.set(slug, granth);
   return granth;
 }

@@ -1191,39 +1191,66 @@ export function cleanTextForSpeech(rawText: string, langCode: 'hi' | 'pb' | 'en'
   text = text.replace(/【[^】]*】/g, ' ');
   text = text.replace(/\(([^)]+)\)/g, ' $1 ');
 
-  // 2. Strip Markdown formatting symbols
-  text = text.replace(/[*_~`#^@$%&=+<>{}]/g, ' ');
+  // 2. Strip Markdown formatting, decorative bullets, quotes, and zero-width characters
+  text = text.replace(/[\u200B-\u200D\uFEFF]/g, '');
+  text = text.replace(/[*_~`#^@$%&=+<>{}"'“”‘’—–…]/g, ' ');
 
   // 3. Strip all Unicode emojis and decorative symbols
   text = text.replace(/[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1FA00}-\u{1FAFF}\u{FE00}-\u{FE0F}\u{1F000}-\u{1F02F}\u{1F0A0}-\u{1F0FF}]/gu, ' ');
-  text = text.replace(/[🌹🌸🌺🌷💐🌻🌼🌿🌾🍃🍂🍁✨⭐🌟💫🔥💥🙏🙌🤲👐👏🙇‍♂️🙇‍♀️📖📜🕯️🪔🪞💡💭🔔🎵🎶🎼🕊️🚩🔱🕉️☸️✝️☪️✡️☯️☸️✦✧•●■□▪▫▲▼◆◇★☆]/gu, ' ');
+  text = text.replace(/[🌹🌸🌺🌷💐🌻🌼🌿🌾🍃🍂🍁✨⭐🌟💫🔥💥🙏🙌🤲👐👏🙇‍♂️🙇‍♀️📖📜🕯️🪔🪞💡💭🔔🎵🎶🎼🕊️🚩🔱🕉️☸️✝️☪️✡️☯️✦✧•●■□▪▫▲▼◆◇★☆]/gu, ' ');
 
-  // 4. Convert single and double dandas into rhythmic pauses
-  text = text.replace(/॥+/g, '. ');
-  text = text.replace(/।+/g, ', ');
-  text = text.replace(/\|+/g, ', ');
+  // 4. Convert single and double dandas into clean rhythmic pauses with leading space separation
+  text = text.replace(/\s*॥+\s*/g, ', ');
+  text = text.replace(/\s*।+\s*/g, ', ');
+  text = text.replace(/\s*\|+\s*/g, ', ');
 
-  // 5. Normalize sacred Hindi & spiritual pronunciation in spoken buffer
+  // 5. Normalize sacred Hindi & Gurmukhi pronunciation in spoken buffer (never shown in UI)
   text = text
-    .replace(/सद्गुरु/g, 'सतगुरु')
+    .replace(/सद्गुरु/g, 'सत गुरु')
+    .replace(/सतगुरु/g, 'सत गुरु')
     .replace(/ਸਤਿਗੁਰੂ/g, 'ਸਤਗੁਰੂ')
-    .replace(/ਸਤਨਾਮ|ਸਤਿਨਾਮ(?!ੁ)/g, 'ਸਤਯਨਾਮ')
-    .replace(/सतनाम/g, 'सत्यनाम')
-    .replace(/साहब/g, 'साहेब')
+    .replace(/ਸਤਨਾਮ|ਸਤਿਨਾਮ(?!ੁ)|ਸਤਯਨਾਮ/g, 'ਸਤਯ ਨਾਮ')
+    .replace(/सतनाम|सत्नाम|सत्यनाम/g, 'सत्य नाम')
+    .replace(/साहब|साहिब/g, 'साहेब')
     .replace(/ਸਾਹਬ/g, 'ਸਾਹੇਬ')
     .replace(/(?<!ਗੁਰੂ\s+ਗ੍ਰੰਥ\s+|ਜਪੁਜੀ\s+|ਸੁਖਮਨੀ\s+|ਅਨੰਦ\s+|ਰਹਰਾਸਿ\s+)ਸਾਹਿਬ/g, 'ਸਾਹੇਬ')
     .replace(/सोऽहं/g, 'सोहं')
     .replace(/ओऽहं/g, 'ओहं')
     .replace(/ऽ/g, '')
-    .replace(/बन्दिछोर/g, 'बंदीछोर')
-    .replace(/बन्दीछोर/g, 'बंदीछोर')
-    .replace(/ਬੰਦਿਛੋਰ/g, 'ਬੰਦੀਛੋਰ');
+    .replace(/बन्दिछोर|बन्दीछोर/g, 'बंदी छोर')
+    .replace(/बंदीछोर/g, 'बंदी छोर')
+    .replace(/ਬੰਦਿਛੋਰ/g, 'ਬੰਦੀਛੋਰ')
+    // Clear chandrabindu glitch on पाँय/पांय -> पाय so Hindi TTS pronounces the final य cleanly
+    .replace(/पाँय/g, 'पाय')
+    .replace(/पांय/g, 'पाय')
+    // Buffer Braj/Avadhi final '-आय' / '-ोय' syllables (e.g., पाय, बताय, जाय, होय) with a subtle schwa vowel before pauses so TTS doesn't clip final य
+    .replace(/([\u0900-\u097F]+ा)य(?=\s*(?:[,.;?!]|$))/g, '$1य, ')
+    .replace(/([\u0900-\u097F]+ो)य(?=\s*(?:[,.;?!]|$))/g, '$1य, ');
 
-  // 6. Clean whitespace and newlines into natural spacing
+  // 6. Clean whitespace, newlines, and duplicate punctuation into smooth breathing cadence
   text = text.replace(/\r?\n+/g, ', ');
-  text = text.replace(/\s+/g, ' ').trim();
+  text = text.replace(/\s*,\s*(?:,\s*)+/g, ', ');
+  text = text.replace(/\s+/g, ' ').replace(/^[,\s.]+/, '').trim();
+
+  if (text && langCode !== 'en' && !/[,.?!]$/.test(text)) {
+    text = `${text},`;
+  }
 
   return text;
 }
 
+const SMART_PASTE_TAG_PATTERN =
+  /\[\/?(?:SLOT|TITLE|SECTION|DEVANAGARI|GURMUKHI|ENGLISH|ROMAN|BHAVARTH|SHABDARTH|CHINTAN|ACHARAN|ACHARANA|SAMARPAN|PRASANG|CONTEXT|PANKTI|VERSE|OUTWARD|INWARD|SADHANA|QUESTION|ANSWER|MEANING|TEXT|LINE|LINES|CHAPTER|NUMBER|REALM|ANG|RAAG|TYPE|AUTHOR|CATEGORY|TAGS|HI|PB|EN)(?:\s*:[^\]]*|\s+\d+)?\]/gi;
 
+/**
+ * Removes stray opening or closing Smart Paste markup tags such as
+ * `[DEVANAGARI]`, `[/DEVANAGARI]`, `[/BHAVARTH]`, `[/GURMUKHI]`, `[SLOT: X]`, etc.
+ */
+export function stripSmartPasteTags(rawText: string): string {
+  if (!rawText) return '';
+  return String(rawText)
+    .replace(SMART_PASTE_TAG_PATTERN, '')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}

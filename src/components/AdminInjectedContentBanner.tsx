@@ -3,9 +3,13 @@ import { BookOpen, ChevronDown, ChevronUp, Edit3 } from 'lucide-react';
 import { AppView, Language } from '../types';
 import { useAppTheme } from '../theme/ThemeContext';
 import {
+  ADMIN_SLOTS_UPDATED_EVENT,
   OPEN_ADMIN_INJECTOR_EVENT,
+  SAHEB_DATA_UPDATED_EVENT,
   getLoadedInjectedPanelsForView,
 } from '../services/adminSlotInjectorStore';
+import { SAHEB_SLOT_UPDATED_EVENT, SAHEB_LOCAL_STORAGE_KEY } from '../utils/sahebDataStore';
+import { stripSmartPasteTags } from '../utils/textSanitizer';
 import { isAdminAuthenticated } from '../services/adminAuth';
 
 interface AdminInjectedContentBannerProps {
@@ -22,21 +26,35 @@ export const AdminInjectedContentBanner: React.FC<AdminInjectedContentBannerProp
   const { theme, isDarkMode } = useAppTheme();
   const [expandedSlotIds, setExpandedSlotIds] = useState<Record<string, boolean>>({});
   const [isAdmin, setIsAdmin] = useState<boolean>(() => isAdminAuthenticated());
+  const [localTick, setLocalTick] = useState(0);
 
   useEffect(() => {
     const syncAdmin = () => setIsAdmin(isAdminAuthenticated());
+    const syncData = () => setLocalTick((v) => v + 1);
+    const onStorage = (e: StorageEvent) => {
+      syncAdmin();
+      if (!e.key || e.key === SAHEB_LOCAL_STORAGE_KEY || e.key.startsWith('sahebworld_admin_slot_')) {
+        syncData();
+      }
+    };
     window.addEventListener('sahebworld:admin-auth-change', syncAdmin);
-    window.addEventListener('storage', syncAdmin);
+    window.addEventListener(SAHEB_SLOT_UPDATED_EVENT, syncData);
+    window.addEventListener(SAHEB_DATA_UPDATED_EVENT, syncData);
+    window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, syncData);
+    window.addEventListener('storage', onStorage);
     return () => {
       window.removeEventListener('sahebworld:admin-auth-change', syncAdmin);
-      window.removeEventListener('storage', syncAdmin);
+      window.removeEventListener(SAHEB_SLOT_UPDATED_EVENT, syncData);
+      window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, syncData);
+      window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, syncData);
+      window.removeEventListener('storage', onStorage);
     };
   }, []);
 
   const panels = useMemo(
     () => getLoadedInjectedPanelsForView(view),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [view, updateVersion]
+    [view, updateVersion, localTick]
   );
 
   if (panels.length === 0) return null;
@@ -159,8 +177,8 @@ export const AdminInjectedContentBanner: React.FC<AdminInjectedContentBannerProp
                 {entries.map((entry, idx) => {
                   const activeLines =
                     entry.lines[language]?.length > 0 ? entry.lines[language] : entry.lines.hi;
-                  const entryTitle = entry.title[language] || entry.title.hi;
-                  const entryContext = entry.context?.[language] || entry.context?.hi;
+                  const entryTitle = stripSmartPasteTags(entry.title[language] || entry.title.hi);
+                  const entryContext = stripSmartPasteTags(entry.context?.[language] || entry.context?.hi || '');
 
                   return (
                     <article
@@ -190,7 +208,7 @@ export const AdminInjectedContentBanner: React.FC<AdminInjectedContentBannerProp
                             className="text-sm sm:text-base font-serif leading-relaxed"
                             style={{ color: theme.textPrimary }}
                           >
-                            {line}
+                            {stripSmartPasteTags(line)}
                           </p>
                         ))}
                         {entryContext && (

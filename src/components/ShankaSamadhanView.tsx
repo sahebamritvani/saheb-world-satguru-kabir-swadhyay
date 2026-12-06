@@ -24,6 +24,13 @@ import {
   SAHEB_DATA_UPDATED_EVENT,
   getInjectedGranthChapters,
 } from '../services/adminSlotInjectorStore';
+import {
+  SAHEB_SLOT_UPDATED_EVENT,
+  SAHEB_LOCAL_STORAGE_KEY,
+  getSlotBuiltinOverrides,
+  getSlotDeletedIds,
+} from '../utils/sahebDataStore';
+import { stripSmartPasteTags } from '../utils/textSanitizer';
 
 interface ShankaSamadhanViewProps {
   language: Language;
@@ -136,15 +143,26 @@ export const ShankaSamadhanView: React.FC<ShankaSamadhanViewProps> = ({ language
   useEffect(() => {
     preloadOfflineScriptureVault().catch(() => {});
     const refresh = () => setSyncVersion((v) => v + 1);
+    const onSlotUpdated = (e: Event) => {
+      const sn = (e as CustomEvent<{ slotNumber?: number | 'all' }>).detail?.slotNumber;
+      if (!sn || sn === 'all' || sn === 23) refresh();
+    };
     const onStorage = (e: StorageEvent) => {
-      if (!e.key || e.key.includes('saheb_world_injected_data') || e.key.includes('sahebworld_admin_slot')) {
+      if (
+        !e.key ||
+        e.key === SAHEB_LOCAL_STORAGE_KEY ||
+        e.key.includes('saheb_world_injected_data') ||
+        e.key.includes('sahebworld_admin_slot')
+      ) {
         refresh();
       }
     };
+    window.addEventListener(SAHEB_SLOT_UPDATED_EVENT, onSlotUpdated);
     window.addEventListener(SAHEB_DATA_UPDATED_EVENT, refresh);
     window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, refresh);
     window.addEventListener('storage', onStorage);
     return () => {
+      window.removeEventListener(SAHEB_SLOT_UPDATED_EVENT, onSlotUpdated);
       window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, refresh);
       window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, refresh);
       window.removeEventListener('storage', onStorage);
@@ -173,26 +191,79 @@ export const ShankaSamadhanView: React.FC<ShankaSamadhanViewProps> = ({ language
   }, [query, language]);
 
   const allQaItems = useMemo<QaItem[]>(() => {
+    const deletedSet = new Set(getSlotDeletedIds(23));
+    const overrides = getSlotBuiltinOverrides(23);
+    const resolveTriple = (val: unknown, fb: { hi: string; pb: string; en: string }) => {
+      if (!val) return fb;
+      if (typeof val === 'string') {
+        const clean = stripSmartPasteTags(val);
+        return clean ? { hi: clean, pb: clean, en: clean } : fb;
+      }
+      if (typeof val === 'object' && !Array.isArray(val)) {
+        const o = val as Record<string, unknown>;
+        return {
+          hi: stripSmartPasteTags(String(o.hi ?? '')) || fb.hi,
+          pb: stripSmartPasteTags(String(o.pb ?? '')) || fb.pb,
+          en: stripSmartPasteTags(String(o.en ?? '')) || fb.en,
+        };
+      }
+      return fb;
+    };
+
+    const resolvedBuiltins = CORE_SPIRITUAL_QA
+      .filter((item) => !deletedSet.has(item.id))
+      .map((item) => {
+        const ov = overrides[item.id];
+        if (!ov) return item;
+        const ovLines = ov.lines && typeof ov.lines === 'object' ? (ov.lines as Record<string, unknown>) : null;
+        const linesToText = (arr: unknown, fb: string) =>
+          Array.isArray(arr) && arr.length > 0
+            ? arr.map((l) => stripSmartPasteTags(String(l ?? ''))).filter(Boolean).join('\n')
+            : fb;
+        return {
+          ...item,
+          question: resolveTriple(ov.title, item.question),
+          answer: resolveTriple(ov.bhavarth, item.answer),
+          vachan: ovLines
+            ? {
+                hi: linesToText(ovLines.hi, item.vachan?.hi || ''),
+                pb: linesToText(ovLines.pb, item.vachan?.pb || ''),
+                en: linesToText(ovLines.en, item.vachan?.en || ''),
+              }
+            : item.vachan,
+        };
+      });
+
     const injectedChapters = getInjectedGranthChapters('slot-23-dhun') || [];
     const injectedQa: QaItem[] = [];
     injectedChapters.forEach((ch, cIdx) => {
+      if (ch.id && deletedSet.has(ch.id)) return;
       ch.verses.forEach((v, vIdx) => {
-        const answerHi = v.bhavarth?.hi || v.lines.hi.join('\n');
-        const answerPb = v.bhavarth?.pb || v.lines.pb.join('\n') || answerHi;
-        const answerEn = v.englishTranslation || v.bhavarth?.en || v.lines.en.join('\n') || answerHi;
+        if (v.id && deletedSet.has(String(v.id))) return;
+        const rawHi = v.lines.hi.map((l) => stripSmartPasteTags(l)).filter(Boolean);
+        const rawPb = v.lines.pb.map((l) => stripSmartPasteTags(l)).filter(Boolean);
+        const rawEn = v.lines.en.map((l) => stripSmartPasteTags(l)).filter(Boolean);
+        const answerHi = stripSmartPasteTags(v.bhavarth?.hi || '') || rawHi.join('\n');
+        const answerPb = stripSmartPasteTags(v.bhavarth?.pb || '') || rawPb.join('\n') || answerHi;
+        const answerEn = stripSmartPasteTags(v.englishTranslation || v.bhavarth?.en || '') || rawEn.join('\n') || answerHi;
         injectedQa.push({
           id: `inj-qa-${cIdx}-${vIdx}`,
           category: 'tattva',
-          question: ch.title,
+          question: {
+            hi: stripSmartPasteTags(ch.title.hi),
+            pb: stripSmartPasteTags(ch.title.pb),
+            en: stripSmartPasteTags(ch.title.en),
+          },
           answer: { hi: answerHi, pb: answerPb, en: answerEn },
-          vachan: v.lines.hi.length > 0 && v.bhavarth?.hi
-            ? { hi: v.lines.hi.join('\n'), pb: v.lines.pb.join('\n'), en: v.lines.en.join('\n') }
-            : undefined,
+          vachan:
+            rawHi.length > 0 && v.bhavarth?.hi
+              ? { hi: rawHi.join('\n'), pb: rawPb.join('\n'), en: rawEn.join('\n') }
+              : undefined,
           isInjected: true,
         });
       });
     });
-    return [...injectedQa, ...CORE_SPIRITUAL_QA];
+    return [...injectedQa, ...resolvedBuiltins];
   }, [syncVersion]);
 
   const filteredQa = useMemo(() => {

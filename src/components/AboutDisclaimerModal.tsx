@@ -3,6 +3,7 @@ import { X, BookOpen, ShieldCheck, Sparkles, Languages, Lock, HelpCircle, Mail, 
 import { useAppTheme } from '../theme/ThemeContext';
 import { Language, SACRED_BRANDING } from '../types';
 import { UserGuideView } from './UserGuideView';
+import { SacredDedicationCard } from './SacredDedicationCard';
 import { sacredHaptics } from '../services/haptics';
 import {
   ADMIN_SLOTS_UPDATED_EVENT,
@@ -359,6 +360,7 @@ export const AboutDisclaimerModal: React.FC<AboutDisclaimerModalProps> = ({
                 <p>{content.aboutPara1}</p>
                 <p>{content.aboutPara2}</p>
               </div>
+              <SacredDedicationCard language={language} variant="modal" />
             </div>
           )}
 

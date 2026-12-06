@@ -25,9 +25,13 @@ import {
   CONSOLIDATED_INJECTED_STORAGE_KEY,
   AdminGranthSlotId,
   OPEN_ADMIN_INJECTOR_EVENT,
-  getInjectedSakhis,
+  getResolvedSakhisList,
   hydrateAdminSlotsFromIndexedDB,
 } from './services/adminSlotInjectorStore';
+import {
+  SAHEB_SLOT_UPDATED_EVENT,
+  SAHEB_LOCAL_STORAGE_KEY,
+} from './utils/sahebDataStore';
 import { isAdminAuthenticated } from './services/adminAuth';
 import { processPendingGoogleRedirectResult } from './services/seekerProfileService';
 
@@ -297,16 +301,32 @@ function MainApp() {
     };
   }, []);
 
-  // Deterministically computed Daily Pawan Sakhi for dailyDate (rotates daily at 12:00 AM)
-  const dailySakhi = useMemo(
-    () => (fullSakhisMod ? fullSakhisMod.getDailyPawanSakhi(dailyDate) : getStarterDailySakhi()),
-    [dailyDate, fullSakhisMod]
-  );
+  const [sakhiUpdateVersion, setSakhiUpdateVersion] = useState(0);
+
+  // Deterministically computed Daily Pawan Sakhi for dailyDate (rotates daily at 12:00 AM), resolved with Slot #13/#2 edits
+  const dailySakhi = useMemo(() => {
+    const rawDaily = fullSakhisMod ? fullSakhisMod.getDailyPawanSakhi(dailyDate) : getStarterDailySakhi();
+    if (fullSakhisMod?.sakhisDatabase) {
+      const resolvedAll = getResolvedSakhisList(fullSakhisMod.sakhisDatabase);
+      return resolvedAll.find((s) => s.id === rawDaily.id) || resolvedAll[0] || rawDaily;
+    }
+    return getResolvedSakhisList([rawDaily])[0] || rawDaily;
+  }, [dailyDate, fullSakhisMod, sakhiUpdateVersion]);
   const [customDailySakhi, setCustomDailySakhi] = useState<Sakhi | null>(null);
-  const currentDailySakhi = customDailySakhi || dailySakhi;
+  const currentDailySakhi = useMemo(() => {
+    if (!customDailySakhi) return dailySakhi;
+    return getResolvedSakhisList([customDailySakhi])[0] || dailySakhi;
+  }, [customDailySakhi, dailySakhi, sakhiUpdateVersion]);
 
   // Active sakhi for dedicated Swadhyay or Quiz
   const [activeSakhi, setActiveSakhi] = useState<Sakhi>(() => getStarterDailySakhi());
+  const resolvedActiveSakhi = useMemo(() => {
+    if (fullSakhisMod?.sakhisDatabase) {
+      const resolvedAll = getResolvedSakhisList(fullSakhisMod.sakhisDatabase);
+      return resolvedAll.find((s) => s.id === activeSakhi.id) || resolvedAll[0] || activeSakhi;
+    }
+    return getResolvedSakhisList([activeSakhi])[0] || activeSakhi;
+  }, [activeSakhi, fullSakhisMod, sakhiUpdateVersion]);
 
   // Automatically sync activeSakhi & clear daily custom override when calendar date rolls past midnight
   useEffect(() => {
@@ -357,7 +377,6 @@ function MainApp() {
   const [autoCorrectInitialText, setAutoCorrectInitialText] = useState('');
   const [diaryInitialText, setDiaryInitialText] = useState('');
   const [diaryInitialSakhiNum, setDiaryInitialSakhiNum] = useState<number | undefined>(undefined);
-  const [sakhiUpdateVersion, setSakhiUpdateVersion] = useState(0);
 
   const handleOpenDiaryWithVerse = (verseText: string, sakhiNumber?: number) => {
     setDiaryInitialText(verseText);
@@ -403,11 +422,17 @@ function MainApp() {
     };
     const handleStorageSync = (e: StorageEvent) => {
       handleAdminAuthChange();
-      if (!e.key || e.key === CONSOLIDATED_INJECTED_STORAGE_KEY || e.key.startsWith('sahebworld_admin_slot_')) {
+      if (
+        !e.key ||
+        e.key === CONSOLIDATED_INJECTED_STORAGE_KEY ||
+        e.key === SAHEB_LOCAL_STORAGE_KEY ||
+        e.key.startsWith('sahebworld_admin_slot_')
+      ) {
         handleSakhisUpdated();
       }
     };
     window.addEventListener('sahebworld:sakhis-updated', handleSakhisUpdated);
+    window.addEventListener(SAHEB_SLOT_UPDATED_EVENT, handleSakhisUpdated);
     window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleSakhisUpdated);
     window.addEventListener(SAHEB_DATA_UPDATED_EVENT, handleSakhisUpdated);
     window.addEventListener(OPEN_ADMIN_INJECTOR_EVENT, handleOpenAdminInjector);
@@ -417,6 +442,7 @@ function MainApp() {
     window.addEventListener('keydown', handleShortcut);
     return () => {
       window.removeEventListener('sahebworld:sakhis-updated', handleSakhisUpdated);
+      window.removeEventListener(SAHEB_SLOT_UPDATED_EVENT, handleSakhisUpdated);
       window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleSakhisUpdated);
       window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, handleSakhisUpdated);
       window.removeEventListener(OPEN_ADMIN_INJECTOR_EVENT, handleOpenAdminInjector);
@@ -645,9 +671,10 @@ function MainApp() {
 
   const handleSelectSakhiByNumber = async (num: number) => {
     const mod = fullSakhisMod || (await loadFullSakhisModule());
+    const resolvedList = getResolvedSakhisList(mod.sakhisDatabase);
     const found =
-      mod.sakhisDatabase.find((s) => s.number === num) ||
-      (num >= 1 && num <= mod.sakhisDatabase.length ? mod.sakhisDatabase[num - 1] : undefined);
+      resolvedList.find((s) => s.number === num) ||
+      (num >= 1 && num <= resolvedList.length ? resolvedList[num - 1] : undefined);
     if (found) {
       setActiveSakhi(found);
       setCurrentView('swadhyay');
@@ -729,10 +756,12 @@ function MainApp() {
           }}
           onRefreshSakhi={async () => {
             const mod = fullSakhisMod || (await loadFullSakhisModule());
-            const list = mod.sakhisDatabase;
+            const list = getResolvedSakhisList(mod.sakhisDatabase);
             const rand = list[Math.floor(Math.random() * list.length)] || list[0];
-            setCustomDailySakhi(rand);
-            setActiveSakhi(rand);
+            if (rand) {
+              setCustomDailySakhi(rand);
+              setActiveSakhi(rand);
+            }
           }}
           onNavigateToSearch={(query) => {
             setSearchQuery(query);
@@ -770,8 +799,8 @@ function MainApp() {
           {/* View 2: 5-Step Traditional Swadhyay Study */}
           {currentView === 'swadhyay' && (
         <SwadhyayReader
-          key={`swadhyay-${activeSakhi?.id || 'none'}`}
-          sakhi={activeSakhi}
+          key={`swadhyay-${resolvedActiveSakhi?.id || 'none'}-${sakhiUpdateVersion}`}
+          sakhi={resolvedActiveSakhi}
           language={language}
           onChangeLanguage={setLanguage}
           onOpenSettings={() => {
@@ -797,8 +826,8 @@ function MainApp() {
       {/* View 3: Quiz redirect to integrated Swadhyay 10-Step Reader */}
       {currentView === 'quiz' && (
         <SwadhyayReader
-          key={`quiz-${activeSakhi?.id || 'none'}`}
-          sakhi={activeSakhi}
+          key={`quiz-${resolvedActiveSakhi?.id || 'none'}-${sakhiUpdateVersion}`}
+          sakhi={resolvedActiveSakhi}
           language={language}
           onChangeLanguage={setLanguage}
           onOpenSettings={() => {
@@ -905,7 +934,7 @@ function MainApp() {
       {currentView === 'akhand-path' && (
         <AkhandPath
           key={`akhand-path-${sakhiUpdateVersion}-${fullSakhisMod ? 'full' : 'init'}`}
-          sakhis={[...getInjectedSakhis(), ...(fullSakhisMod?.sakhisDatabase || [currentDailySakhi])]}
+          sakhis={getResolvedSakhisList(fullSakhisMod?.sakhisDatabase || [currentDailySakhi])}
           language={language}
           onSelectSakhi={(sakhi) => handleStartSwadhyay(sakhi)}
           onOpenBlessing={() =>
@@ -1136,7 +1165,7 @@ function MainApp() {
       {currentView === 'discourse-engine' && (
         <DiscourseEngine
           language={language}
-          initialSakhi={activeSakhi}
+          initialSakhi={resolvedActiveSakhi}
           onOpenBlessing={(title, msg) => handleOpenBlessing(title, msg)}
           onClose={() => {
             setCurrentView('daily');
@@ -1570,10 +1599,12 @@ function MainApp() {
           }}
           onRefreshSakhi={async () => {
             const mod = fullSakhisMod || (await loadFullSakhisModule());
-            const list = mod.sakhisDatabase;
+            const list = getResolvedSakhisList(mod.sakhisDatabase);
             const rand = list[Math.floor(Math.random() * list.length)] || list[0];
-            setCustomDailySakhi(rand);
-            setActiveSakhi(rand);
+            if (rand) {
+              setCustomDailySakhi(rand);
+              setActiveSakhi(rand);
+            }
           }}
           onNavigateToSearch={(query) => {
             setSearchQuery(query);

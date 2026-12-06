@@ -51,7 +51,11 @@ import {
 } from '../services/ulatvasiLeaderboard';
 import { sacredHaptics } from '../services/haptics';
 import { useAppTheme } from '../theme/ThemeContext';
-import { ADMIN_SLOTS_UPDATED_EVENT } from '../services/adminSlotInjectorStore';
+import {
+  ADMIN_SLOTS_UPDATED_EVENT,
+  SAHEB_DATA_UPDATED_EVENT,
+} from '../services/adminSlotInjectorStore';
+import { SAHEB_SLOT_UPDATED_EVENT } from '../utils/sahebDataStore';
 import { mergeUlatvasiWithSlot6Overrides } from '../services/ulatbansiSlot6Store';
 
 interface KaalRecallChallengeItem {
@@ -539,8 +543,14 @@ export const UlatvasiQuiz: React.FC<UlatvasiQuizProps> = ({
 
   useEffect(() => {
     const onSlotsUpdated = () => setSlot6Version((v) => v + 1);
+    window.addEventListener(SAHEB_SLOT_UPDATED_EVENT, onSlotsUpdated);
     window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, onSlotsUpdated);
-    return () => window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, onSlotsUpdated);
+    window.addEventListener(SAHEB_DATA_UPDATED_EVENT, onSlotsUpdated);
+    return () => {
+      window.removeEventListener(SAHEB_SLOT_UPDATED_EVENT, onSlotsUpdated);
+      window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, onSlotsUpdated);
+      window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, onSlotsUpdated);
+    };
   }, []);
 
   useEffect(() => {

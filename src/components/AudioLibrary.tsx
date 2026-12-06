@@ -45,8 +45,15 @@ import {
 import {
   getSlotParsedData,
   ADMIN_SLOTS_UPDATED_EVENT,
+  SAHEB_DATA_UPDATED_EVENT,
 } from '../services/adminSlotInjectorStore';
-import { sanitizeSacredText, sanitizeEnglishSacredText } from '../utils/textSanitizer';
+import {
+  SAHEB_SLOT_UPDATED_EVENT,
+  SAHEB_LOCAL_STORAGE_KEY,
+  getSlotBuiltinOverrides,
+  getSlotDeletedIds,
+} from '../utils/sahebDataStore';
+import { sanitizeSacredText, sanitizeEnglishSacredText, stripSmartPasteTags } from '../utils/textSanitizer';
 import { devanagariToGurmukhi } from '../services/transliteration';
 
 interface AudioLibraryProps {
@@ -171,12 +178,12 @@ function extractSlot31AudioTracks(): AudioTrack[] {
           : item.title && typeof item.title === 'object'
           ? String((item.title as Record<string, unknown>).hi || (item.title as Record<string, unknown>).en || '')
           : String(item.name || `पावन ऑडियो ${idx + 1}`);
-      const cleanHiTitle = sanitizeSacredText(rawTitle).trim() || `पावन ऑडियो ${idx + 1}`;
+      const cleanHiTitle = sanitizeSacredText(stripSmartPasteTags(rawTitle)).trim() || `पावन ऑडियो ${idx + 1}`;
 
       const linesArr = Array.isArray(item.lines)
-        ? item.lines.map((l) => String(l ?? '').trim()).filter(Boolean)
+        ? item.lines.map((l) => stripSmartPasteTags(String(l ?? '')).trim()).filter(Boolean)
         : typeof item.description === 'string'
-        ? [item.description.trim()]
+        ? [stripSmartPasteTags(item.description).trim()]
         : [];
       const detectedUrlInLines = linesArr.find(
         (l) => l.startsWith('https://') || l.startsWith('http://') || l.startsWith('offline-blob://')
@@ -253,11 +260,25 @@ export const AudioLibrary: React.FC<AudioLibraryProps> = ({ language, onClose })
 
   const htmlAudioRef = useRef<HTMLAudioElement | null>(null);
 
+  const [slotTick, setSlotTick] = useState(0);
+
   useEffect(() => {
     const handleAuth = () => setIsAdmin(isAdminAuthenticated());
-    const handleSlotsUpdated = () => setSlot31Tracks(extractSlot31AudioTracks());
+    const handleSlotsUpdated = () => {
+      setSlot31Tracks(extractSlot31AudioTracks());
+      setSlotTick((v) => v + 1);
+    };
+    const handleStorage = (e: StorageEvent) => {
+      handleAuth();
+      if (!e.key || e.key === SAHEB_LOCAL_STORAGE_KEY || e.key.startsWith('sahebworld_admin_slot_')) {
+        handleSlotsUpdated();
+      }
+    };
     window.addEventListener('sahebworld:admin-auth-change', handleAuth);
+    window.addEventListener(SAHEB_SLOT_UPDATED_EVENT, handleSlotsUpdated);
+    window.addEventListener(SAHEB_DATA_UPDATED_EVENT, handleSlotsUpdated);
     window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleSlotsUpdated);
+    window.addEventListener('storage', handleStorage);
     const unsubMedia = subscribeToSacredMedia((items) => {
       setCloudItems(items.filter((it) => it.mediaType === 'audio'));
     });
@@ -266,7 +287,10 @@ export const AudioLibrary: React.FC<AudioLibraryProps> = ({ language, onClose })
     });
     return () => {
       window.removeEventListener('sahebworld:admin-auth-change', handleAuth);
+      window.removeEventListener(SAHEB_SLOT_UPDATED_EVENT, handleSlotsUpdated);
+      window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, handleSlotsUpdated);
       window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleSlotsUpdated);
+      window.removeEventListener('storage', handleStorage);
       unsubMedia();
       unsubPinned();
       if (htmlAudioRef.current) {
@@ -307,14 +331,43 @@ export const AudioLibrary: React.FC<AudioLibraryProps> = ({ language, onClose })
       };
     });
 
-    const merged = [...mappedCloud, ...slot31Tracks, ...TRACKS_DATABASE];
+    const deletedSet = new Set(getSlotDeletedIds(31));
+    const overrides = getSlotBuiltinOverrides(31);
+    const resolvedDefaults = TRACKS_DATABASE
+      .filter((tr) => !deletedSet.has(tr.id))
+      .map((tr) => {
+        const ov = overrides[tr.id];
+        if (!ov) return tr;
+        const ovTitle = ov.title && typeof ov.title === 'object' ? (ov.title as Record<string, unknown>) : null;
+        const ovBhav = ov.bhavarth && typeof ov.bhavarth === 'object' ? (ov.bhavarth as Record<string, unknown>) : null;
+        return {
+          ...tr,
+          title: ovTitle
+            ? {
+                hi: stripSmartPasteTags(String(ovTitle.hi ?? '')) || tr.title.hi,
+                pb: stripSmartPasteTags(String(ovTitle.pb ?? '')) || tr.title.pb,
+                en: stripSmartPasteTags(String(ovTitle.en ?? '')) || tr.title.en,
+              }
+            : tr.title,
+          description: ovBhav
+            ? {
+                hi: stripSmartPasteTags(String(ovBhav.hi ?? '')) || tr.description.hi,
+                pb: stripSmartPasteTags(String(ovBhav.pb ?? '')) || tr.description.pb,
+                en: stripSmartPasteTags(String(ovBhav.en ?? '')) || tr.description.en,
+              }
+            : tr.description,
+          ...(typeof ov.mediaUrl === 'string' && ov.mediaUrl.trim() ? { mediaUrl: ov.mediaUrl.trim(), isCloud: true } : {}),
+        };
+      });
+
+    const merged = [...mappedCloud, ...slot31Tracks, ...resolvedDefaults];
     const seen = new Set<string>();
     return merged.filter((tr) => {
-      if (seen.has(tr.id)) return false;
+      if (deletedSet.has(tr.id) || seen.has(tr.id)) return false;
       seen.add(tr.id);
       return true;
     });
-  }, [cloudItems, slot31Tracks]);
+  }, [cloudItems, slot31Tracks, slotTick]);
 
   const [activeTrack, setActiveTrack] = useState<AudioTrack | null>(TRACKS_DATABASE[0]);
   const [isPlaying, setIsPlaying] = useState(false);

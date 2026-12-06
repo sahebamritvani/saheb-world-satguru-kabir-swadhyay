@@ -18,6 +18,8 @@ import {
   RotateCcw,
   AlertTriangle,
   BookOpen,
+  Clock,
+  Mic,
 } from 'lucide-react';
 import { Language } from '../types';
 import { useAppTheme } from '../theme/ThemeContext';
@@ -30,7 +32,8 @@ import {
   AdminGranthSlotId,
   getSlotRawJson,
 } from '../services/adminSlotInjectorStore';
-import { sanitizeSacredText } from '../utils/textSanitizer';
+import { cleanTextForSpeech, sanitizeSacredText } from '../utils/textSanitizer';
+import { speechReciter } from '../services/audioDhun';
 
 interface SakhiVideoStudioProps {
   language: Language;
@@ -45,6 +48,37 @@ interface VaniOption {
   label: string;
   verse: string;
   meaning: string;
+}
+
+const SACRED_CANVAS_FONT = '"Noto Sans Devanagari", "Noto Sans Gurmukhi", Georgia, serif';
+
+function drawRoundedRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + w - radius, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+  ctx.lineTo(x + w, y + h - radius);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+  ctx.lineTo(x + radius, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
+
+function estimateHindiVoiceDurationSec(verse: string, meaning: string): number {
+  const spoken = cleanTextForSpeech(`${verse} ${meaning}`, 'hi');
+  const charCount = spoken.length;
+  // ~13 Hindi characters per second + 3 seconds breathing margin for slides
+  return Math.min(180, Math.max(12, Math.ceil(charCount / 13) + 3));
 }
 
 function extractEntriesFromRawJson(raw: string): VaniOption[] {
@@ -123,7 +157,7 @@ export const SakhiVideoStudio: React.FC<SakhiVideoStudioProps> = ({ language }) 
   const [slotVaniOptions, setSlotVaniOptions] = useState<VaniOption[]>([]);
   const [selectedVaniId, setSelectedVaniId] = useState<string>('');
   const [customVerse, setCustomVerse] = useState<string>(
-    'गुरु गोविंद दोऊ खड़े, काके लागूं पाँय ।\nबलिहारी गुरु आपने, गोविंद दियो बताय ॥'
+    'गुरु गोविंद दोऊ खड़े, काके लागूं पाँय।\nबलिहारी गुरु आपने, गोविंद दियो बताय॥'
   );
   const [customMeaning, setCustomMeaning] = useState<string>(
     'सतगुरु के बिना परब्रह्म सत्यनाम का बोध संभव नहीं, अतः सतगुरु का स्थान सर्वोपरि है।'
@@ -132,17 +166,22 @@ export const SakhiVideoStudio: React.FC<SakhiVideoStudioProps> = ({ language }) 
   // Customization
   const [bgTheme, setBgTheme] = useState<BackgroundTheme>('satyalok');
   const [aspectRatio, setAspectRatio] = useState<AspectRatioMode>('9:16');
-  const [durationSec, setDurationSec] = useState<number>(15);
+  const [autoMatchVoiceLength, setAutoMatchVoiceLength] = useState<boolean>(true);
+  const [customDurationSec, setCustomDurationSec] = useState<number>(30);
+  const [customDurationInput, setCustomDurationInput] = useState<string>('30');
   const [borderStyle, setBorderStyle] = useState<BorderStyle>('golden_lattice');
   const [customBgUrl, setCustomBgUrl] = useState<string | null>(null);
   const [customBgName, setCustomBgName] = useState<string>('');
   const customBgImageRef = useRef<HTMLImageElement | null>(null);
 
-  // Audio state
+  // Audio & Voiceover state
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [detectedAudioDurationSec, setDetectedAudioDurationSec] = useState<number | null>(null);
+  const [isDetectingAudioDuration, setIsDetectingAudioDuration] = useState<boolean>(false);
   const [useSynthDrone, setUseSynthDrone] = useState<boolean>(true);
   const [muteAudio, setMuteAudio] = useState<boolean>(false);
+  const [isVoicePreviewPlaying, setIsVoicePreviewPlaying] = useState<boolean>(false);
 
   // Recording state
   const [isRendering, setIsRendering] = useState<boolean>(false);
@@ -154,6 +193,28 @@ export const SakhiVideoStudio: React.FC<SakhiVideoStudioProps> = ({ language }) 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animFrameIdRef = useRef<number | null>(null);
   const renderStartTimeRef = useRef<number>(performance.now());
+
+  const estimatedTtsDurationSec = useMemo(
+    () => estimateHindiVoiceDurationSec(customVerse, customMeaning),
+    [customVerse, customMeaning]
+  );
+
+  const effectiveDurationSec = useMemo(() => {
+    if (autoMatchVoiceLength) {
+      if (detectedAudioDurationSec && detectedAudioDurationSec > 0) {
+        return Math.min(180, Math.max(5, Math.ceil(detectedAudioDurationSec) + 2));
+      }
+      return estimatedTtsDurationSec;
+    }
+    return Math.min(180, Math.max(5, Math.round(customDurationSec || 15)));
+  }, [autoMatchVoiceLength, detectedAudioDurationSec, estimatedTtsDurationSec, customDurationSec]);
+
+  // Stop speech preview on unmount
+  useEffect(() => {
+    return () => {
+      speechReciter.stop();
+    };
+  }, []);
 
   // Load entries whenever selectedSlotId changes
   useEffect(() => {
@@ -246,6 +307,33 @@ export const SakhiVideoStudio: React.FC<SakhiVideoStudioProps> = ({ language }) 
     setCustomMeaning((prev) => sanitizeSacredText(prev));
   };
 
+  const handleToggleVoiceoverPreview = () => {
+    sacredHaptics.lightTap();
+    if (isVoicePreviewPlaying || speechReciter.getIsReciting()) {
+      speechReciter.stop();
+      setIsVoicePreviewPlaying(false);
+      return;
+    }
+
+    const speechLang: 'hi' | 'pb' | 'en' =
+      language === 'pb' ? 'pb' : language === 'en' ? 'en' : 'hi';
+    const rawCombined = [sanitizeSacredText(customVerse), sanitizeSacredText(customMeaning)]
+      .filter(Boolean)
+      .join('॥ ');
+    const cleanSpoken = cleanTextForSpeech(rawCombined, speechLang);
+    if (!cleanSpoken) return;
+
+    setIsVoicePreviewPlaying(true);
+    renderStartTimeRef.current = performance.now();
+    setIsPlayingPreview(true);
+    speechReciter.speak(
+      cleanSpoken,
+      speechLang,
+      () => setIsVoicePreviewPlaying(false),
+      () => setIsVoicePreviewPlaying(false)
+    );
+  };
+
   const handleWallpaperUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -261,16 +349,65 @@ export const SakhiVideoStudio: React.FC<SakhiVideoStudioProps> = ({ language }) 
     img.src = url;
   };
 
-  const handleAudioUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAudioUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setAudioFile(file);
-      const url = URL.createObjectURL(file);
-      setAudioUrl(url);
-      setUseSynthDrone(false);
-      setMuteAudio(false);
-      setVideoBlobUrl(null);
+    if (!file) return;
+
+    if (audioUrl) {
+      try {
+        URL.revokeObjectURL(audioUrl);
+      } catch {}
     }
+
+    const url = URL.createObjectURL(file);
+    setAudioFile(file);
+    setAudioUrl(url);
+    setUseSynthDrone(false);
+    setMuteAudio(false);
+    setVideoBlobUrl(null);
+    setDetectedAudioDurationSec(null);
+    setIsDetectingAudioDuration(true);
+
+    let decodedSeconds: number | null = null;
+    try {
+      const arrayBuf = await file.arrayBuffer();
+      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+      const tempCtx = new AudioCtx();
+      try {
+        const audioBuffer = await tempCtx.decodeAudioData(arrayBuf.slice(0));
+        if (audioBuffer && isFinite(audioBuffer.duration) && audioBuffer.duration > 0) {
+          decodedSeconds = audioBuffer.duration;
+        }
+      } finally {
+        try {
+          await tempCtx.close();
+        } catch {}
+      }
+    } catch {
+      // Fallback to HTMLAudioElement metadata below
+    }
+
+    if (decodedSeconds === null) {
+      decodedSeconds = await new Promise<number | null>((resolve) => {
+        const tempAudio = new Audio(url);
+        const cleanup = () => {
+          tempAudio.onloadedmetadata = null;
+          tempAudio.onerror = null;
+        };
+        tempAudio.onloadedmetadata = () => {
+          const dur = isFinite(tempAudio.duration) && tempAudio.duration > 0 ? tempAudio.duration : null;
+          cleanup();
+          resolve(dur);
+        };
+        tempAudio.onerror = () => {
+          cleanup();
+          resolve(null);
+        };
+      });
+    }
+
+    setDetectedAudioDurationSec(decodedSeconds);
+    setIsDetectingAudioDuration(false);
   };
 
   // Canvas dimensions based on aspect ratio
@@ -323,10 +460,11 @@ export const SakhiVideoStudio: React.FC<SakhiVideoStudioProps> = ({ language }) 
         if (words.length === 0) continue;
         let line = '';
         for (let i = 0; i < words.length; i++) {
-          const testLine = line ? `${line} ${words[i]}` : words[i];
+          const word = words[i];
+          const testLine = line ? `${line} ${word}` : word;
           if (ctx.measureText(testLine).width > maxW && line) {
             result.push(line);
-            line = words[i];
+            line = word;
           } else {
             line = testLine;
           }
@@ -336,9 +474,31 @@ export const SakhiVideoStudio: React.FC<SakhiVideoStudioProps> = ({ language }) 
       return result;
     };
 
+    const fitTextLinesToHeight = (
+      text: string,
+      maxW: number,
+      maxAllowedH: number,
+      initialFontSize: number,
+      fontStylePrefix: string
+    ): { lines: string[]; fontSize: number; lineHeight: number } => {
+      let fontSize = initialFontSize;
+      while (fontSize >= 24) {
+        ctx.font = `${fontStylePrefix} ${fontSize}px ${SACRED_CANVAS_FONT}`;
+        const lines = wrapLines(text, maxW);
+        const lineHeight = Math.round(fontSize * 1.48);
+        if (lines.length * lineHeight <= maxAllowedH || fontSize === 24) {
+          return { lines, fontSize, lineHeight };
+        }
+        fontSize -= 4;
+      }
+      const fallbackLH = Math.round(24 * 1.48);
+      ctx.font = `${fontStylePrefix} 24px ${SACRED_CANVAS_FONT}`;
+      return { lines: wrapLines(text, maxW), fontSize: 24, lineHeight: fallbackLH };
+    };
+
     const drawFrame = (now: number) => {
       const elapsed = Math.max(0, (now - renderStartTimeRef.current) / 1000);
-      const fadeAlpha = isPlayingPreview || isRendering ? Math.min(1, elapsed / 1.4) : 1;
+      const introFadeAlpha = isPlayingPreview || isRendering ? Math.min(1, elapsed / 1.1) : 1;
 
       // 1. Background
       if (bgTheme === 'custom' && customBgImageRef.current) {
@@ -357,7 +517,7 @@ export const SakhiVideoStudio: React.FC<SakhiVideoStudioProps> = ({ language }) 
           dy = (height - dh) / 2;
         }
         ctx.drawImage(img, dx, dy, dw, dh);
-        ctx.fillStyle = 'rgba(20, 10, 4, 0.55)';
+        ctx.fillStyle = 'rgba(20, 10, 4, 0.45)';
         ctx.fillRect(0, 0, width, height);
       } else if (bgTheme === 'satyalok') {
         const grad = ctx.createRadialGradient(width / 2, height * 0.3, 40, width / 2, height / 2, Math.max(width, height));
@@ -464,51 +624,172 @@ export const SakhiVideoStudio: React.FC<SakhiVideoStudioProps> = ({ language }) 
 
       const isLightBg = bgTheme === 'satyalok' || bgTheme === 'lotus_lake';
       const headerColor = isLightBg ? '#6B1D1D' : '#FDE68A';
-      const verseColor = isLightBg ? '#2A1008' : '#FFFDF7';
-      const meaningColor = isLightBg ? '#78350F' : '#FCD34D';
 
-      // 4. Smooth Fade-in Sacred Typography
+      // 4. Sacred Header & Footer Signature (outside the central dark text card)
       ctx.save();
-      ctx.globalAlpha = fadeAlpha;
+      ctx.globalAlpha = introFadeAlpha;
       ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
 
-      // Top Sacred Header
       ctx.fillStyle = headerColor;
-      ctx.font = aspectRatio === '9:16' ? 'bold 52px Georgia, serif' : 'bold 46px Georgia, serif';
-      ctx.fillText('🌹 ।। सत्यनाम ।। 🌹', width / 2, aspectRatio === '9:16' ? height * 0.14 : height * 0.16);
+      ctx.font = aspectRatio === '9:16' ? `bold 50px ${SACRED_CANVAS_FONT}` : `bold 44px ${SACRED_CANVAS_FONT}`;
+      ctx.fillText('🌹 ।। सत्यनाम ।। 🌹', width / 2, aspectRatio === '9:16' ? height * 0.115 : height * 0.13);
 
-      // Main Verse Text
-      ctx.fillStyle = verseColor;
-      const verseFontSize = aspectRatio === '9:16' ? 54 : 48;
-      const verseLineHeight = aspectRatio === '9:16' ? 78 : 66;
-      ctx.font = `bold ${verseFontSize}px Georgia, serif`;
-      const maxWidth = width * 0.8;
-      const verseLines = wrapLines(safeVerse, maxWidth);
+      // 5. Central Dark Translucent Backdrop + Auto-Wrapped Text (Single or Smooth 2-Slide Layout)
+      const boxMaxW = aspectRatio === '9:16' ? width * 0.86 : width * 0.82;
+      const innerPadX = aspectRatio === '9:16' ? 46 : 56;
+      const innerPadY = aspectRatio === '9:16' ? 52 : 38;
+      const textMaxW = boxMaxW - innerPadX * 2;
+      const safeTopY = aspectRatio === '9:16' ? height * 0.17 : height * 0.185;
+      const safeBottomY = aspectRatio === '9:16' ? height * 0.825 : height * 0.815;
+      const maxCardHeight = safeBottomY - safeTopY;
 
-      const verseStartY = aspectRatio === '9:16' ? height * 0.30 : height * 0.31;
-      verseLines.slice(0, 7).forEach((lineStr, idx) => {
-        ctx.fillText(lineStr, width / 2, verseStartY + idx * verseLineHeight);
-      });
+      const baseVerseFont = aspectRatio === '9:16' ? 50 : 44;
+      const baseMeaningFont = aspectRatio === '9:16' ? 36 : 32;
 
-      // Meaning / Bhavarth
-      if (safeMeaning) {
-        ctx.fillStyle = meaningColor;
-        const mFontSize = aspectRatio === '9:16' ? 36 : 32;
-        const mLineHeight = aspectRatio === '9:16' ? 52 : 46;
-        ctx.font = `italic ${mFontSize}px Georgia, serif`;
-        const mLines = wrapLines(safeMeaning, maxWidth * 0.94);
-        const mStartY = verseStartY + Math.min(verseLines.length, 7) * verseLineHeight + (aspectRatio === '9:16' ? 70 : 48);
-        mLines.slice(0, 4).forEach((mStr, idx) => {
-          ctx.fillText(mStr, width / 2, mStartY + idx * mLineHeight);
+      ctx.font = `bold ${baseVerseFont}px ${SACRED_CANVAS_FONT}`;
+      const baseVerseLines = wrapLines(safeVerse, textMaxW);
+      const baseVerseLH = Math.round(baseVerseFont * 1.48);
+
+      ctx.font = `italic ${baseMeaningFont}px ${SACRED_CANVAS_FONT}`;
+      const baseMeaningLines = safeMeaning ? wrapLines(safeMeaning, textMaxW) : [];
+      const baseMeaningLH = Math.round(baseMeaningFont * 1.48);
+
+      const gapBetweenBlocks = baseMeaningLines.length > 0 ? (aspectRatio === '9:16' ? 44 : 32) : 0;
+      const combinedHeight =
+        baseVerseLines.length * baseVerseLH +
+        gapBetweenBlocks +
+        baseMeaningLines.length * baseMeaningLH +
+        innerPadY * 2;
+
+      const useTwoSlides =
+        baseMeaningLines.length > 0 &&
+        (combinedHeight > maxCardHeight * 0.88 || baseVerseLines.length + baseMeaningLines.length > 5);
+
+      const boxX = (width - boxMaxW) / 2;
+
+      if (useTwoSlides) {
+        const halfDur = Math.max(2, effectiveDurationSec / 2);
+        const cycleElapsed = isRendering ? Math.min(elapsed, effectiveDurationSec - 0.01) : elapsed % effectiveDurationSec;
+        const isSlideTwo = cycleElapsed >= halfDur;
+        const localElapsed = isSlideTwo ? cycleElapsed - halfDur : cycleElapsed;
+
+        // Smooth crossfade alpha inside active slide window
+        const fadeIn = isPlayingPreview || isRendering ? Math.min(1, localElapsed / 0.65) : 1;
+        const fadeOut = isPlayingPreview || isRendering ? Math.min(1, Math.max(0.08, halfDur - localElapsed) / 0.55) : 1;
+        const slideAlpha = Math.max(0, Math.min(1, fadeIn * fadeOut));
+
+        const labelHeight = aspectRatio === '9:16' ? 52 : 44;
+        const dotIndicatorHeight = 36;
+        const availableTextH = maxCardHeight - innerPadY * 2 - labelHeight - dotIndicatorHeight;
+
+        const fitted = isSlideTwo
+          ? fitTextLinesToHeight(safeMeaning, textMaxW, availableTextH, baseMeaningFont, 'normal')
+          : fitTextLinesToHeight(safeVerse, textMaxW, availableTextH, baseVerseFont, 'bold');
+
+        const contentTotalH = labelHeight + fitted.lines.length * fitted.lineHeight + dotIndicatorHeight;
+        const cardH = Math.min(maxCardHeight, contentTotalH + innerPadY * 2);
+        const cardY = safeTopY + (maxCardHeight - cardH) / 2;
+
+        // Soft rounded semi-transparent dark backdrop
+        drawRoundedRectPath(ctx, boxX, cardY, boxMaxW, cardH, 32);
+        ctx.fillStyle = 'rgba(20, 12, 8, 0.58)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(253, 230, 138, 0.28)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.globalAlpha = introFadeAlpha * slideAlpha;
+
+        // Slide Tag
+        const tagY = cardY + innerPadY + labelHeight * 0.35;
+        ctx.fillStyle = '#FCD34D';
+        ctx.font = aspectRatio === '9:16' ? `bold 28px ${SACRED_CANVAS_FONT}` : `bold 25px ${SACRED_CANVAS_FONT}`;
+        ctx.fillText(isSlideTwo ? '✨ सरल भावार्थ ✨' : '।। पावन वाणी ।।', width / 2, tagY);
+
+        // Slide Body Lines
+        ctx.fillStyle = isSlideTwo ? '#FDE68A' : '#FFFDF7';
+        ctx.font = isSlideTwo
+          ? `${fitted.fontSize}px ${SACRED_CANVAS_FONT}`
+          : `bold ${fitted.fontSize}px ${SACRED_CANVAS_FONT}`;
+
+        const firstLineY = cardY + innerPadY + labelHeight + fitted.lineHeight * 0.52;
+        fitted.lines.forEach((lineStr, idx) => {
+          ctx.fillText(lineStr, width / 2, firstLineY + idx * fitted.lineHeight);
         });
+
+        // Subtle Slide Indicator Dots (1 / 2)
+        const dotsY = cardY + cardH - innerPadY * 0.52;
+        ctx.beginPath();
+        ctx.arc(width / 2 - 14, dotsY, isSlideTwo ? 5 : 7, 0, Math.PI * 2);
+        ctx.fillStyle = isSlideTwo ? 'rgba(253, 230, 138, 0.35)' : '#FCD34D';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(width / 2 + 14, dotsY, isSlideTwo ? 7 : 5, 0, Math.PI * 2);
+        ctx.fillStyle = isSlideTwo ? '#FCD34D' : 'rgba(253, 230, 138, 0.35)';
+        ctx.fill();
+
+        ctx.restore();
+      } else {
+        // Single Combined Card (Short Verse + Meaning fit comfortably together)
+        const availableForVerse = baseMeaningLines.length > 0 ? (maxCardHeight - innerPadY * 2) * 0.58 : maxCardHeight - innerPadY * 2;
+        const fittedVerse = fitTextLinesToHeight(safeVerse, textMaxW, availableForVerse, baseVerseFont, 'bold');
+
+        const remainingForMeaning = Math.max(
+          90,
+          maxCardHeight - innerPadY * 2 - fittedVerse.lines.length * fittedVerse.lineHeight - gapBetweenBlocks
+        );
+        const fittedMeaning = safeMeaning
+          ? fitTextLinesToHeight(safeMeaning, textMaxW, remainingForMeaning, baseMeaningFont, 'normal')
+          : { lines: [], fontSize: baseMeaningFont, lineHeight: baseMeaningLH };
+
+        const actualGap = fittedMeaning.lines.length > 0 ? (aspectRatio === '9:16' ? 38 : 28) : 0;
+        const contentTotalH =
+          fittedVerse.lines.length * fittedVerse.lineHeight +
+          actualGap +
+          fittedMeaning.lines.length * fittedMeaning.lineHeight;
+
+        const cardH = Math.min(maxCardHeight, contentTotalH + innerPadY * 2);
+        const cardY = safeTopY + (maxCardHeight - cardH) / 2;
+
+        drawRoundedRectPath(ctx, boxX, cardY, boxMaxW, cardH, 32);
+        ctx.fillStyle = 'rgba(20, 12, 8, 0.58)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(253, 230, 138, 0.28)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Verse Lines
+        ctx.fillStyle = '#FFFDF7';
+        ctx.font = `bold ${fittedVerse.fontSize}px ${SACRED_CANVAS_FONT}`;
+        const verseStartY = cardY + innerPadY + fittedVerse.lineHeight * 0.5;
+        fittedVerse.lines.forEach((lineStr, idx) => {
+          ctx.fillText(lineStr, width / 2, verseStartY + idx * fittedVerse.lineHeight);
+        });
+
+        // Meaning Lines
+        if (fittedMeaning.lines.length > 0) {
+          ctx.fillStyle = '#FDE68A';
+          ctx.font = `${fittedMeaning.fontSize}px ${SACRED_CANVAS_FONT}`;
+          const mStartY =
+            verseStartY +
+            (fittedVerse.lines.length - 0.5) * fittedVerse.lineHeight +
+            actualGap +
+            fittedMeaning.lineHeight * 0.5;
+          fittedMeaning.lines.forEach((mStr, idx) => {
+            ctx.fillText(mStr, width / 2, mStartY + idx * fittedMeaning.lineHeight);
+          });
+        }
       }
 
       // Bottom Signature (Strictly zero raw website URLs)
       ctx.fillStyle = headerColor;
-      ctx.font = aspectRatio === '9:16' ? 'bold 34px Georgia, serif' : 'bold 30px Georgia, serif';
-      ctx.fillText('Saheb World — सतगुरु कबीर स्वाध्याय', width / 2, height * 0.88);
-      ctx.font = aspectRatio === '9:16' ? 'bold 28px Georgia, serif' : 'bold 26px Georgia, serif';
-      ctx.fillText('।। साहेब बंदगी साहेब ।। 🙏', width / 2, height * 0.93);
+      ctx.font = aspectRatio === '9:16' ? `bold 34px ${SACRED_CANVAS_FONT}` : `bold 30px ${SACRED_CANVAS_FONT}`;
+      ctx.fillText('Saheb World — सतगुरु कबीर स्वाध्याय', width / 2, height * 0.89);
+      ctx.font = aspectRatio === '9:16' ? `bold 28px ${SACRED_CANVAS_FONT}` : `bold 26px ${SACRED_CANVAS_FONT}`;
+      ctx.fillText('।। साहेब बंदगी साहेब ।। 🙏', width / 2, height * 0.935);
 
       ctx.restore();
 
@@ -528,7 +809,17 @@ export const SakhiVideoStudio: React.FC<SakhiVideoStudioProps> = ({ language }) 
         cancelAnimationFrame(animFrameIdRef.current);
       }
     };
-  }, [bgTheme, customBgUrl, aspectRatio, borderStyle, customVerse, customMeaning, isPlayingPreview, isRendering]);
+  }, [
+    bgTheme,
+    customBgUrl,
+    aspectRatio,
+    borderStyle,
+    customVerse,
+    customMeaning,
+    effectiveDurationSec,
+    isPlayingPreview,
+    isRendering,
+  ]);
 
   // Generate Video using HTML5 Canvas captureStream + MediaRecorder
   const handleGenerateVideo = async () => {
@@ -542,6 +833,8 @@ export const SakhiVideoStudio: React.FC<SakhiVideoStudioProps> = ({ language }) 
       return;
     }
 
+    speechReciter.stop();
+    setIsVoicePreviewPlaying(false);
     setVideoBlobUrl(null);
     renderStartTimeRef.current = performance.now();
     setIsPlayingPreview(true);
@@ -561,9 +854,13 @@ export const SakhiVideoStudio: React.FC<SakhiVideoStudioProps> = ({ language }) 
         if (audioUrl) {
           try {
             audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+            if (audioCtx.state === 'suspended') {
+              await audioCtx.resume().catch(() => {});
+            }
             audioElement = new Audio(audioUrl);
             audioElement.crossOrigin = 'anonymous';
-            audioElement.loop = true;
+            // Play full uploaded voiceover cleanly without looping when auto-matched
+            audioElement.loop = false;
             const trackNode = audioCtx.createMediaElementSource(audioElement);
             const dest = audioCtx.createMediaStreamDestination();
             trackNode.connect(dest);
@@ -578,45 +875,59 @@ export const SakhiVideoStudio: React.FC<SakhiVideoStudioProps> = ({ language }) 
         } else if (useSynthDrone) {
           try {
             audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+            if (audioCtx.state === 'suspended') {
+              await audioCtx.resume().catch(() => {});
+            }
+            const now = audioCtx.currentTime;
             const dest = audioCtx.createMediaStreamDestination();
+
+            // Soft meditative master gain (0.08) + warm 450Hz lowpass filter
             const masterGain = audioCtx.createGain();
-            masterGain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+            masterGain.gain.setValueAtTime(0.001, now);
+            masterGain.gain.linearRampToValueAtTime(0.08, now + 0.8);
             masterGain.connect(dest);
             masterGain.connect(audioCtx.destination);
 
-            // Serene Tanpura Drone (Sa + Pa)
+            const warmLowpass = audioCtx.createBiquadFilter();
+            warmLowpass.type = 'lowpass';
+            warmLowpass.frequency.setValueAtTime(450, now);
+            warmLowpass.Q.setValueAtTime(0.7, now);
+            warmLowpass.connect(masterGain);
+
+            // Soft Tanpura Drone (Sa C3 + warm subtle Pa G3 filtered smoothly at 450Hz)
             osc1 = audioCtx.createOscillator();
             osc1.type = 'sine';
-            osc1.frequency.setValueAtTime(130.81, audioCtx.currentTime); // C3
-            osc1.connect(masterGain);
-            osc1.start();
+            osc1.frequency.setValueAtTime(130.81, now); // C3
+            osc1.connect(warmLowpass);
+            osc1.start(now);
 
             osc2 = audioCtx.createOscillator();
             osc2.type = 'triangle';
-            osc2.frequency.setValueAtTime(196.0, audioCtx.currentTime); // G3
+            osc2.frequency.setValueAtTime(196.0, now); // G3
             const osc2Gain = audioCtx.createGain();
-            osc2Gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+            osc2Gain.gain.setValueAtTime(0.24, now);
             osc2.connect(osc2Gain);
-            osc2Gain.connect(masterGain);
-            osc2.start();
+            osc2Gain.connect(warmLowpass);
+            osc2.start(now);
 
-            // Gentle temple chime pulse every 5s
-            const playChime = () => {
+            // Subtle warm meditative pulse every 6s (routed through 450Hz lowpass, zero sharp chimes)
+            const playWarmPulse = () => {
               if (!audioCtx) return;
+              const t = audioCtx.currentTime;
               const chime = audioCtx.createOscillator();
               const cg = audioCtx.createGain();
               chime.type = 'sine';
-              chime.frequency.setValueAtTime(523.25, audioCtx.currentTime);
-              cg.gain.setValueAtTime(0.05, audioCtx.currentTime);
-              cg.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.2);
+              chime.frequency.setValueAtTime(261.63, t); // C4 mellow octave
+              cg.gain.setValueAtTime(0.001, t);
+              cg.gain.linearRampToValueAtTime(0.035, t + 0.25);
+              cg.gain.exponentialRampToValueAtTime(0.0001, t + 2.8);
               chime.connect(cg);
-              cg.connect(dest);
-              cg.connect(audioCtx.destination);
-              chime.start();
-              chime.stop(audioCtx.currentTime + 2.3);
+              cg.connect(warmLowpass);
+              chime.start(t);
+              chime.stop(t + 2.9);
             };
-            playChime();
-            chimeTimer = window.setInterval(playChime, 5000);
+            playWarmPulse();
+            chimeTimer = window.setInterval(playWarmPulse, 6000);
 
             if (dest.stream.getAudioTracks().length > 0) {
               stream.addTrack(dest.stream.getAudioTracks()[0]);
@@ -663,7 +974,7 @@ export const SakhiVideoStudio: React.FC<SakhiVideoStudioProps> = ({ language }) 
       recorder.start(250);
 
       const startedAt = performance.now();
-      const totalMs = durationSec * 1000;
+      const totalMs = effectiveDurationSec * 1000;
       const progressTimer = window.setInterval(() => {
         const pct = Math.min(98, Math.floor(((performance.now() - startedAt) / totalMs) * 100));
         setRenderProgress(pct);
@@ -687,7 +998,7 @@ export const SakhiVideoStudio: React.FC<SakhiVideoStudioProps> = ({ language }) 
     sacredHaptics.lightTap();
     const a = document.createElement('a');
     a.href = videoBlobUrl;
-    a.download = `saheb-world-sakhi-${aspectRatio === '9:16' ? 'shorts' : 'video'}-${Date.now()}.webm`;
+    a.download = `saheb-world-sakhi-${aspectRatio === '9:16' ? 'shorts' : 'video'}-${effectiveDurationSec}s-${Date.now()}.webm`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -743,15 +1054,30 @@ export const SakhiVideoStudio: React.FC<SakhiVideoStudioProps> = ({ language }) 
                 <BookOpen className="w-4 h-4 text-amber-600" />
                 <span>५९ स्लॉट्स में से वाणी चुनें या पेस्ट करें</span>
               </label>
-              <button
-                type="button"
-                onClick={handleSanitizeSpelling}
-                className="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200 text-[11px] font-bold flex items-center gap-1 cursor-pointer hover:bg-amber-200 transition"
-                title="सतगुरु, सत्यनाम, साहेब वर्तनी शुद्ध करें"
-              >
-                <Sparkles className="w-3 h-3" />
-                <span>वर्तनी शुद्ध करें</span>
-              </button>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <button
+                  type="button"
+                  onClick={handleToggleVoiceoverPreview}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer transition border ${
+                    isVoicePreviewPlaying
+                      ? 'bg-rose-600 text-white border-rose-600'
+                      : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border-emerald-500/40 hover:bg-emerald-100'
+                  }`}
+                  title="शुद्ध हिंदी उच्चारण के साथ वाणी व भावार्थ सुनें"
+                >
+                  <Mic className="w-3 h-3" />
+                  <span>{isVoicePreviewPlaying ? 'वाणी रोकें' : 'वाणी सुनें'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSanitizeSpelling}
+                  className="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200 text-[11px] font-bold flex items-center gap-1 cursor-pointer hover:bg-amber-200 transition"
+                  title="सतगुरु, सत्यनाम, साहेब वर्तनी शुद्ध करें"
+                >
+                  <Sparkles className="w-3 h-3" />
+                  <span>वर्तनी शुद्ध करें</span>
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -834,7 +1160,7 @@ export const SakhiVideoStudio: React.FC<SakhiVideoStudioProps> = ({ language }) 
               <span>दिव्य एनिमेटेड थीम, बार्डर एवं आकार</span>
             </h3>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-3">
               <div>
                 <label className="text-[11px] font-bold text-gray-700 dark:text-gray-300 block mb-1">
                   आकार (Aspect Ratio):
@@ -873,29 +1199,110 @@ export const SakhiVideoStudio: React.FC<SakhiVideoStudioProps> = ({ language }) 
                 </div>
               </div>
 
-              <div>
-                <label className="text-[11px] font-bold text-gray-700 dark:text-gray-300 block mb-1">
-                  वीडियो अवधि (Duration):
-                </label>
-                <div className="flex gap-2">
-                  {[15, 30].map((sec) => (
+              {/* Dynamic Duration + Auto-Match Voice Length + Custom Seconds */}
+              <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-50/40 dark:bg-zinc-800/60 space-y-2.5">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <label className="text-[11px] font-bold text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-amber-600" />
+                    <span>वीडियो अवधि (Duration): <span className="text-amber-700 dark:text-amber-300 font-black">{effectiveDurationSec}s</span></span>
+                  </label>
+
+                  <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={autoMatchVoiceLength}
+                      onChange={(e) => {
+                        setAutoMatchVoiceLength(e.target.checked);
+                        setVideoBlobUrl(null);
+                      }}
+                      className="w-4 h-4 accent-amber-600 rounded cursor-pointer"
+                    />
+                    <span className="text-[11px] font-bold text-amber-900 dark:text-amber-200">
+                      ऑडियो के अनुसार स्वतः अवधि (Auto-Match Voice Length)
+                    </span>
+                  </label>
+                </div>
+
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAutoMatchVoiceLength(true);
+                      setVideoBlobUrl(null);
+                    }}
+                    className={`py-1.5 px-2.5 rounded-lg border font-bold text-xs transition cursor-pointer ${
+                      autoMatchVoiceLength
+                        ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
+                        : 'bg-white dark:bg-zinc-800 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-zinc-700'
+                    }`}
+                  >
+                    Auto ({effectiveDurationSec}s)
+                  </button>
+                  {[15, 30, 45, 60].map((sec) => (
                     <button
                       key={sec}
                       type="button"
                       onClick={() => {
-                        setDurationSec(sec);
+                        setAutoMatchVoiceLength(false);
+                        setCustomDurationSec(sec);
+                        setCustomDurationInput(String(sec));
                         setVideoBlobUrl(null);
                       }}
-                      className={`flex-1 py-2 px-2 rounded-lg border font-bold text-xs transition cursor-pointer ${
-                        durationSec === sec
+                      className={`py-1.5 px-2.5 rounded-lg border font-bold text-xs transition cursor-pointer ${
+                        !autoMatchVoiceLength && customDurationSec === sec
                           ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
-                          : 'bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-zinc-700'
+                          : 'bg-white dark:bg-zinc-800 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-zinc-700'
                       }`}
                     >
                       {sec}s
                     </button>
                   ))}
+
+                  <div className="flex items-center gap-1.5 ml-auto">
+                    <label
+                      htmlFor="custom-video-seconds"
+                      className="text-[11px] font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap"
+                    >
+                      सेकंड (Sec):
+                    </label>
+                    <input
+                      id="custom-video-seconds"
+                      type="number"
+                      min={5}
+                      max={180}
+                      value={autoMatchVoiceLength ? String(effectiveDurationSec) : customDurationInput}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        setAutoMatchVoiceLength(false);
+                        setCustomDurationInput(raw);
+                        const num = parseInt(raw, 10);
+                        if (!isNaN(num)) {
+                          setCustomDurationSec(Math.min(180, Math.max(5, num)));
+                        }
+                        setVideoBlobUrl(null);
+                      }}
+                      onBlur={() => {
+                        if (!autoMatchVoiceLength) {
+                          const parsed = parseInt(customDurationInput, 10);
+                          const clamped = isNaN(parsed) ? 30 : Math.min(180, Math.max(5, parsed));
+                          setCustomDurationSec(clamped);
+                          setCustomDurationInput(String(clamped));
+                        }
+                      }}
+                      className="w-16 py-1 px-2 rounded-lg border border-amber-500/50 bg-white dark:bg-zinc-900 text-xs font-bold text-center text-gray-900 dark:text-white"
+                    />
+                  </div>
                 </div>
+
+                <p className="text-[11px] text-amber-900/80 dark:text-amber-300/90 font-serif">
+                  {isDetectingAudioDuration
+                    ? '⏳ संलग्न ऑडियो फ़ाइल की सटीक अवधि पढ़ी जा रही है...'
+                    : autoMatchVoiceLength
+                    ? detectedAudioDurationSec
+                      ? `✓ संलग्न ऑडियो अवधि: ${detectedAudioDurationSec.toFixed(1)}s (+2s शांति विराम = ${effectiveDurationSec}s)`
+                      : `✓ वाणी व भावार्थ लंबाई के अनुसार स्वतः अनुमानित पाठ अवधि: ${effectiveDurationSec}s`
+                    : `✓ कस्टम निर्धारित अवधि: ${effectiveDurationSec}s (सीमा: 5–180 सेकंड)`}
+                </p>
               </div>
             </div>
 
@@ -1004,8 +1411,12 @@ export const SakhiVideoStudio: React.FC<SakhiVideoStudioProps> = ({ language }) 
                 <button
                   type="button"
                   onClick={() => {
+                    if (audioUrl) {
+                      try { URL.revokeObjectURL(audioUrl); } catch {}
+                    }
                     setAudioFile(null);
                     setAudioUrl(null);
+                    setDetectedAudioDurationSec(null);
                     setUseSynthDrone(true);
                   }}
                   className="px-3 py-2 rounded-lg bg-red-100 text-red-700 hover:bg-red-200 font-bold text-xs cursor-pointer"
@@ -1018,8 +1429,8 @@ export const SakhiVideoStudio: React.FC<SakhiVideoStudioProps> = ({ language }) 
               {muteAudio
                 ? '• वीडियो बिना ध्वनि (Silent) बनेगी'
                 : audioFile
-                ? `✓ संलग्न ऑडियो: ${audioFile.name}`
-                : '✓ बिल्ट-इन पावन तनपुरा एवं घंटा नाद ड्रोन सक्रिय (100% ऑफ़लाइन WebAudio)'}
+                ? `✓ संलग्न ऑडियो: ${audioFile.name}${detectedAudioDurationSec ? ` (${Math.ceil(detectedAudioDurationSec)}s)` : ''}`
+                : '✓ कोमल एवं मधुर तनपुरा ड्रोन सक्रिय (450Hz लो-पास फ़िल्टर, सॉफ्ट 0.08 वॉल्यूम)'}
             </div>
           </div>
         </div>
@@ -1068,7 +1479,7 @@ export const SakhiVideoStudio: React.FC<SakhiVideoStudioProps> = ({ language }) 
                   className="w-full py-3.5 px-4 rounded-xl font-black font-serif text-sm shadow-lg hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Film className="w-4 h-4" />
-                  <span>🎬 {durationSec}s एचडी वीडियो बनाएं (Render Video)</span>
+                  <span>🎬 {effectiveDurationSec}s एचडी वीडियो बनाएं (Render Video)</span>
                 </button>
               )}
 
@@ -1077,7 +1488,7 @@ export const SakhiVideoStudio: React.FC<SakhiVideoStudioProps> = ({ language }) 
                   <div className="flex items-center justify-between text-xs font-bold text-amber-900 dark:text-amber-200">
                     <span className="flex items-center gap-1.5">
                       <RefreshCw className="w-4 h-4 animate-spin text-amber-700" />
-                      <span>पावन वीडियो रिकॉर्ड व रेंडर हो रही है... ({durationSec}s)</span>
+                      <span>पावन वीडियो रिकॉर्ड व रेंडर हो रही है... ({effectiveDurationSec}s)</span>
                     </span>
                     <span>{renderProgress}%</span>
                   </div>
