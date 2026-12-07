@@ -129,6 +129,26 @@ export function subscribeToSacredMedia(listener: MediaListener): () => void {
   };
 }
 
+export function restoreSacredMediaCacheFromBackup(items: SacredMediaItem[]): number {
+  if (!Array.isArray(items) || items.length === 0) return 0;
+  const byId = new Map<string, SacredMediaItem>();
+  for (const existing of cachedItems) {
+    if (existing && existing.id) {
+      byId.set(existing.id, existing);
+    }
+  }
+  let addedOrUpdated = 0;
+  for (const item of items) {
+    if (!item || typeof item !== 'object' || !item.id || !item.mediaUrl) continue;
+    byId.set(item.id, item);
+    addedOrUpdated++;
+  }
+  if (addedOrUpdated > 0) {
+    notifyAll(Array.from(byId.values()));
+  }
+  return addedOrUpdated;
+}
+
 export function extractYouTubeId(input: string): string | null {
   const trimmed = input.trim();
   if (!trimmed) return null;

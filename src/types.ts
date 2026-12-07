@@ -222,7 +222,8 @@ export type AppView =
   | 'amritvani-sangrah'
   | 'divya-darshan-gallery'
   | 'chouka-aarti-mangal'
-  | 'shanka-samadhan';
+  | 'shanka-samadhan'
+  | 'teerth-wallpapers';
 
 export type ReaderCustomTheme = 'mool' | 'pothi' | 'black' | 'netra' | 'dark' | 'light' | 'sepia' | 'classic' | 'comfort' | 'deep_sepia' | 'midnight';
 export type ReaderFontSize = 'small' | 'normal' | 'medium' | 'large' | 'xlarge' | 'elderly' | 'xl'; // A-, A, A+, A++, A+++ (Elderly Senior Citizen 8XL)
@@ -262,6 +263,7 @@ export interface NitnemVersePair {
 
 export interface NitnemSection {
   id: string;
+  order?: number;
   majorCategoryId?: 'prabhat-path' | 'sandhya-path' | 'gayatri' | 'poonam-mahatmya' | 'chalisa' | 'barahmasi' | 'teesa-yantra';
   majorCategoryTitle?: {
     hi: string;

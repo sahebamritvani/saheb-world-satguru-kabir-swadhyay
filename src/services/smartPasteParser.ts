@@ -15,6 +15,7 @@ import {
   enforceCollectivePronouns,
   gurmukhiToDevanagari,
   sanitizeEnglishSacredText,
+  sanitizePunjabiSacredText,
   sanitizeSacredText,
   stripSmartPasteTags,
 } from '../utils/textSanitizer';
@@ -143,8 +144,8 @@ function parseBlockTags(blockText: string): Record<string, string> {
     }
 
     // Also match "SLOT: value" style lines at start
-    const colonMatch = trimmed.match(/^(SLOT|ANG|ORDER|INDEX|SECTION|SECTION_ID|CHAPTER|TITLE|TITLE_HI|TITLE_PA|TITLE_PB|TITLE_EN|GURMUKHI|DEVANAGARI|MOOL_VANI|ROMAN|SHABDARTH|BHAVARTH|CHINTAN|ACHARAN|ACHARANA|SAMARPAN|ENGLISH|ENGLISH_TRANSLATION|PRASANG)\s*:\s*(.*)$/i);
-    if (colonMatch && !currentKey.match(/^(GURMUKHI|DEVANAGARI|MOOL_VANI|ROMAN|SHABDARTH|BHAVARTH|CHINTAN|ACHARAN|ACHARANA|SAMARPAN)$/)) {
+    const colonMatch = trimmed.match(/^(SLOT|TARGET_SLOT|ANG|ORDER|INDEX|NUM|SECTION|SECTION_ID|CHAPTER|RAAG|REALM|TITLE|TITLE_HI|TITLE_PA|TITLE_PB|TITLE_EN|GURMUKHI|DEVANAGARI|MOOL_VANI|LINES|ROMAN|SHABDARTH|SHABDARTH_HI|SHABDARTH_PA|SHABDARTH_PB|SHABDARTH_EN|BHAVARTH|BHAVARTH_HI|BHAVARTH_PA|BHAVARTH_PB|BHAVARTH_EN|SARAL_BHAVARTH|SARAL_BHAVARTH_HI|SARAL_BHAVARTH_PA|SARAL_BHAVARTH_PB|SARAL_BHAVARTH_EN|CHINTAN|CHINTAN_HI|CHINTAN_PA|CHINTAN_PB|CHINTAN_EN|CONTEMPLATION|ACHARAN|ACHARAN_HI|ACHARAN_PA|ACHARAN_PB|ACHARAN_EN|ACHARANA|ACHARANA_HI|ACHARANA_PA|ACHARANA_PB|ACHARANA_EN|PRACTICAL|SAMARPAN|SAMARPAN_HI|SAMARPAN_PA|SAMARPAN_PB|SAMARPAN_EN|PRAYER|ENGLISH|ENGLISH_TRANSLATION|PRASANG|PRASANG_HI|PRASANG_PA|PRASANG_PB|PRASANG_EN|OUTWARD|INWARD|SADHANA)\s*:\s*(.*)$/i);
+    if (colonMatch && !currentKey.match(/^(GURMUKHI|DEVANAGARI|MOOL_VANI|LINES|ROMAN|SHABDARTH|SHABDARTH_HI|SHABDARTH_PA|SHABDARTH_PB|SHABDARTH_EN|BHAVARTH|BHAVARTH_HI|BHAVARTH_PA|BHAVARTH_PB|BHAVARTH_EN|SARAL_BHAVARTH|SARAL_BHAVARTH_HI|SARAL_BHAVARTH_PA|SARAL_BHAVARTH_PB|SARAL_BHAVARTH_EN|CHINTAN|CHINTAN_HI|CHINTAN_PA|CHINTAN_PB|CHINTAN_EN|ACHARAN|ACHARAN_HI|ACHARAN_PA|ACHARAN_PB|ACHARAN_EN|ACHARANA|ACHARANA_HI|ACHARANA_PA|ACHARANA_PB|ACHARANA_EN|SAMARPAN|SAMARPAN_HI|SAMARPAN_PA|SAMARPAN_PB|SAMARPAN_EN|ENGLISH|ENGLISH_TRANSLATION)$/)) {
       flush();
       currentKey = colonMatch[1].trim().toUpperCase();
       if (colonMatch[2] && colonMatch[2].trim()) {
@@ -162,6 +163,49 @@ function parseBlockTags(blockText: string): Record<string, string> {
   flush();
 
   return fields;
+}
+
+function parseSingleLangShabdarthPairs(
+  rawText: string,
+  lang: 'hi' | 'pb' | 'en'
+): Array<{ word: string; meaning: string }> {
+  if (!rawText.trim()) return [];
+  return rawText
+    .split('\n')
+    .map((line) => stripSmartPasteTags(line).trim())
+    .filter(Boolean)
+    .map((line) => {
+      const colonIdx = line.indexOf(':');
+      const dashIdx = line.indexOf(' - ');
+      const emDashIdx = line.indexOf('—');
+      const sepIdx =
+        colonIdx > 0
+          ? colonIdx
+          : dashIdx > 0
+          ? dashIdx
+          : emDashIdx > 0
+          ? emDashIdx
+          : line.indexOf('-');
+      if (sepIdx <= 0) return null;
+      const sepLen = dashIdx > 0 && sepIdx === dashIdx ? 3 : 1;
+      const rawWord = line.slice(0, sepIdx).trim().replace(/^[•*\-\d.)\s]+/, '');
+      const rawMeaning = line.slice(sepIdx + sepLen).trim();
+      if (!rawWord || !rawMeaning) return null;
+      const word =
+        lang === 'pb'
+          ? sanitizePunjabiSacredText(rawWord)
+          : lang === 'en'
+          ? sanitizeEnglishSacredText(rawWord)
+          : sanitizeSacredText(rawWord);
+      const meaning =
+        lang === 'pb'
+          ? enforceCollectivePronouns(sanitizePunjabiSacredText(rawMeaning), 'pb')
+          : lang === 'en'
+          ? enforceCollectivePronouns(sanitizeEnglishSacredText(rawMeaning), 'en')
+          : enforceCollectivePronouns(autoCorrectSacredText(rawMeaning), 'hi');
+      return word && meaning ? { word, meaning } : null;
+    })
+    .filter((x): x is { word: string; meaning: string } => x !== null);
 }
 
 function buildSggsItemFromFields(
@@ -190,9 +234,9 @@ function buildSggsItemFromFields(
     .filter(Boolean);
   let moolGurmukhi = stripSmartPasteTags(fields.GURMUKHI || '')
     .split('\n')
-    .map((l) => sanitizeSacredText(stripSmartPasteTags(l)).trim())
+    .map((l) => sanitizePunjabiSacredText(stripSmartPasteTags(l)).trim())
     .filter(Boolean);
-  let moolRoman = (fields.ROMAN || '')
+  let moolRoman = stripSmartPasteTags(fields.ROMAN || '')
     .split('\n')
     .map((l) => l.trim())
     .filter(Boolean);
@@ -210,51 +254,100 @@ function buildSggsItemFromFields(
   const titleHi = sanitizeSacredText(
     fields.TITLE_HI || fields.TITLE || `${chMeta.title.hi} • पद ${existingCount + 1}`
   ).trim();
-  const titlePb = sanitizeSacredText(fields.TITLE_PA || fields.TITLE_PB || devanagariToGurmukhi(titleHi)).trim();
+  const explicitTitlePb = stripSmartPasteTags(fields.TITLE_PA || fields.TITLE_PB || '').trim();
+  const titlePb = explicitTitlePb
+    ? sanitizePunjabiSacredText(explicitTitlePb).trim()
+    : devanagariToGurmukhi(titleHi);
   const titleEn = sanitizeEnglishSacredText(fields.TITLE_EN || `${chMeta.title.en} • Ang ${ang}`).trim();
 
-  const shabdarth = (fields.SHABDARTH || '')
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line) => {
-      const sepIdx = line.includes(':') ? line.indexOf(':') : line.indexOf('-');
-      if (sepIdx <= 0) return null;
-      const word = line.slice(0, sepIdx).trim();
-      const rest = line.slice(sepIdx + 1).trim();
-      const [mHiRaw, mPbRaw, mEnRaw] = rest.split('|').map((p) => p.trim());
-      const mHi = enforceCollectivePronouns(autoCorrectSacredText(mHiRaw || rest), 'hi');
-      return {
-        word,
-        meaning: {
-          hi: mHi,
-          pb: enforceCollectivePronouns(autoCorrectSacredText(mPbRaw || devanagariToGurmukhi(mHi)), 'pb'),
-          en: enforceCollectivePronouns(sanitizeEnglishSacredText(mEnRaw || mHi), 'en'),
-        },
-      };
-    })
-    .filter(Boolean);
+  // Trilingual Shabdarth: support explicit [SHABDARTH_HI], [SHABDARTH_PA], [SHABDARTH_EN] AND legacy [SHABDARTH] (`word: hi | pb | en`)
+  const shabHiList = parseSingleLangShabdarthPairs(fields.SHABDARTH_HI || '', 'hi');
+  const shabPbList = parseSingleLangShabdarthPairs(fields.SHABDARTH_PA || fields.SHABDARTH_PB || '', 'pb');
+  const shabEnList = parseSingleLangShabdarthPairs(fields.SHABDARTH_EN || '', 'en');
 
-  const bhHi = enforceCollectivePronouns(
-    autoCorrectSacredText(fields.BHAVARTH || fields.SARAL_BHAVARTH || ''),
-    'hi'
-  );
-  const bhEn = enforceCollectivePronouns(
-    sanitizeEnglishSacredText(fields.ENGLISH || fields.ENGLISH_TRANSLATION || fields.BHAVARTH_EN || ''),
-    'en'
-  );
-  const chHi = enforceCollectivePronouns(
-    autoCorrectSacredText(fields.CHINTAN || fields.CONTEMPLATION || ''),
-    'hi'
-  );
-  const acHi = enforceCollectivePronouns(
-    autoCorrectSacredText(fields.ACHARAN || fields.ACHARANA || fields.PRACTICAL || ''),
-    'hi'
-  );
-  const smHi = enforceCollectivePronouns(
-    autoCorrectSacredText(fields.SAMARPAN || fields.PRAYER || ''),
-    'hi'
-  );
+  let shabdarth: Array<{
+    word: string;
+    wordPb?: string;
+    wordEn?: string;
+    meaning: { hi: string; pb: string; en: string };
+  }> = [];
+
+  if (shabHiList.length > 0 || shabPbList.length > 0 || shabEnList.length > 0) {
+    const count = Math.max(shabHiList.length, shabPbList.length, shabEnList.length);
+    for (let i = 0; i < count; i++) {
+      const h = shabHiList[i];
+      const p = shabPbList[i];
+      const e = shabEnList[i];
+      const word = h?.word || p?.word || e?.word || '';
+      if (!word) continue;
+      shabdarth.push({
+        word,
+        ...(p?.word ? { wordPb: p.word } : {}),
+        ...(e?.word ? { wordEn: e.word } : {}),
+        meaning: {
+          hi: h?.meaning || '',
+          pb: p?.meaning || '',
+          en: e?.meaning || '',
+        },
+      });
+    }
+  } else if ((fields.SHABDARTH || '').trim()) {
+    shabdarth = (fields.SHABDARTH || '')
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => {
+        const sepIdx = line.includes(':') ? line.indexOf(':') : line.indexOf('-');
+        if (sepIdx <= 0) return null;
+        const word = sanitizeSacredText(line.slice(0, sepIdx)).trim();
+        const rest = line.slice(sepIdx + 1).trim();
+        const [mHiRaw, mPbRaw, mEnRaw] = rest.split('|').map((p) => p.trim());
+        const mHi = enforceCollectivePronouns(autoCorrectSacredText(mHiRaw || rest), 'hi');
+        const mPb = mPbRaw ? enforceCollectivePronouns(sanitizePunjabiSacredText(mPbRaw), 'pb') : '';
+        const mEn = mEnRaw ? enforceCollectivePronouns(sanitizeEnglishSacredText(mEnRaw), 'en') : '';
+        return {
+          word,
+          meaning: {
+            hi: mHi,
+            pb: mPb,
+            en: mEn,
+          },
+        };
+      })
+      .filter((x): x is NonNullable<typeof x> => Boolean(x));
+  }
+
+  const rawBhHi = fields.BHAVARTH_HI || fields.BHAVARTH || fields.SARAL_BHAVARTH_HI || fields.SARAL_BHAVARTH || '';
+  const rawBhPb = fields.BHAVARTH_PA || fields.BHAVARTH_PB || fields.SARAL_BHAVARTH_PA || fields.SARAL_BHAVARTH_PB || '';
+  const rawBhEn = fields.BHAVARTH_EN || fields.SARAL_BHAVARTH_EN || fields.ENGLISH || fields.ENGLISH_TRANSLATION || '';
+
+  const bhHi = rawBhHi ? enforceCollectivePronouns(autoCorrectSacredText(rawBhHi), 'hi') : '';
+  const bhPb = rawBhPb ? enforceCollectivePronouns(sanitizePunjabiSacredText(rawBhPb), 'pb') : '';
+  const bhEn = rawBhEn ? enforceCollectivePronouns(sanitizeEnglishSacredText(rawBhEn), 'en') : '';
+
+  const rawChHi = fields.CHINTAN_HI || fields.CHINTAN || fields.CONTEMPLATION || '';
+  const rawChPb = fields.CHINTAN_PA || fields.CHINTAN_PB || '';
+  const rawChEn = fields.CHINTAN_EN || '';
+
+  const chHi = rawChHi ? enforceCollectivePronouns(autoCorrectSacredText(rawChHi), 'hi') : '';
+  const chPb = rawChPb ? enforceCollectivePronouns(sanitizePunjabiSacredText(rawChPb), 'pb') : '';
+  const chEn = rawChEn ? enforceCollectivePronouns(sanitizeEnglishSacredText(rawChEn), 'en') : '';
+
+  const rawAcHi = fields.ACHARAN_HI || fields.ACHARAN || fields.ACHARANA_HI || fields.ACHARANA || fields.PRACTICAL || '';
+  const rawAcPb = fields.ACHARAN_PA || fields.ACHARAN_PB || fields.ACHARANA_PA || fields.ACHARANA_PB || '';
+  const rawAcEn = fields.ACHARAN_EN || fields.ACHARANA_EN || '';
+
+  const acHi = rawAcHi ? enforceCollectivePronouns(autoCorrectSacredText(rawAcHi), 'hi') : '';
+  const acPb = rawAcPb ? enforceCollectivePronouns(sanitizePunjabiSacredText(rawAcPb), 'pb') : '';
+  const acEn = rawAcEn ? enforceCollectivePronouns(sanitizeEnglishSacredText(rawAcEn), 'en') : '';
+
+  const rawSmHi = fields.SAMARPAN_HI || fields.SAMARPAN || fields.PRAYER || '';
+  const rawSmPb = fields.SAMARPAN_PA || fields.SAMARPAN_PB || '';
+  const rawSmEn = fields.SAMARPAN_EN || '';
+
+  const smHi = rawSmHi ? enforceCollectivePronouns(autoCorrectSacredText(rawSmHi), 'hi') : '';
+  const smPb = rawSmPb ? enforceCollectivePronouns(sanitizePunjabiSacredText(rawSmPb), 'pb') : '';
+  const smEn = rawSmEn ? enforceCollectivePronouns(sanitizeEnglishSacredText(rawSmEn), 'en') : '';
 
   return {
     id: `${slotId}-smart-${order}-${existingCount + 1}`,
@@ -266,39 +359,39 @@ function buildSggsItemFromFields(
     moolDevanagari,
     moolRoman,
     ...(shabdarth.length > 0 ? { shabdarth } : {}),
-    ...(bhHi || bhEn
+    ...(bhHi || bhPb || bhEn
       ? {
           bhavarth: {
             hi: bhHi || 'सतगुरु कबीर साहेब सत्यनाम सुमिरन का पावन मार्ग दर्शाते हैं।',
-            pb: devanagariToGurmukhi(bhHi || 'सतगुरु कबीर साहेब सत्यनाम सुमिरन का पावन मार्ग दर्शाते हैं।'),
+            pb: bhPb,
             en: bhEn || 'Satguru Kabir Saheb reveals the sacred path of Satyanaam remembrance.',
           },
         }
       : {}),
-    ...(chHi
+    ...(chHi || chPb || chEn
       ? {
           chintan: {
             hi: chHi,
-            pb: devanagariToGurmukhi(chHi),
-            en: 'Are we abiding in Satyanaam with calm inner awareness?',
+            pb: chPb,
+            en: chEn || 'Are we abiding in Satyanaam with calm inner awareness?',
           },
         }
       : {}),
-    ...(acHi
+    ...(acHi || acPb || acEn
       ? {
           acharana: {
             hi: acHi,
-            pb: devanagariToGurmukhi(acHi),
-            en: 'Practice humility, truth, and remembrance throughout the day.',
+            pb: acPb,
+            en: acEn || 'Practice humility, truth, and remembrance throughout the day.',
           },
         }
       : {}),
-    ...(smHi
+    ...(smHi || smPb || smEn
       ? {
           samarpan: {
             hi: smHi,
-            pb: devanagariToGurmukhi(smHi),
-            en: 'O Satguru Kabir Saheb, bless us with eternal shelter in Satyanaam.',
+            pb: smPb,
+            en: smEn || 'O Satguru Kabir Saheb, bless us with eternal shelter in Satyanaam.',
           },
         }
       : {}),
@@ -370,12 +463,16 @@ export async function executeSmartMultiSlotPaste(
           'hi'
         );
         if (!verseHi) return;
-        const outwardHi = purifyUlatbansiCommentary(stripSmartPasteTags(fields.OUTWARD || fields.SHABDARTH || ''), 'hi');
-        const inwardHi = purifyUlatbansiCommentary(stripSmartPasteTags(fields.INWARD || fields.BHAVARTH || ''), 'hi');
+        const outwardHi = purifyUlatbansiCommentary(stripSmartPasteTags(fields.OUTWARD || fields.SHABDARTH_HI || fields.SHABDARTH || ''), 'hi');
+        const inwardHi = purifyUlatbansiCommentary(stripSmartPasteTags(fields.INWARD || fields.BHAVARTH_HI || fields.BHAVARTH || ''), 'hi');
         const sadhanaHi = purifyUlatbansiCommentary(
-          stripSmartPasteTags(fields.SADHANA || fields.ACHARAN || fields.CHINTAN || ''),
+          stripSmartPasteTags(fields.SADHANA || fields.ACHARAN_HI || fields.ACHARAN || fields.CHINTAN_HI || fields.CHINTAN || ''),
           'hi'
         );
+
+        const explicitOutwardPb = stripSmartPasteTags(fields.SHABDARTH_PA || fields.SHABDARTH_PB || '').trim();
+        const explicitInwardPb = stripSmartPasteTags(fields.BHAVARTH_PA || fields.BHAVARTH_PB || '').trim();
+        const explicitSadhanaPb = stripSmartPasteTags(fields.ACHARAN_PA || fields.ACHARAN_PB || fields.CHINTAN_PA || fields.CHINTAN_PB || '').trim();
 
         const entry: UlatbansiSlot6Item = {
           id: `ulatvasi-${orderNum}`,
@@ -397,16 +494,16 @@ export async function executeSmartMultiSlotPaste(
             'en'
           ),
           outwardImageryHi: outwardHi,
-          outwardImageryPb: devanagariToGurmukhi(outwardHi),
-          outwardImageryEn: sanitizeEnglishSacredText(outwardHi),
+          outwardImageryPb: explicitOutwardPb ? sanitizePunjabiSacredText(explicitOutwardPb) : '',
+          outwardImageryEn: sanitizeEnglishSacredText(stripSmartPasteTags(fields.SHABDARTH_EN || outwardHi)),
           inwardEssenceHi: inwardHi,
-          inwardEssencePb: devanagariToGurmukhi(inwardHi),
+          inwardEssencePb: explicitInwardPb ? sanitizePunjabiSacredText(explicitInwardPb) : '',
           inwardEssenceEn: sanitizeEnglishSacredText(
-            stripSmartPasteTags(fields.ENGLISH || fields.ENGLISH_TRANSLATION || inwardHi)
+            stripSmartPasteTags(fields.BHAVARTH_EN || fields.ENGLISH || fields.ENGLISH_TRANSLATION || inwardHi)
           ),
           practicalSadhanaHi: sadhanaHi,
-          practicalSadhanaPb: devanagariToGurmukhi(sadhanaHi),
-          practicalSadhanaEn: sanitizeEnglishSacredText(sadhanaHi),
+          practicalSadhanaPb: explicitSadhanaPb ? sanitizePunjabiSacredText(explicitSadhanaPb) : '',
+          practicalSadhanaEn: sanitizeEnglishSacredText(stripSmartPasteTags(fields.ACHARAN_EN || fields.CHINTAN_EN || sadhanaHi)),
         };
 
         const matchIdx = nextList.findIndex((it) => it.number === orderNum || it.id === entry.id);
@@ -470,89 +567,178 @@ export async function executeSmartMultiSlotPaste(
     const nextItems = [...existingItems];
     blockEntries.forEach(({ fields }, idx) => {
       const orderNum = Number(toAsciiDigits(fields.ORDER || fields.INDEX || fields.NUM || ''));
-      const rawLinesText = stripSmartPasteTags(
-        fields.DEVANAGARI || fields.MOOL_VANI || fields.LINES || fields.GURMUKHI || fields.RAW_BODY || ''
+      const rawDevLinesText = stripSmartPasteTags(
+        fields.DEVANAGARI || fields.MOOL_VANI || fields.LINES || fields.RAW_BODY || ''
       );
-      const lines = rawLinesText
+      const rawGurLinesText = stripSmartPasteTags(fields.GURMUKHI || '');
+      const rawRomLinesText = stripSmartPasteTags(fields.ROMAN || '');
+
+      let linesHi = rawDevLinesText
         .split('\n')
         .map((l) => sanitizeSacredText(stripSmartPasteTags(l)).trim())
         .filter(Boolean);
-      const rawTitle = sanitizeSacredText(
+      let linesPb = rawGurLinesText
+        .split('\n')
+        .map((l) => sanitizePunjabiSacredText(stripSmartPasteTags(l)).trim())
+        .filter(Boolean);
+      let linesEn = rawRomLinesText
+        .split('\n')
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      if (linesHi.length === 0 && linesPb.length > 0) {
+        linesHi = linesPb.map((l) => gurmukhiToDevanagari(l));
+      }
+      if (linesPb.length === 0 && linesHi.length > 0) {
+        linesPb = linesHi.map((l) => devanagariToGurmukhi(l));
+      }
+      if (linesEn.length === 0 && linesHi.length > 0) {
+        linesEn = linesHi.map((l) => (/[\u0900-\u097F]/.test(l) ? devanagariToRoman(l) : l));
+      }
+
+      const rawTitleHi = sanitizeSacredText(
         stripSmartPasteTags(fields.TITLE_HI || fields.TITLE || `प्रविष्टि ${nextItems.length + 1}`)
       ).trim();
-      const bhavarthRaw = stripSmartPasteTags(fields.BHAVARTH || fields.SARAL_BHAVARTH || '');
-      const bhavarth = bhavarthRaw
-        ? enforceCollectivePronouns(autoCorrectSacredText(bhavarthRaw), 'hi')
-        : '';
-      const englishRaw = stripSmartPasteTags(
-        fields.ENGLISH || fields.ENGLISH_TRANSLATION || fields.BHAVARTH_EN || ''
-      );
-      const englishTranslation = englishRaw
-        ? enforceCollectivePronouns(sanitizeEnglishSacredText(englishRaw), 'en')
-        : '';
+      const rawTitlePb = stripSmartPasteTags(fields.TITLE_PA || fields.TITLE_PB || '').trim();
+      const rawTitleEn = stripSmartPasteTags(fields.TITLE_EN || '').trim();
+      const hasTrilingualTitle = Boolean(rawTitlePb || rawTitleEn);
+      const titleValue = hasTrilingualTitle
+        ? {
+            hi: rawTitleHi,
+            pb: rawTitlePb ? sanitizePunjabiSacredText(rawTitlePb).trim() : devanagariToGurmukhi(rawTitleHi),
+            en: rawTitleEn ? sanitizeEnglishSacredText(rawTitleEn).trim() : rawTitleHi,
+          }
+        : rawTitleHi;
 
-      if (lines.length === 0 && !bhavarth && !rawTitle) return;
+      const bhHiRaw = stripSmartPasteTags(
+        fields.BHAVARTH_HI || fields.BHAVARTH || fields.SARAL_BHAVARTH_HI || fields.SARAL_BHAVARTH || ''
+      );
+      const bhPbRaw = stripSmartPasteTags(
+        fields.BHAVARTH_PA || fields.BHAVARTH_PB || fields.SARAL_BHAVARTH_PA || fields.SARAL_BHAVARTH_PB || ''
+      );
+      const bhEnRaw = stripSmartPasteTags(
+        fields.BHAVARTH_EN || fields.SARAL_BHAVARTH_EN || fields.ENGLISH || fields.ENGLISH_TRANSLATION || ''
+      );
+      const bhHi = bhHiRaw ? enforceCollectivePronouns(autoCorrectSacredText(bhHiRaw), 'hi') : '';
+      const bhPb = bhPbRaw ? enforceCollectivePronouns(sanitizePunjabiSacredText(bhPbRaw), 'pb') : '';
+      const bhEn = bhEnRaw ? enforceCollectivePronouns(sanitizeEnglishSacredText(bhEnRaw), 'en') : '';
+
+      if (linesHi.length === 0 && !bhHi && !bhPb && !bhEn && !rawTitleHi) return;
 
       const sectionHint = stripSmartPasteTags(fields.SECTION_ID || fields.SECTION || fields.ANG || '');
       const isNitnem = slotId === 'slot-1-nitnem';
       const nitnemScope = isNitnem
-        ? inferNitnemScopeForEntry({ sectionId: sectionHint, title: rawTitle })
+        ? inferNitnemScopeForEntry({ sectionId: sectionHint, title: rawTitleHi })
         : undefined;
       const compositeKey =
-        isNitnem && nitnemScope ? getNitnemCompositeKey(nitnemScope, rawTitle) : undefined;
+        isNitnem && nitnemScope ? getNitnemCompositeKey(nitnemScope, rawTitleHi) : undefined;
 
-      const chintanText = stripSmartPasteTags(fields.CHINTAN || fields.CONTEMPLATION || '');
-      const acharanText = stripSmartPasteTags(fields.ACHARAN || fields.ACHARANA || fields.PRACTICAL || '');
-      const samarpanText = stripSmartPasteTags(fields.SAMARPAN || fields.PRAYER || '');
-      const shabdarthRaw = stripSmartPasteTags(fields.SHABDARTH || '');
-      const shabdarthArr = shabdarthRaw
-        .split('\n')
-        .map((l) => l.trim())
-        .filter(Boolean)
-        .map((l) => {
-          const i = l.includes(':') ? l.indexOf(':') : l.indexOf('-');
-          if (i <= 0) return null;
-          return {
-            word: l.slice(0, i).trim(),
-            meaning: autoCorrectSacredText(l.slice(i + 1).trim()),
-          };
-        })
-        .filter(Boolean);
+      const chHiRaw = stripSmartPasteTags(fields.CHINTAN_HI || fields.CHINTAN || fields.CONTEMPLATION || '');
+      const chPbRaw = stripSmartPasteTags(fields.CHINTAN_PA || fields.CHINTAN_PB || '');
+      const chEnRaw = stripSmartPasteTags(fields.CHINTAN_EN || '');
+      const chHi = chHiRaw ? enforceCollectivePronouns(autoCorrectSacredText(chHiRaw), 'hi') : '';
+      const chPb = chPbRaw ? enforceCollectivePronouns(sanitizePunjabiSacredText(chPbRaw), 'pb') : '';
+      const chEn = chEnRaw ? enforceCollectivePronouns(sanitizeEnglishSacredText(chEnRaw), 'en') : '';
 
+      const acHiRaw = stripSmartPasteTags(fields.ACHARAN_HI || fields.ACHARAN || fields.ACHARANA_HI || fields.ACHARANA || fields.PRACTICAL || '');
+      const acPbRaw = stripSmartPasteTags(fields.ACHARAN_PA || fields.ACHARAN_PB || fields.ACHARANA_PA || fields.ACHARANA_PB || '');
+      const acEnRaw = stripSmartPasteTags(fields.ACHARAN_EN || fields.ACHARANA_EN || '');
+      const acHi = acHiRaw ? enforceCollectivePronouns(autoCorrectSacredText(acHiRaw), 'hi') : '';
+      const acPb = acPbRaw ? enforceCollectivePronouns(sanitizePunjabiSacredText(acPbRaw), 'pb') : '';
+      const acEn = acEnRaw ? enforceCollectivePronouns(sanitizeEnglishSacredText(acEnRaw), 'en') : '';
+
+      const smHiRaw = stripSmartPasteTags(fields.SAMARPAN_HI || fields.SAMARPAN || fields.PRAYER || '');
+      const smPbRaw = stripSmartPasteTags(fields.SAMARPAN_PA || fields.SAMARPAN_PB || '');
+      const smEnRaw = stripSmartPasteTags(fields.SAMARPAN_EN || '');
+      const smHi = smHiRaw ? enforceCollectivePronouns(autoCorrectSacredText(smHiRaw), 'hi') : '';
+      const smPb = smPbRaw ? enforceCollectivePronouns(sanitizePunjabiSacredText(smPbRaw), 'pb') : '';
+      const smEn = smEnRaw ? enforceCollectivePronouns(sanitizeEnglishSacredText(smEnRaw), 'en') : '';
+
+      const shabHiList = parseSingleLangShabdarthPairs(fields.SHABDARTH_HI || '', 'hi');
+      const shabPbList = parseSingleLangShabdarthPairs(fields.SHABDARTH_PA || fields.SHABDARTH_PB || '', 'pb');
+      const shabEnList = parseSingleLangShabdarthPairs(fields.SHABDARTH_EN || '', 'en');
+      let shabdarthField: unknown;
+      if (shabHiList.length > 0 || shabPbList.length > 0 || shabEnList.length > 0) {
+        shabdarthField = {
+          hi: shabHiList,
+          pb: shabPbList,
+          en: shabEnList,
+        };
+      } else {
+        const shabdarthRaw = stripSmartPasteTags(fields.SHABDARTH || '');
+        const shabdarthArr = shabdarthRaw
+          .split('\n')
+          .map((l) => l.trim())
+          .filter(Boolean)
+          .map((l) => {
+            const i = l.includes(':') ? l.indexOf(':') : l.indexOf('-');
+            if (i <= 0) return null;
+            const w = sanitizeSacredText(l.slice(0, i)).trim();
+            const rest = l.slice(i + 1).trim();
+            const parts = rest.split('|').map((s) => s.trim());
+            if (parts.length > 1) {
+              return {
+                word: w,
+                meaning: {
+                  hi: enforceCollectivePronouns(autoCorrectSacredText(parts[0] || rest), 'hi'),
+                  pb: parts[1] ? enforceCollectivePronouns(sanitizePunjabiSacredText(parts[1]), 'pb') : '',
+                  en: parts[2] ? enforceCollectivePronouns(sanitizeEnglishSacredText(parts[2]), 'en') : '',
+                },
+              };
+            }
+            return {
+              word: w,
+              meaning: enforceCollectivePronouns(autoCorrectSacredText(rest), 'hi'),
+            };
+          })
+          .filter(Boolean);
+        if (shabdarthArr.length > 0) shabdarthField = shabdarthArr;
+      }
+
+      const hasExplicitMultilingualLines = Boolean(rawGurLinesText.trim() || rawRomLinesText.trim());
       const newObj: Record<string, unknown> = {
         id: `${slotId}-smart-${Number.isFinite(orderNum) && orderNum > 0 ? orderNum : nextItems.length + idx + 1}-${Date.now().toString(36).slice(-4)}`,
         ...(Number.isFinite(orderNum) && orderNum > 0 ? { order: orderNum } : {}),
         ...(nitnemScope ? { sectionId: nitnemScope } : sectionHint ? { sectionId: sectionHint } : {}),
         ...(compositeKey ? { compositeKey } : {}),
-        title: rawTitle,
-        lines,
-        ...(bhavarth ? { bhavarth } : {}),
-        ...(englishTranslation ? { englishTranslation } : {}),
-        ...(shabdarthArr.length > 0 ? { shabdarth: shabdarthArr } : {}),
-        ...(chintanText
+        title: titleValue,
+        lines: hasExplicitMultilingualLines
+          ? { hi: linesHi, pb: linesPb, en: linesEn }
+          : linesHi,
+        ...(bhHi || bhPb || bhEn
+          ? {
+              bhavarth:
+                bhPb || bhEn
+                  ? { hi: bhHi, pb: bhPb, en: bhEn || bhHi }
+                  : bhHi,
+            }
+          : {}),
+        ...(bhEn ? { englishTranslation: bhEn } : {}),
+        ...(shabdarthField ? { shabdarth: shabdarthField } : {}),
+        ...(chHi || chPb || chEn
           ? {
               contemplation: {
-                hi: enforceCollectivePronouns(autoCorrectSacredText(chintanText), 'hi'),
-                pb: devanagariToGurmukhi(autoCorrectSacredText(chintanText)),
-                en: 'Contemplate deeply on this truth within.',
+                hi: chHi,
+                pb: chPb,
+                en: chEn || 'Contemplate deeply on this truth within.',
               },
             }
           : {}),
-        ...(acharanText
+        ...(acHi || acPb || acEn
           ? {
               practicalApplication: {
-                hi: enforceCollectivePronouns(autoCorrectSacredText(acharanText), 'hi'),
-                pb: devanagariToGurmukhi(autoCorrectSacredText(acharanText)),
-                en: 'Apply this teaching in daily humility and conduct.',
+                hi: acHi,
+                pb: acPb,
+                en: acEn || 'Apply this teaching in daily humility and conduct.',
               },
             }
           : {}),
-        ...(samarpanText
+        ...(smHi || smPb || smEn
           ? {
               samarpanPrayer: {
-                hi: enforceCollectivePronouns(autoCorrectSacredText(samarpanText), 'hi'),
-                pb: devanagariToGurmukhi(autoCorrectSacredText(samarpanText)),
-                en: 'O Satguru Kabir Saheb, grant us shelter in Satyanaam.',
+                hi: smHi,
+                pb: smPb,
+                en: smEn || 'O Satguru Kabir Saheb, grant us shelter in Satyanaam.',
               },
             }
           : {}),
@@ -560,7 +746,7 @@ export async function executeSmartMultiSlotPaste(
 
       const existingIdx = nextItems.findIndex((it) => {
         if (compositeKey && it.compositeKey === compositeKey) return true;
-        return String(it.title || '').trim() === rawTitle && (!sectionHint || it.sectionId === sectionHint);
+        return String(it.title || '').trim() === rawTitleHi && (!sectionHint || it.sectionId === sectionHint);
       });
       if (existingIdx >= 0) {
         nextItems[existingIdx] = { ...nextItems[existingIdx], ...newObj, id: nextItems[existingIdx].id || newObj.id };

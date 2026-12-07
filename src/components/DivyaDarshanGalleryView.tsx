@@ -216,6 +216,7 @@ export const DivyaDarshanGalleryView: React.FC<DivyaDarshanGalleryViewProps> = (
   const [lightboxItem, setLightboxItem] = useState<GalleryItem | null>(null);
   const [customTitle, setCustomTitle] = useState('');
   const [isUploading, setIsUploading] = useState(false);
+  const [isGoldBorderOn, setIsGoldBorderOn] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -510,6 +511,32 @@ export const DivyaDarshanGalleryView: React.FC<DivyaDarshanGalleryViewProps> = (
           </p>
         </div>
 
+        {/* Gold Border Toggle Pill */}
+        <div className="flex items-center justify-center pt-1">
+          <button
+            type="button"
+            onClick={() => {
+              sacredHaptics.lightTap();
+              setIsGoldBorderOn((prev) => !prev);
+            }}
+            style={{
+              backgroundColor: isGoldBorderOn ? '#D97706' : theme.bgSecondary,
+              color: isGoldBorderOn ? '#FFFFFF' : theme.textPrimary,
+              borderColor: theme.accentGold,
+            }}
+            className="px-4 py-2 rounded-xl border font-serif font-bold text-xs sm:text-sm flex items-center gap-2 transition cursor-pointer shadow-sm hover:scale-105"
+          >
+            <span>🖼️</span>
+            <span>
+              {language === 'pb'
+                ? `ਸੁਨਹਿਰੀ ਬਾਰਡਰ: ${isGoldBorderOn ? 'ਚਾਲੂ (ON)' : 'ਬੰਦ (OFF)'}`
+                : language === 'en'
+                ? `Gold Border: ${isGoldBorderOn ? 'ON' : 'OFF'}`
+                : `सुनहरा बॉर्डर: ${isGoldBorderOn ? 'चालू (ON)' : 'बंद (OFF)'}`}
+            </span>
+          </button>
+        </div>
+
         {/* Upload Bar */}
         <div
           style={{ backgroundColor: isDarkMode ? 'rgba(20,17,14,0.65)' : '#FFFFFF', borderColor: theme.cardBorder }}
@@ -604,17 +631,25 @@ export const DivyaDarshanGalleryView: React.FC<DivyaDarshanGalleryViewProps> = (
               }}
               className="relative w-full aspect-[4/3] p-2.5 border-b flex items-center justify-center cursor-pointer overflow-hidden"
             >
-              {item.imageUrl ? (
-                <img
-                  src={item.imageUrl}
-                  alt={item.title}
-                  className="max-w-full max-h-full w-full h-full object-contain rounded-xl transition-transform duration-300 group-hover:scale-[1.02]"
-                />
-              ) : (
-                <div className="w-full h-full rounded-xl overflow-hidden border border-amber-500/30">
-                  <SacredSvgEmblemCard type={item.sacredSvgType || 'lotus'} />
-                </div>
-              )}
+              <div
+                className={`w-full h-full flex items-center justify-center transition-all duration-300 ${
+                  isGoldBorderOn
+                    ? 'border-4 border-amber-500/80 shadow-xl rounded-xl p-2 bg-amber-50/40 dark:bg-stone-900/60'
+                    : 'border-0 shadow-none rounded-xl p-0 bg-transparent'
+                }`}
+              >
+                {item.imageUrl ? (
+                  <img
+                    src={item.imageUrl}
+                    alt={item.title}
+                    className="max-w-full max-h-full w-full h-full object-contain rounded-xl transition-transform duration-300 group-hover:scale-[1.02]"
+                  />
+                ) : (
+                  <div className="w-full h-full rounded-xl overflow-hidden border border-amber-500/30">
+                    <SacredSvgEmblemCard type={item.sacredSvgType || 'lotus'} />
+                  </div>
+                )}
+              </div>
 
               <button
                 type="button"

@@ -42,7 +42,9 @@ import {
   AdminSlotCategoryId,
   NitnemSectionScopeId,
   NITNEM_SCOPE_META,
+  NITNEM_CANONICAL_CHAPTERS,
   SlotStatusInfo,
+  deduplicateNitnemEasyItems,
   getAllSlotStatuses,
   getCategoryMetaForScope,
   getNitnemCompositeKey,
@@ -52,6 +54,7 @@ import {
   hydrateAdminSlotsFromIndexedDB,
   inferNitnemScopeForEntry,
   injectSlotJson,
+  matchNitnemChapterStub,
   purgeAllInjectedSlots,
   purgeSingleInjectedSlot,
   recoverNitnemSlotData,
@@ -61,6 +64,7 @@ import {
 import { executeSmartMultiSlotPaste } from '../services/smartPasteParser';
 import {
   sanitizeSacredText,
+  sanitizePunjabiSacredText,
   sanitizeEnglishSacredText,
   autoCorrectSacredText,
   enforceCollectivePronouns,
@@ -99,6 +103,12 @@ import {
   purifyUlatbansiSacredSpelling,
   purifyUlatbansiCommentary,
 } from '../services/ulatbansiSlot6Store';
+import {
+  BackupStatsSummary,
+  downloadFullSahebWorldBackup,
+  getBackupPreviewCounts,
+  restoreFullSahebWorldBackup,
+} from '../services/fullBackupRestore';
 
 interface AdminDataInjectorProps {
   isOpen: boolean;
@@ -542,13 +552,9 @@ function compileSggsItemsToJson(
       const clean = stripSmartPasteTags(txt).trim();
       return clean ? enforceCollectivePronouns(autoCorrectSacredText(clean), 'hi') : '';
     };
-    const cleanPbCommentary = (txt: string, fallbackHi: string) => {
+    const cleanPbCommentary = (txt: string) => {
       const cleanedTxt = stripSmartPasteTags(txt).trim();
-      const base = cleanedTxt
-        ? autoCorrectSacredText(cleanedTxt)
-        : fallbackHi
-        ? devanagariToGurmukhi(fallbackHi)
-        : '';
+      const base = cleanedTxt ? sanitizePunjabiSacredText(cleanedTxt) : '';
       return base ? enforceCollectivePronouns(base, 'pb') : '';
     };
     const cleanEnCommentary = (txt: string) => {
@@ -572,22 +578,22 @@ function compileSggsItemsToJson(
         const rest = line.slice(colonIdx + 1).trim();
         const segs = rest.split('|').map((s) => s.trim());
         const mHi = cleanHiCommentary(segs[0] || '');
-        const mPb = cleanPbCommentary(segs[1] || '', mHi);
-        const mEn = cleanEnCommentary(segs[2] || segs[0] || '');
-        if (!word || !mHi) return null;
+        const mPb = cleanPbCommentary(segs[1] || '');
+        const mEn = cleanEnCommentary(segs[2] || '');
+        if (!word || (!mHi && !mPb && !mEn)) return null;
         return {
           word,
           meaning: {
             hi: mHi,
-            pb: mPb || devanagariToGurmukhi(mHi),
-            en: mEn || mHi,
+            pb: mPb,
+            en: mEn,
           },
         };
       })
       .filter((x): x is NonNullable<typeof x> => Boolean(x));
 
     const titleHi = autoCorrectSacredText(it.titleHi.trim());
-    const titlePb = autoCorrectSacredText(it.titlePb.trim() || devanagariToGurmukhi(titleHi));
+    const titlePb = sanitizePunjabiSacredText(it.titlePb.trim() || devanagariToGurmukhi(titleHi));
     const titleEn = sanitizeEnglishSacredText(it.titleEn.trim() || `${chMeta.title.en}`);
 
     return {
@@ -607,7 +613,7 @@ function compileSggsItemsToJson(
         ? {
             bhavarth: {
               hi: bhHi,
-              pb: cleanPbCommentary(it.bhavarthPb, bhHi),
+              pb: cleanPbCommentary(it.bhavarthPb),
               en: cleanEnCommentary(it.bhavarthEn),
             },
           }
@@ -616,7 +622,7 @@ function compileSggsItemsToJson(
         ? {
             chintan: {
               hi: chHi,
-              pb: cleanPbCommentary(it.chintanPb, chHi),
+              pb: cleanPbCommentary(it.chintanPb),
               en: cleanEnCommentary(it.chintanEn),
             },
           }
@@ -625,7 +631,7 @@ function compileSggsItemsToJson(
         ? {
             acharana: {
               hi: acHi,
-              pb: cleanPbCommentary(it.acharanaPb, acHi),
+              pb: cleanPbCommentary(it.acharanaPb),
               en: cleanEnCommentary(it.acharanaEn),
             },
           }
@@ -634,7 +640,7 @@ function compileSggsItemsToJson(
         ? {
             samarpan: {
               hi: smHi,
-              pb: cleanPbCommentary(it.samarpanPb, smHi),
+              pb: cleanPbCommentary(it.samarpanPb),
               en: cleanEnCommentary(it.samarpanEn),
             },
           }
@@ -678,6 +684,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
   const [editingBuiltinSource, setEditingBuiltinSource] = useState<boolean>(false);
   const [editingRawOrder, setEditingRawOrder] = useState<number | undefined>(undefined);
   const [nitnemFormSectionScope, setNitnemFormSectionScope] = useState<NitnemSectionScopeId>('prabhat');
+  const [nitnemSelectedStubId, setNitnemSelectedStubId] = useState<string>('');
   const [sectionTitleInput, setSectionTitleInput] = useState<string>('');
   const [sectionLinesInput, setSectionLinesInput] = useState<string>('');
   const [sectionBhavarthInput, setSectionBhavarthInput] = useState<string>('');
@@ -781,6 +788,9 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
   const [showSmartPasteBox, setShowSmartPasteBox] = useState<boolean>(false);
   const [smartPasteInput, setSmartPasteInput] = useState<string>('');
   const [isSmartSaving, setIsSmartSaving] = useState<boolean>(false);
+  const [isBackingUp, setIsBackingUp] = useState<boolean>(false);
+  const [isRestoringBackup, setIsRestoringBackup] = useState<boolean>(false);
+  const [backupStats, setBackupStats] = useState<BackupStatsSummary | null>(null);
 
   const formCardRef = useRef<HTMLDivElement>(null);
   const titleInputRef = useRef<HTMLInputElement>(null);
@@ -848,6 +858,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     if (!isOpen) return;
     refreshStatuses();
     refreshUnifiedSlotState(selectedSlotMeta.slotNumber);
+    getBackupPreviewCounts().then(setBackupStats).catch(() => {});
     const existingRaw = getSlotRawJson(selectedSlotId);
     setJsonInput(existingRaw);
     setItemsList(parseJsonToEasyItems(existingRaw));
@@ -891,6 +902,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     setItemSearchQuery('');
     setVisibleUnifiedCount(40);
     setNitnemFormSectionScope('prabhat');
+    setNitnemSelectedStubId('');
     setSectionTitleInput('');
     setSectionLinesInput('');
     setSectionBhavarthInput('');
@@ -1095,6 +1107,35 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
       return hay.includes(q);
     });
   }, [itemsList, selectedSlotId, nitnemSectionFilter, itemSearchQuery]);
+
+  const nitnemDuplicateInfo = useMemo(() => {
+    if (selectedSlotId !== 'slot-1-nitnem') {
+      return { cleaned: itemsList, removedCount: 0 };
+    }
+    return deduplicateNitnemEasyItems(itemsList);
+  }, [selectedSlotId, itemsList]);
+
+  const nitnemSavedCanonicalIndexMap = useMemo(() => {
+    const map = new Map<string, number>();
+    if (selectedSlotId !== 'slot-1-nitnem') return map;
+    itemsList.forEach((it, idx) => {
+      const scope = getNitnemItemScope(it);
+      const matched = matchNitnemChapterStub(
+        {
+          id: it.id,
+          sectionId: it.sectionId,
+          compositeKey: it.compositeKey,
+          title: it.title,
+          order: it.order,
+        },
+        scope
+      );
+      if (matched && !map.has(matched.canonical.sectionId)) {
+        map.set(matched.canonical.sectionId, idx);
+      }
+    });
+    return map;
+  }, [selectedSlotId, itemsList]);
 
   const displayedBuiltinUnifiedItems = useMemo(() => {
     const q = itemSearchQuery.trim().toLowerCase();
@@ -1928,15 +1969,15 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
               const rest = l.slice(ci + 1).trim();
               const segs = rest.split('|').map((s) => s.trim());
               const hi = stripSmartPasteTags(segs[0] || '');
-              const pb = stripSmartPasteTags(segs[1] || '') || devanagariToGurmukhi(hi);
-              const en = stripSmartPasteTags(segs[2] || '') || hi;
-              return word && hi ? { word, meaning: { hi, pb, en } } : null;
+              const pb = sanitizePunjabiSacredText(stripSmartPasteTags(segs[1] || ''));
+              const en = sanitizeEnglishSacredText(stripSmartPasteTags(segs[2] || ''));
+              return word && (hi || pb || en) ? { word, meaning: { hi, pb, en } } : null;
             })
             .filter((x): x is NonNullable<typeof x> => Boolean(x));
 
           const bhHi = stripSmartPasteTags(sectionBhavarthInput).trim();
-          const bhPb = stripSmartPasteTags(sggsBhavarthPbInput).trim() || (bhHi ? devanagariToGurmukhi(bhHi) : '');
-          const bhEn = stripSmartPasteTags(sectionEnglishInput).trim() || bhHi;
+          const bhPb = sanitizePunjabiSacredText(stripSmartPasteTags(sggsBhavarthPbInput).trim());
+          const bhEn = sanitizeEnglishSacredText(stripSmartPasteTags(sectionEnglishInput).trim());
 
           const overrideRecord: Record<string, unknown> = {
             id: editingId,
@@ -1945,7 +1986,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
             ang: resolvedAng,
             title: {
               hi: trimmedTitleHi,
-              pb: stripSmartPasteTags(sggsTitlePbInput).trim() || devanagariToGurmukhi(trimmedTitleHi),
+              pb: sanitizePunjabiSacredText(stripSmartPasteTags(sggsTitlePbInput).trim()) || devanagariToGurmukhi(trimmedTitleHi),
               en: stripSmartPasteTags(sggsTitleEnInput).trim() || trimmedTitleHi,
             },
             moolGurmukhi: gurLines.length > 0 ? gurLines : devLines.map((l) => devanagariToGurmukhi(l)),
@@ -1957,31 +1998,31 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
               en: romLines.length > 0 ? romLines : devLines.map((l) => devanagariToRoman(l)),
             },
             ...(parsedShab.length > 0 ? { shabdarth: parsedShab } : {}),
-            ...(bhHi ? { bhavarth: { hi: bhHi, pb: bhPb, en: bhEn } } : {}),
-            ...(sggsChintanHiInput.trim()
+            ...(bhHi || bhPb || bhEn ? { bhavarth: { hi: bhHi, pb: bhPb, en: bhEn } } : {}),
+            ...(sggsChintanHiInput.trim() || sggsChintanPbInput.trim() || sggsChintanEnInput.trim()
               ? {
                   chintan: {
                     hi: stripSmartPasteTags(sggsChintanHiInput).trim(),
-                    pb: stripSmartPasteTags(sggsChintanPbInput).trim() || devanagariToGurmukhi(sggsChintanHiInput.trim()),
-                    en: stripSmartPasteTags(sggsChintanEnInput).trim() || sggsChintanHiInput.trim(),
+                    pb: sanitizePunjabiSacredText(stripSmartPasteTags(sggsChintanPbInput).trim()),
+                    en: sanitizeEnglishSacredText(stripSmartPasteTags(sggsChintanEnInput).trim()),
                   },
                 }
               : {}),
-            ...(sggsAcharanaHiInput.trim()
+            ...(sggsAcharanaHiInput.trim() || sggsAcharanaPbInput.trim() || sggsAcharanaEnInput.trim()
               ? {
                   acharana: {
                     hi: stripSmartPasteTags(sggsAcharanaHiInput).trim(),
-                    pb: stripSmartPasteTags(sggsAcharanaPbInput).trim() || devanagariToGurmukhi(sggsAcharanaHiInput.trim()),
-                    en: stripSmartPasteTags(sggsAcharanaEnInput).trim() || sggsAcharanaHiInput.trim(),
+                    pb: sanitizePunjabiSacredText(stripSmartPasteTags(sggsAcharanaPbInput).trim()),
+                    en: sanitizeEnglishSacredText(stripSmartPasteTags(sggsAcharanaEnInput).trim()),
                   },
                 }
               : {}),
-            ...(sggsSamarpanHiInput.trim()
+            ...(sggsSamarpanHiInput.trim() || sggsSamarpanPbInput.trim() || sggsSamarpanEnInput.trim()
               ? {
                   samarpan: {
                     hi: stripSmartPasteTags(sggsSamarpanHiInput).trim(),
-                    pb: stripSmartPasteTags(sggsSamarpanPbInput).trim() || devanagariToGurmukhi(sggsSamarpanHiInput.trim()),
-                    en: stripSmartPasteTags(sggsSamarpanEnInput).trim() || sggsSamarpanHiInput.trim(),
+                    pb: sanitizePunjabiSacredText(stripSmartPasteTags(sggsSamarpanPbInput).trim()),
+                    en: sanitizeEnglishSacredText(stripSmartPasteTags(sggsSamarpanEnInput).trim()),
                   },
                 }
               : {}),
@@ -2170,8 +2211,8 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
             },
             text: {
               hi: cleanTextHi,
-              pb: devanagariToGurmukhi(cleanTextHi),
-              en: cleanTextHi,
+              pb: '',
+              en: '',
             },
             ...(evLines.length > 0
               ? {
@@ -2195,12 +2236,12 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
         type: 'katha',
         ...(cleanPrasang ? { prasangPrishthabhumi: cleanPrasang } : {}),
         ...(cleanDialogues.length > 0 ? { dialogues: cleanDialogues } : {}),
-        ...(bhavarth
+        ...(bhavarth || ksSaralBhavarthPbInput.trim() || englishTranslation
           ? {
               saralBhavarth: {
                 hi: bhavarth,
-                pb: ksSaralBhavarthPbInput.trim() || devanagariToGurmukhi(bhavarth),
-                en: englishTranslation || bhavarth,
+                pb: ksSaralBhavarthPbInput.trim() ? sanitizePunjabiSacredText(ksSaralBhavarthPbInput.trim()) : '',
+                en: englishTranslation || '',
               },
             }
           : {}),
@@ -2211,8 +2252,8 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                 title: { hi: 'हमारा आज का संकल्प', pb: 'ਸਾਡਾ ਅੱਜ ਦਾ ਸੰਕਲਪ', en: 'Our Daily Resolution' },
                 actionStep: {
                   hi: cleanDiscipline,
-                  pb: devanagariToGurmukhi(cleanDiscipline),
-                  en: cleanDiscipline,
+                  pb: '',
+                  en: '',
                 },
               },
             }
@@ -2221,7 +2262,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     }
 
     const isNitnemSlot = selectedSlotId === 'slot-1-nitnem';
-    const targetScope: string | undefined = isNitnemSlot
+    const rawTargetScope: string | undefined = isNitnemSlot
       ? nitnemFormSectionScope
       : isSakhiSangrahSlot
       ? sakhiAngIdInput
@@ -2230,10 +2271,40 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
       : isKabirSagarSlot
       ? ksSectionIdInput
       : undefined;
+    const rawCompositeKey =
+      isNitnemSlot && rawTargetScope
+        ? getNitnemCompositeKey(rawTargetScope as NitnemSectionScopeId, trimmedTitle)
+        : undefined;
+
+    const resolvedNitnemCanonical = isNitnemSlot
+      ? (nitnemSelectedStubId
+          ? NITNEM_CANONICAL_CHAPTERS.find((c) => c.sectionId === nitnemSelectedStubId)
+          : undefined) ||
+        matchNitnemChapterStub(
+          {
+            id: editingId,
+            sectionId: rawTargetScope,
+            compositeKey: rawCompositeKey,
+            title: trimmedTitle,
+            order: editingRawOrder,
+          },
+          rawTargetScope as NitnemSectionScopeId
+        )?.canonical
+      : undefined;
+
+    const targetScope: string | undefined =
+      isNitnemSlot && resolvedNitnemCanonical ? resolvedNitnemCanonical.scope : rawTargetScope;
     const targetCompositeKey =
       isNitnemSlot && targetScope
         ? getNitnemCompositeKey(targetScope as NitnemSectionScopeId, trimmedTitle)
-        : undefined;
+        : rawCompositeKey;
+    const effectiveEditingId = isNitnemSlot
+      ? editingId || resolvedNitnemCanonical?.sectionId
+      : editingId;
+    const effectiveOrder =
+      editingRawOrder !== undefined
+        ? editingRawOrder
+        : resolvedNitnemCanonical?.globalOrder;
 
     const mergedExtra =
       audioExtra || bijakExtra || ksExtra
@@ -2246,7 +2317,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
         const overrideRecord: Record<string, unknown> = {
           id: editingId,
           slotNumber: selectedSlotMeta.slotNumber,
-          ...(editingRawOrder !== undefined ? { order: editingRawOrder } : {}),
+          ...(effectiveOrder !== undefined ? { order: effectiveOrder } : {}),
           ...(targetScope ? { sectionId: targetScope } : {}),
           ...(targetCompositeKey ? { compositeKey: targetCompositeKey } : {}),
           title: {
@@ -2259,12 +2330,12 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
             pb: lines.map((l) => devanagariToGurmukhi(l)),
             en: lines,
           },
-          ...(bhavarth
+          ...(bhavarth || englishTranslation
             ? {
                 bhavarth: {
                   hi: bhavarth,
-                  pb: devanagariToGurmukhi(bhavarth),
-                  en: englishTranslation || bhavarth,
+                  pb: '',
+                  en: englishTranslation || '',
                 },
               }
             : {}),
@@ -2286,6 +2357,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
         setEditingId(undefined);
         setEditingBuiltinSource(false);
         setEditingRawOrder(undefined);
+        setNitnemSelectedStubId('');
         setSectionTitleInput('');
         setSectionLinesInput('');
         setSectionBhavarthInput('');
@@ -2319,7 +2391,8 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
         idx === editingIndex
           ? {
               ...item,
-              id: editingId || item.id,
+              id: effectiveEditingId || item.id,
+              ...(effectiveOrder !== undefined ? { order: effectiveOrder } : {}),
               ...(targetScope ? { sectionId: targetScope } : {}),
               ...(targetCompositeKey ? { compositeKey: targetCompositeKey } : {}),
               title: trimmedTitle,
@@ -2332,7 +2405,23 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
       );
     } else {
       const existingMatchIdx = itemsList.findIndex((it) => {
-        if (editingId && it.id === editingId) return true;
+        if (effectiveEditingId && it.id === effectiveEditingId) return true;
+        if (isNitnemSlot && resolvedNitnemCanonical) {
+          const itScope = getNitnemItemScope(it);
+          const itMatch = matchNitnemChapterStub(
+            {
+              id: it.id,
+              sectionId: it.sectionId,
+              compositeKey: it.compositeKey,
+              title: it.title,
+              order: it.order,
+            },
+            itScope
+          );
+          if (itMatch?.canonical.sectionId === resolvedNitnemCanonical.sectionId) {
+            return true;
+          }
+        }
         if (isNitnemSlot && targetCompositeKey) {
           const itComposite = it.compositeKey || getNitnemCompositeKey(getNitnemItemScope(it), it.title);
           return itComposite === targetCompositeKey;
@@ -2345,7 +2434,8 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
           idx === existingMatchIdx
             ? {
                 ...item,
-                id: editingId || item.id,
+                id: effectiveEditingId || item.id,
+                ...(effectiveOrder !== undefined ? { order: effectiveOrder } : {}),
                 ...(targetScope ? { sectionId: targetScope } : {}),
                 ...(targetCompositeKey ? { compositeKey: targetCompositeKey } : {}),
                 title: trimmedTitle,
@@ -2360,7 +2450,8 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
         nextItems = [
           ...itemsList,
           {
-            ...(editingId ? { id: editingId } : {}),
+            ...(effectiveEditingId ? { id: effectiveEditingId } : {}),
+            ...(effectiveOrder !== undefined ? { order: effectiveOrder } : {}),
             ...(targetScope ? { sectionId: targetScope } : {}),
             ...(targetCompositeKey ? { compositeKey: targetCompositeKey } : {}),
             title: trimmedTitle,
@@ -2386,6 +2477,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
       setEditingId(undefined);
       setEditingBuiltinSource(false);
       setEditingRawOrder(undefined);
+      setNitnemSelectedStubId('');
       setSectionTitleInput('');
       setSectionLinesInput('');
       setSectionBhavarthInput('');
@@ -2498,9 +2590,23 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     setEditingIndex(idx);
     setEditingId(target.id);
     setEditingBuiltinSource(false);
-    setEditingRawOrder(target.order);
     if (selectedSlotId === 'slot-1-nitnem') {
-      setNitnemFormSectionScope(getNitnemItemScope(target));
+      const scope = getNitnemItemScope(target);
+      setNitnemFormSectionScope(scope);
+      const matched = matchNitnemChapterStub(
+        {
+          id: target.id,
+          sectionId: target.sectionId,
+          compositeKey: target.compositeKey,
+          title: target.title,
+          order: target.order,
+        },
+        scope
+      );
+      setNitnemSelectedStubId(matched?.canonical.sectionId || '');
+      setEditingRawOrder(target.order ?? matched?.canonical.globalOrder);
+    } else {
+      setEditingRawOrder(target.order);
     }
     setSectionTitleInput(target.title);
     setSectionLinesInput(target.lines.join('\n'));
@@ -2549,6 +2655,20 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     setEditingRawOrder(uItem.order);
     if (itemScope) {
       setNitnemFormSectionScope(itemScope);
+      const matched = matchNitnemChapterStub(
+        {
+          id: easyConverted.id,
+          sectionId: easyConverted.sectionId,
+          compositeKey: easyConverted.compositeKey,
+          title: easyConverted.title,
+          order: easyConverted.order,
+        },
+        itemScope
+      );
+      setNitnemSelectedStubId(matched?.canonical.sectionId || '');
+      if (uItem.order === undefined && matched) {
+        setEditingRawOrder(matched.canonical.globalOrder);
+      }
     }
     setSectionTitleInput(easyConverted.title);
     setSectionLinesInput(easyConverted.lines.join('\n'));
@@ -2700,11 +2820,74 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     }
   };
 
+  const handleSelectCanonicalNitnemChapter = (canonicalSectionId: string) => {
+    setActionError(null);
+    if (!canonicalSectionId) {
+      setNitnemSelectedStubId('');
+      if (!editingIndex && !editingBuiltinSource) {
+        setEditingId(undefined);
+        setEditingRawOrder(undefined);
+      }
+      return;
+    }
+    const canonical = NITNEM_CANONICAL_CHAPTERS.find((c) => c.sectionId === canonicalSectionId);
+    if (!canonical) return;
+
+    setNitnemSelectedStubId(canonical.sectionId);
+    setNitnemFormSectionScope(canonical.scope);
+
+    const existingIdx = nitnemSavedCanonicalIndexMap.get(canonical.sectionId);
+    if (existingIdx !== undefined && itemsList[existingIdx]) {
+      const target = itemsList[existingIdx];
+      setEditingIndex(existingIdx);
+      setEditingBuiltinSource(false);
+      setEditingId(canonical.sectionId);
+      setEditingRawOrder(canonical.globalOrder);
+      setSectionTitleInput(target.title || canonical.titleHi);
+      setSectionLinesInput(target.lines.join('\n'));
+      setSectionBhavarthInput(target.bhavarth || '');
+      setSectionEnglishInput(target.englishTranslation || '');
+      showSuccessToast(`✓ अध्याय #${canonical.globalOrder} "${canonical.titleHi}" संपादन हेतु लोड किया गया!`);
+      return;
+    }
+
+    if (editingIndex !== null || editingBuiltinSource) {
+      setSectionLinesInput('');
+      setSectionBhavarthInput('');
+      setSectionEnglishInput('');
+    }
+    setEditingIndex(null);
+    setEditingBuiltinSource(false);
+    setEditingId(canonical.sectionId);
+    setEditingRawOrder(canonical.globalOrder);
+    setSectionTitleInput(canonical.titleHi);
+  };
+
+  const handleRemoveNitnemDuplicates = async () => {
+    if (selectedSlotId !== 'slot-1-nitnem') return;
+    setActionError(null);
+    const { cleaned, removedCount } = deduplicateNitnemEasyItems(itemsList);
+    if (cleaned.length === 0) {
+      showSuccessToast('✓ इस स्लॉट में कोई प्रविष्टि मौजूद नहीं है।');
+      return;
+    }
+    const ok = await persistEasyItems(
+      cleaned,
+      removedCount > 0
+        ? `🧹 ${removedCount} डुप्लिकेट प्रविष्टि(याँ) हटाई गईं! अब ${cleaned.length} साफ़ अध्याय अपने सटीक खंडों में व्यवस्थित हैं।`
+        : `✓ सभी ${cleaned.length} अध्याय पहले से डुप्लिकेट-मुक्त व अपने सटीक ७ खंडों में व्यवस्थित हैं!`
+    );
+    if (ok) {
+      refreshUnifiedSlotState(1);
+    }
+  };
+
   const handleCancelEdit = () => {
     setEditingIndex(null);
     setEditingId(undefined);
     setEditingBuiltinSource(false);
     setEditingRawOrder(undefined);
+    setNitnemSelectedStubId('');
     if (isUlatbansiSlot) {
       resetUlatbansiFormFields();
       setActionError(null);
@@ -2859,108 +3042,97 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     }
   };
 
-  const handleExportJsonBackup = () => {
-    const fullData: Record<string, string> = {};
-    for (const slot of ADMIN_GRANTH_SLOTS) {
-      const raw = getSlotRawJson(slot.id);
-      if (raw) fullData[slot.id] = raw;
+  const handleExportJsonBackup = async () => {
+    if (isBackingUp) return;
+    setActionError(null);
+    setIsBackingUp(true);
+    try {
+      const stats = await downloadFullSahebWorldBackup();
+      setBackupStats(stats);
+      const toast =
+        language === 'pb'
+          ? `✓ ਪੂਰਾ ਬੈਕਅੱਪ saheb-world-backup.json ਡਾਊਨਲੋਡ ਹੋ ਗਿਆ! (${stats.slotsCount} ਸਲੋਟ, ${stats.nitnemChaptersCount} ਨਿਤਨੇਮ, ${stats.imagesCount} ਤਸਵੀਰਾਂ)`
+          : language === 'en'
+          ? `✓ Full backup saheb-world-backup.json downloaded! (${stats.slotsCount} slots, ${stats.nitnemChaptersCount} Nitnem chapters, ${stats.imagesCount} images)`
+          : `✓ संपूर्ण डेटा बैकअप saheb-world-backup.json डाउनलोड हो गया! (${stats.slotsCount} स्लॉट्स, ${stats.nitnemChaptersCount} नितनेम अध्याय, ${stats.imagesCount} चित्र)`;
+      showSuccessToast(toast);
+    } catch {
+      setActionError(
+        language === 'pb'
+          ? 'ਬੈਕਅੱਪ ਫ਼ਾਈਲ ਬਣਾਉਣ ਵਿੱਚ ਗਲਤੀ ਆਈ।'
+          : language === 'en'
+          ? 'Failed to generate backup JSON file.'
+          : 'बैकअप JSON फ़ाइल तैयार करने में त्रुटि हुई।'
+      );
+    } finally {
+      setIsBackingUp(false);
     }
-    const blob = new Blob([JSON.stringify(fullData, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `saheb_world_data_backup_${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    showSuccessToast('✓ डेटा बैकअप JSON फाइल सफलतापूर्वक डाउनलोड हो गई!');
   };
 
   const handleImportJsonBackup = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    setActionError(null);
+    setIsRestoringBackup(true);
+
     const reader = new FileReader();
     reader.onload = async (event) => {
       try {
-        const rawContent = sanitizeRawPayloadTags(event.target?.result as string);
-        const parsed = JSON.parse(rawContent);
-        if (typeof parsed !== 'object' || parsed === null) {
-          setActionError('बैकअप फाइल अमान्य JSON है।');
+        const rawText = String(event.target?.result || '');
+        const result = await restoreFullSahebWorldBackup(rawText, selectedSlotId);
+        if (!result.ok) {
+          setActionError(
+            language === 'pb'
+              ? result.errorPb || result.errorHi || 'ਬੈਕਅੱਪ ਰੀਸਟੋਰ ਕਰਨ ਵਿੱਚ ਗਲਤੀ ਆਈ।'
+              : language === 'en'
+              ? result.errorEn || 'Failed to restore backup file.'
+              : result.errorHi || 'बैकअप फ़ाइल रिस्टोर करने में त्रुटि हुई।'
+          );
           return;
         }
 
-        const isMultiSlotBackup =
-          !Array.isArray(parsed) &&
-          Object.keys(parsed).some((k) => k.startsWith('slot-') || k === 'slot-mool-siddhant');
-
-        if (isMultiSlotBackup) {
-          let count = 0;
-          for (const [sId, rawJson] of Object.entries(parsed)) {
-            if (typeof sId === 'string' && (sId.startsWith('slot-') || sId === 'slot-mool-siddhant')) {
-              const targetSlotId = (resolveCanonicalSlotId(sId) as AdminGranthSlotId) || (sId as AdminGranthSlotId);
-              if (typeof rawJson === 'string') {
-                await injectSlotJson(targetSlotId, sanitizeRawPayloadTags(rawJson));
-                count++;
-              } else if (Array.isArray(rawJson) || (rawJson && typeof rawJson === 'object')) {
-                await injectSlotJson(targetSlotId, sanitizeRawPayloadTags(JSON.stringify(rawJson, null, 2)));
-                count++;
-              }
-            }
-          }
-          refreshStatuses();
-          refreshUnifiedSlotState(selectedSlotMeta.slotNumber);
-          const existingRaw = getSlotRawJson(selectedSlotId);
-          setJsonInput(existingRaw);
-          setItemsList(parseJsonToEasyItems(existingRaw));
-          if (isUlatbansiSlot) {
-            setUlatbansiOverridesList(parseSlot6RawToItems(existingRaw));
-          }
-          if (isSggsSlot) {
-            setSggsItemsList(parseSggsJsonToItems(existingRaw, selectedSlotId, selectedSggsChapterNum));
-          }
-          showSuccessToast(`✓ डेटा बैकअप (${count} स्लॉट्स) सफलतापूर्वक लोड और सिंक हो गया!`);
-        } else {
-          // Single slot upload for currently active slot (e.g. array of chapters/verses or slot object)
-          let payloadToInject = rawContent;
-          if (isUlatbansiSlot) {
-            const parsedUb = parseSlot6RawToItems(rawContent);
-            if (parsedUb.length > 0) {
-              payloadToInject = compileSlot6ItemsToJson(parsedUb);
-            }
-          } else if (isSggsSlot) {
-            const parsedSggs = parseSggsJsonToItems(rawContent, selectedSlotId, selectedSggsChapterNum);
-            if (parsedSggs.length > 0) {
-              payloadToInject = compileSggsItemsToJson(parsedSggs, selectedSlotId, selectedSggsChapterNum);
-            }
-          } else {
-            const parsedEasy = parseJsonToEasyItems(rawContent);
-            payloadToInject =
-              parsedEasy.length > 0 ? compileEasyItemsToJson(parsedEasy, selectedSlotId) : rawContent;
-          }
-
-          const res = await injectSlotJson(selectedSlotId, payloadToInject);
-          if (res.ok) {
-            refreshStatuses();
-            refreshUnifiedSlotState(selectedSlotMeta.slotNumber);
-            const existingRaw = getSlotRawJson(selectedSlotId);
-            setJsonInput(existingRaw);
-            setItemsList(parseJsonToEasyItems(existingRaw));
-            if (isUlatbansiSlot) {
-              setUlatbansiOverridesList(parseSlot6RawToItems(existingRaw));
-            }
-            if (isSggsSlot) {
-              setSggsItemsList(parseSggsJsonToItems(existingRaw, selectedSlotId, selectedSggsChapterNum));
-            }
-            showSuccessToast(
-              `✓ फ़ाइल सफलतापुर्वक #${selectedSlotMeta.slotNumber} (${selectedSlotMeta.label}) में लोड व सहेजी गई!`
-            );
-          } else {
-            setActionError(res.errorHi || res.errorEn || 'फ़ाइल स्लॉट में लोड करने में त्रुटि हुई');
-          }
+        refreshStatuses();
+        refreshUnifiedSlotState(selectedSlotMeta.slotNumber);
+        const existingRaw = getSlotRawJson(selectedSlotId);
+        setJsonInput(existingRaw);
+        setItemsList(parseJsonToEasyItems(existingRaw));
+        if (isUlatbansiSlot) {
+          setUlatbansiOverridesList(parseSlot6RawToItems(existingRaw));
         }
+        if (isSggsSlot) {
+          setSggsItemsList(parseSggsJsonToItems(existingRaw, selectedSlotId, selectedSggsChapterNum));
+        }
+        getBackupPreviewCounts().then(setBackupStats).catch(() => {});
+
+        showSuccessToast(
+          language === 'pb'
+            ? result.messagePb
+            : language === 'en'
+            ? result.messageEn
+            : result.messageHi
+        );
       } catch {
-        setActionError('बैकअप फाइल अमान्य JSON है।');
+        setActionError(
+          language === 'pb'
+            ? 'ਬੈਕਅੱਪ ਫ਼ਾਈਲ ਅਵੈਧ JSON ਹੈ।'
+            : language === 'en'
+            ? 'Invalid JSON backup file.'
+            : 'बैकअप फ़ाइल अमान्य JSON है।'
+        );
+      } finally {
+        setIsRestoringBackup(false);
       }
+    };
+    reader.onerror = () => {
+      setIsRestoringBackup(false);
+      setActionError(
+        language === 'pb'
+          ? 'ਫ਼ਾਈਲ ਪੜ੍ਹਨ ਵਿੱਚ ਗਲਤੀ ਆਈ।'
+          : language === 'en'
+          ? 'Could not read the selected file.'
+          : 'चयनित फ़ाइल पढ़ने में त्रुटि हुई।'
+      );
     };
     reader.readAsText(file);
   };
@@ -3036,6 +3208,101 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
               <span>{actionError}</span>
             </div>
           )}
+
+          {/* 1-Click Full Data Backup & Restore (.JSON) Section at Top of Admin Injector */}
+          <div
+            id="admin-full-backup-restore-section"
+            style={{
+              backgroundColor: isDarkMode ? 'rgba(217, 119, 6, 0.08)' : 'rgba(255, 251, 235, 0.95)',
+              borderColor: theme.accentGold,
+            }}
+            className="p-3.5 sm:p-4 rounded-2xl border-2 space-y-3 shadow-xs"
+          >
+            <div className="flex items-start justify-between gap-2 flex-wrap">
+              <div className="space-y-0.5 min-w-0">
+                <h3
+                  style={{ color: theme.sacredMaroon }}
+                  className="text-xs sm:text-sm font-black font-serif flex items-center gap-1.5"
+                >
+                  <Database className="w-4 h-4 text-amber-600 shrink-0" />
+                  <span>
+                    {language === 'pb'
+                      ? '1-ਕਲਿੱਕ ਪੂਰਾ ਡੇਟਾ ਬੈਕਅੱਪ ਤੇ ਰੀਸਟੋਰ (.JSON)'
+                      : language === 'en'
+                      ? '1-Click Full Data Backup & Restore (.JSON)'
+                      : '1-क्लिक पूर्ण डेटा बैकअप एवं रिस्टोर (.JSON)'}
+                  </span>
+                </h3>
+                <p className="text-[11px] font-serif opacity-85 leading-relaxed">
+                  {language === 'pb'
+                    ? 'ਸਾਰੇ 59 ਸਲੋਟ, ਨਿਤਨੇਮ ਅਧਿਆਏ, ਅੱਪਲੋਡ ਕੀਤੀਆਂ ਤਸਵੀਰਾਂ ਅਤੇ IndexedDB / localStorage ਡੇਟਾ ਨੂੰ saheb-world-backup.json ਵਿੱਚ ਸੁਰੱਖਿਅਤ ਕਰੋ ਜਾਂ ਬਿਨਾਂ ਡੁਪਲੀਕੇਟ ਦੇ ਵਾਪਸ ਲਿਆਓ।'
+                    : language === 'en'
+                    ? 'Export all 59 saved slots, Nitnem chapters, and uploaded images from IndexedDB & localStorage into saheb-world-backup.json, or restore cleanly without duplicates.'
+                    : 'सभी 59 स्लॉट्स, नितनेम अध्याय, अपलोड किए गए चित्र और IndexedDB / localStorage डेटा को saheb-world-backup.json में सहेजें या बिना डुप्लिकेट के तुरंत वापस लाएं।'}
+                </p>
+              </div>
+
+              {backupStats && (
+                <div className="flex items-center gap-1.5 flex-wrap shrink-0">
+                  <span className="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-[10px] font-bold font-serif text-amber-950 dark:text-amber-200">
+                    {backupStats.slotsCount} {language === 'en' ? 'Slots' : language === 'pb' ? 'ਸਲੋਟ' : 'स्लॉट्स'}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold font-serif text-emerald-900 dark:text-emerald-200">
+                    {backupStats.nitnemChaptersCount} {language === 'en' ? 'Nitnem' : language === 'pb' ? 'ਨਿਤਨੇਮ' : 'नितनेम'}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/30 text-[10px] font-bold font-serif text-sky-900 dark:text-sky-200">
+                    {backupStats.imagesCount} {language === 'en' ? 'Images' : language === 'pb' ? 'ਤਸਵੀਰਾਂ' : 'चित्र'}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                id="admin-full-backup-download-btn"
+                onClick={handleExportJsonBackup}
+                disabled={isBackingUp || isRestoringBackup}
+                className="min-h-[42px] px-3.5 py-2.5 rounded-xl bg-[#8B2500] hover:bg-amber-700 text-white text-xs font-bold font-serif flex items-center justify-center gap-2 shadow-sm transition cursor-pointer disabled:opacity-60 text-center"
+              >
+                <Download className="w-4 h-4 shrink-0" />
+                <span>
+                  {isBackingUp
+                    ? language === 'pb'
+                      ? 'ਬੈਕਅੱਪ ਤਿਆਰ ਹੋ ਰਿਹਾ ਹੈ...'
+                      : language === 'en'
+                      ? 'Preparing Backup...'
+                      : 'बैकअप तैयार हो रहा है...'
+                    : '📥 संपूर्ण डेटा बैकअप डाउनलोड करें (Download Backup .JSON)'}
+                </span>
+              </button>
+
+              <label
+                id="admin-full-backup-restore-btn"
+                className={`min-h-[42px] px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold font-serif flex items-center justify-center gap-2 shadow-sm transition text-center ${
+                  isRestoringBackup || isBackingUp ? 'opacity-60 pointer-events-none' : 'cursor-pointer'
+                }`}
+              >
+                <input
+                  type="file"
+                  accept=".json,application/json"
+                  onChange={handleImportJsonBackup}
+                  disabled={isRestoringBackup || isBackingUp}
+                  className="hidden"
+                />
+                <Upload className="w-4 h-4 shrink-0" />
+                <span>
+                  {isRestoringBackup
+                    ? language === 'pb'
+                      ? 'ਡੇਟਾ ਵਾਪਸ ਲਿਆਂਦਾ ਜਾ ਰਿਹਾ ਹੈ...'
+                      : language === 'en'
+                      ? 'Restoring Data...'
+                      : 'डेटा वापस लाया जा रहा है...'
+                    : '📤 बैकअप फ़ाइल से डेटा वापस लाएं (Restore Backup .JSON)'}
+                </span>
+              </label>
+            </div>
+          </div>
 
           {cmsMode !== 'video_studio' && (
           <>
@@ -3247,27 +3514,27 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                 </p>
                 {isSggsSlot && (
                   <p className="opacity-90 leading-relaxed">
-                    <b>SGGS मानक टैग्स:</b> [ANG] • [TITLE_HI] • [TITLE_PA] • [TITLE_EN] • [GURMUKHI] • [DEVANAGARI] • [ROMAN] • [SHABDARTH] • [BHAVARTH] • [CHINTAN] • [ACHARAN] • [SAMARPAN]
+                    <b>SGGS त्रैभाषी टैग्स:</b> [ANG] • [TITLE_HI] • [TITLE_PA] • [TITLE_EN] • [GURMUKHI] • [DEVANAGARI] • [ROMAN] • [SHABDARTH_HI/PA/EN] • [BHAVARTH_HI/PA/EN] • [CHINTAN_HI/PA/EN] • [ACHARAN_HI/PA/EN] • [SAMARPAN_HI/PA/EN]
                   </p>
                 )}
                 {isKabirSagarSlot && (
                   <p className="opacity-90 leading-relaxed">
-                    <b>कबीर सागर संवाद टैग्स (शून्य पृष्ठ संख्या):</b> [SECTION_ID: ks-bodh-1..42] • [PRASANG] • [JIGYASA] • [SATGURU_VANI] • [DOHA] • [SARAL_BHAVARTH] • [DEEP_INSIGHT] • [DAILY_DISCIPLINE]
+                    <b>कबीर सागर संवाद टैग्स (शून्य पृष्ठ संख्या):</b> [SECTION_ID: ks-bodh-1..42] • [PRASANG] • [JIGYASA] • [SATGURU_VANI] • [DOHA] • [SARAL_BHAVARTH_HI/PA/EN] • [DEEP_INSIGHT] • [DAILY_DISCIPLINE]
                   </p>
                 )}
                 {isSakhiSangrahSlot && (
                   <p className="opacity-90 leading-relaxed">
-                    <b>साखी संग्रह ६० अंग ५-चरणीय टैग्स:</b> [ANG: ang-1..ang-60 (१. गुरुदेव को अंग से ६०. अबिहड़ को अंग)] • [मूल साखी] • [१. शब्दार्थ] • [२. भावार्थ] • [३. दैनिक चिंतन एवं आत्म-मनन] • [४. व्यावहारिक आचरण एवं जीवन उपयोग] • [५. समर्पण एवं पावन प्रार्थना]
+                    <b>साखी संग्रह ६० अंग ५-चरणीय त्रैभाषी टैग्स:</b> [ANG: ang-1..ang-60] • [DEVANAGARI] / [GURMUKHI] / [ROMAN] • [SHABDARTH_HI/PA/EN] • [BHAVARTH_HI/PA/EN] • [CHINTAN_HI/PA/EN] • [ACHARAN_HI/PA/EN] • [SAMARPAN_HI/PA/EN]
                   </p>
                 )}
                 {isBijakSlot && (
                   <p className="opacity-90 leading-relaxed">
-                    <b>श्री कबीर बीजक ११ अंग टैग्स:</b> [SECTION_ID: bijak-sec-1..11] • [TITLE] • [MOOL_VANI] • [SHABDARTH] • [BHAVARTH] • [CHINTAN] • [ACHARAN] • [SAMARPAN] (बीजक महिमा सदैव सुरक्षित रहती है)
+                    <b>श्री कबीर बीजक ११ अंग त्रैभाषी टैग्स:</b> [SECTION_ID: bijak-sec-1..11] • [TITLE] • [MOOL_VANI] • [SHABDARTH_HI/PA/EN] • [BHAVARTH_HI/PA/EN] • [CHINTAN_HI/PA/EN] • [ACHARAN_HI/PA/EN] • [SAMARPAN_HI/PA/EN]
                   </p>
                 )}
                 {!isSggsSlot && !isKabirSagarSlot && !isBijakSlot && !isSakhiSangrahSlot && (
                   <p className="opacity-90 leading-relaxed">
-                    <b>मानक स्लॉट संरचना:</b> [TITLE] • [MOOL_VANI / LINES] • [BHAVARTH] • [ENGLISH_TRANSLATION] — JSON मोड में "Copy Template" से पूरा मानक प्रारूप प्राप्त करें।
+                    <b>मानक स्लॉट त्रैभाषी टैग्स:</b> [TITLE] • [GURMUKHI] • [DEVANAGARI] • [ROMAN] • [SHABDARTH_HI/PA/EN] • [BHAVARTH_HI/PA/EN] • [CHINTAN_HI/PA/EN] • [ACHARAN_HI/PA/EN] • [SAMARPAN_HI/PA/EN]
                   </p>
                 )}
               </div>
@@ -3309,13 +3576,13 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
             {showSmartPasteBox && (
               <div className="px-3.5 pb-3.5 pt-2 border-t border-amber-500/25 space-y-2.5">
                 <p className="text-[11px] font-serif opacity-90 leading-relaxed">
-                  एक साथ अनेक पदों या अलग-अलग स्लॉट्स की सामग्री पेस्ट करें (`===NEXT===` से अलग करें; `[SLOT: slot-1-nitnem]` या `[ANG]`, `[TITLE_HI]`, `[TITLE_PA]`, `[TITLE_EN]`, `[GURMUKHI]`, `[DEVANAGARI]`, `[ROMAN]`, `[SHABDARTH]`, `[BHAVARTH]`, `[CHINTAN]`, `[ACHARAN]`, `[SAMARPAN]` टैग्स स्वतः पहचाने जाएंगे — क्रम सदैव #1, #2, #3 आरोही रहेगा):
+                  एक साथ अनेक पदों या अलग-अलग स्लॉट्स की शुद्ध त्रैभाषी सामग्री पेस्ट करें (`===NEXT===` से अलग करें; [SHABDARTH_HI/PA/EN], [BHAVARTH_HI/PA/EN], [CHINTAN_HI/PA/EN], [ACHARAN_HI/PA/EN], [SAMARPAN_HI/PA/EN] टैग्स स्वतः पहचाने जाएंगे):
                 </p>
                 <textarea
                   rows={6}
                   value={smartPasteInput}
                   onChange={(e) => setSmartPasteInput(e.target.value)}
-                  placeholder={`[SLOT: ${selectedSlotMeta.slotNumber}]\n[ORDER: 1]\n[TITLE_HI: मंगलाचरण वंदना]\n[DEVANAGARI]\nसतगुरु कबीर साहेब बंदगी...\n[BHAVARTH]\nसतगुरु के चरणों में वंदना...\n===NEXT===\n[SLOT: 8]\n[ANG: 323]\n[TITLE_HI: राग सिरी राग कबीर वाणी]\n...`}
+                  placeholder={`[SLOT: ${selectedSlotMeta.slotNumber}]\n[ORDER: 1]\n[TITLE_HI: मंगलाचरण वंदना]\n[GURMUKHI]\n...\n[DEVANAGARI]\nसतगुरु कबीर साहेब बंदगी...\n[ROMAN]\nSatguru Kabir Saheb Bandagi...\n[SHABDARTH_HI]\nशब्द: हिंदी अर्थ\n[SHABDARTH_PA]\nਸ਼ਬਦ: ਪੰਜਾਬੀ ਅਰਥ\n[SHABDARTH_EN]\nWord: English meaning\n[BHAVARTH_HI]\nशुद्ध हिंदी भावार्थ...\n[BHAVARTH_PA]\nਸ਼ੁੱਧ ਪੰਜਾਬੀ ਭਾਵਾਰਥ...\n[BHAVARTH_EN]\nPure English meaning...\n===NEXT===`}
                   style={{
                     backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
                     borderColor: theme.cardBorder,
@@ -4559,12 +4826,12 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                   )}
                 </div>
 
-                {/* Parent Section Selector for Nitnem Gutka Saheb (Composite Key Scoping) */}
+                {/* Parent Section & Exact 67-Chapter Selector for Nitnem Gutka Saheb */}
                 {selectedSlotId === 'slot-1-nitnem' && (
-                  <div className="space-y-1.5 p-3 rounded-xl border border-amber-500/35 bg-amber-500/5">
+                  <div className="space-y-2.5 p-3 rounded-xl border border-amber-500/35 bg-amber-500/5">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <p className="text-[11px] font-bold font-serif text-amber-900 dark:text-amber-200">
-                        मूल खंड चुनें (Parent Section) * — समान नाम वाले पाठ कभी आपस में नहीं मिलेंगें:
+                        १) मूल खंड चुनें (Parent Section) * — प्रत्येक पाठ केवल अपने सही खंड में रहेगा:
                       </p>
                       <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-[#8B2500]/12 text-[#8B2500] dark:bg-amber-400/15 dark:text-amber-200 border border-amber-500/30">
                         Key: {getNitnemCompositeKey(nitnemFormSectionScope, sectionTitleInput.trim() || 'अध्याय_शीर्षक')}
@@ -4579,6 +4846,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                             type="button"
                             onClick={() => {
                               setNitnemFormSectionScope(meta.scope);
+                              setNitnemSelectedStubId('');
                               titleInputRef.current?.focus();
                             }}
                             className={`px-2.5 py-1 rounded-lg text-[11px] font-bold font-serif border transition cursor-pointer ${
@@ -4591,6 +4859,53 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                           </button>
                         );
                       })}
+                    </div>
+
+                    <div className="pt-1 border-t border-amber-500/20 space-y-1">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <label className="text-[11px] font-bold font-serif text-amber-900 dark:text-amber-200">
+                          २) ७-खंड व सटीक अध्याय चुनें (7-Section + Chapter Dropdown — #1 से #{NITNEM_CANONICAL_CHAPTERS.length}):
+                        </label>
+                        {nitnemSelectedStubId && (
+                          <span className="text-[10px] font-bold font-serif text-emerald-700 dark:text-emerald-300">
+                            ✓ सटीक अध्याय लिंक्ड ({nitnemSelectedStubId})
+                          </span>
+                        )}
+                      </div>
+                      <select
+                        value={nitnemSelectedStubId}
+                        onChange={(e) => handleSelectCanonicalNitnemChapter(e.target.value)}
+                        style={{
+                          backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                          borderColor: theme.cardBorder,
+                          color: theme.textPrimary,
+                        }}
+                        className="w-full px-3 py-2 rounded-xl border text-xs font-bold font-serif outline-none focus:ring-2 focus:ring-amber-500/40 cursor-pointer"
+                      >
+                        <option value="">
+                          — ७ खंडों में से सटीक लक्ष्य अध्याय चुनें (स्वतः खंड व क्रम जुड़ जाएगा) —
+                        </option>
+                        {NITNEM_SCOPE_META.map((meta) => {
+                          const groupChapters = NITNEM_CANONICAL_CHAPTERS.filter(
+                            (ch) => ch.scope === meta.scope
+                          );
+                          return (
+                            <optgroup
+                              key={meta.scope}
+                              label={`${meta.title.hi} (${groupChapters.length} अध्याय)`}
+                            >
+                              {groupChapters.map((ch) => {
+                                const isSaved = nitnemSavedCanonicalIndexMap.has(ch.sectionId);
+                                return (
+                                  <option key={ch.sectionId} value={ch.sectionId}>
+                                    #{ch.globalOrder}. {ch.titleHi} {isSaved ? '✓ (सेव्ड)' : '○ (नया)'}
+                                  </option>
+                                );
+                              })}
+                            </optgroup>
+                          );
+                        })}
+                      </select>
                     </div>
                   </div>
                 )}
@@ -5277,12 +5592,31 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                   />
                 </div>
 
-                {/* Nitnem Section Filter Pills */}
+                {/* Nitnem Section Filter Pills + 1-Click Duplicate Cleanup */}
                 {selectedSlotId === 'slot-1-nitnem' && (
-                  <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/5 space-y-1.5">
-                    <p className="text-xs font-bold font-serif text-amber-900 dark:text-amber-200">
-                      नितनेम खंड फ़िल्टर (Filter by Section):
-                    </p>
+                  <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/5 space-y-2">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <p className="text-xs font-bold font-serif text-amber-900 dark:text-amber-200">
+                        नितनेम खंड फ़िल्टर (Filter by Section) — {itemsList.length} सेव्ड अध्याय:
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handleRemoveNitnemDuplicates}
+                        disabled={isSaving || itemsList.length === 0}
+                        className={`px-3 py-1.5 rounded-xl text-[11px] font-bold font-serif border transition cursor-pointer disabled:opacity-50 flex items-center gap-1.5 ${
+                          nitnemDuplicateInfo.removedCount > 0
+                            ? 'bg-amber-600 hover:bg-amber-700 text-white border-amber-700 shadow-xs'
+                            : 'bg-white/90 dark:bg-zinc-900 border-amber-500/45 text-amber-950 dark:text-amber-200 hover:bg-amber-500/15'
+                        }`}
+                      >
+                        <span>🧹 डुप्लिकेट हटाएं (Remove Duplicate Entries)</span>
+                        {nitnemDuplicateInfo.removedCount > 0 && (
+                          <span className="px-1.5 py-0.5 rounded-md bg-white/25 text-[10px] font-mono">
+                            {itemsList.length} → {nitnemDuplicateInfo.cleaned.length}
+                          </span>
+                        )}
+                      </button>
+                    </div>
                     <div className="flex flex-wrap gap-1.5">
                       {[
                         { id: 'all', label: 'सभी खण्ड (All)' },

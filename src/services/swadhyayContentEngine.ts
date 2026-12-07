@@ -1007,10 +1007,7 @@ export function deriveDistinctSpiritualEssence(
   const normalizedBhavarth = (bhavarthHi || '').trim();
   const normalizedExisting = (existingEssence || '').trim();
   if (normalizedExisting && normalizedExisting !== normalizedBhavarth) {
-    const base =
-      language === 'pb'
-        ? hindiToPunjabiWordConverter(normalizedExisting)
-        : ensureSatguruKabirSaheb(normalizedExisting);
+    const base = ensureSatguruKabirSaheb(normalizedExisting);
     return enforceCollectivePronouns(base, language);
   }
 

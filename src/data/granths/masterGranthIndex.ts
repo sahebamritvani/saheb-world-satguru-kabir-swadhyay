@@ -7,6 +7,8 @@ import { KABIR_SAGAR_GRANTH } from './kabirSagar';
 import { BIJAK_GRANTH } from './bijakGranth';
 import { SHABDAWALI_GRANTH } from './shabdawali';
 import { GRANTHAVALI_GRANTH } from './granthavaliGranth';
+import { KAR_NAINON_DEEDAR_GRANTH } from './karNainonDeedar';
+import { SANTO_SHABDAI_SHABD_GRANTH } from './santoShabdaiShabd';
 import {
   ADMIN_SLOTS_UPDATED_EVENT,
   SAHEB_DATA_UPDATED_EVENT,
@@ -21,7 +23,7 @@ import {
 } from '../../utils/sahebDataStore';
 import { stripSmartPasteTags } from '../../utils/textSanitizer';
 
-function getSlotNumberForGranthSlug(slug: string): number {
+export function getSlotNumberForGranthSlug(slug: string): number {
   switch (slug) {
     case 'sakhi-sangrah':
       return 2;
@@ -35,6 +37,10 @@ function getSlotNumberForGranthSlug(slug: string): number {
       return 6;
     case 'granthavali':
       return 7;
+    case 'kar-nainon-deedar':
+      return 9;
+    case 'santo-shabdai-shabd':
+      return 10;
     default:
       return 2;
   }
@@ -444,6 +450,68 @@ export const MASTER_GRANTH_CATALOG: MasterGranth[] = [
     },
     chapters: [],
   },
+  {
+    id: 'kar-nainon-deedar-granth',
+    slug: 'kar-nainon-deedar',
+    title: {
+      hi: 'कर नैनों दीदार (३२ पावन कड़ियाँ)',
+      pb: 'ਕਰ ਨੈਨੋਂ ਦੀਦਾਰ (੩੨ ਪਾਵਨ ਕੜੀਆਂ)',
+      en: 'Kar Nainon Deedar (32 Sacred Verses)',
+    },
+    shortTitle: {
+      hi: 'कर नैनों दीदार',
+      pb: 'ਕਰ ਨੈਨੋਂ ਦੀਦਾਰ',
+      en: 'Kar Nainon Deedar',
+    },
+    subtitle: {
+      hi: 'काया-भेद, अनहद नाद एवं विहंगम चाल की ३२ पावन कड़ियाँ',
+      pb: 'ਕਾਇਆ ਭੇਦ, ਅਨਹਦ ਨਾਦ ਅਤੇ ਵਿਹੰਗਮ ਚਾਲ ਦੀਆਂ ੩੨ ਪਾਵਨ ਕੜੀਆਂ',
+      en: '32 Sacred Stanzas on Inner Ascension & Chakras',
+    },
+    category: 'rahasya',
+    iconName: 'Flower2',
+    bannerColor: 'from-amber-700 to-orange-900',
+    accentColor: 'text-amber-700',
+    totalChapters: 1,
+    estimatedHours: { hi: '१ घण्टा', pb: '੧ ਘੰਟਾ', en: '1 Hour' },
+    description: {
+      hi: 'काया-भेद, नाड़ी-शोधन, दशम द्वार एवं मूलाधार से अनामी धाम तक की पावन वाणी।',
+      pb: 'ਕਾਇਆ ਭੇਦ, ਦਸਮ ਦੁਆਰ ਅਤੇ ਮੂਲਾਧਾਰ ਤੋਂ ਅਨਾਮੀ ਧਾਮ ਤੱਕ ਦੀ ਪਾਵਨ ਬਾਣੀ।',
+      en: 'Sacred composition illuminating the inner journey up to Anami Dham.',
+    },
+    chapters: [],
+  },
+  {
+    id: 'santo-shabdai-shabd-granth',
+    slug: 'santo-shabdai-shabd',
+    title: {
+      hi: 'संतो शबदई शबद बखाना (५ शब्द · ५ मुद्रा)',
+      pb: 'ਸੰਤੋ ਸ਼ਬਦਈ ਸ਼ਬਦ ਬਖਾਨਾ (੫ ਸ਼ਬਦ · ੫ ਮੁਦ੍ਰਾ)',
+      en: 'Santo Shabdai Shabd Bakhana (5 Shabads)',
+    },
+    shortTitle: {
+      hi: 'संतो शबदई शबद बखाना',
+      pb: 'ਸੰਤੋ ਸ਼ਬਦਈ ਸ਼ਬਦ ਬਖਾਨਾ',
+      en: 'Santo Shabdai Shabd',
+    },
+    subtitle: {
+      hi: 'पंच शब्द, पंच मुद्रा एवं निःअक्षर सत्यनाम तत्व-बोध',
+      pb: 'ਪੰਜ ਸ਼ਬਦ, ਪੰਜ ਮੁਦ੍ਰਾ ਅਤੇ ਨਿਃਅੱਖਰ ਸਤਯਨਾਮ ਤੱਤ-ਬੋਧ',
+      en: 'Esoteric Exposition of 5 Shabads, 5 Mudras & Satyanaam',
+    },
+    category: 'rahasya',
+    iconName: 'Atom',
+    bannerColor: 'from-indigo-700 to-purple-900',
+    accentColor: 'text-indigo-700',
+    totalChapters: 1,
+    estimatedHours: { hi: '४५ मिनट', pb: '੪੫ ਮਿੰਟ', en: '45 Mins' },
+    description: {
+      hi: 'पांच शब्द, पांच मुद्रा एवं अक्षर से परे निःअक्षर सत्यनाम का प्रामाणिक बोध।',
+      pb: 'ਪੰਜ ਸ਼ਬਦ, ਪੰਜ ਮੁਦ੍ਰਾ ਤੇ ਨਿਃਅੱਖਰ ਸਤਯਨਾਮ ਦਾ ਪ੍ਰਮਾਣਿਕ ਬੋਧ।',
+      en: 'Profound discourse revealing Nih-Akshar Satyanaam beyond the 5 cosmic sounds.',
+    },
+    chapters: [],
+  },
 ];
 
 const granthMemoryCache = new Map<string, MasterGranth>();
@@ -591,6 +659,12 @@ export async function loadMasterGranth(slug: string): Promise<MasterGranth> {
       break;
     case 'granthavali':
       granth = GRANTHAVALI_GRANTH;
+      break;
+    case 'kar-nainon-deedar':
+      granth = KAR_NAINON_DEEDAR_GRANTH;
+      break;
+    case 'santo-shabdai-shabd':
+      granth = SANTO_SHABDAI_SHABD_GRANTH;
       break;
     case 'sakhi-sangrah':
     default: {

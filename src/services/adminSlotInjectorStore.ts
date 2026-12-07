@@ -9,6 +9,7 @@ import {
 import { devanagariToGurmukhi } from './transliteration';
 import {
   sanitizeSacredText,
+  sanitizePunjabiSacredText,
   sanitizeEnglishSacredText,
   autoCorrectSacredText,
   enforceCollectivePronouns,
@@ -24,11 +25,13 @@ import {
   hydrateSahebMasterStore,
   purgeAllSlotsData,
   purgeSlotData,
+  refreshSahebStoreFromLocalStorage,
   resolveCanonicalSlotId,
   resolveSlotNumber,
   sanitizeRawPayloadTags,
   setSlotInjectedPayload,
 } from '../utils/sahebDataStore';
+import { MASTER_NITNEM_INDEX } from '../data/nitnemMasterIndex';
 import { db } from '../lib/firebase';
 import { doc, setDoc, onSnapshot, deleteField, collection, deleteDoc } from 'firebase/firestore';
 
@@ -69,22 +72,109 @@ export function getCategoryMetaForScope(scope: NitnemSectionScopeId) {
   return NITNEM_SCOPE_META.find((m) => m.scope === scope) || NITNEM_SCOPE_META[0];
 }
 
+const INDIC_DIGIT_MAP: Record<string, string> = {
+  '०': '0', '१': '1', '२': '2', '३': '3', '४': '4',
+  '५': '5', '६': '6', '७': '7', '८': '8', '९': '9',
+  '੦': '0', '੧': '1', '੨': '2', '੩': '3', '੪': '4',
+  '੫': '5', '੬': '6', '੭': '7', '੮': '8', '੯': '9',
+};
+
+export function toAsciiDigits(text: string): string {
+  return String(text || '').replace(/[०-९੦-੯]/g, (ch) => INDIC_DIGIT_MAP[ch] ?? ch);
+}
+
+export interface CanonicalNitnemChapter {
+  globalOrder: number;
+  sectionOrder: number;
+  scope: NitnemSectionScopeId;
+  categoryId: NonNullable<NitnemSection['majorCategoryId']>;
+  categoryTitleHi: string;
+  subId: string;
+  sectionId: string;
+  titleHi: string;
+  titlePb: string;
+  titleEn: string;
+}
+
+export const NITNEM_CANONICAL_CHAPTERS: CanonicalNitnemChapter[] = (() => {
+  const list: CanonicalNitnemChapter[] = [];
+  let globalIdx = 0;
+  for (const sec of MASTER_NITNEM_INDEX.granth_suchi) {
+    const scope = getScopeFromCategoryId(sec.major_category_id);
+    sec.sub_chapters.forEach((sub, subIdx) => {
+      globalIdx += 1;
+      list.push({
+        globalOrder: globalIdx,
+        sectionOrder: subIdx + 1,
+        scope,
+        categoryId: sec.major_category_id,
+        categoryTitleHi: sec.hindi_title,
+        subId: sub.id,
+        sectionId: sub.section_id || sub.id,
+        titleHi: sub.hindi,
+        titlePb: sub.punjabi,
+        titleEn: sub.english || sub.hindi,
+      });
+    });
+  }
+  return list;
+})();
+
+const CANONICAL_BY_SUB_OR_SEC_ID = new Map<string, CanonicalNitnemChapter>();
+for (const ch of NITNEM_CANONICAL_CHAPTERS) {
+  CANONICAL_BY_SUB_OR_SEC_ID.set(ch.sectionId.toLowerCase(), ch);
+  CANONICAL_BY_SUB_OR_SEC_ID.set(ch.subId.toLowerCase(), ch);
+}
+
 export function getNitnemCompositeKey(scope: NitnemSectionScopeId, chapterTitle: string): string {
   return `${scope}::${(chapterTitle || '').trim()}`;
 }
 
-export function normalizeNitnemTitleLoose(title: string): string {
-  return (title || '')
-    .trim()
-    .replace(/^[0-9०-९]+\s*[.)]\s*/, '')
-    .toLowerCase()
+export function normalizeNitnemTitleFuzzy(title: string, stripParens = false): string {
+  let s = toAsciiDigits(String(title || '').trim())
+    .replace(/^[#•*\-–—\s]*/, '')
+    .replace(/^(?:अध्याय|पाठ|खंड|खण्ड|भाग|chapter|ch|section)?\s*#?\s*\d+\s*[.):।\-–—]*\s*/i, '')
+    .toLowerCase();
+
+  if (stripParens) {
+    s = s.replace(/\([^)]*\)/g, ' ').replace(/\[[^\]]*\]/g, ' ');
+  }
+
+  s = s
+    .replace(/[।॥.,/|_()[\]{}'"`~!?]+/g, ' ')
     .replace(/\s*[-–—:]\s*/g, ' ')
-    .replace(/\s+/g, ' ')
     .replace(/आरम्भ/g, 'आरंभ')
     .replace(/मंगलाचरन/g, 'मंगलाचरण')
     .replace(/गुदरी|गुदडी|गुदड़ी/g, 'गुदड़ी')
     .replace(/छंद/g, 'छन्द')
+    .replace(/गौरी/g, 'गौड़ी')
+    .replace(/स्त्रोत|स्तौत्र|स्त्रोत्र|सतोत्र/g, 'स्तोत्र')
+    .replace(/मध्याहन|मध्यान्ह|मध्याह्ण|मध्याह्न/g, 'मध्याह्न')
+    .replace(/सुमिरण/g, 'सुमिरन')
+    .replace(/साखियाँ|साखियां|साखिया|साखीया|साखियो/g, 'साखी')
+    .replace(/बृहत|बृहत्त|वृहत|वृहत्त|वृहद|बृहद|बृहत्|वृहत्/g, 'वृहत्त')
+    .replace(/(?:असाड़|आषाढ़|असाढ|अषाढ़|असाड|आसाढ़)\s*(?:ते|से|ता|to)\s*(?:जेठ|ज्येष्ठ|जेट)/g, 'असाड़ से जेठ')
+    .replace(/वंदना|बंदना/g, 'वंदना')
+    .replace(/दयासागर/g, 'दया सागर')
+    .replace(/पूनम/g, 'पूनो')
+    .replace(/शबद/g, 'शब्द')
+    .replace(/बेनती/g, 'विनती')
+    .replace(/चालीसा\s*पाठ/g, 'चालीसा')
+    .replace(/\s+/g, ' ')
     .trim();
+
+  if (stripParens) {
+    s = s
+      .replace(/^(?:अथ\s+श्री\s+|अथ\s+|श्री\s+|सतगुरु\s+कबीर\s+)/i, '')
+      .replace(/\s+पाठ$/i, '')
+      .trim();
+  }
+
+  return s;
+}
+
+export function normalizeNitnemTitleLoose(title: string): string {
+  return normalizeNitnemTitleFuzzy(title, false);
 }
 
 export function parseNitnemScopeFromToken(token?: string): NitnemSectionScopeId | null {
@@ -121,20 +211,63 @@ export function parseNitnemScopeFromToken(token?: string): NitnemSectionScopeId 
 const SANDHYA_EXCLUSIVE_KEYWORDS = [
   'संध्या सुमिरन आरती',
   'गौड़ी',
+  'गौरी',
   'सुमिरन संध्या',
   'ज्ञान स्तोत्र',
+  'ज्ञान स्त्रोत',
   'विज्ञान स्त्रोत',
   'विज्ञान स्तोत्र',
   'दया सागर',
+  'दयासागर',
   'अधिक महिमा',
   'चेतावनी साखी',
   'सत का शब्द',
   'अष्टक',
-  'अर्जीनामा - २',
+  'त्रिभंगी',
+  'अर्जीनामा - 2',
   'अर्जीनामा 2',
-  'अर्जीनामा २',
   'मूल संध्या',
 ];
+
+function detectUnambiguousTitleScope(titleHi: string): NitnemSectionScopeId | null {
+  const tAscii = toAsciiDigits(titleHi || '').trim().toLowerCase();
+  if (!tAscii) return null;
+
+  // Check section-exclusive subjects BEFORE Prabhat (note: "प्रभात गायत्री" is Gayatri!)
+  if (tAscii.includes('गायत्री') || tAscii.includes('gayatri') || tAscii.includes('महानिशा') || tAscii.includes('मध्याह्न') || tAscii.includes('मध्याहन')) {
+    return 'gayatri';
+  }
+  if (tAscii.includes('चालीसा') || tAscii.includes('chalisa')) {
+    return 'chalisa';
+  }
+  if (tAscii.includes('बारहमासी') || tAscii.includes('बारहमास') || tAscii.includes('barahmasi') || tAscii.includes('असाड़') || tAscii.includes('आषाढ़')) {
+    return 'barahmasi';
+  }
+  if (tAscii.includes('तीसा') || tAscii.includes('यंत्र') || tAscii.includes('teesa') || tAscii.includes('yantra')) {
+    return 'teesa';
+  }
+  if (
+    tAscii.includes('पूनो') ||
+    tAscii.includes('पूनम') ||
+    tAscii.includes('पूर्णमासी') ||
+    tAscii.includes('बरसाइत') ||
+    tAscii.includes('कहरा') ||
+    tAscii.includes('लघु') ||
+    tAscii.includes('वृहत्त') ||
+    tAscii.includes('बृहत') ||
+    tAscii.includes('वृहद') ||
+    (tAscii.includes('मंगल') && !tAscii.includes('मंगलाचरण'))
+  ) {
+    return 'poonam';
+  }
+  if (SANDHYA_EXCLUSIVE_KEYWORDS.some((kw) => tAscii.includes(kw.toLowerCase()))) {
+    return 'sandhya';
+  }
+  if (tAscii.includes('गुरु महिमा') || tAscii.includes('गुरु शतक') || tAscii.includes('प्रातः सुमिरन')) {
+    return 'prabhat';
+  }
+  return null;
+}
 
 export function inferNitnemScopeForEntry(
   entry: {
@@ -144,21 +277,12 @@ export function inferNitnemScopeForEntry(
     majorCategoryId?: unknown;
     compositeKey?: unknown;
     title?: unknown;
+    order?: unknown;
+    chapterNumber?: unknown;
   },
-  seenPrabhatTitles?: Set<string>
+  seenPrabhatTitles?: Set<string>,
+  explicitSandhyaTitles?: Set<string>
 ): NitnemSectionScopeId {
-  const fromComposite = parseNitnemScopeFromToken(typeof entry.compositeKey === 'string' ? entry.compositeKey : undefined);
-  if (fromComposite) return fromComposite;
-
-  const fromExplicitSection =
-    parseNitnemScopeFromToken(typeof entry.sectionId === 'string' ? entry.sectionId : undefined) ||
-    parseNitnemScopeFromToken(typeof entry.sectionScope === 'string' ? entry.sectionScope : undefined) ||
-    parseNitnemScopeFromToken(typeof entry.majorCategoryId === 'string' ? entry.majorCategoryId : undefined);
-  if (fromExplicitSection) return fromExplicitSection;
-
-  const fromId = parseNitnemScopeFromToken(typeof entry.id === 'string' ? entry.id : undefined);
-  if (fromId) return fromId;
-
   let rawTitle = '';
   if (typeof entry.title === 'string') {
     rawTitle = entry.title;
@@ -167,40 +291,290 @@ export function inferNitnemScopeForEntry(
     rawTitle = String(tObj.hi ?? tObj.hindi ?? tObj.pb ?? tObj.en ?? '');
   }
   const t = rawTitle.trim();
-  const tLower = t.toLowerCase();
+  const fuzzyFull = normalizeNitnemTitleFuzzy(t, false);
 
-  if (SANDHYA_EXCLUSIVE_KEYWORDS.some((kw) => tLower.includes(kw.toLowerCase()))) {
-    return 'sandhya';
-  }
-  if (tLower.includes('गायत्री') || tLower.includes('gayatri')) {
-    return 'gayatri';
-  }
-  if (
-    tLower.includes('पूनो') ||
-    tLower.includes('पूनम') ||
-    tLower.includes('बरसाइत') ||
-    tLower.includes('कहरा') ||
-    (tLower.includes('मंगल') && !tLower.includes('मंगलाचरण'))
-  ) {
-    return 'poonam';
-  }
-  if (tLower.includes('चालीसा') || tLower.includes('chalisa')) {
-    return 'chalisa';
-  }
-  if (tLower.includes('बारहमासी') || tLower.includes('barahmasi')) {
-    return 'barahmasi';
-  }
-  if (tLower.includes('तीसा') || tLower.includes('teesa')) {
-    return 'teesa';
+  // 0) Exact canonical stub/sub ID lookup overrides everything
+  const idStr = typeof entry.id === 'string' ? entry.id.trim().toLowerCase() : '';
+  const secIdStr = typeof entry.sectionId === 'string' ? entry.sectionId.trim().toLowerCase() : '';
+  const canonicalById =
+    (secIdStr && CANONICAL_BY_SUB_OR_SEC_ID.get(secIdStr)) ||
+    (idStr && CANONICAL_BY_SUB_OR_SEC_ID.get(idStr));
+  if (canonicalById) {
+    return canonicalById.scope;
   }
 
-  // If a second legacy unscoped entry shares the exact same loose title already seen in Prabhat, map it to Sandhya
-  const loose = normalizeNitnemTitleLoose(t);
-  if (seenPrabhatTitles && loose && seenPrabhatTitles.has(loose)) {
-    return 'sandhya';
+  // 1) Explicit non-Prabhat scope from compositeKey / sectionId / sectionScope / majorCategoryId / id
+  const explicitTokenScope =
+    parseNitnemScopeFromToken(typeof entry.compositeKey === 'string' ? entry.compositeKey : undefined) ||
+    parseNitnemScopeFromToken(typeof entry.sectionId === 'string' ? entry.sectionId : undefined) ||
+    parseNitnemScopeFromToken(typeof entry.sectionScope === 'string' ? entry.sectionScope : undefined) ||
+    parseNitnemScopeFromToken(typeof entry.majorCategoryId === 'string' ? entry.majorCategoryId : undefined) ||
+    parseNitnemScopeFromToken(idStr);
+
+  // If title is UNAMBIGUOUSLY non-Prabhat (e.g. गायत्री, चालीसा, बारहमासी, तीसा, पूनो, गौड़ी, अष्टक...),
+  // never allow a stale default 'prabhat' tag to misfile it into Prabhat!
+  const unambiguousScope = detectUnambiguousTitleScope(t);
+  if (unambiguousScope && (!explicitTokenScope || explicitTokenScope === 'prabhat')) {
+    return unambiguousScope;
+  }
+
+  if (explicitTokenScope && explicitTokenScope !== 'prabhat') {
+    return explicitTokenScope;
+  }
+
+  const hasStrictPrabhatId =
+    idStr.startsWith('prabhat-') ||
+    idStr.startsWith('prabhat_') ||
+    secIdStr.startsWith('prabhat-') ||
+    secIdStr.startsWith('prabhat_');
+
+  const rawOrder = Number(entry.order ?? entry.chapterNumber);
+  const hasExplicitOrder = Number.isFinite(rawOrder) && rawOrder > 0 && rawOrder < 1000;
+
+  if (!hasStrictPrabhatId) {
+    // Only route a 2nd 'prabhat' shared title to 'sandhya' when no explicit 'sandhya' entry already claims that title
+    const sandhyaAlreadyClaimed = Boolean(explicitSandhyaTitles && fuzzyFull && explicitSandhyaTitles.has(fuzzyFull));
+    if (!sandhyaAlreadyClaimed && seenPrabhatTitles && fuzzyFull && seenPrabhatTitles.has(fuzzyFull)) {
+      return 'sandhya';
+    }
+    if (explicitTokenScope === 'prabhat' && hasExplicitOrder) {
+      if (rawOrder >= 52 && rawOrder <= 56 && t.includes('गायत्री')) return 'gayatri';
+      if (rawOrder >= 57 && rawOrder <= 63 && fuzzyFull === 'वंदना') return 'poonam';
+      if (rawOrder >= 64 && rawOrder <= 65 && fuzzyFull === 'वंदना') return 'chalisa';
+    }
+  }
+
+  if (explicitTokenScope === 'prabhat') {
+    return 'prabhat';
+  }
+
+  if (hasExplicitOrder && !explicitTokenScope) {
+    const canonByOrder = NITNEM_CANONICAL_CHAPTERS.find((c) => c.globalOrder === rawOrder);
+    if (canonByOrder && (fuzzyFull === 'वंदना' || normalizeNitnemTitleFuzzy(canonByOrder.titleHi, true) === normalizeNitnemTitleFuzzy(t, true))) {
+      return canonByOrder.scope;
+    }
   }
 
   return 'prabhat';
+}
+
+export function matchNitnemChapterStub(
+  entry: {
+    id?: string;
+    sectionId?: string;
+    compositeKey?: string;
+    title?: string;
+    order?: number;
+  },
+  forcedScope?: NitnemSectionScopeId
+): { canonical: CanonicalNitnemChapter; score: number } | null {
+  const scope = forcedScope || inferNitnemScopeForEntry(entry);
+  const titleStr = (entry.title || '').trim();
+  const idLower = (entry.id || '').trim().toLowerCase();
+  const secIdLower = (entry.sectionId || '').trim().toLowerCase();
+
+  // Tier 1: Exact subId or canonical stub sectionId
+  const exactCanon =
+    (idLower && CANONICAL_BY_SUB_OR_SEC_ID.get(idLower)) ||
+    (secIdLower && CANONICAL_BY_SUB_OR_SEC_ID.get(secIdLower));
+  if (exactCanon && (!forcedScope || exactCanon.scope === scope)) {
+    return { canonical: exactCanon, score: 100 };
+  }
+
+  const scopedChapters = NITNEM_CANONICAL_CHAPTERS.filter((c) => c.scope === scope);
+  if (scopedChapters.length === 0) return null;
+
+  const entryFuzzyFull = normalizeNitnemTitleFuzzy(titleStr, false);
+  const entryFuzzyCore = normalizeNitnemTitleFuzzy(titleStr, true);
+
+  // Tier 2: Exact fuzzy full title within scope
+  if (entryFuzzyFull) {
+    const exactTitleMatch = scopedChapters.find(
+      (c) =>
+        normalizeNitnemTitleFuzzy(c.titleHi, false) === entryFuzzyFull ||
+        normalizeNitnemTitleFuzzy(c.titlePb, false) === entryFuzzyFull ||
+        normalizeNitnemTitleFuzzy(c.titleEn, false) === entryFuzzyFull
+    );
+    if (exactTitleMatch) return { canonical: exactTitleMatch, score: 95 };
+  }
+
+  // Tier 3: Parentheses / prefix / suffix stripped core fuzzy match within scope
+  if (entryFuzzyCore) {
+    const coreMatch = scopedChapters.find(
+      (c) =>
+        normalizeNitnemTitleFuzzy(c.titleHi, true) === entryFuzzyCore ||
+        normalizeNitnemTitleFuzzy(c.titlePb, true) === entryFuzzyCore ||
+        normalizeNitnemTitleFuzzy(c.titleEn, true) === entryFuzzyCore
+    );
+    if (coreMatch) return { canonical: coreMatch, score: 88 };
+  }
+
+  // Single-chapter sections (barahmasi, teesa)
+  if (scopedChapters.length === 1) {
+    return { canonical: scopedChapters[0], score: 80 };
+  }
+
+  // Tier 4: Global order (1..67) or section order matching within scope
+  if (typeof entry.order === 'number' && Number.isFinite(entry.order) && entry.order > 0) {
+    const globalMatch = scopedChapters.find((c) => c.globalOrder === entry.order);
+    if (globalMatch) return { canonical: globalMatch, score: 75 };
+  }
+
+  // Tier 5: High-confidence word token overlap within same scope
+  if (entryFuzzyCore) {
+    const entryWords = entryFuzzyCore.split(' ').filter((w) => w.length >= 2);
+    if (entryWords.length > 0) {
+      let best: { canonical: CanonicalNitnemChapter; score: number } | null = null;
+      const entryDigits = entryFuzzyFull.match(/\d+/g)?.join(',') || '';
+      for (const cand of scopedChapters) {
+        const candFull = normalizeNitnemTitleFuzzy(cand.titleHi, false);
+        const candCore = normalizeNitnemTitleFuzzy(cand.titleHi, true);
+        const candDigits = candFull.match(/\d+/g)?.join(',') || '';
+        // Never cross-match numbered siblings like आरती - १ vs आरती - २
+        if ((entryDigits || candDigits) && entryDigits !== candDigits) continue;
+        // Guard against लघु vs वृहत्त collision
+        if (
+          (entryFuzzyCore.includes('लघु') && candCore.includes('वृहत्त')) ||
+          (entryFuzzyCore.includes('वृहत्त') && candCore.includes('लघु'))
+        ) {
+          continue;
+        }
+        const candWords = candCore.split(' ').filter((w) => w.length >= 2);
+        const overlap = entryWords.filter((w) => candWords.includes(w)).length;
+        const ratio = overlap / Math.max(entryWords.length, candWords.length, 1);
+        if (ratio >= 0.65 && (!best || ratio * 70 > best.score)) {
+          best = { canonical: cand, score: Math.round(ratio * 70) };
+        }
+      }
+      if (best) return best;
+    }
+  }
+
+  return null;
+}
+
+export function deduplicateNitnemEasyItems<
+  T extends {
+    id?: string;
+    order?: number;
+    sectionId?: string;
+    compositeKey?: string;
+    title: string;
+    lines: string[];
+    bhavarth?: string;
+    englishTranslation?: string;
+    extra?: Record<string, unknown>;
+  }
+>(items: T[]): { cleaned: T[]; removedCount: number } {
+  if (!Array.isArray(items) || items.length === 0) {
+    return { cleaned: [], removedCount: 0 };
+  }
+
+  const seenPrabhatTitles = new Set<string>();
+  const explicitSandhyaTitles = new Set<string>();
+  for (const rawItem of items) {
+    const tokenScope =
+      parseNitnemScopeFromToken(rawItem.compositeKey) ||
+      parseNitnemScopeFromToken(rawItem.sectionId) ||
+      parseNitnemScopeFromToken(rawItem.id);
+    if (tokenScope === 'sandhya') {
+      const f = normalizeNitnemTitleFuzzy(stripSmartPasteTags(rawItem.title || ''), false);
+      if (f) explicitSandhyaTitles.add(f);
+    }
+  }
+  const seenKeyMap = new Map<string, { item: T; sortOrder: number; quality: number }>();
+  let customIdx = 0;
+
+  const scoreQuality = (it: T, matched: CanonicalNitnemChapter | null): number => {
+    let q = (it.lines?.length || 0) * 10;
+    if (it.bhavarth?.trim()) q += 6;
+    if (it.englishTranslation?.trim()) q += 6;
+    if (matched && it.id === matched.sectionId) q += 4;
+    if (typeof it.order === 'number' && Number.isFinite(it.order)) q += 1;
+    return q;
+  };
+
+  for (const rawItem of items) {
+    const cleanTitle = stripSmartPasteTags(rawItem.title || '').trim();
+    const scope = inferNitnemScopeForEntry(
+      {
+        id: rawItem.id,
+        sectionId: rawItem.sectionId,
+        compositeKey: rawItem.compositeKey,
+        title: cleanTitle,
+        order: rawItem.order,
+        majorCategoryId:
+          rawItem.extra && typeof rawItem.extra.majorCategoryId === 'string'
+            ? rawItem.extra.majorCategoryId
+            : undefined,
+      },
+      seenPrabhatTitles,
+      explicitSandhyaTitles
+    );
+
+    if (scope === 'prabhat') {
+      const f = normalizeNitnemTitleFuzzy(cleanTitle, false);
+      if (f) seenPrabhatTitles.add(f);
+    }
+
+    const match = matchNitnemChapterStub(
+      {
+        id: rawItem.id,
+        sectionId: rawItem.sectionId,
+        compositeKey: rawItem.compositeKey,
+        title: cleanTitle,
+        order: rawItem.order,
+      },
+      scope
+    );
+
+    const canonical = match?.canonical || null;
+    const dedupeKey = canonical
+      ? `canon:${canonical.sectionId}`
+      : `custom:${scope}::${normalizeNitnemTitleFuzzy(cleanTitle, false) || cleanTitle}`;
+
+    const normalizedItem: T = {
+      ...rawItem,
+      id: canonical ? canonical.sectionId : rawItem.id,
+      order: canonical ? canonical.globalOrder : rawItem.order,
+      sectionId: scope,
+      compositeKey: getNitnemCompositeKey(scope, cleanTitle || canonical?.titleHi || ''),
+      title: cleanTitle || canonical?.titleHi || rawItem.title,
+    };
+
+    const quality = scoreQuality(normalizedItem, canonical);
+    const sortOrder = canonical
+      ? canonical.globalOrder
+      : typeof normalizedItem.order === 'number'
+      ? normalizedItem.order
+      : 1000 + ++customIdx;
+
+    const existing = seenKeyMap.get(dedupeKey);
+    if (!existing) {
+      seenKeyMap.set(dedupeKey, { item: normalizedItem, sortOrder, quality });
+    } else if (quality >= existing.quality) {
+      // Keep the richer entry (or merge bhavarth/english if missing in newer one)
+      const mergedItem: T = {
+        ...normalizedItem,
+        bhavarth: normalizedItem.bhavarth || existing.item.bhavarth,
+        englishTranslation: normalizedItem.englishTranslation || existing.item.englishTranslation,
+      };
+      seenKeyMap.set(dedupeKey, {
+        item: mergedItem,
+        sortOrder: existing.sortOrder,
+        quality: Math.max(quality, existing.quality),
+      });
+    }
+  }
+
+  const cleaned = Array.from(seenKeyMap.values())
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map((entry) => entry.item);
+
+  return {
+    cleaned,
+    removedCount: Math.max(0, items.length - cleaned.length),
+  };
 }
 
 export function migrateNitnemSlotRawJson(rawJson: string): { rawJson: string; migrated: boolean } {
@@ -233,6 +607,20 @@ export function migrateNitnemSlotRawJson(rawJson: string): { rawJson: string; mi
 
     let changed = false;
     const seenPrabhatTitles = new Set<string>();
+    const explicitSandhyaTitles = new Set<string>();
+    list.forEach((entry) => {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return;
+      const obj = entry as Record<string, unknown>;
+      const tok =
+        parseNitnemScopeFromToken(typeof obj.compositeKey === 'string' ? obj.compositeKey : undefined) ||
+        parseNitnemScopeFromToken(typeof obj.sectionId === 'string' ? obj.sectionId : undefined) ||
+        parseNitnemScopeFromToken(typeof obj.id === 'string' ? obj.id : undefined);
+      if (tok === 'sandhya') {
+        const rawT = typeof obj.title === 'string' ? obj.title : String((obj.title as Record<string, unknown> | undefined)?.hi ?? '');
+        const f = normalizeNitnemTitleFuzzy(rawT, false);
+        if (f) explicitSandhyaTitles.add(f);
+      }
+    });
 
     const migratedList = list.map((entry, idx) => {
       if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return entry;
@@ -248,9 +636,9 @@ export function migrateNitnemSlotRawJson(rawJson: string): { rawJson: string; mi
         titleHi = `खंड ${idx + 1}`;
       }
 
-      const scope = inferNitnemScopeForEntry(obj, seenPrabhatTitles);
+      const scope = inferNitnemScopeForEntry(obj, seenPrabhatTitles, explicitSandhyaTitles);
       if (scope === 'prabhat') {
-        seenPrabhatTitles.add(normalizeNitnemTitleLoose(titleHi));
+        seenPrabhatTitles.add(normalizeNitnemTitleFuzzy(titleHi, false));
       }
 
       const compositeKey = getNitnemCompositeKey(scope, titleHi);
@@ -430,7 +818,8 @@ export type AdminGranthSlotId =
   | 'slot-56-satvik-sankalp'
   | 'slot-57-kabir-gyan-quiz'
   | 'slot-58-vansh-bayalis'
-  | 'slot-59-satyanaam-panacea';
+  | 'slot-59-satyanaam-panacea'
+  | 'slot-60-teerth-darshan';
 
 export interface AdminGranthSlotDefinition {
   id: AdminGranthSlotId;
@@ -611,7 +1000,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
       en: '#9: Kar Nainon Deedar',
     },
     targetSlug: 'kar-nainon-deedar',
-    targetViews: ['nitnem-gutka'],
+    targetViews: ['grantha', 'nitnem-gutka'],
     nativeReaderHandled: true,
     description: {
       hi: 'काया-भेद, अनहद नाद एवं सुरति-योग की ३२ कड़ियाँ',
@@ -630,7 +1019,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
       en: '#10: Santo Shabdai Shabd',
     },
     targetSlug: 'santo-shabdai-shabd',
-    targetViews: ['nitnem-gutka'],
+    targetViews: ['grantha', 'nitnem-gutka'],
     nativeReaderHandled: true,
     description: {
       hi: 'पंच शब्द, पंच मुद्रा एवं निःअक्षर सत्यनाम भेद',
@@ -1546,6 +1935,24 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
       en: 'Universal spiritual remedy and teachings on the power of Satyanaam',
     },
   },
+  {
+    id: 'slot-60-teerth-darshan',
+    slotNumber: 60,
+    category: 'wisdom-quizzes',
+    label: '#60: दिव्य दर्शन एवं पावन तीर्थ वॉलपेपर',
+    title: {
+      hi: '#60: दिव्य दर्शन एवं पावन तीर्थ वॉलपेपर',
+      pb: '#60: ਦਿਵਯ ਦਰਸ਼ਨ ਅਤੇ ਪਾਵਨ ਤੀਰਥ ਵਾਲਪੇਪਰ',
+      en: '#60: Divya Darshan & Sacred Teerth Wallpapers',
+    },
+    targetSlug: 'teerth-wallpapers',
+    targetViews: ['teerth-wallpapers'],
+    description: {
+      hi: 'सतगुरु कबीर साहेब एवं पावन तीर्थ स्थलों की HD झांकी गैलरी',
+      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹਿਬ ਅਤੇ ਪਾਵਨ ਤੀਰਥ ਅਸਥਾਨਾਂ ਦੀ HD ਝਾਕੀ ਗੈਲਰੀ',
+      en: 'HD Gallery of Satguru Kabir Saheb & Sacred Pilgrimage Sites',
+    },
+  },
 ];
 
 export const ADMIN_APP_CARD_SLOTS = ADMIN_GRANTH_SLOTS;
@@ -1740,6 +2147,58 @@ export async function hydrateAdminSlotsFromIndexedDB(): Promise<void> {
   }
 }
 
+export function refreshAdminSlotStoreFromStorage(): void {
+  refreshSahebStoreFromLocalStorage();
+  for (const slot of ADMIN_GRANTH_SLOTS) {
+    const rec = getSlotRecord(slot.slotNumber);
+    if (rec && rec.rawJson && rec.rawJson.trim()) {
+      memoryRawStore.set(slot.id, {
+        rawJson: rec.rawJson,
+        updatedAt: rec.updatedAt,
+        itemCount: rec.itemCount || 1,
+      });
+    } else {
+      memoryRawStore.delete(slot.id);
+    }
+  }
+}
+
+export async function syncAdminSlotsMemoryFromMasterStore(): Promise<void> {
+  const envelopesToWrite: Array<{ slotId: AdminGranthSlotId; envelope: StoredSlotEnvelope }> = [];
+  for (const slot of ADMIN_GRANTH_SLOTS) {
+    const rec = getSlotRecord(slot.slotNumber);
+    if (rec && rec.rawJson && rec.rawJson.trim()) {
+      const env: StoredSlotEnvelope = {
+        rawJson: rec.rawJson,
+        updatedAt: rec.updatedAt,
+        itemCount: rec.itemCount || 1,
+      };
+      memoryRawStore.set(slot.id, env);
+      envelopesToWrite.push({ slotId: slot.id, envelope: env });
+    } else {
+      memoryRawStore.delete(slot.id);
+    }
+  }
+
+  const dbRef = await openAdminDb();
+  if (dbRef) {
+    try {
+      await new Promise<void>((resolve) => {
+        const tx = dbRef.transaction(IDB_STORE, 'readwrite');
+        const store = tx.objectStore(IDB_STORE);
+        for (const item of envelopesToWrite) {
+          store.put(item.envelope, item.slotId);
+        }
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    } catch {
+    } finally {
+      dbRef.close();
+    }
+  }
+}
+
 export function initFirestoreSlotsSync() {
   if (typeof window === 'undefined') return;
   try {
@@ -1921,16 +2380,7 @@ function countParsedItems(parsed: unknown): number {
   return Object.keys(obj).length > 0 ? 1 : 0;
 }
 
-const INDIC_DIGIT_MAP: Record<string, string> = {
-  '०': '0', '१': '1', '२': '2', '३': '3', '४': '4',
-  '५': '5', '६': '6', '७': '7', '८': '8', '९': '9',
-  '੦': '0', '੧': '1', '੨': '2', '੩': '3', '੪': '4',
-  '੫': '5', '੬': '6', '੭': '7', '੮': '8', '੯': '9',
-};
 
-export function toAsciiDigits(text: string): string {
-  return String(text || '').replace(/[०-९੦-੯]/g, (ch) => INDIC_DIGIT_MAP[ch] ?? ch);
-}
 
 export function extractNumericOrder(item: unknown, fallbackIdx = 0): number {
   if (!item || typeof item !== 'object') return 100000 + fallbackIdx;
@@ -2754,6 +3204,29 @@ function toLocalizedText(val: unknown, fallbackHi = ''): LocalizedText {
   };
 }
 
+function toExplanationLocalizedText(val: unknown, fallbackHi = ''): LocalizedText {
+  if (typeof val === 'string') {
+    const trimmed = stripSmartPasteTags(val).trim();
+    return { hi: trimmed, pb: '', en: '' };
+  }
+  if (val && typeof val === 'object' && !Array.isArray(val)) {
+    const obj = val as Record<string, unknown>;
+    const hi = stripSmartPasteTags(String(obj.hi ?? obj.hindi ?? obj.original_text ?? '')).trim();
+    const pb = stripSmartPasteTags(String(obj.pb ?? obj.pa ?? obj.punjabi ?? '')).trim();
+    const en = stripSmartPasteTags(String(obj.en ?? obj.english ?? '')).trim();
+    return {
+      hi: hi || stripSmartPasteTags(fallbackHi).trim(),
+      pb: pb && pb !== hi ? pb : '',
+      en: en && en !== hi ? en : '',
+    };
+  }
+  return {
+    hi: stripSmartPasteTags(fallbackHi).trim(),
+    pb: '',
+    en: '',
+  };
+}
+
 function toStringLines(val: unknown): string[] {
   if (Array.isArray(val)) {
     return val
@@ -2776,21 +3249,24 @@ function extractLocalizedLines(raw: Record<string, unknown>): { hi: string[]; pb
   if (rawLines && typeof rawLines === 'object' && !Array.isArray(rawLines)) {
     const loc = rawLines as Record<string, unknown>;
     const hi = toStringLines(loc.hi ?? loc.hindi ?? loc.devanagari ?? loc.en);
-    const pbRaw = toStringLines(loc.pb ?? loc.pa ?? loc.gurmukhi ?? loc.punjabi);
+    const pbRaw = toStringLines(loc.pb ?? loc.pa ?? loc.gurmukhi ?? loc.punjabi).map((l) => sanitizePunjabiSacredText(l));
     const enRaw = toStringLines(loc.en ?? loc.english ?? loc.roman);
+    const baseHi = hi.length > 0 ? hi : enRaw.length > 0 ? enRaw : pbRaw;
     return {
-      hi: hi.length > 0 ? hi : enRaw.length > 0 ? enRaw : pbRaw,
-      pb: pbRaw.length > 0 ? pbRaw : hi.map((l) => devanagariToGurmukhi(l)),
-      en: enRaw.length > 0 ? enRaw : hi,
+      hi: baseHi,
+      pb: pbRaw.length > 0 ? pbRaw : baseHi.map((l) => devanagariToGurmukhi(l)),
+      en: enRaw.length > 0 ? enRaw : baseHi.map((l) => (/[\u0900-\u097F]/.test(l) ? devanagariToRoman(l) : l)),
     };
   }
   const hi = toStringLines(rawLines);
-  const pbExplicit = toStringLines(raw.punjabi_lines ?? raw.pbLines ?? raw.moolGurmukhi);
+  const pbExplicit = toStringLines(raw.punjabi_lines ?? raw.pbLines ?? raw.moolGurmukhi).map((l) =>
+    sanitizePunjabiSacredText(l)
+  );
   const enExplicit = toStringLines(raw.english_lines ?? raw.enLines ?? raw.transliteration);
   return {
     hi,
     pb: pbExplicit.length > 0 ? pbExplicit : hi.map((l) => devanagariToGurmukhi(l)),
-    en: enExplicit.length > 0 ? enExplicit : hi,
+    en: enExplicit.length > 0 ? enExplicit : hi.map((l) => (/[\u0900-\u097F]/.test(l) ? devanagariToRoman(l) : l)),
   };
 }
 
@@ -2824,33 +3300,43 @@ function parseShabdarthToTriple(
   if (!rawShabdarth) return undefined;
   if (typeof rawShabdarth === 'object' && !Array.isArray(rawShabdarth)) {
     const o = rawShabdarth as Record<string, unknown>;
-    const toPairs = (arr: unknown): { word: string; meaning: string }[] => {
+    const toPairs = (arr: unknown, isPb = false, isEn = false): { word: string; meaning: string }[] => {
       if (!Array.isArray(arr)) return [];
       return arr
         .map((x) => {
           if (x && typeof x === 'object') {
             const xo = x as Record<string, unknown>;
-            const word = sanitizeSacredText(String(xo.word ?? xo.term ?? '')).trim();
+            const rawWord = String(xo.word ?? xo.term ?? '').trim();
+            const word = isPb
+              ? sanitizePunjabiSacredText(rawWord)
+              : isEn
+              ? sanitizeEnglishSacredText(rawWord)
+              : sanitizeSacredText(rawWord);
             const m = xo.meaning;
-            const meaning =
+            const rawMeaning =
               typeof m === 'string'
-                ? sanitizeSacredText(m).trim()
+                ? m
                 : m && typeof m === 'object'
-                ? sanitizeSacredText(String((m as Record<string, unknown>).hi ?? (m as Record<string, unknown>).en ?? '')).trim()
+                ? String((m as Record<string, unknown>)[isPb ? 'pb' : isEn ? 'en' : 'hi'] ?? (m as Record<string, unknown>).hi ?? (m as Record<string, unknown>).en ?? '')
                 : '';
+            const meaning = isPb
+              ? sanitizePunjabiSacredText(rawMeaning).trim()
+              : isEn
+              ? sanitizeEnglishSacredText(rawMeaning).trim()
+              : sanitizeSacredText(rawMeaning).trim();
             if (word && meaning) return { word, meaning };
           }
           return null;
         })
         .filter((x): x is { word: string; meaning: string } => x !== null);
     };
-    const hi = toPairs(o.hi);
-    const pb = toPairs(o.pb);
-    const en = toPairs(o.en);
+    const hi = toPairs(o.hi, false, false);
+    const pb = toPairs(o.pb, true, false);
+    const en = toPairs(o.en, false, true);
     if (hi.length > 0 || pb.length > 0 || en.length > 0) {
       return {
         hi: hi.length > 0 ? hi : en,
-        pb: pb.length > 0 ? pb : hi.map((p) => ({ word: devanagariToGurmukhi(p.word), meaning: devanagariToGurmukhi(p.meaning) })),
+        pb: pb.length > 0 ? pb : hi,
         en: en.length > 0 ? en : hi,
       };
     }
@@ -2869,36 +3355,40 @@ function parseShabdarthToTriple(
           const rest = entry.slice(idxColon + 1).trim();
           const parts = rest.split('|').map((s) => s.trim());
           const mHi = sanitizeSacredText(parts[0] || rest);
-          const mPb = parts[1] || devanagariToGurmukhi(mHi);
-          const mEn = sanitizeEnglishSacredText(parts[2] || mHi);
-          if (w && mHi) {
-            hi.push({ word: w, meaning: mHi });
-            pb.push({ word: devanagariToGurmukhi(w), meaning: mPb });
-            en.push({ word: w, meaning: mEn });
+          const mPb = parts[1] ? sanitizePunjabiSacredText(parts[1]) : '';
+          const mEn = parts[2] ? sanitizeEnglishSacredText(parts[2]) : '';
+          if (w && (mHi || mPb || mEn)) {
+            if (mHi) hi.push({ word: w, meaning: mHi });
+            pb.push({ word: w, meaning: mPb || mHi });
+            en.push({ word: w, meaning: mEn || mHi });
           }
         }
       } else if (entry && typeof entry === 'object') {
         const eo = entry as Record<string, unknown>;
         const word = sanitizeSacredText(String(eo.word ?? eo.term ?? '')).trim();
+        const wordPb = sanitizePunjabiSacredText(String(eo.wordPb ?? '')).trim();
+        const wordEn = sanitizeEnglishSacredText(String(eo.wordEn ?? '')).trim();
         if (!word) return;
         const m = eo.meaning;
         if (typeof m === 'string') {
           const mHi = sanitizeSacredText(m).trim();
           hi.push({ word, meaning: mHi });
-          pb.push({ word: devanagariToGurmukhi(word), meaning: devanagariToGurmukhi(mHi) });
-          en.push({ word, meaning: mHi });
+          pb.push({ word: wordPb || word, meaning: mHi });
+          en.push({ word: wordEn || word, meaning: mHi });
         } else if (m && typeof m === 'object') {
           const mo = m as Record<string, unknown>;
           const mHi = sanitizeSacredText(String(mo.hi ?? mo.hindi ?? '')).trim();
-          const mPb = String(mo.pb ?? mo.pa ?? '').trim() || devanagariToGurmukhi(mHi);
-          const mEn = sanitizeEnglishSacredText(String(mo.en ?? mo.english ?? mHi)).trim();
-          hi.push({ word, meaning: mHi });
-          pb.push({ word: devanagariToGurmukhi(word), meaning: mPb });
-          en.push({ word, meaning: mEn });
+          const mPb = sanitizePunjabiSacredText(String(mo.pb ?? mo.pa ?? '')).trim();
+          const mEn = sanitizeEnglishSacredText(String(mo.en ?? mo.english ?? '')).trim();
+          if (mHi || mPb || mEn) {
+            hi.push({ word, meaning: mHi || mEn || mPb });
+            pb.push({ word: wordPb || word, meaning: mPb || mHi });
+            en.push({ word: wordEn || word, meaning: mEn || mHi });
+          }
         }
       }
     });
-    if (hi.length > 0) {
+    if (hi.length > 0 || pb.length > 0 || en.length > 0) {
       return { hi, pb, en };
     }
   }
@@ -2916,14 +3406,14 @@ function parseShabdarthToTriple(
 
 function normalizeSanitizedLocalized(val: unknown): LocalizedText | undefined {
   if (!val) return undefined;
-  const loc = toLocalizedText(val);
+  const loc = toExplanationLocalizedText(val);
   if (!loc.hi && !loc.pb && !loc.en) return undefined;
   const cleanHi = loc.hi ? enforceCollectivePronouns(sanitizeSacredText(loc.hi), 'hi') : '';
   const cleanPb =
     loc.pb && loc.pb !== loc.hi
-      ? loc.pb
-      : devanagariToGurmukhi(cleanHi);
-  const cleanEn = loc.en ? sanitizeEnglishSacredText(loc.en) : cleanHi;
+      ? enforceCollectivePronouns(sanitizePunjabiSacredText(loc.pb), 'pb')
+      : '';
+  const cleanEn = loc.en ? sanitizeEnglishSacredText(loc.en) : '';
   return {
     hi: cleanHi,
     pb: cleanPb,
@@ -3015,7 +3505,7 @@ function normalizeRawVerseToGranthVerse(item: unknown, idx: number): GranthVerse
   const rawExplicitEnglish = extractExplicitEnglishMeaning(obj);
   const explicitEnglish = rawExplicitEnglish ? sanitizeEnglishSacredText(rawExplicitEnglish) : '';
 
-  let bhavarth = bhavarthSource ? toLocalizedText(bhavarthSource) : undefined;
+  let bhavarth = bhavarthSource ? toExplanationLocalizedText(bhavarthSource) : undefined;
   if (explicitEnglish && bhavarth) {
     bhavarth = {
       ...bhavarth,
@@ -3040,15 +3530,18 @@ function normalizeRawVerseToGranthVerse(item: unknown, idx: number): GranthVerse
       ? lines
       : dialogues?.find((d) => d.embeddedVerse?.hi?.length)?.embeddedVerse || {
           hi: [sanitizeSacredText(bhavarth?.hi || firstDialogueLine || '') || explicitEnglish || ''],
-          pb: [bhavarth?.pb || devanagariToGurmukhi(firstDialogueLine) || explicitEnglish || ''],
+          pb: [sanitizePunjabiSacredText(bhavarth?.pb || '') || devanagariToGurmukhi(firstDialogueLine) || explicitEnglish || ''],
           en: [bhavarth?.en || explicitEnglish || firstDialogueLine || ''],
         };
 
-  if (bhavarth && bhavarth.hi) {
+  if (bhavarth && (bhavarth.hi || bhavarth.pb || bhavarth.en)) {
     bhavarth = {
-      ...bhavarth,
-      hi: enforceCollectivePronouns(sanitizeSacredText(bhavarth.hi), 'hi'),
-      pb: bhavarth.pb && bhavarth.pb !== bhavarth.hi ? bhavarth.pb : devanagariToGurmukhi(sanitizeSacredText(bhavarth.hi)),
+      hi: bhavarth.hi ? enforceCollectivePronouns(sanitizeSacredText(bhavarth.hi), 'hi') : '',
+      pb:
+        bhavarth.pb && bhavarth.pb.trim() !== bhavarth.hi.trim()
+          ? enforceCollectivePronouns(sanitizePunjabiSacredText(bhavarth.pb), 'pb')
+          : '',
+      en: bhavarth.en ? sanitizeEnglishSacredText(bhavarth.en) : '',
     };
   }
 
@@ -3112,6 +3605,20 @@ function normalizeRawVerseToGranthVerse(item: unknown, idx: number): GranthVerse
   };
 }
 
+const NITNEM_CATEGORY_SCOPES = new Set([
+  'prabhat',
+  'prabhat-path',
+  'sandhya',
+  'sandhya-path',
+  'gayatri',
+  'poonam',
+  'poonam-mahatmya',
+  'chalisa',
+  'barahmasi',
+  'teesa',
+  'teesa-yantra',
+]);
+
 export function getInjectedGranthChapters(slotId: AdminGranthSlotId): GranthChapter[] | null {
   const parsed = getSlotParsedData(slotId);
   if (!parsed) return null;
@@ -3121,10 +3628,16 @@ export function getInjectedGranthChapters(slotId: AdminGranthSlotId): GranthChap
 
   let rawChapters: unknown[] = [];
   if (Array.isArray(parsed)) {
-    const hasSectionIds = parsed.some(
-      (el) => el && typeof el === 'object' && typeof (el as Record<string, unknown>).sectionId === 'string' && !Array.isArray((el as Record<string, unknown>).verses)
-    );
-    if (hasSectionIds) {
+    // Do NOT collapse Slot #1 Nitnem chapters that carry category-scope sectionIds (e.g. 'prabhat', 'sandhya')
+    const hasSpecificSectionIds =
+      slotId !== 'slot-1-nitnem' &&
+      parsed.some((el) => {
+        if (!el || typeof el !== 'object') return false;
+        const rec = el as Record<string, unknown>;
+        if (Array.isArray(rec.verses) || typeof rec.sectionId !== 'string') return false;
+        return !NITNEM_CATEGORY_SCOPES.has(rec.sectionId.trim().toLowerCase());
+      });
+    if (hasSpecificSectionIds) {
       // Group flat verse items by their sectionId so multiple injected verses stay inside their matching Bijak/Kabir Sagar chapter
       const grouped = new Map<string, { sectionId?: string; items: Record<string, unknown>[] }>();
       parsed.forEach((el, elIdx) => {
@@ -3144,15 +3657,17 @@ export function getInjectedGranthChapters(slotId: AdminGranthSlotId): GranthChap
         };
       });
     } else {
-      const looksLikeChapters = parsed.some(
-        (el) =>
-          el &&
-          typeof el === 'object' &&
-          (Array.isArray((el as Record<string, unknown>).verses) ||
-            'title' in (el as Record<string, unknown>) ||
-            'chapterNumber' in (el as Record<string, unknown>) ||
-            'name' in (el as Record<string, unknown>))
-      );
+      const looksLikeChapters =
+        slotId === 'slot-1-nitnem' ||
+        parsed.some(
+          (el) =>
+            el &&
+            typeof el === 'object' &&
+            (Array.isArray((el as Record<string, unknown>).verses) ||
+              'title' in (el as Record<string, unknown>) ||
+              'chapterNumber' in (el as Record<string, unknown>) ||
+              'name' in (el as Record<string, unknown>))
+        );
       if (looksLikeChapters) {
         rawChapters = sortItemsAscending(parsed);
       } else {
@@ -3304,16 +3819,27 @@ export function getInjectedGranthChapters(slotId: AdminGranthSlotId): GranthChap
       typeof chObj.sectionId === 'string' && chObj.sectionId.trim()
         ? chObj.sectionId.trim()
         : undefined;
+    const isCategoryOnlyScope = chSectionId ? NITNEM_CATEGORY_SCOPES.has(chSectionId.toLowerCase()) : false;
     const chCompositeKey =
       typeof chObj.compositeKey === 'string' && chObj.compositeKey.trim()
         ? chObj.compositeKey.trim()
         : undefined;
 
+    const extractedOrder = extractNumericOrder(chObj, idx);
+    const hasExplicitOrder = extractedOrder < 50000;
+    const resolvedChapterNum =
+      typeof chObj.chapterNumber === 'number'
+        ? chObj.chapterNumber
+        : hasExplicitOrder
+        ? extractedOrder
+        : idx + 1;
+
     chapters.push({
-      id: String(chObj.id || chSectionId || chCompositeKey || `${slotId}-ch-${idx + 1}`),
+      id: String(chObj.id || (!isCategoryOnlyScope ? chSectionId : '') || chCompositeKey || `${slotId}-ch-${idx + 1}`),
       ...(chSectionId ? { sectionId: chSectionId } : {}),
       ...(chCompositeKey ? { compositeKey: chCompositeKey } : {}),
-      chapterNumber: typeof chObj.chapterNumber === 'number' ? chObj.chapterNumber : idx + 1,
+      chapterNumber: resolvedChapterNum,
+      ...(hasExplicitOrder ? { order: extractedOrder } : {}),
       title,
       subtitle: chObj.subtitle
         ? toLocalizedText(chObj.subtitle)
@@ -3396,6 +3922,20 @@ function inferNitnemCategory(ch: GranthChapter, fallbackIndex: number): { id: Ni
   return byIdx ? { id: byIdx.id, title: byIdx.title } : { id: 'prabhat-path', title: NITNEM_CATEGORY_DEFS[0].title };
 }
 
+function buildNitnemSubIdToSectionIdMap(): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const sec of MASTER_NITNEM_INDEX.granth_suchi) {
+    for (const sub of sec.sub_chapters) {
+      if (sub.id && sub.section_id) {
+        map.set(sub.id, sub.section_id);
+      }
+    }
+  }
+  return map;
+}
+
+const NITNEM_SUB_ID_TO_SECTION_ID = buildNitnemSubIdToSectionIdMap();
+
 function applySlotToNitnemSections(
   sections: NitnemSection[],
   slotId: AdminGranthSlotId,
@@ -3407,7 +3947,21 @@ function applySlotToNitnemSections(
   }
 
   const updated = sections.map((sec) => ({ ...sec }));
+  const matchedTargetIndices = new Set<number>();
+  const usedIds = new Set<string>(updated.map((s) => s.id));
   const unmatchedChapters: Array<{ ch: GranthChapter; idx: number; scope: NitnemSectionScopeId }> = [];
+  const seenPrabhatTitles = new Set<string>();
+  const explicitSandhyaTitles = new Set<string>();
+  injectedChapters.forEach((ch) => {
+    const tok =
+      parseNitnemScopeFromToken(ch.compositeKey) ||
+      parseNitnemScopeFromToken(ch.sectionId) ||
+      parseNitnemScopeFromToken(ch.id);
+    if (tok === 'sandhya') {
+      const f = normalizeNitnemTitleFuzzy(ch.title.hi, false);
+      if (f) explicitSandhyaTitles.add(f);
+    }
+  });
 
   injectedChapters.forEach((ch, idx) => {
     const mappedVerses: NitnemVersePair[] = ch.verses.map((v, vIdx) => {
@@ -3430,48 +3984,98 @@ function applySlotToNitnemSections(
       };
     });
 
-    const chScope = inferNitnemScopeForEntry({
-      id: ch.id,
-      sectionId: ch.sectionId,
-      compositeKey: ch.compositeKey,
-      title: ch.title.hi,
-    });
-    const chTitleNorm = normalizeNitnemTitleLoose(ch.title.hi);
+    const explicitOrder = typeof ch.order === 'number' ? ch.order : undefined;
+    const chScope = inferNitnemScopeForEntry(
+      {
+        id: ch.id,
+        sectionId: ch.sectionId,
+        compositeKey: ch.compositeKey,
+        title: ch.title.hi,
+        order: explicitOrder,
+      },
+      seenPrabhatTitles,
+      explicitSandhyaTitles
+    );
+    if (chScope === 'prabhat') {
+      const f = normalizeNitnemTitleFuzzy(ch.title.hi, false);
+      if (f) seenPrabhatTitles.add(f);
+    }
+
+    const chTitleNorm = normalizeNitnemTitleFuzzy(ch.title.hi, false);
     const chComposite = ch.compositeKey || getNitnemCompositeKey(chScope, ch.title.hi);
+    const mappedStubId = NITNEM_SUB_ID_TO_SECTION_ID.get(ch.id) || ch.id;
 
     let targetIdx = -1;
 
     if (slotId === 'slot-1-nitnem') {
-      // 1) Exact section-scoped stub ID match
+      // Tier 1: Exact section-scoped stub ID or sub-chapter alias match
       targetIdx = updated.findIndex(
-        (s) => getScopeFromCategoryId(s.majorCategoryId) === chScope && s.id === ch.id
+        (s, sIdx) =>
+          !matchedTargetIndices.has(sIdx) &&
+          (s.id === mappedStubId ||
+            s.id === ch.id ||
+            (getScopeFromCategoryId(s.majorCategoryId) === chScope && s.id === ch.sectionId))
       );
 
-      // 2) Exact composite key match: `${sectionId}::${chapterTitle}`
+      // Tier 2: Canonical smart fuzzy matcher (ID / compositeKey / exact fuzzy / core-parens-stripped / global #1..67 order / token overlap)
       if (targetIdx < 0) {
-        targetIdx = updated.findIndex((s) => {
-          const sScope = getScopeFromCategoryId(s.majorCategoryId);
-          return sScope === chScope && getNitnemCompositeKey(sScope, s.title.hi) === chComposite;
-        });
+        const fuzzyMatch = matchNitnemChapterStub(
+          {
+            id: ch.id,
+            sectionId: ch.sectionId,
+            compositeKey: chComposite,
+            title: ch.title.hi,
+            order: explicitOrder,
+          },
+          chScope
+        );
+        if (fuzzyMatch) {
+          const candIdx = updated.findIndex((s) => s.id === fuzzyMatch.canonical.sectionId);
+          if (candIdx >= 0) {
+            if (!matchedTargetIndices.has(candIdx)) {
+              targetIdx = candIdx;
+            } else {
+              // Duplicate entry mapped to an already-populated canonical stub: keep whichever has richer verses,
+              // and never leak a duplicate into Prabhat / 'आरंभ वंदना'!
+              if (mappedVerses.length > (updated[candIdx].verses?.length || 0)) {
+                updated[candIdx] = {
+                  ...updated[candIdx],
+                  verses: mappedVerses,
+                  totalVerses: mappedVerses.length,
+                  estimatedMinutes: Math.max(2, Math.ceil(mappedVerses.length * 0.6)),
+                };
+              }
+              return;
+            }
+          }
+        }
       }
 
-      // 3) Normalized title match STRICTLY scoped within the same section (`sScope === chScope`)
+      // Tier 3: Normalized title scan strictly within same section (`sScope === chScope`)
       if (targetIdx < 0 && chTitleNorm) {
-        targetIdx = updated.findIndex((s) => {
+        targetIdx = updated.findIndex((s, sIdx) => {
+          if (matchedTargetIndices.has(sIdx)) return false;
           const sScope = getScopeFromCategoryId(s.majorCategoryId);
-          return sScope === chScope && normalizeNitnemTitleLoose(s.title.hi) === chTitleNorm;
+          if (sScope !== chScope) return false;
+          return (
+            normalizeNitnemTitleFuzzy(s.title.hi, false) === chTitleNorm ||
+            normalizeNitnemTitleFuzzy(s.title.pb, false) === chTitleNorm ||
+            normalizeNitnemTitleFuzzy(s.title.en, false) === chTitleNorm
+          );
         });
       }
     } else {
       targetIdx = updated.findIndex(
-        (s) =>
-          s.id === ch.id ||
-          s.title.hi.trim().toLowerCase() === ch.title.hi.trim().toLowerCase() ||
-          s.majorCategoryTitle?.hi.trim().toLowerCase() === ch.title.hi.trim().toLowerCase()
+        (s, sIdx) =>
+          !matchedTargetIndices.has(sIdx) &&
+          (s.id === ch.id ||
+            s.title.hi.trim().toLowerCase() === ch.title.hi.trim().toLowerCase() ||
+            s.majorCategoryTitle?.hi.trim().toLowerCase() === ch.title.hi.trim().toLowerCase())
       );
 
       if (targetIdx < 0 && preferredMatchTokens.length > 0 && idx === 0) {
-        targetIdx = updated.findIndex((s) =>
+        targetIdx = updated.findIndex((s, sIdx) =>
+          !matchedTargetIndices.has(sIdx) &&
           preferredMatchTokens.some(
             (tok) =>
               s.id.toLowerCase().includes(tok) ||
@@ -3483,10 +4087,20 @@ function applySlotToNitnemSections(
     }
 
     if (targetIdx >= 0) {
+      matchedTargetIndices.add(targetIdx);
+      const existingSec = updated[targetIdx];
+      const mergedTitle = ch.title.hi
+        ? {
+            hi: ch.title.hi,
+            pb: ch.title.pb && ch.title.pb !== ch.title.hi ? ch.title.pb : existingSec.title.pb || ch.title.pb,
+            en: ch.title.en && ch.title.en !== ch.title.hi ? ch.title.en : existingSec.title.en || ch.title.en,
+          }
+        : existingSec.title;
       updated[targetIdx] = {
-        ...updated[targetIdx],
-        title: ch.title.hi ? ch.title : updated[targetIdx].title,
-        subtitle: ch.subtitle || updated[targetIdx].subtitle,
+        ...existingSec,
+        ...(typeof ch.order === 'number' ? { order: ch.order } : {}),
+        title: mergedTitle,
+        subtitle: ch.subtitle || existingSec.subtitle,
         verses: mappedVerses,
         totalVerses: mappedVerses.length,
         estimatedMinutes: Math.max(2, Math.ceil(mappedVerses.length * 0.6)),
@@ -3518,8 +4132,19 @@ function applySlotToNitnemSections(
         };
       });
       const catMeta = getCategoryMetaForScope(scope);
+      const rawCandidateId =
+        ch.id && !NITNEM_CATEGORY_SCOPES.has(ch.id.toLowerCase())
+          ? ch.id
+          : ch.compositeKey || `${scope}::${ch.title.hi || idx + 1}`;
+      let uniqueId = rawCandidateId;
+      if (usedIds.has(uniqueId)) {
+        uniqueId = `${rawCandidateId}-${idx + 1}`;
+      }
+      usedIds.add(uniqueId);
+
       updated.push({
-        id: ch.compositeKey || ch.id || `${scope}::${ch.title.hi || idx + 1}`,
+        id: uniqueId,
+        ...(typeof ch.order === 'number' ? { order: ch.order } : {}),
         majorCategoryId: catMeta.categoryId,
         majorCategoryTitle: catMeta.title,
         title: ch.title,
@@ -3717,20 +4342,27 @@ function cleanCommentaryTriple(
   fallbackTriple: LocalizedText,
   englishOverride?: string
 ): LocalizedText {
-  const base = raw ? toLocalizedText(raw, fallbackTriple.hi) : { ...fallbackTriple };
-  const hiRaw = autoCorrectSacredText(base.hi || fallbackTriple.hi);
-  const pbRaw = autoCorrectSacredText(base.pb && base.pb !== base.hi ? base.pb : devanagariToGurmukhi(hiRaw));
+  const base = raw ? toExplanationLocalizedText(raw, '') : { hi: '', pb: '', en: '' };
+  const hasExplicitContent = Boolean(base.hi || base.pb || base.en || (englishOverride && englishOverride.trim()));
+  if (!hasExplicitContent) {
+    return { ...fallbackTriple };
+  }
+  const hiRaw = base.hi ? autoCorrectSacredText(base.hi) : fallbackTriple.hi;
+  const pbRaw =
+    base.pb && base.pb.trim() !== (base.hi || '').trim()
+      ? sanitizePunjabiSacredText(base.pb)
+      : '';
   const enCandidate =
     englishOverride && englishOverride.trim()
       ? englishOverride.trim()
       : base.en && base.en.trim() && base.en.trim() !== (base.hi || '').trim()
       ? base.en.trim()
-      : fallbackTriple.en;
+      : '';
 
   return {
     hi: enforceCollectivePronouns(hiRaw, 'hi'),
-    pb: enforceCollectivePronouns(pbRaw, 'pb'),
-    en: enforceCollectivePronouns(sanitizeEnglishSacredText(enCandidate), 'en'),
+    pb: pbRaw ? enforceCollectivePronouns(pbRaw, 'pb') : '',
+    en: enCandidate ? enforceCollectivePronouns(sanitizeEnglishSacredText(enCandidate), 'en') : '',
   };
 }
 
@@ -3744,14 +4376,18 @@ function normalizeSggsShabdarth(
       const idx = entry.indexOf(':');
       if (idx > 0) {
         const word = entry.slice(0, idx).trim();
-        const meaningHi = autoCorrectSacredText(entry.slice(idx + 1).trim());
-        if (word && meaningHi) {
+        const rest = entry.slice(idx + 1).trim();
+        const parts = rest.split('|').map((s) => s.trim());
+        const meaningHi = autoCorrectSacredText(parts[0] || rest);
+        const meaningPb = parts[1] ? sanitizePunjabiSacredText(parts[1]) : '';
+        const meaningEn = parts[2] ? sanitizeEnglishSacredText(parts[2]) : '';
+        if (word && (meaningHi || meaningPb || meaningEn)) {
           items.push({
             word,
             meaning: {
-              hi: enforceCollectivePronouns(meaningHi, 'hi'),
-              pb: enforceCollectivePronouns(devanagariToGurmukhi(meaningHi), 'pb'),
-              en: enforceCollectivePronouns(meaningHi, 'en'),
+              hi: meaningHi ? enforceCollectivePronouns(meaningHi, 'hi') : '',
+              pb: meaningPb ? enforceCollectivePronouns(meaningPb, 'pb') : '',
+              en: meaningEn ? enforceCollectivePronouns(meaningEn, 'en') : '',
             },
           });
         }
@@ -3761,6 +4397,8 @@ function normalizeSggsShabdarth(
     if (entry && typeof entry === 'object' && !Array.isArray(entry)) {
       const obj = entry as Record<string, unknown>;
       const word = String(obj.word ?? obj.term ?? '').trim();
+      const wordPb = sanitizePunjabiSacredText(String(obj.wordPb ?? '')).trim();
+      const wordEn = sanitizeEnglishSacredText(String(obj.wordEn ?? '')).trim();
       if (!word) return;
       const meaning = cleanCommentaryTriple(obj.meaning ?? obj.arth ?? obj.definition, {
         hi: '',
@@ -3768,7 +4406,12 @@ function normalizeSggsShabdarth(
         en: '',
       });
       if (meaning.hi || meaning.pb || meaning.en) {
-        items.push({ word, meaning });
+        items.push({
+          word,
+          ...(wordPb ? { wordPb } : {}),
+          ...(wordEn ? { wordEn } : {}),
+          meaning,
+        });
       }
     }
   });
@@ -3833,7 +4476,7 @@ function normalizeRawToSggsVerse(
 
   const title: LocalizedText = {
     hi: autoCorrectSacredText(titleBase.hi),
-    pb: autoCorrectSacredText(titleBase.pb),
+    pb: sanitizePunjabiSacredText(titleBase.pb),
     en: sanitizeEnglishSacredText(titleBase.en),
   };
 

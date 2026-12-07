@@ -65,12 +65,15 @@ const DEV_TO_GUR_CHARS: Record<string, string> = {
   'ष': 'ਸ਼', 'स': 'ਸ', 'ह': 'ਹ',
   'क़': 'ਕ਼', 'ख़': 'ਖ਼', 'ग़': 'ਗ਼', 'ज़': 'ਜ਼', 'ड़': 'ੜ', 'ढ़': 'ਢ', 'फ़': 'ਫ਼',
 
+  // Conjuncts
+  'क्ष': 'ਕਸ਼', 'त्र': 'ਤ੍ਰ', 'ज्ञ': 'ਗ੍ਯ', 'श्र': 'ਸ਼੍ਰ',
+
   // Matras
-  'ा': 'ਾ', 'ि': 'ਿ', 'ी': 'ੀ', 'ु': 'ੁ', 'ੂ': 'ੂ', 'ृ': '੍ਰਿ',
-  'े': 'ੇ', 'ै': 'ੈ', 'ो': 'ੋ', 'ौ': 'ੌ',
+  'ा': 'ਾ', 'ि': 'ਿ', 'ी': 'ੀ', 'ु': 'ੁ', 'ू': 'ੂ', 'ृ': '੍ਰਿ',
+  'े': 'ੇ', 'ै': 'ੈ', 'ो': 'ੋ', 'ौ': 'ੌ', 'ॉ': 'ੌ', 'ॅ': 'ੇ',
 
   // Modifiers
-  'ं': 'ਂ', 'ँ': 'ਁ', 'ः': 'ਃ', '्': '੍',
+  'ं': 'ਂ', 'ँ': 'ਂ', 'ः': 'ਃ', '्': '', '़': '', 'ऽ': '',
 
   // Numerals
   '०': '੦', '१': '੧', '२': '੨', '३': '੩', '४': '੪',
@@ -197,11 +200,12 @@ export function transliterateDevanagariToGurmukhi(devText: string): string {
   // Enforce sacred name in Hindi source before transliteration
   processed = processed.replace(/सत्यनाम|सतनाम/g, '___SACRED_PA___');
 
-  // Replace recognized spiritual words
+  // Replace recognized spiritual words using Unicode-aware Devanagari boundaries (not \b)
   Object.keys(SPIRITUAL_LEXICON).forEach(hiWord => {
     if (hiWord === 'सत्यनाम' || hiWord === 'सतनाम') return;
     const entry = SPIRITUAL_LEXICON[hiWord];
-    const regex = new RegExp(`\\b${hiWord}\\b`, 'g');
+    const escaped = hiWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(`(?<![\\u0900-\\u097F])${escaped}(?![\\u0900-\\u097F])`, 'g');
     processed = processed.replace(regex, entry.gurmukhi);
   });
 
@@ -217,9 +221,9 @@ export function transliterateDevanagariToGurmukhi(devText: string): string {
       continue;
     }
 
-    // Check two-character nukta forms
+    // Check two-character conjunct / nukta forms
     const twoChar = processed.substring(i, i + 2);
-    if (DEV_TO_GUR_CHARS[twoChar]) {
+    if (DEV_TO_GUR_CHARS[twoChar] !== undefined) {
       out += DEV_TO_GUR_CHARS[twoChar];
       i++;
       continue;
@@ -227,15 +231,15 @@ export function transliterateDevanagariToGurmukhi(devText: string): string {
 
     // Single character lookup
     const ch = processed[i];
-    if (DEV_TO_GUR_CHARS[ch]) {
+    if (DEV_TO_GUR_CHARS[ch] !== undefined) {
       out += DEV_TO_GUR_CHARS[ch];
     } else {
       out += ch;
     }
   }
 
-  // Final enforcement of sacred spelling
-  return enforceSacredNameSpelling(out, 'pa');
+  // Final enforcement of sacred spelling & zero residual Devanagari
+  return enforceSacredNameSpelling(out.replace(/\u0A01/g, 'ਂ').replace(/[\u0900-\u097F]/g, ''), 'pa');
 }
 
 /**

@@ -33,7 +33,7 @@ import {
 import { Language, ReaderCustomTheme, ReaderFontSize } from '../types';
 import { useAppTheme } from '../theme/ThemeContext';
 import { speechReciter } from '../services/audioDhun';
-import { hindiToPunjabiWordConverter } from '../services/transliteration';
+import { devanagariToGurmukhi } from '../utils/textSanitizer';
 
 // Handle both ESM default and CommonJS export formats safely
 const FlipBookComponent: any = (HTMLFlipBook as any)?.default || HTMLFlipBook;
@@ -227,15 +227,11 @@ export const PothiAngPage = forwardRef<HTMLDivElement, {
   const linesToRender = pageData.originalLines[language] && pageData.originalLines[language]!.length > 0
     ? pageData.originalLines[language]!
     : language === 'pb' && pageData.originalLines.hi
-    ? pageData.originalLines.hi.map(l => hindiToPunjabiWordConverter(l))
+    ? pageData.originalLines.hi.map(l => devanagariToGurmukhi(l))
     : pageData.originalLines.hi || [];
 
-  // Extract bhavarth for current language
-  const bhavarthToRender = pageData.bhavarth?.[language] || (
-    language === 'pb' && pageData.bhavarth?.hi
-      ? hindiToPunjabiWordConverter(pageData.bhavarth.hi)
-      : pageData.bhavarth?.hi || ''
-  );
+  // Extract bhavarth for current language (never run character-by-character Hindi-to-Gurmukhi on explanations)
+  const bhavarthToRender = pageData.bhavarth?.[language] || pageData.bhavarth?.hi || '';
 
   return (
     <div 

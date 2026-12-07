@@ -1,4 +1,5 @@
-import { GranthVerse } from './granthTypes';
+import { GranthVerse, MasterGranth } from './granthTypes';
+import { enrichVerseWith5Steps } from '../../utils/verseEnricher';
 
 export interface KamalLevelInfo {
   verseNo: number;
@@ -954,3 +955,58 @@ export const KAMAL_STAGES_SUMMARY: KamalLevelInfo[] = [
   { verseNo: 28, name: "अगम महल (Agam Mahal)", petalsOrStage: "खरबों सूर्य प्रकाश", deityOrSound: "अगम पुरुष का सिंहासन", mantraOrWord: "अगम (Agam)", spiritualMeaning: "अगम पद - अनंत महिमा" },
   { verseNo: 29, name: "अकह लोक / अनामी देश (Anami Dham)", petalsOrStage: "सर्वोच्च निज-धाम (अकथ्य)", deityOrSound: "परम अनामी पुरुष", mantraOrWord: "अनामी (Anami)", spiritualMeaning: "अंतिम परम पद - विहंगम चाल की पूर्णता" }
 ];
+
+export const KAR_NAINON_DEEDAR_GRANTH: MasterGranth = {
+  id: 'kar-nainon-deedar-granth',
+  slug: 'kar-nainon-deedar',
+  title: {
+    hi: 'कर नैनों दीदार (३२ पावन कड़ियाँ)',
+    pb: 'ਕਰ ਨੈਨੋਂ ਦੀਦਾਰ (੩੨ ਪਾਵਨ ਕੜੀਆਂ)',
+    en: 'Kar Nainon Deedar (32 Sacred Ascension Verses)',
+  },
+  shortTitle: {
+    hi: 'कर नैनों दीदार',
+    pb: 'ਕਰ ਨੈਨੋਂ ਦੀਦਾਰ',
+    en: 'Kar Nainon Deedar',
+  },
+  subtitle: {
+    hi: 'काया-भेद, अनहद नाद एवं विहंगम चाल की ३२ पावन कड़ियाँ',
+    pb: 'ਕਾਇਆ ਭੇਦ, ਅਨਹਦ ਨਾਦ ਅਤੇ ਵਿਹੰਗਮ ਚਾਲ ਦੀਆਂ ੩੨ ਪਾਵਨ ਕੜੀਆਂ',
+    en: '32 Sacred Stanzas on Inner Sanctuary, Chakras & Spiritual Ascension',
+  },
+  category: 'rahasya',
+  iconName: 'Flower2',
+  bannerColor: 'from-amber-700 to-orange-900',
+  accentColor: 'text-amber-700',
+  totalChapters: 1,
+  estimatedHours: { hi: '१ घण्टा स्वाध्याय', pb: '੧ ਘੰਟਾ ਅਧਿਐਨ', en: '1 Hour Study' },
+  description: {
+    hi: 'सतगुरु कबीर साहेब की पावन वाणी "कर नैनों दीदार महल में प्यारा है" जिसमें मूलाधार से अनामी धाम तक १९ आध्यात्मिक कमलों व मण्डलों का प्रत्यक्ष भेद वर्णित है।',
+    pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਪਾਵਨ ਬਾਣੀ "ਕਰ ਨੈਨੋਂ ਦੀਦਾਰ ਮਹਲ ਮੇਂ ਪਿਆਰਾ ਹੈ" ਜਿਸ ਵਿੱਚ ਮੂਲਾਧਾਰ ਤੋਂ ਅਨਾਮੀ ਧਾਮ ਤੱਕ ੧੯ ਅਧਿਆਤਮਕ ਮੰਡਲਾਂ ਦਾ ਭੇਦ ਦਰਸਾਇਆ ਗਿਆ ਹੈ।',
+    en: 'Satguru Kabir Saheb’s sacred composition illuminating the inner journey through 19 chakras and spiritual realms up to Anami Dham.',
+  },
+  chapters: [
+    {
+      id: 'knd-all-verses',
+      sectionId: 'knd-all-verses',
+      chapterNumber: 1,
+      title: {
+        hi: '१. कर नैनों दीदार — सम्पूर्ण ३२ कड़ियाँ (टेक सहित)',
+        pb: '੧. ਕਰ ਨੈਨੋਂ ਦੀਦਾਰ — ਸਮੁੱਚੀਆਂ ੩੨ ਕੜੀਆਂ (ਟੇਕ ਸਮੇਤ)',
+        en: '1. Kar Nainon Deedar — Complete 32 Stanzas (With Refrain)',
+      },
+      subtitle: {
+        hi: 'मूलाधार चक्र से सतलोक, अलख, अगम व अनामी धाम तक की आंतरिक यात्रा',
+        pb: 'ਮੂਲਾਧਾਰ ਚੱਕਰ ਤੋਂ ਸੱਚਖੰਡ, ਅਲੱਖ, ਅਗਮ ਤੇ ਅਨਾਮੀ ਧਾਮ ਤੱਕ ਦੀ ਅੰਦਰੂਨੀ ਯਾਤਰਾ',
+        en: 'Inner journey from Mooladhara through Satt Lok, Alakh, Agam & Anami Dham',
+      },
+      description: {
+        hi: 'सतगुरु कबीर साहेब द्वारा वर्णित काया-भेद, नाड़ी-शोधन, दशम द्वार एवं विहंगम चाल का प्रामाणिक ५-चरणीय विवेचन सहित पाठ।',
+        pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਵੱਲੋਂ ਵਰਣਿਤ ਕਾਇਆ-ਭੇਦ, ਦਸਮ ਦੁਆਰ ਤੇ ਵਿਹੰਗਮ ਚਾਲ ਦਾ ੫-ਪੜਾਵੀ ਵਿਵੇਚਨ ਸਹਿਤ ਪਾਠ।',
+        en: 'Authentic text with full 5-step commentary detailing inner cosmology and Bihangam Chaal.',
+      },
+      verses: KAR_NAINON_DEEDAR_VERSES.map((v) => enrichVerseWith5Steps(v, 'कर नैनों दीदार')),
+    },
+  ],
+};
+

@@ -410,60 +410,75 @@ export const DailyHukamnamaView: React.FC<DailyHukamnamaViewProps> = ({
           style={{ backgroundColor: theme.cardBg, borderColor: theme.cardBorder, color: theme.textPrimary }}
           className="space-y-5 p-6 sm:p-8 rounded-3xl border backdrop-blur-md shadow-lg"
         >
-          {/* Gurmukhi Script */}
-          <div
-            style={{ backgroundColor: theme.bgSecondary, borderColor: theme.cardBorder }}
-            className="p-5 rounded-2xl border space-y-2 text-center"
-          >
-            <span style={{ color: theme.accentGold }} className="text-[10px] font-bold block tracking-wider uppercase">
-              {isPb ? 'ਮੂਲ ਗੁਰਮੁਖੀ ਪਾਠ' : isEn ? 'Original Gurmukhi Script' : 'मूल गुरुमुखी पाठ'}
-            </span>
-            {verse.moolGurmukhi.map((line: string, idx: number) => (
-              <p
-                key={idx}
-                style={{ color: theme.sacredMaroon }}
-                className="font-serif font-black text-lg sm:text-2xl leading-relaxed"
+          {(() => {
+            const gurmukhiBlock = (
+              <div
+                key="gurmukhi"
+                style={{ backgroundColor: theme.bgSecondary, borderColor: theme.cardBorder }}
+                className="p-5 rounded-2xl border space-y-2 text-center"
               >
-                {line}
-              </p>
-            ))}
-          </div>
+                <span style={{ color: theme.accentGold }} className="text-[10px] font-bold block tracking-wider uppercase">
+                  {isPb ? 'ਮੂਲ ਗੁਰਮੁਖੀ ਪਾਠ' : isEn ? 'Gurmukhi Script' : 'गुरुमुखी पाठ'}
+                </span>
+                {verse.moolGurmukhi.map((line: string, idx: number) => (
+                  <p
+                    key={idx}
+                    style={{ color: theme.sacredMaroon }}
+                    className="font-serif font-black text-lg sm:text-2xl leading-relaxed"
+                  >
+                    {line}
+                  </p>
+                ))}
+              </div>
+            );
 
-          {/* Devanagari Script */}
-          <div
-            style={{ backgroundColor: theme.bgSecondary, borderColor: theme.cardBorder }}
-            className="p-5 rounded-2xl border space-y-2 text-center"
-          >
-            <span style={{ color: theme.accentGold }} className="text-[10px] font-bold block tracking-wider uppercase">
-              {isPb ? 'ਦੇਵਨਾਗਰੀ ਲਿਪੀ ਪਾਠ' : isEn ? 'Devanagari Script' : 'मूल देवनागरी पाठ'}
-            </span>
-            {verse.moolDevanagari.map((line: string, idx: number) => (
-              <p
-                key={idx}
-                style={{ color: theme.sacredMaroon }}
-                className="font-serif font-black text-lg sm:text-2xl leading-relaxed"
+            const devanagariBlock = (
+              <div
+                key="devanagari"
+                style={{ backgroundColor: theme.bgSecondary, borderColor: theme.cardBorder }}
+                className="p-5 rounded-2xl border space-y-2 text-center"
               >
-                {line}
-              </p>
-            ))}
-          </div>
+                <span style={{ color: theme.accentGold }} className="text-[10px] font-bold block tracking-wider uppercase">
+                  {isPb ? 'ਦੇਵਨਾਗਰੀ ਲਿਪੀ ਪਾਠ' : isEn ? 'Devanagari Script' : 'मूल देवनागरी पाठ'}
+                </span>
+                {verse.moolDevanagari.map((line: string, idx: number) => (
+                  <p
+                    key={idx}
+                    style={{ color: theme.sacredMaroon }}
+                    className="font-serif font-black text-lg sm:text-2xl leading-relaxed"
+                  >
+                    {line}
+                  </p>
+                ))}
+              </div>
+            );
 
-          {/* Roman Transliteration if available */}
-          {verse.moolRoman && verse.moolRoman.length > 0 && (
-            <div
-              style={{ backgroundColor: theme.bgSecondary, borderColor: theme.cardBorder }}
-              className="p-4 rounded-xl border space-y-1 text-center"
-            >
-              <span style={{ color: theme.textMuted }} className="text-[10px] block uppercase font-mono font-bold">
-                {isPb ? 'ਅੰਗਰੇਜ਼ੀ ਉਚਾਰਣ (Roman)' : isEn ? 'English Transliteration' : 'अंग्रेज़ी उच्चारण (Roman)'}
-              </span>
-              {verse.moolRoman.map((line: string, idx: number) => (
-                <p key={idx} style={{ color: theme.textSecondary }} className="text-xs sm:text-sm font-serif italic">
-                  {line}
-                </p>
-              ))}
-            </div>
-          )}
+            const romanBlock =
+              verse.moolRoman && verse.moolRoman.length > 0 ? (
+                <div
+                  key="roman"
+                  style={{ backgroundColor: theme.bgSecondary, borderColor: theme.cardBorder }}
+                  className={isEn ? 'p-5 rounded-2xl border space-y-2 text-center' : 'p-4 rounded-xl border space-y-1 text-center'}
+                >
+                  <span style={{ color: isEn ? theme.accentGold : theme.textMuted }} className="text-[10px] block uppercase font-mono font-bold">
+                    {isPb ? 'ਅੰਗਰੇਜ਼ੀ ਉਚਾਰਣ (Roman)' : isEn ? 'Roman Transliteration' : 'अंग्रेज़ी उच्चारण (Roman)'}
+                  </span>
+                  {verse.moolRoman.map((line: string, idx: number) => (
+                    <p
+                      key={idx}
+                      style={{ color: isEn ? theme.sacredMaroon : theme.textSecondary }}
+                      className={isEn ? 'text-base sm:text-xl font-serif font-bold italic leading-relaxed' : 'text-xs sm:text-sm font-serif italic'}
+                    >
+                      {line}
+                    </p>
+                  ))}
+                </div>
+              ) : null;
+
+            if (isPb) return [gurmukhiBlock, devanagariBlock, romanBlock];
+            if (isEn) return [romanBlock, devanagariBlock, gurmukhiBlock];
+            return [devanagariBlock, gurmukhiBlock, romanBlock];
+          })()}
 
           {/* Controls below verse */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t" style={{ borderColor: theme.cardBorder }}>

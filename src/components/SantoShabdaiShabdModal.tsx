@@ -234,29 +234,37 @@ export const SantoShabdaiShabdModal: React.FC<SantoShabdaiShabdModalProps> = ({
 
                     {/* Sacred Verses Lines */}
                     <div className="space-y-1.5">
-                      {activeLines.map((line, lIdx) => (
-                        <p 
-                          key={lIdx}
-                          className="text-base sm:text-xl font-bold font-serif leading-relaxed text-amber-950 dark:text-amber-100 drop-shadow-2xs"
-                        >
-                          {line}
-                        </p>
-                      ))}
-
-                      {language === 'pb' && (
-                        <div className="mt-2 pt-1 text-xs font-medium font-serif opacity-70" style={{ color: theme.textSecondary }}>
-                          {verse.lines.hi.map((hLine, hIdx) => (
-                            <p key={hIdx}>ਮੂਲ: {hLine}</p>
-                          ))}
-                        </div>
-                      )}
-
-                      {language === 'en' && verse.lines.en && (
-                        <div className="mt-2 pt-1 text-xs italic font-serif opacity-80" style={{ color: theme.textSecondary }}>
+                      {language === 'en' && verse.lines.en && verse.lines.en.length > 0 ? (
+                        <>
                           {verse.lines.en.map((eLine, eIdx) => (
-                            <p key={eIdx}>{eLine}</p>
+                            <p
+                              key={`en-${eIdx}`}
+                              className="text-base sm:text-xl font-bold italic font-serif leading-relaxed text-amber-950 dark:text-amber-100 drop-shadow-2xs"
+                            >
+                              {eLine}
+                            </p>
                           ))}
-                        </div>
+                          <div className="mt-2 pt-1.5 border-t border-amber-500/15 space-y-1">
+                            {verse.lines.hi.map((hLine, hIdx) => (
+                              <p
+                                key={`hi-${hIdx}`}
+                                className="text-sm sm:text-base font-bold font-serif leading-relaxed"
+                                style={{ color: theme.textSecondary }}
+                              >
+                                {hLine}
+                              </p>
+                            ))}
+                          </div>
+                        </>
+                      ) : (
+                        activeLines.map((line, lIdx) => (
+                          <p
+                            key={lIdx}
+                            className="text-base sm:text-xl font-bold font-serif leading-relaxed text-amber-950 dark:text-amber-100 drop-shadow-2xs"
+                          >
+                            {line}
+                          </p>
+                        ))
                       )}
                     </div>
 

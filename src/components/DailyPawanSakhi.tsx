@@ -671,11 +671,6 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
       return;
     }
 
-    if (action.kind === 'modal') {
-      window.dispatchEvent(new CustomEvent(action.eventName));
-      return;
-    }
-
     if (action.kind === 'daily-anchor') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
@@ -1253,6 +1248,23 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
       >
         {/* Card Body */}
         <div className="p-4 sm:p-6 space-y-4 sm:space-y-5 max-w-full">
+          {/* Daily Pawan Sakhi Title Banner */}
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 border-b pb-3.5" style={{ borderColor: theme.cardBorder }}>
+            <div>
+              <h2 style={{ color: theme.sacredMaroon }} className="font-serif font-black text-base sm:text-lg">
+                {language === 'pb' ? 'ਦੈਨਿਕ ਪਾਵਨ ਸਾਖੀ (ਬੰਦੀਛੋੜ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਾ ਅੰਮ੍ਰਿਤ ਬਚਨ)' : language === 'en' ? 'Daily Pawan Sakhi (Bandichhor Satguru Kabir Saheb Amrit Vachan)' : 'दैनिक पावन साखी (बंदीछोड़ सतगुरु कबीर साहेब का अमृत वचन)'}
+              </h2>
+              <p className="text-xs font-serif font-bold text-amber-900/80 dark:text-amber-200/80 mt-0.5">
+                {language === 'pb' ? `ਰੋਜ਼ਾਨਾ 12:00 AM स्वतः परिवर्तन • ${sakhi.categoryTitle?.pb || 'ਗੁਰੂ ਪਰਖ ਕੋ ਅੰਗ'}` : language === 'en' ? `Auto-updates daily at 12:00 AM • ${sakhi.categoryTitle?.en || 'Guru Parakh Ko Ang'}` : `दैनिक 12:00 AM स्वतः परिवर्तन • ${sakhi.categoryTitle?.hi || 'गुरु पारख को अंग'}`}
+              </p>
+            </div>
+            <div className="self-end sm:self-center">
+              <span className="text-xs font-serif font-bold px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/30 whitespace-nowrap">
+                {dateFormatted}
+              </span>
+            </div>
+          </div>
+
           {/* Metadata & Actions Bar (Clean Single-Row Layout) */}
           <div className="flex flex-wrap items-center justify-between gap-2.5 border-b pb-3" style={{ borderColor: theme.cardBorder }}>
             {/* Date + Category Pill */}

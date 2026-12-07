@@ -14,6 +14,8 @@ export interface SggsKabirVerse {
   moolRoman: string[];
   shabdarth: {
     word: string;
+    wordPb?: string;
+    wordEn?: string;
     meaning: {
       pb: string;
       hi: string;

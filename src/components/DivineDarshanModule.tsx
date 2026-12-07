@@ -27,7 +27,7 @@ import { useLanguage } from '../context/LanguageContext';
 import {
   DarshanObjectFit,
   DarshanPortraitState,
-  compressDarshanImage,
+  ensureDarshanPortraitHydratedFromIdb,
   getCustomDarshanState,
   publishAdminDarshanPortrait,
   resetAdminDarshanPortrait,
@@ -157,18 +157,58 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
   const [isUploadingGallery, setIsUploadingGallery] = useState<boolean>(false);
 
   useEffect(() => {
+    let disposed = false;
+
+    const hydrateFromIdbFirst = () => {
+      ensureDarshanPortraitHydratedFromIdb()
+        .then((idbState) => {
+          if (!disposed) {
+            setPortraitState(idbState);
+          }
+        })
+        .catch(() => {});
+    };
+
+    // Always check IndexedDB FIRST on mount
+    hydrateFromIdbFirst();
+
     const handleAuthChange = () => {
       setIsAdmin(isAdminAuthenticated());
     };
+    const handleSahebDataUpdated = () => {
+      hydrateFromIdbFirst();
+    };
+    const handleStorageChange = (e: StorageEvent) => {
+      if (
+        !e.key ||
+        e.key.includes('darshan') ||
+        e.key === 'saheb_slot14_has_custom_img'
+      ) {
+        hydrateFromIdbFirst();
+      }
+    };
+
     window.addEventListener('sahebworld:admin-auth-change', handleAuthChange);
+    window.addEventListener('saheb-data-updated', handleSahebDataUpdated);
+    window.addEventListener('saheb-slot-updated', handleSahebDataUpdated);
+    window.addEventListener('storage', handleStorageChange);
+
     const unsubscribe = subscribeToCustomPortraitState((next) => {
-      setPortraitState(next);
+      if (!disposed) {
+        setPortraitState(next);
+      }
     });
     const unsubscribeMedia = subscribeToSacredMedia((items) => {
-      setGalleryImages(items.filter((it) => it.mediaType === 'image'));
+      if (!disposed) {
+        setGalleryImages(items.filter((it) => it.mediaType === 'image'));
+      }
     });
     return () => {
+      disposed = true;
       window.removeEventListener('sahebworld:admin-auth-change', handleAuthChange);
+      window.removeEventListener('saheb-data-updated', handleSahebDataUpdated);
+      window.removeEventListener('saheb-slot-updated', handleSahebDataUpdated);
+      window.removeEventListener('storage', handleStorageChange);
       unsubscribe();
       unsubscribeMedia();
       speechReciter.stop();
@@ -202,15 +242,22 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
 
     setIsUploading(true);
     try {
-      const compressedDataUrl = await compressDarshanImage(file);
-      const res = await publishAdminDarshanPortrait(compressedDataUrl, portraitState.objectFit);
+      const res = await publishAdminDarshanPortrait(file, portraitState.objectFit);
       if (res.syncedToCloud) {
         showToast(
           language === 'pb'
             ? '✓ ਪਾਵਨ ਸਰੂਪ ਸਫਲਤਾਪੂਰਵਕ ਸੁਰੱਖਿਅਤ ਤੇ ਗਲੋਬਲ ਸਿੰਕ ਹੋ ਗਿਆ'
             : language === 'en'
-            ? '✓ Sacred portrait updated & synced for all devotees'
-            : '✓ पावन स्वरूप सफलतापूर्वक सेव एवं सभी भक्तों हेतु वैश्विक सिंक हो गया'
+            ? '✓ Sacred portrait saved permanently & synced'
+            : '✓ पावन स्वरूप स्थायी रूप से सहेजा गया व वैश्विक सिंक हो गया'
+        );
+      } else if (res.savedLocally) {
+        showToast(
+          language === 'pb'
+            ? '✓ ਪਾਵਨ ਸਰੂਪ IndexedDB ਵਿੱਚ ਸਥਾਈ ਤੌਰ ਤੇ ਸੁਰੱਖਿਅਤ ਹੋ ਗਿਆ'
+            : language === 'en'
+            ? '✓ Sacred portrait saved permanently in IndexedDB'
+            : '✓ पावन स्वरूप स्थायी रूप से IndexedDB में सहेजा गया'
         );
       } else {
         showToast(
@@ -225,7 +272,7 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
             ? 'ਚਿੱਤਰ ਪ੍ਰਕਿਰਿਆ ਵਿੱਚ ਗਲਤੀ, ਕਿਰਪਾ ਕਰਕੇ ਛੋਟੀ ਫਾਈਲ ਚੁਣੋ।'
             : language === 'en'
             ? 'Unable to process image file.'
-            : 'छवि संसाधित करने में त्रुटि, कृपया छोटी छवि चुनें।')
+            : 'छवि संसाधित करने में त्रुटि, कृपया पुनः प्रयास करें।')
       );
     } finally {
       setIsUploading(false);
@@ -1133,7 +1180,13 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
                     className="min-h-[44px] px-3 py-2 rounded-xl border font-bold text-xs flex items-center gap-1.5 hover:bg-black/5 transition cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                    <span>{language === 'pb' ? 'ਰੀਸੈੱਟ' : language === 'en' ? 'Reset' : 'रीसेट'}</span>
+                    <span>
+                      {language === 'pb'
+                        ? 'ਡਿਫ਼ਾਲਟ ਚਿੱਤਰ ਤੇ ਵਾਪਸ ਜਾਓ (Reset to Default)'
+                        : language === 'en'
+                        ? 'Reset to Default'
+                        : 'डिफ़ॉल्ट चित्र पर लौटें (Reset to Default)'}
+                    </span>
                   </button>
                 </>
               )}

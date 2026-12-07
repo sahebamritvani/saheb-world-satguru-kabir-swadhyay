@@ -52,6 +52,7 @@ import {
   NITNEM_SECTION_STUBS,
   MAJOR_GRANTH_CATEGORIES,
   MajorGranthCategory,
+  getAllNitnemSectionsSync,
   loadNitnemCategorySections,
   loadAllNitnemSections,
   loadNitnemSectionById,
@@ -60,6 +61,9 @@ import {
   ADMIN_SLOTS_UPDATED_EVENT,
   SAHEB_DATA_UPDATED_EVENT,
   CONSOLIDATED_INJECTED_STORAGE_KEY,
+  hydrateAdminSlotsFromIndexedDB,
+  normalizeNitnemTitleFuzzy,
+  refreshAdminSlotStoreFromStorage,
 } from '../services/adminSlotInjectorStore';
 import { SAHEB_SLOT_UPDATED_EVENT } from '../utils/sahebDataStore';
 import { SacredLoader } from './SacredLoader';
@@ -395,13 +399,16 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
   const t = translations[lang] || contextT;
   const rt = READER_LOCAL_T[lang] || READER_LOCAL_T.hi;
 
-  // Selected Category filter & Selected Section / Paath (Lazy-loaded on demand)
-  const [nitnemSections, setNitnemSections] = useState<NitnemSection[]>(NITNEM_SECTION_STUBS);
+  // Selected Category filter & Selected Section / Paath (Initialized synchronously with merged Admin Injector chapters)
+  const [nitnemSections, setNitnemSections] = useState<NitnemSection[]>(() => getAllNitnemSectionsSync());
   const [isLoadingCategoryData, setIsLoadingCategoryData] = useState<boolean>(false);
   const [selectedGranthCategory, setSelectedGranthCategory] = useState<string>('all');
-  const [selectedSectionId, setSelectedSectionId] = useState<string>(NITNEM_SECTION_STUBS[0]?.id || 'prabhat-aarambh-vandana');
+  const [selectedSectionId, setSelectedSectionId] = useState<string>(() => {
+    const initial = getAllNitnemSectionsSync();
+    return initial[0]?.id || NITNEM_SECTION_STUBS[0]?.id || 'prabhat-aarambh-vandana';
+  });
 
-  // Helper to merge newly loaded sections into state without losing previously loaded categories
+  // Helper to merge newly loaded sections into state while preserving live edits and injected chapters
   const mergeResolvedSections = useCallback((loaded: NitnemSection[]) => {
     if (!loaded || loaded.length === 0) return;
     setNitnemSections((prev) => {
@@ -410,7 +417,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
       const updated = prev.map((existing) => {
         seen.add(existing.id);
         const resolved = byId.get(existing.id);
-        if (resolved && resolved.verses && resolved.verses.length > 0 && !String(resolved.verses[0]?.id ?? '').includes('-placeholder-')) {
+        if (resolved && !String(resolved.verses?.[0]?.id ?? '').includes('-placeholder-')) {
           return resolved;
         }
         return existing;
@@ -462,23 +469,25 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
     };
   }, [selectedGranthCategory, selectedSectionId, mergeResolvedSections]);
 
-  // Deferred idle hydration of remaining Nitnem categories for smooth Next/Prev & TOC audio preview
+  // Immediate IndexedDB hydration + full Nitnem sync on mount (ensures all 67 injected chapters appear right away)
   useEffect(() => {
     let cancelled = false;
-    const timer = window.setTimeout(() => {
-      loadAllNitnemSections()
-        .then((allLoaded) => {
-          if (!cancelled) {
-            mergeResolvedSections(allLoaded);
-          }
-        })
-        .catch(() => {});
-    }, 800);
+    hydrateAdminSlotsFromIndexedDB()
+      .then(() => loadAllNitnemSections())
+      .then((allLoaded) => {
+        if (!cancelled) {
+          setNitnemSections(allLoaded);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setNitnemSections(getAllNitnemSectionsSync());
+        }
+      });
     return () => {
       cancelled = true;
-      window.clearTimeout(timer);
     };
-  }, [mergeResolvedSections]);
+  }, []);
 
   // Live refresh when Admin Data Injector injects or purges Slot #1 without page reload
   const [haziriModalState, setHaziriModalState] = useState<HaziriState>(() => getHaziriState());
@@ -494,6 +503,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
 
   useEffect(() => {
     const handleAdminSlotsUpdated = () => {
+      setNitnemSections(getAllNitnemSectionsSync());
       loadAllNitnemSections()
         .then((allLoaded) => {
           setNitnemSections(allLoaded);
@@ -505,8 +515,10 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
         !e.key ||
         e.key === CONSOLIDATED_INJECTED_STORAGE_KEY ||
         e.key === 'saheb_world_injected_data_v1' ||
+        e.key === 'saheb_world_injected_data' ||
         e.key.startsWith('sahebworld_admin_slot_')
       ) {
+        refreshAdminSlotStoreFromStorage();
         handleAdminSlotsUpdated();
       }
     };
@@ -1248,7 +1260,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
     return MASTER_NITNEM_INDEX.granth_suchi.filter(s => s.major_category_id === selectedGranthCategory);
   }, [selectedGranthCategory]);
 
-  // Active section data with alias normalizer & guaranteed non-null fallback
+  // Active section data with smart fuzzy & alias normalizer (never misrouting sections 2–7 into Prabhat Aarambh Vandana)
   const currentSection = useMemo<NitnemSection>(() => {
     let found = nitnemSections.find(s => s.id === selectedSectionId);
     if (!found && selectedSectionId) {
@@ -1259,12 +1271,41 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
           (normalized.includes('gud') && sNorm.includes('gud')) ||
           s.id.replace('gyaan', 'gyan') === selectedSectionId.replace('gyaan', 'gyan') ||
           s.id.replace('gudadi', 'gudri') === selectedSectionId.replace('gudadi', 'gudri') ||
-          s.id.replace('gudadi', 'guddi') === selectedSectionId.replace('gudadi', 'guddi');
+          s.id.replace('gudadi', 'guddi') === selectedSectionId.replace('gudadi', 'guddi') ||
+          s.id.replace('stotra', 'strot') === selectedSectionId.replace('stotra', 'strot');
       });
     }
-    return found || nitnemSections[0] || {
+
+    // If matched stub is still empty, check if an injected chapter in the same section matches by fuzzy title
+    if (found && (!found.verses || found.verses.length === 0)) {
+      const fFull = normalizeNitnemTitleFuzzy(found.title.hi, false);
+      const fCore = normalizeNitnemTitleFuzzy(found.title.hi, true);
+      const siblingWithVerses = nitnemSections.find((s) => {
+        if (s.id === found!.id || s.majorCategoryId !== found!.majorCategoryId) return false;
+        if (!s.verses || s.verses.length === 0) return false;
+        const sFull = normalizeNitnemTitleFuzzy(s.title.hi, false);
+        const sCore = normalizeNitnemTitleFuzzy(s.title.hi, true);
+        return (fFull && sFull === fFull) || (fCore && sCore === fCore);
+      });
+      if (siblingWithVerses) {
+        return {
+          ...found,
+          verses: siblingWithVerses.verses,
+          totalVerses: siblingWithVerses.verses.length,
+        };
+      }
+    }
+
+    if (found) return found;
+
+    const categoryFallback =
+      selectedGranthCategory !== 'all'
+        ? nitnemSections.find((s) => s.majorCategoryId === selectedGranthCategory)
+        : undefined;
+
+    return categoryFallback || nitnemSections[0] || {
       id: selectedSectionId || 'prabhat-aarambh-vandana',
-      majorCategoryId: 'prabhat-path',
+      majorCategoryId: (selectedGranthCategory !== 'all' ? selectedGranthCategory : 'prabhat-path') as NitnemSection['majorCategoryId'],
       title: {
         hi: 'नितनेम गुटका साहेब',
         pb: 'ਨਿਤਨੇਮ ਗੁਟਕਾ ਸਾਹੇਬ',
@@ -1278,7 +1319,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
       totalVerses: 0,
       verses: [],
     };
-  }, [selectedSectionId, nitnemSections]);
+  }, [selectedSectionId, selectedGranthCategory, nitnemSections]);
 
   const versesList = useMemo<NitnemVersePair[]>(() => {
     if (currentSection?.verses && currentSection.verses.length > 0) {
@@ -1289,7 +1330,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
 
   // Category-scoped ordered Granth sub-chapter sequence
   const getGranthPlaylistContext = (sectionId: string) => {
-    const sec = nitnemSections.find(s => s.id === sectionId) || nitnemSections[0];
+    const sec = nitnemSections.find(s => s.id === sectionId) || currentSection;
     if (!sec) {
       return {
         granthSections: [] as NitnemSection[],
@@ -1312,7 +1353,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
 
   const granthContext = useMemo(() => {
     return getGranthPlaylistContext(currentSection.id);
-  }, [currentSection.id, nitnemSections]);
+  }, [currentSection, nitnemSections]);
 
   // Peaceful gentle flower shower only when arriving at a populated final chapter of a major Nitnem path
   useEffect(() => {
@@ -2818,14 +2859,68 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
               )}
             </div>
 
-            {/* 3. EXACT 7-SECTION TRADITIONAL GUTKA INDEX WITH NESTED SUB-CHAPTERS */}
+            {/* 3. EXACT 7-SECTION TRADITIONAL GUTKA INDEX + ALL ADMIN INJECTED CHAPTERS */}
             {!isIndexSectionCollapsed && (
               <div className="space-y-4">
                 {filteredGranthSuchi.map((section: GranthSuchiSection) => {
                   const sectionTitle = getLocalizedChapterTitle(section, language);
                   const traditionalOutline: NitnemOutlineChapter[] =
                     TRADITIONAL_GUTKA_OUTLINES[section.major_category_id] || [];
-                  const hasOutlineChapters = traditionalOutline.length > 0;
+                  const liveCatSections = nitnemSections.filter(
+                    (s) => s.majorCategoryId === section.major_category_id
+                  );
+                  const liveById = new Map(liveCatSections.map((s) => [s.id, s]));
+                  const coveredLiveIds = new Set<string>();
+
+                  const findLiveForTitle = (secId: string, hindiTitle: string): NitnemSection | undefined => {
+                    const direct = liveById.get(secId);
+                    if (direct && direct.verses && direct.verses.length > 0) return direct;
+                    const fFull = normalizeNitnemTitleFuzzy(hindiTitle, false);
+                    const fCore = normalizeNitnemTitleFuzzy(hindiTitle, true);
+                    const fuzzy = liveCatSections.find((s) => {
+                      if (!s.verses || s.verses.length === 0) return false;
+                      const sFull = normalizeNitnemTitleFuzzy(s.title.hi, false);
+                      const sCore = normalizeNitnemTitleFuzzy(s.title.hi, true);
+                      return (fFull && sFull === fFull) || (fCore && sCore === fCore);
+                    });
+                    if (fuzzy) {
+                      coveredLiveIds.add(fuzzy.id);
+                      return fuzzy;
+                    }
+                    return direct;
+                  };
+
+                  const visibleOutlineChapters = traditionalOutline.filter((chapter) => {
+                    const targetId =
+                      chapter.sectionId ||
+                      chapter.children?.[0]?.section_id ||
+                      resolveNitnemSectionId({ id: `${section.section_id}_1`, hindi: '', punjabi: '' }, section);
+                    const directOrFuzzy = findLiveForTitle(targetId, chapter.hindi);
+                    let anyPresent = Boolean(directOrFuzzy || liveById.has(targetId));
+                    if (directOrFuzzy) coveredLiveIds.add(directOrFuzzy.id);
+                    if (liveById.has(targetId)) coveredLiveIds.add(targetId);
+                    if (chapter.children && chapter.children.length > 0) {
+                      chapter.children.forEach((child) => {
+                        const childSecId = resolveNitnemSectionId(child, section);
+                        const childMatch = findLiveForTitle(childSecId, child.hindi);
+                        if (childMatch || liveById.has(childSecId)) {
+                          if (childMatch) coveredLiveIds.add(childMatch.id);
+                          coveredLiveIds.add(childSecId);
+                          anyPresent = true;
+                        }
+                      });
+                    }
+                    // Keep built-in card when category hasn't deleted it (or if liveCatSections is still empty)
+                    return liveCatSections.length === 0 || anyPresent;
+                  });
+
+                  const extraLiveSections = liveCatSections
+                    .filter((s) => !coveredLiveIds.has(s.id))
+                    .sort((a, b) => (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER));
+
+                  const totalMainCardsCount = visibleOutlineChapters.length + extraLiveSections.length;
+                  const totalPartsCount = Math.max(liveCatSections.length, section.sub_chapters.length);
+                  const hasOutlineChapters = totalMainCardsCount > 0;
                   const isSecCollapsed = !!collapsedIndexSections[section.section_id];
                   const isRecommendedSec = section.major_category_id === smartRecommendation.primaryCategoryId;
                   const isPurnimaSec = smartRecommendation.isPurnimaToday && section.major_category_id === 'poonam-mahatmya';
@@ -2880,12 +2975,12 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                               )}
                             </div>
                             <span style={{ color: theme.textSecondary }} className="text-[0.6875rem] font-mono block truncate">
-                              {hasOutlineChapters && (traditionalOutline.length > 1 || (traditionalOutline[0]?.children?.length ?? 0) > 0)
+                              {hasOutlineChapters && (totalMainCardsCount > 1 || (visibleOutlineChapters[0]?.children?.length ?? 0) > 0)
                                 ? (language === 'pb'
-                                    ? `${traditionalOutline.length} ਮੁੱਖ ਅਧਿਆਇ (${section.sub_chapters.length} ਪਾਠ)`
+                                    ? `${totalMainCardsCount} ਮੁੱਖ ਅਧਿਆਇ (${totalPartsCount} ਪਾਠ)`
                                     : language === 'en'
-                                    ? `${traditionalOutline.length} Chapters (${section.sub_chapters.length} Parts)`
-                                    : `${traditionalOutline.length} मुख्य अध्याय (${section.sub_chapters.length} पाठ)`)
+                                    ? `${totalMainCardsCount} Chapters (${totalPartsCount} Parts)`
+                                    : `${totalMainCardsCount} मुख्य अध्याय (${totalPartsCount} पाठ)`)
                                 : (language === 'pb' ? 'ਸੰਪੂਰਨ ਪਾਠ' : language === 'en' ? 'Complete Recitation' : 'सम्पूर्ण पाठ')}
                             </span>
                           </div>
@@ -2895,10 +2990,12 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                           <button
                             type="button"
                             onClick={() => {
-                              const firstTarget =
-                                traditionalOutline[0]?.sectionId ||
+                              const outlineTarget =
+                                visibleOutlineChapters[0]?.sectionId ||
+                                extraLiveSections[0]?.id ||
+                                liveCatSections[0]?.id ||
                                 resolveNitnemSectionId({ id: `${section.section_id}_1`, hindi: '', punjabi: '' }, section);
-                              handleSelectSection(firstTarget);
+                              handleSelectSection(outlineTarget);
                               setViewMode('reading');
                             }}
                             style={{
@@ -2935,27 +3032,39 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                         </div>
                       </div>
 
-                      {/* Chapters & Sub-Chapters List (Visible when section is expanded) */}
+                      {/* Chapters & Sub-Chapters List (Built-in + Live Merged Admin Chapters) */}
                       {!isSecCollapsed && (
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1">
-                          {traditionalOutline.map((chapter) => {
-                            const chapterTitle =
+                          {visibleOutlineChapters.map((chapter) => {
+                            const rawTargetId =
+                              chapter.sectionId ||
+                              chapter.children?.[0]?.section_id ||
+                              resolveNitnemSectionId({ id: `${section.section_id}_1`, hindi: '', punjabi: '' }, section);
+                            const liveSection = findLiveForTitle(rawTargetId, chapter.hindi);
+                            const targetSectionId = liveSection?.id || rawTargetId;
+
+                            const defaultChapterTitle =
                               language === 'pb'
                                 ? chapter.punjabi
                                 : language === 'en'
                                 ? chapter.english
                                 : chapter.hindi;
+                            const chapterTitle =
+                              (!chapter.children || chapter.children.length === 0) && liveSection?.verses && liveSection.verses.length > 0 && liveSection.title?.[language]
+                                ? liveSection.title[language]
+                                : defaultChapterTitle;
+
                             const chapterSubtitle =
                               language === 'pb'
                                 ? chapter.subtitle_pb
                                 : language === 'en'
                                 ? chapter.subtitle_en
                                 : chapter.subtitle_hi;
-                            const targetSectionId =
-                              chapter.sectionId ||
-                              chapter.children?.[0]?.section_id ||
-                              resolveNitnemSectionId({ id: `${section.section_id}_1`, hindi: '', punjabi: '' }, section);
-                            const matchingSection = nitnemSections.find(s => s.id === targetSectionId) || currentSection;
+                            const badgeNumber =
+                              liveSection?.order && (!chapter.children || chapter.children.length === 0)
+                                ? String(liveSection.order)
+                                : chapter.number;
+                            const verseCount = liveSection?.verses?.length || 0;
                             const isMadhyahnHighlighted =
                               smartRecommendation.prahar === 'noon' && targetSectionId === 'gayatri-madhyahan';
 
@@ -2983,7 +3092,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                                       }}
                                       className="text-[0.6875rem] font-mono font-bold px-2 py-0.5 rounded-lg border shrink-0"
                                     >
-                                      {chapter.number}
+                                      {badgeNumber}
                                     </span>
                                     <div className="min-w-0">
                                       <h4 style={{ color: theme.textPrimary }} className="font-serif font-bold text-xs sm:text-sm truncate">
@@ -2992,6 +3101,11 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                                       {chapterSubtitle && (
                                         <p style={{ color: theme.textSecondary }} className="text-[0.6875rem] font-serif opacity-80 truncate mt-0.5">
                                           ({chapterSubtitle})
+                                        </p>
+                                      )}
+                                      {verseCount > 0 && (!chapter.children || chapter.children.length === 0) && (
+                                        <p style={{ color: theme.accentGold }} className="text-[0.625rem] font-mono font-bold truncate mt-0.5">
+                                          ✓ {verseCount} {rt.pad}
                                         </p>
                                       )}
                                     </div>
@@ -3005,9 +3119,9 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                                         handleSelectSection(targetSectionId);
                                         setViewMode('reading');
                                         const loadedSec =
-                                          !matchingSection || String(matchingSection.verses?.[0]?.id ?? '').includes('-placeholder-')
+                                          !liveSection || String(liveSection.verses?.[0]?.id ?? '').includes('-placeholder-')
                                             ? await loadNitnemSectionById(targetSectionId)
-                                            : matchingSection;
+                                            : liveSection;
                                         if (loadedSec?.verses && loadedSec.verses.length > 0) {
                                           setTimeout(() => handlePlayVoice(loadedSec.verses[0]), 300);
                                         }
@@ -3030,8 +3144,13 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                                 {chapter.children && chapter.children.length > 0 && (
                                   <div style={{ borderColor: theme.cardBorder }} className="flex flex-wrap gap-1.5 pt-2 border-t">
                                     {chapter.children.map((child) => {
-                                      const childTitle = getLocalizedSubChapterTitle(child, language);
-                                      const childSecId = resolveNitnemSectionId(child, section);
+                                      const rawChildId = resolveNitnemSectionId(child, section);
+                                      const childLive = findLiveForTitle(rawChildId, child.hindi);
+                                      const childSecId = childLive?.id || rawChildId;
+                                      if (liveCatSections.length > 0 && !childLive) return null;
+                                      const childTitle =
+                                        (childLive?.verses && childLive.verses.length > 0 && childLive.title?.[language]) ||
+                                        getLocalizedSubChapterTitle(child, language);
                                       return (
                                         <button
                                           key={child.id}
@@ -3044,16 +3163,93 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                                           style={{
                                             backgroundColor: theme.cardBg,
                                             color: theme.sacredMaroon,
-                                            borderColor: theme.cardBorder,
+                                            borderColor: childLive && childLive.verses.length > 0 ? theme.accentGold : theme.cardBorder,
                                           }}
                                           className="min-h-[36px] px-2.5 py-1 rounded-xl border text-[0.6875rem] font-serif font-bold hover:brightness-95 transition cursor-pointer"
                                         >
                                           {childTitle}
+                                          {childLive && childLive.verses.length > 0 ? ` (${childLive.verses.length})` : ''}
                                         </button>
                                       );
                                     })}
                                   </div>
                                 )}
+                              </div>
+                            );
+                          })}
+
+                          {/* Additional / Admin-Injected Chapters not matched to static outline cards */}
+                          {extraLiveSections.map((extraSec, extraIdx) => {
+                            const extraTitle = extraSec.title[language] || extraSec.title.hi;
+                            const extraSub = extraSec.subtitle?.[language] || extraSec.subtitle?.hi;
+                            const badgeNum = extraSec.order ?? (visibleOutlineChapters.length + extraIdx + 1);
+                            return (
+                              <div
+                                key={`${section.section_id}-extra-${extraSec.id}`}
+                                onClick={() => {
+                                  handleSelectSection(extraSec.id);
+                                  setViewMode('reading');
+                                }}
+                                style={{
+                                  backgroundColor: theme.bgSecondary,
+                                  borderColor: theme.accentGold,
+                                  color: theme.textPrimary,
+                                }}
+                                className="rounded-2xl p-3 flex flex-col justify-between gap-2.5 transition-all group cursor-pointer border backdrop-blur-sm shadow-2xs hover:shadow-sm"
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <div className="flex items-center gap-2.5 min-w-0 pr-1">
+                                    <span
+                                      style={{
+                                        backgroundColor: theme.stepActiveBg,
+                                        color: theme.sacredMaroon,
+                                        borderColor: theme.accentGold,
+                                      }}
+                                      className="text-[0.6875rem] font-mono font-bold px-2 py-0.5 rounded-lg border shrink-0"
+                                    >
+                                      {badgeNum}
+                                    </span>
+                                    <div className="min-w-0">
+                                      <h4 style={{ color: theme.textPrimary }} className="font-serif font-bold text-xs sm:text-sm truncate">
+                                        {extraTitle}
+                                      </h4>
+                                      {extraSub && extraSub !== extraTitle && (
+                                        <p style={{ color: theme.textSecondary }} className="text-[0.6875rem] font-serif opacity-80 truncate mt-0.5">
+                                          ({extraSub})
+                                        </p>
+                                      )}
+                                      {extraSec.verses.length > 0 && (
+                                        <p style={{ color: theme.accentGold }} className="text-[0.625rem] font-mono font-bold truncate mt-0.5">
+                                          ✓ {extraSec.verses.length} {rt.pad}
+                                        </p>
+                                      )}
+                                    </div>
+                                  </div>
+
+                                  <div className="flex items-center gap-1 shrink-0">
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleSelectSection(extraSec.id);
+                                        setViewMode('reading');
+                                        if (extraSec.verses && extraSec.verses.length > 0) {
+                                          setTimeout(() => handlePlayVoice(extraSec.verses[0]), 300);
+                                        }
+                                      }}
+                                      style={{
+                                        backgroundColor: theme.buttonPrimaryBg,
+                                        color: theme.buttonPrimaryText,
+                                      }}
+                                      className="w-9 h-9 rounded-full flex items-center justify-center hover:scale-105 transition cursor-pointer shadow-2xs"
+                                      title={language === 'pb' ? 'ਸੁਣੋ' : language === 'en' ? 'Listen' : 'श्रवण'}
+                                      aria-label={`Play ${extraTitle}`}
+                                    >
+                                      <Play size={13} className="ml-0.5" />
+                                    </button>
+                                    <ChevronRight size={15} style={{ color: theme.accentGold }} className="group-hover:translate-x-0.5 transition-transform" />
+                                  </div>
+                                </div>
                               </div>
                             );
                           })}
@@ -4011,9 +4207,14 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                                 {punjabiLines.length > 0 && renderVerseLines(punjabiLines, 'pb', 'ਗੁਰਮੁਖੀ (Gurmukhi)')}
                                 {englishLines.length > 0 && renderVerseLines(englishLines, 'en', 'English (Roman Text)')}
                               </div>
+                            ) : currentScript === 'pb' ? (
+                              renderVerseLines(punjabiLines.length > 0 ? punjabiLines : hindiLines, 'pb')
+                            ) : currentScript === 'en' ? (
+                              <div className="space-y-3 my-1">
+                                {englishLines.length > 0 && renderVerseLines(englishLines, 'en', 'Roman Phonetic')}
+                                {hindiLines.length > 0 && renderVerseLines(hindiLines, 'hi', 'Devanagari Script')}
+                              </div>
                             ) : (
-                              currentScript === 'pb' ? renderVerseLines(punjabiLines.length > 0 ? punjabiLines : hindiLines, 'pb') :
-                              currentScript === 'en' ? renderVerseLines(englishLines.length > 0 ? englishLines : hindiLines, 'en') :
                               renderVerseLines(hindiLines, 'hi')
                             )}
 

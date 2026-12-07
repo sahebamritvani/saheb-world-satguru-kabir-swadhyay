@@ -194,6 +194,10 @@ export async function loadAllNitnemSections(): Promise<NitnemSection[]> {
   return resolveNitnemSections();
 }
 
+export function getAllNitnemSectionsSync(): NitnemSection[] {
+  return resolveNitnemSections();
+}
+
 export async function loadNitnemSectionById(id: string): Promise<NitnemSection | undefined> {
   return getNitnemSectionById(id);
 }

@@ -1355,14 +1355,14 @@ export const KabirVaniCardMaker: React.FC<KabirVaniCardMakerProps> = ({
                       <div className="space-y-1">
                         <p
                           style={{ color: prefs.bgMode === 'photo' ? activePhoto.textColor : activeTheme.textColor }}
-                          className="text-base sm:text-lg font-serif font-bold leading-relaxed whitespace-pre-line break-words drop-shadow-md"
+                          className="text-sm sm:text-base md:text-lg font-serif font-bold leading-relaxed whitespace-pre-line break-words drop-shadow-md"
                         >
                           {l1}
                         </p>
                         {l2 && (
                           <p
                             style={{ color: prefs.bgMode === 'photo' ? activePhoto.textColor : activeTheme.textColor }}
-                            className="text-base sm:text-lg font-serif font-bold leading-relaxed whitespace-pre-line break-words drop-shadow-md"
+                            className="text-sm sm:text-base md:text-lg font-serif font-bold leading-relaxed whitespace-pre-line break-words drop-shadow-md"
                           >
                             {l2}
                           </p>

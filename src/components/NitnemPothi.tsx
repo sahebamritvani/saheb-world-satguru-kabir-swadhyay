@@ -590,8 +590,12 @@ export const NitnemPothi: React.FC<{
   }, [keepScreenAwake]);
 
   const activeSection = useMemo(() => {
-    return loadedSections.find((s) => s.id === activeSectionId) || loadedSections[0];
-  }, [loadedSections, activeSectionId]);
+    return (
+      loadedSections.find((s) => s.id === activeSectionId) ||
+      loadedSections.find((s) => s.majorCategoryId === selectedCategoryId) ||
+      loadedSections[0]
+    );
+  }, [loadedSections, activeSectionId, selectedCategoryId]);
 
   const activeCategorySections = useMemo(() => {
     if (!activeSection) return loadedSections;

@@ -686,7 +686,7 @@ const UlatvasiAccordionItem: React.FC<UlatvasiAccordionItemProps> = ({
       },
       bhavarth: {
         hi: item.mysticalUnveiling.deepMeaning.hi || item.literalParadox.hi,
-        pb: item.mysticalUnveiling.deepMeaning.pb || hindiToPunjabiWordConverter(item.mysticalUnveiling.deepMeaning.hi),
+        pb: item.mysticalUnveiling.deepMeaning.pb || '',
         en: item.mysticalUnveiling.deepMeaning.en || item.literalParadox.en || '',
       },
       wordMeanings: {
@@ -696,7 +696,7 @@ const UlatvasiAccordionItem: React.FC<UlatvasiAccordionItemProps> = ({
       },
       contemplation: {
         hi: item.clueHint.hi || 'हम इस उलटबांसी के गूढ़ संकेत को समझकर मन को अंतर्मुखी करें।',
-        pb: item.clueHint.pb || hindiToPunjabiWordConverter(item.clueHint.hi),
+        pb: item.clueHint.pb || '',
         en: item.clueHint.en || 'Let us contemplate this mystical paradox to still the mind.',
       },
       practicalApplication: item.practicalSadhana || {
@@ -730,23 +730,11 @@ const UlatvasiAccordionItem: React.FC<UlatvasiAccordionItemProps> = ({
       : item.verse.hi
   );
 
-  const displayLiteral = item.literalParadox[language] || (
-    language === 'pb' 
-      ? hindiToPunjabiWordConverter(item.literalParadox.hi) 
-      : item.literalParadox.hi
-  );
+  const displayLiteral = item.literalParadox[language] || item.literalParadox.hi;
 
-  const displaySpiritual = item.clueHint[language] || (
-    language === 'pb' 
-      ? hindiToPunjabiWordConverter(item.clueHint.hi) 
-      : item.clueHint.hi
-  );
+  const displaySpiritual = item.clueHint[language] || item.clueHint.hi;
 
-  const displayDeepMeaning = item.mysticalUnveiling.deepMeaning[language] || (
-    language === 'pb'
-      ? hindiToPunjabiWordConverter(item.mysticalUnveiling.deepMeaning.hi)
-      : item.mysticalUnveiling.deepMeaning.hi
-  );
+  const displayDeepMeaning = item.mysticalUnveiling.deepMeaning[language] || item.mysticalUnveiling.deepMeaning.hi;
 
   // Stop audio speech when component unmounts
   useEffect(() => {
@@ -1370,11 +1358,7 @@ const UlatvasiAccordionItem: React.FC<UlatvasiAccordionItemProps> = ({
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {item.symbols.map((sym, sIdx) => {
-                      const symMeaning = sym.meaning[language] || (
-                        language === 'pb' 
-                          ? hindiToPunjabiWordConverter(sym.meaning.hi) 
-                          : sym.meaning.hi
-                      );
+                      const symMeaning = sym.meaning[language] || sym.meaning.hi;
                       return (
                         <div
                           key={sIdx}

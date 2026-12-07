@@ -84,10 +84,12 @@ const VanshBayalisModule = lazy(() => import('./components/VanshBayalisModule').
 const SatyanaamPanaceaView = lazy(() => import('./components/SatyanaamPanaceaView').then(m => ({ default: m.SatyanaamPanaceaView })));
 const AmritvaniSangrahView = lazy(() => import('./components/AmritvaniSangrahView').then(m => ({ default: m.AmritvaniSangrahView })));
 const DivyaDarshanGalleryView = lazy(() => import('./components/DivyaDarshanGalleryView').then(m => ({ default: m.DivyaDarshanGalleryView })));
+const DivyaDarshanTeerthGalleryView = lazy(() => import('./components/DivyaDarshanTeerthGalleryView').then(m => ({ default: m.DivyaDarshanTeerthGalleryView })));
 const ChoukaAartiMangalView = lazy(() => import('./components/ChoukaAartiMangalView').then(m => ({ default: m.ChoukaAartiMangalView })));
 const ShankaSamadhanView = lazy(() => import('./components/ShankaSamadhanView').then(m => ({ default: m.ShankaSamadhanView })));
 import { MasterFeatureCardLayout } from './components/MasterFeatureCardLayout';
 import { getStarterDailySakhi, loadFullSakhisModule } from './data/sakhiStarterData';
+import { ALL_DASHBOARD_CARDS } from './data/dashboardCardsCatalog';
 import { Language, AppView, Sakhi, DiaryEntry, SggsKabirVerse } from './types';
 import { translations } from './data/translations';
 import { satyanaamAudio, stopTransientSacredAudio } from './services/audioDhun';
@@ -209,7 +211,8 @@ function MainApp() {
       'amritvani-sangrah': 'amritvani-sangrah',
       'divya-darshan-gallery': 'divya-darshan-gallery',
       'chouka-aarti-mangal': 'chouka-aarti-mangal',
-      'shanka-samadhan': 'shanka-samadhan'
+      'shanka-samadhan': 'shanka-samadhan',
+      'teerth-wallpapers': 'teerth-wallpapers'
     };
     
     if (rawHash && !viewMap[rawHash]) {
@@ -242,6 +245,10 @@ function MainApp() {
     // Keep Sahaj Mode active across the 7 core daily Sadhana views; disable only when opening non-Sahaj tools
     if (isSahajMode && !SAHAJ_CORE_VIEWS.includes(view)) {
       setIsSahajMode(false);
+    }
+    if (view !== 'grantha') {
+      setInitialGranthId(undefined);
+      setActiveGranthSlug('');
     }
     setCurrentView(view);
     if (shouldPushHistory && typeof window !== 'undefined') {
@@ -356,6 +363,14 @@ function MainApp() {
   const [adminInjectorInitialSlotId, setAdminInjectorInitialSlotId] = useState<AdminGranthSlotId | null>(null);
   const [selectedUlatvasiId, setSelectedUlatvasiId] = useState<string | null>(null);
   const [initialGranthId, setInitialGranthId] = useState<string | undefined>(undefined);
+  const [activeGranthSlug, setActiveGranthSlug] = useState<string>('');
+
+  const activeGranthCard = useMemo(() => {
+    if (currentView !== 'grantha' || !activeGranthSlug) return undefined;
+    return ALL_DASHBOARD_CARDS.find(
+      (c) => c.action.kind === 'granth' && c.action.slug === activeGranthSlug
+    );
+  }, [currentView, activeGranthSlug]);
 
   // Open Sacred Maryada Modal automatically on startup after Splash Screen finishes, if not dismissed today
   useEffect(() => {
@@ -416,7 +431,21 @@ function MainApp() {
     };
     const handleOpenGranthDirect = (e: Event) => {
       const customEvent = e as CustomEvent<{ granthSlug?: string }>;
-      setInitialGranthId(customEvent.detail?.granthSlug);
+      const slug = customEvent.detail?.granthSlug;
+      setInitialGranthId(slug);
+      setActiveGranthSlug(slug || '');
+      setCurrentView('grantha');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    const handleOpenKarNainonAsGranth = () => {
+      setInitialGranthId('kar-nainon-deedar');
+      setActiveGranthSlug('kar-nainon-deedar');
+      setCurrentView('grantha');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    const handleOpenSantoShabdaiAsGranth = () => {
+      setInitialGranthId('santo-shabdai-shabd');
+      setActiveGranthSlug('santo-shabdai-shabd');
       setCurrentView('grantha');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
@@ -439,6 +468,8 @@ function MainApp() {
     window.addEventListener('sahebworld:admin-auth-change', handleAdminAuthChange);
     window.addEventListener('storage', handleStorageSync);
     window.addEventListener('sahebworld_open_granth', handleOpenGranthDirect);
+    window.addEventListener('sahebworld_open_kar_nainon_deedar', handleOpenKarNainonAsGranth);
+    window.addEventListener('sahebworld_open_santo_shabdai_shabd', handleOpenSantoShabdaiAsGranth);
     window.addEventListener('keydown', handleShortcut);
     return () => {
       window.removeEventListener('sahebworld:sakhis-updated', handleSakhisUpdated);
@@ -449,6 +480,8 @@ function MainApp() {
       window.removeEventListener('sahebworld:admin-auth-change', handleAdminAuthChange);
       window.removeEventListener('storage', handleStorageSync);
       window.removeEventListener('sahebworld_open_granth', handleOpenGranthDirect);
+      window.removeEventListener('sahebworld_open_kar_nainon_deedar', handleOpenKarNainonAsGranth);
+      window.removeEventListener('sahebworld_open_santo_shabdai_shabd', handleOpenSantoShabdaiAsGranth);
       window.removeEventListener('keydown', handleShortcut);
     };
   }, []);
@@ -795,6 +828,9 @@ function MainApp() {
             setSettingsInitialTab('general');
             setIsSettingsOpen(true);
           }}
+          title={activeGranthCard?.title}
+          kicker={activeGranthCard?.kicker}
+          slotNumber={activeGranthCard?.slotNumber}
         >
           {/* View 2: 5-Step Traditional Swadhyay Study */}
           {currentView === 'swadhyay' && (
@@ -970,17 +1006,21 @@ function MainApp() {
           language={language}
           onSelectLanguage={setLanguage}
           initialGranthId={initialGranthId}
+          onActiveGranthChange={setActiveGranthSlug}
           onSelectView={(view) => {
             setInitialGranthId(undefined);
+            setActiveGranthSlug('');
             setCurrentView(view);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           onOpenDiary={() => {
             setInitialGranthId(undefined);
+            setActiveGranthSlug('');
             setCurrentView('diary');
           }}
           onOpenSwadhyay={(text) => {
             setInitialGranthId(undefined);
+            setActiveGranthSlug('');
             if (text) {
               setSearchQuery(text);
               setCurrentView('swadhyay');
@@ -991,6 +1031,7 @@ function MainApp() {
           }}
           onClose={() => {
             setInitialGranthId(undefined);
+            setActiveGranthSlug('');
             setCurrentView('daily');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
@@ -1519,6 +1560,17 @@ function MainApp() {
           {/* View: Slot #21 — Divya Darshan & Sacred Gallery */}
           {currentView === 'divya-darshan-gallery' && (
             <DivyaDarshanGalleryView
+              language={language}
+              onClose={() => {
+                setCurrentView('daily');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+          )}
+
+          {/* View: Slot #60 — Divya Darshan & Sacred Teerth Wallpapers */}
+          {currentView === 'teerth-wallpapers' && (
+            <DivyaDarshanTeerthGalleryView
               language={language}
               onClose={() => {
                 setCurrentView('daily');

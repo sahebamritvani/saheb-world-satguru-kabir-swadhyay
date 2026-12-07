@@ -60,6 +60,12 @@ const DEV_TO_GUR_MAP: Record<string, string> = {
   'ढ़': 'ਢ',
   'फ़': 'ਫ਼',
 
+  // Conjuncts
+  'क्ष': 'ਕਸ਼',
+  'त्र': 'ਤ੍ਰ',
+  'ज्ञ': 'ਗ੍ਯ',
+  'श्र': 'ਸ਼੍ਰ',
+
   // Dependent Matras
   'ा': 'ਾ',
   'ि': 'ਿ',
@@ -71,12 +77,16 @@ const DEV_TO_GUR_MAP: Record<string, string> = {
   'ै': 'ੈ',
   'ो': 'ੋ',
   'ौ': 'ੌ',
+  'ॉ': 'ੌ',
+  'ॅ': 'ੇ',
 
   // Modifiers
   'ं': 'ਂ',
-  'ँ': 'ਁ',
+  'ँ': 'ਂ',
   'ः': 'ਃ',
-  '्': '੍',
+  '्': '',
+  '़': '',
+  'ऽ': '',
 
   // Numerals
   '०': '੦',
@@ -198,9 +208,10 @@ export function devanagariToGurmukhi(devText: string): string {
     }
   }
 
-  // Refine Gurmukhi specific orthography:
-  // Convert ੍ਯ at end of ligature or standard word patterns if needed
-  return result;
+  // Refine Gurmukhi specific orthography & strip any residual stray Devanagari glyphs
+  return result
+    .replace(/\u0A01/g, 'ਂ')
+    .replace(/[\u0900-\u097F]/g, '');
 }
 
 /**

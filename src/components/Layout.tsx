@@ -61,7 +61,8 @@ import {
   Minimize2,
   Database,
   UserCheck,
-  Package
+  Package,
+  LogOut
 } from 'lucide-react';
 import { OPEN_ADMIN_INJECTOR_EVENT } from '../services/adminSlotInjectorStore';
 import { isAdminAuthenticated } from '../services/adminAuth';
@@ -71,8 +72,6 @@ import { Language, AppView, SACRED_BRANDING, Sakhi } from '../types';
 import { translations } from '../data/translations';
 import { SAHAJ_CORE_VIEWS } from '../theme/ThemeContext';
 import { AboutDisclaimerModal, AboutDisclaimerSection } from './AboutDisclaimerModal';
-import { KarNainonDeedarModal } from './KarNainonDeedarModal';
-import { SantoShabdaiShabdModal } from './SantoShabdaiShabdModal';
 import { LanguageDiagnostics } from './LanguageDiagnostics';
 import { AdminLoginModal } from './AdminLoginModal';
 import { SeekerProfileModal } from './SeekerProfileModal';
@@ -136,6 +135,7 @@ export const Layout: React.FC<LayoutProps> = ({
   const [showSeekerProfileModal, setShowSeekerProfileModal] = useState(false);
   const [showSahebAssistantModal, setShowSahebAssistantModal] = useState(false);
   const [showExitConfirmModal, setShowExitConfirmModal] = useState(false);
+  const [showSessionClosedScreen, setShowSessionClosedScreen] = useState(false);
   const brandTapTimestampsRef = useRef<number[]>([]);
 
   // Intercept back button on Home Screen (currentView === 'daily')
@@ -398,8 +398,6 @@ export const Layout: React.FC<LayoutProps> = ({
     }
     return null;
   });
-  const [showKarNainonDeedarModal, setShowKarNainonDeedarModal] = useState(false);
-  const [showSantoShabdaiShabdModal, setShowSantoShabdaiShabdModal] = useState(false);
   const [showShareAppModal, setShowShareAppModal] = useState(false);
   const [showLanguageDiagnostics, setShowLanguageDiagnostics] = useState(false);
   const [isAppInstalled, setIsAppInstalled] = useState(false);
@@ -456,16 +454,9 @@ export const Layout: React.FC<LayoutProps> = ({
         setAboutModalSection(detail.section);
       }
     };
-    const handleOpenKarNainon = () => setShowKarNainonDeedarModal(true);
-    const handleOpenSantoShabdai = () => setShowSantoShabdaiShabdModal(true);
-
     window.addEventListener('sahebworld_open_about_modal', handleOpenAboutSection);
-    window.addEventListener('sahebworld_open_kar_nainon_deedar', handleOpenKarNainon);
-    window.addEventListener('sahebworld_open_santo_shabdai_shabd', handleOpenSantoShabdai);
     return () => {
       window.removeEventListener('sahebworld_open_about_modal', handleOpenAboutSection);
-      window.removeEventListener('sahebworld_open_kar_nainon_deedar', handleOpenKarNainon);
-      window.removeEventListener('sahebworld_open_santo_shabdai_shabd', handleOpenSantoShabdai);
     };
   }, []);
 
@@ -651,14 +642,6 @@ export const Layout: React.FC<LayoutProps> = ({
         setAboutModalSection(null);
         return true;
       }
-      if (showKarNainonDeedarModal) {
-        setShowKarNainonDeedarModal(false);
-        return true;
-      }
-      if (showSantoShabdaiShabdModal) {
-        setShowSantoShabdaiShabdModal(false);
-        return true;
-      }
       if (showShareAppModal) {
         setShowShareAppModal(false);
         return true;
@@ -686,8 +669,6 @@ export const Layout: React.FC<LayoutProps> = ({
     showExitConfirmModal,
     showInstallModal,
     aboutModalSection,
-    showKarNainonDeedarModal,
-    showSantoShabdaiShabdModal,
     showShareAppModal,
     showLanguageDiagnostics,
     showRateModal,
@@ -947,10 +928,7 @@ export const Layout: React.FC<LayoutProps> = ({
     slotNumber?: number;
     view: AppView;
     granthSlug?: string;
-    modalEvent?:
-      | 'sahebworld_open_kar_nainon_deedar'
-      | 'sahebworld_open_santo_shabdai_shabd'
-      | 'sahebworld_open_saheb_assistant';
+    modalEvent?: 'sahebworld_open_saheb_assistant';
     label: {
       hi: string;
       pb: string;
@@ -1099,8 +1077,8 @@ export const Layout: React.FC<LayoutProps> = ({
         {
           keyId: 'slot-9-kar-nainon',
           slotNumber: 9,
-          view: 'nitnem-gutka' as AppView,
-          modalEvent: 'sahebworld_open_kar_nainon_deedar',
+          view: 'grantha',
+          granthSlug: 'kar-nainon-deedar',
           label: {
             hi: 'कर नैनों दीदार',
             pb: 'ਕਰ ਨੈਨੋਂ ਦੀਦਾਰ',
@@ -1111,8 +1089,8 @@ export const Layout: React.FC<LayoutProps> = ({
         {
           keyId: 'slot-10-santo-shabdai',
           slotNumber: 10,
-          view: 'nitnem-gutka' as AppView,
-          modalEvent: 'sahebworld_open_santo_shabdai_shabd',
+          view: 'grantha',
+          granthSlug: 'santo-shabdai-shabd',
           label: {
             hi: 'संतो शबदई शबद बखाना',
             pb: 'ਸੰਤੋ ਸ਼ਬਦਈ ਸ਼ਬਦ ਬਖਾਨਾ',
@@ -1671,6 +1649,17 @@ export const Layout: React.FC<LayoutProps> = ({
           },
           icon: Sparkles,
         },
+        {
+          keyId: 'slot-60-teerth-darshan',
+          slotNumber: 60,
+          view: 'teerth-wallpapers' as AppView,
+          label: {
+            hi: 'दिव्य दर्शन एवं पावन तीर्थ वॉलपेपर',
+            pb: 'ਦਿਵਯ ਦਰਸ਼ਨ ਅਤੇ ਪਾਵਨ ਤੀਰਥ ਵਾਲਪੇਪਰ',
+            en: 'Divya Darshan & Sacred Teerth Wallpapers',
+          },
+          icon: ImageIcon,
+        },
       ],
     },
   ];
@@ -1920,12 +1909,16 @@ export const Layout: React.FC<LayoutProps> = ({
               style={{
                 borderColor: theme.accentGold,
                 backgroundColor: theme.cardBg,
+                color: theme.sacredMaroon,
               }}
-              className="w-7 h-7 sm:w-7.5 sm:h-7.5 rounded-lg border flex items-center justify-center transition cursor-pointer hover:scale-105 shadow-2xs shrink-0"
+              className="h-7 sm:h-7.5 px-2 sm:px-2.5 rounded-lg border flex items-center gap-1.5 transition cursor-pointer hover:scale-105 shadow-2xs shrink-0"
               title={language === 'pb' ? 'ਬਾਹਰ ਜਾਓ (Exit App)' : language === 'en' ? 'Exit App' : 'बाहर जाएं (Exit App)'}
               aria-label="Exit App"
             >
-              <X className="w-3.5 h-3.5 text-rose-700 dark:text-rose-400" />
+              <LogOut className="w-3.5 h-3.5 text-rose-700 dark:text-rose-400 shrink-0" />
+              <span className="text-[0.6875rem] font-bold font-serif whitespace-nowrap">
+                {language === 'pb' ? 'ਬਾਹਰ' : language === 'en' ? 'Exit' : 'बाहर'}
+              </span>
             </button>
 
             {/* Majestic Fullscreen Toggle Button - Hidden in standalone / installed PWA / Android TWA / Capacitor mode */}
@@ -2140,49 +2133,6 @@ export const Layout: React.FC<LayoutProps> = ({
                   )}
                 </span>
               </button>
-
-              {/* Kar Nainon Deedar 32 Verses Button */}
-              <button
-                id="banner-kar-nainon-deedar-btn"
-                onClick={() => setShowKarNainonDeedarModal(true)}
-                className="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 transition-all flex items-center gap-1 cursor-pointer shadow-2xs text-[0.6875rem] font-bold font-serif text-amber-900 dark:text-amber-200 shrink-0"
-                title={language === 'pb' 
-                  ? 'ਕਰ ਨੈਨੋਂ ਦੀਦਾਰ ਮਹਲ ਮੇਂ ਪਿਆਰਾ ਹੈ (ਕਾਇਆ ਭੇਦ ਤੇ ਯੋਗ ਸਾਧਨਾ)' 
-                  : language === 'en' 
-                  ? 'Kar Nainon Deedar (Inner Ascension)' 
-                  : 'कर नैनों दीदार महल में प्यारा है (काया भेद व योग साधना)'}
-              >
-                <Flower2 className="w-3 h-3 text-amber-600 dark:text-amber-300 animate-pulse" />
-                <span>
-                  {language === 'pb' 
-                    ? 'ਕਰ ਨੈਨੋਂ ਦੀਦਾਰ' 
-                    : language === 'en' 
-                    ? 'Kar Nainon Deedar' 
-                    : 'कर नैनों दीदार'}
-                </span>
-              </button>
-
-              {/* Santo Shabdai Shabd Bakhana Button */}
-              <button
-                id="banner-santo-shabdai-shabd-btn"
-                onClick={() => setShowSantoShabdaiShabdModal(true)}
-                className="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md border border-indigo-500/40 bg-indigo-500/15 hover:bg-indigo-500/25 transition-all flex items-center gap-1 cursor-pointer shadow-2xs text-[0.6875rem] font-bold font-serif text-indigo-900 dark:text-indigo-200 shrink-0"
-                title={language === 'pb' 
-                  ? 'ਸੰਤੋ ਸ਼ਬਦਈ ਸ਼ਬਦ ਬਖਾਨਾ (੫ ਸ਼ਬਦ, ੫ ਮੁਦ੍ਰਾ ਤੇ ਨਿਃਅੱਖਰ ਸਤਯਨਾਮ)' 
-                  : language === 'en' 
-                  ? 'Santo Shabdai Shabd Bakhana (5 Sounds & 5 Mudras)' 
-                  : 'संतो शब्दई शब्द बखाना (५ शब्द, ५ मुद्रा व निःअक्षर ब्रह्म का भेद)'}
-              >
-                <Sparkles className="w-3 h-3 text-indigo-600 dark:text-indigo-300 animate-pulse" />
-                <span>
-                  {language === 'pb' 
-                    ? 'ਸੰਤੋ ਸ਼ਬਦਈ ਸ਼ਬਦ (੫ ਸ਼ਬਦ/ਮੁਦ੍ਰਾ)' 
-                    : language === 'en' 
-                    ? 'Santo Shabdai Shabd' 
-                    : 'संतो शब्दई शब्द (५ शब्द/मुद्रा)'}
-                </span>
-              </button>
-
 
             </div>
           </div>
@@ -3343,22 +3293,6 @@ export const Layout: React.FC<LayoutProps> = ({
         section={aboutModalSection || 'about'}
       />
 
-      {/* Kar Nainon Deedar 32 Verses Interactive Modal */}
-      {showKarNainonDeedarModal && (
-        <KarNainonDeedarModal
-          language={language}
-          onClose={() => setShowKarNainonDeedarModal(false)}
-        />
-      )}
-
-      {/* Santo Shabdai Shabd Bakhana Modal */}
-      {showSantoShabdaiShabdModal && (
-        <SantoShabdaiShabdModal
-          language={language}
-          onClose={() => setShowSantoShabdaiShabdModal(false)}
-        />
-      )}
-
       {/* Share App & Paavan QR Code Modal */}
       <ShareAppModal
         isOpen={showShareAppModal}
@@ -3552,7 +3486,7 @@ export const Layout: React.FC<LayoutProps> = ({
 
               <div className="space-y-2">
                 <span className="text-xs font-bold font-serif text-amber-600 dark:text-amber-400 block tracking-wider">
-                  🌹 ।। सत्यनाम ।। 🌹
+                  {language === 'pb' ? '🌹।। ਸਤਯਨਾਮ।।🌹' : language === 'en' ? '🌹।।satyanaam।।🌹' : '🌹।।सत्यनाम।।🌹'}
                 </span>
                 <h3
                   style={{ color: theme.sacredMaroon }}
@@ -3564,6 +3498,13 @@ export const Layout: React.FC<LayoutProps> = ({
                     ? 'Do you want to exit Saheb World?'
                     : 'क्या आप Saheb World से बाहर जाना चाहते हैं?'}
                 </h3>
+                <p className="text-xs font-serif opacity-80" style={{ color: theme.textSecondary }}>
+                  {language === 'pb'
+                    ? 'ਤੁਹਾਡਾ ਸਵਾਧਿਆਇ ਸੁਰੱਖਿਅਤ ਹੈ।'
+                    : language === 'en'
+                    ? 'Your Swadhyay progress is safely saved.'
+                    : 'आपका स्वाध्याय सुरक्षित है।'}
+                </p>
               </div>
 
               <div className="grid grid-cols-2 gap-3 pt-2">
@@ -3586,6 +3527,7 @@ export const Layout: React.FC<LayoutProps> = ({
                   type="button"
                   onClick={() => {
                     sacredHaptics.mediumTap();
+                    setShowExitConfirmModal(false);
                     try {
                       const cap = (window as any).Capacitor;
                       if (cap?.Plugins?.App?.exitApp) {
@@ -3594,9 +3536,25 @@ export const Layout: React.FC<LayoutProps> = ({
                       }
                     } catch {}
                     try {
+                      const navApp = (navigator as any).app;
+                      if (navApp?.exitApp) {
+                        navApp.exitApp();
+                        return;
+                      }
+                    } catch {}
+                    try {
+                      if (window.history.length > 1) {
+                        window.history.go(-(window.history.length - 1));
+                      }
+                    } catch {}
+                    try {
+                      window.open('', '_self');
                       window.close();
                     } catch {}
-                    window.location.href = 'about:blank';
+                    // Fallback to serene Session Closed screen if window didn't close
+                    setTimeout(() => {
+                      setShowSessionClosedScreen(true);
+                    }, 300);
                   }}
                   style={{
                     backgroundColor: '#6B1D1D',
@@ -3609,6 +3567,66 @@ export const Layout: React.FC<LayoutProps> = ({
               </div>
             </motion.div>
           </div>
+        )}
+      </AnimatePresence>
+
+      {/* Serene Session Closed / Sadhana Vishram Screen (Fallback for mobile browsers blocking programmatic close) */}
+      <AnimatePresence>
+        {showSessionClosedScreen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            style={{
+              backgroundColor: isDarkMode ? '#120D0A' : '#FDF8EE',
+              color: isDarkMode ? '#FDE68A' : '#6B1D1D',
+            }}
+            className="fixed inset-0 z-[300] flex flex-col items-center justify-center p-6 text-center space-y-6"
+          >
+            <div className="w-20 h-20 mx-auto rounded-full bg-amber-500/15 border-2 border-amber-500/40 flex items-center justify-center text-3xl shadow-lg">
+              🕊️
+            </div>
+
+            <div className="space-y-3 max-w-md mx-auto">
+              <span className="text-sm font-bold font-serif text-amber-600 dark:text-amber-400 block tracking-widest">
+                {language === 'pb' ? '🌹।। ਸਤਯਨਾਮ।।🌹' : language === 'en' ? '🌹।।satyanaam।।🌹' : '🌹।।सत्यनाम।।🌹'}
+              </span>
+              <h1 className="text-2xl sm:text-3xl font-serif font-black tracking-wide">
+                {language === 'pb' ? 'ਸਾਧਨਾ ਵਿਸ਼ਰਾਮ' : language === 'en' ? 'Session Closed' : 'साधना विश्राम'}
+              </h1>
+              <p className="text-sm sm:text-base font-serif leading-relaxed opacity-90 px-4">
+                {language === 'pb'
+                  ? 'ਤੁਹਾਡਾ ਸਵਾਧਿਆਇ ਸੁਰੱਖਿਅਤ ਹੈ। ਹੁਣ ਤੁਸੀਂ ਫ਼ੋਨ ਦਾ Home ਬਟਨ ਦਬਾ ਸਕਦੇ ਹੋ।'
+                  : language === 'en'
+                  ? 'Your Swadhyay progress is safely saved. You can now press your phone\'s Home button.'
+                  : 'आपका स्वाध्याय सुरक्षित है। अब आप फ़ोन का Home बटन दबा सकते हैं।'}
+              </p>
+              <div className="pt-2 text-sm font-serif italic text-amber-700 dark:text-amber-300 font-semibold">
+                {language === 'pb' ? '।।ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ।। 🙏' : language === 'en' ? '।।Saheb Bandgi Saheb।। 🙏' : '।।साहेब बंदगी साहेब।। 🙏'}
+              </div>
+            </div>
+
+            <div className="pt-6">
+              <button
+                type="button"
+                onClick={() => {
+                  sacredHaptics.mediumTap();
+                  setShowSessionClosedScreen(false);
+                }}
+                style={{
+                  backgroundColor: '#6B1D1D',
+                  color: '#FFFFFF',
+                  borderColor: '#D97706',
+                }}
+                className="px-8 py-3.5 rounded-2xl border-2 font-serif font-black text-base hover:bg-[#521313] active:scale-95 transition cursor-pointer shadow-xl flex items-center gap-2 mx-auto"
+              >
+                <RefreshCw className="w-4 h-4" />
+                <span>
+                  {language === 'pb' ? 'ਮੁੜ ਦਾਖਲ ਹੋਵੋ' : language === 'en' ? 'Re-open App' : 'पुनः प्रवेश करें'}
+                </span>
+              </button>
+            </div>
+          </motion.div>
         )}
       </AnimatePresence>
 

@@ -1,6 +1,5 @@
 import { GranthVerse } from '../data/granths/granthTypes';
 import { Sakhi } from '../types';
-import { hindiToPunjabiWordConverter } from '../services/transliteration';
 import {
   buildStep4SatsangContent,
   deriveDistinctSpiritualEssence,
@@ -9,8 +8,8 @@ import {
 export function enrichVerseWith5Steps(verse: GranthVerse, angTitleHi: string = 'पावन वाणी'): GranthVerse {
   const hiLines = verse.lines?.hi || [];
   const hiBhavarth = typeof verse.bhavarth === 'string' ? verse.bhavarth : verse.bhavarth?.hi || '';
-  const pbBhavarth = typeof verse.bhavarth === 'object' && verse.bhavarth?.pb ? verse.bhavarth.pb : hindiToPunjabiWordConverter(hiBhavarth);
-  const enBhavarth = typeof verse.bhavarth === 'object' && verse.bhavarth?.en ? verse.bhavarth.en : hiBhavarth;
+  const pbBhavarth = typeof verse.bhavarth === 'object' && verse.bhavarth?.pb ? verse.bhavarth.pb : '';
+  const enBhavarth = typeof verse.bhavarth === 'object' && verse.bhavarth?.en ? verse.bhavarth.en : '';
 
   const firstLine = hiLines[0] || hiBhavarth.substring(0, 30);
 
@@ -21,7 +20,7 @@ export function enrichVerseWith5Steps(verse: GranthVerse, angTitleHi: string = '
       pb: verse.lines?.pb?.join('\n') || '',
       en: verse.lines?.en?.join('\n') || '',
     },
-    bhavarth: { hi: hiBhavarth, pb: pbBhavarth, en: enBhavarth },
+    bhavarth: { hi: hiBhavarth, pb: pbBhavarth, en: enBhavarth || hiBhavarth },
     categoryTitle: { hi: angTitleHi, pb: '', en: '' },
     category: angTitleHi,
     wordMeanings: { hi: [], pb: [], en: [] },
@@ -37,7 +36,8 @@ export function enrichVerseWith5Steps(verse: GranthVerse, angTitleHi: string = '
           { word: 'सार-शब्द', meaning: 'अविनाशी परमात्मा का नाम एवं आत्म-ज्ञान' }
         ],
         pb: rawWordMeanings?.pb || [
-          { word: hindiToPunjabiWordConverter('सतगुरु'), meaning: hindiToPunjabiWordConverter('सत्य का बोध कराने वाले पूर्ण गुरु') }
+          { word: 'ਸਤਗੁਰੂ', meaning: 'ਸੱਚ ਦਾ ਬੋਧ ਕਰਾਉਣ ਵਾਲੇ ਪੂਰਨ ਗੁਰੂ' },
+          { word: 'ਸਾਰ-ਸ਼ਬਦ', meaning: 'ਅਵਿਨਾਸ਼ੀ ਪਰਮਾਤਮਾ ਦਾ ਨਾਮ ਅਤੇ ਆਤਮ-ਗਿਆਨ' }
         ],
         en: rawWordMeanings?.en || [
           { word: 'Satguru', meaning: 'True spiritual Master who reveals divine Truth' }
@@ -54,7 +54,9 @@ export function enrichVerseWith5Steps(verse: GranthVerse, angTitleHi: string = '
     ? verse.contemplation
     : {
         hi: `क्या हम अपने दैनिक जीवन में "${firstLine}" की पावन शिक्षा का निष्ठा से चिंतन व पालन कर रहे हैं?`,
-        pb: hindiToPunjabiWordConverter(`क्या हम अपने दैनिक जीवन में "${firstLine}" की पावन शिक्षा का निष्ठा से चिंतन व पालन कर रहे हैं?`),
+        pb: verse.lines?.pb?.[0]
+          ? `ਕੀ ਅਸੀਂ ਆਪਣੇ ਰੋਜ਼ਾਨਾ ਜੀਵਨ ਵਿੱਚ "${verse.lines.pb[0]}" ਦੀ ਪਾਵਨ ਸਿੱਖਿਆ ਦਾ ਨਿਸਠਾ ਨਾਲ ਚਿੰਤਨ ਤੇ ਪਾਲਣ ਕਰ ਰਹੇ ਹਾਂ?`
+          : '',
         en: `Are we contemplating and embodying the holy wisdom of "${firstLine}" in our everyday life?`
       };
 
@@ -72,7 +74,7 @@ export function enrichVerseWith5Steps(verse: GranthVerse, angTitleHi: string = '
     ? verse.samarpanPrayer
     : {
         hi: `हे परम पूज्य सतगुरु देव! आपकी असीम दया से हमें सत्य का ज्ञान प्राप्त हो। आपके पावन चरणों में हमारा अनंत वंदन है।`,
-        pb: hindiToPunjabiWordConverter(`हे परम पूज्य सतगुरु देव! आपकी असीम दया से हमें सत्य का ज्ञान प्राप्त हो। आपके पावन चरणों में हमारा अनंत वंदन है।`),
+        pb: `ਹੇ ਪਰਮ ਪੂਜਯ ਸਤਿਗੁਰੂ ਦੇਵ! ਤੁਹਾਡੀ ਅਸੀਮ ਦਇਆ ਨਾਲ ਸਾਨੂੰ ਸੱਚ ਦਾ ਗਿਆਨ ਪ੍ਰਾਪਤ ਹੋਵੇ। ਤੁਹਾਡੇ ਪਾਵਨ ਚਰਨਾਂ ਵਿੱਚ ਸਾਡਾ ਅਨੰਤ ਵੰਦਨ ਹੈ।`,
         en: `O Satguru! By Your infinite grace, may pure spiritual wisdom awaken within us. Our humble salutations at Your lotus feet.`
       };
 

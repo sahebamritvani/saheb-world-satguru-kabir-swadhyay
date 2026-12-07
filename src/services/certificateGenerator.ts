@@ -315,9 +315,9 @@ export const SACRED_BLESSING_DOHA: Record<Language, string> = {
 
 export const CERTIFICATE_TEXTS = {
   satyanaam: {
-    hi: '।। सत्यनाम ।।',
-    pb: '।। ਸਤਯਨਾਮ ।।',
-    en: '|| Satyanam ||',
+    hi: '🌹।।सत्यनाम।।🌹',
+    pb: '🌹।। ਸਤਯਨਾਮ।।🌹',
+    en: '🌹।।satyanaam।।🌹',
   },
   preamble: {
     hi: 'सप्रेम प्रमाणित किया जाता है कि परम श्रद्धालु हंस जन:',
@@ -340,9 +340,9 @@ export const CERTIFICATE_TEXTS = {
     en: '✦ Sacred Blessing & Verse ✦',
   },
   closingSalutation: {
-    hi: '।। साहेब बंदगी साहेब ।।',
-    pb: '।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।।',
-    en: '|| Saheb Bandagi Saheb ||',
+    hi: '।।साहेब बंदगी साहेब।।🙏',
+    pb: '।।ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ।।🙏',
+    en: '|| Saheb Bandagi Saheb || 🙏',
   },
   sealTop: {
     hi: 'सत्यनाम',
@@ -702,21 +702,21 @@ export function drawSacredGoldenSeal(
   ctx.font = `bold ${Math.round(radius * 0.22)}px serif`;
   ctx.fillText('✦', centerX, centerY - radius * 0.44);
 
-  // Seal top sacred word ("सत्यनाम" / "ਸਤਯਨਾਮ" / "Satyanam")
+  // Seal top sacred word
   ctx.fillStyle = '#6B1D1D';
-  ctx.font = `bold ${Math.round(radius * 0.24)}px ${serifFont}`;
-  ctx.fillText(CERTIFICATE_TEXTS.sealTop[language], centerX, centerY - radius * 0.13);
+  ctx.font = `bold ${Math.round(radius * 0.22)}px ${serifFont}`;
+  ctx.fillText(CERTIFICATE_TEXTS.sealTop[language], centerX, centerY - radius * 0.15);
 
   // Center golden separator dot
   ctx.fillStyle = '#B45309';
   ctx.beginPath();
-  ctx.arc(centerX, centerY + radius * 0.06, Math.max(2, radius * 0.035), 0, Math.PI * 2);
+  ctx.arc(centerX, centerY + radius * 0.05, Math.max(2, radius * 0.035), 0, Math.PI * 2);
   ctx.fill();
 
-  // Seal bottom brand ("साहेब वर्ल्ड" / "ਸਾਹੇਬ ਵਰਲਡ" / "Saheb World")
+  // Seal bottom brand (सत्यनाम • साहेब वर्ल्ड)
   ctx.fillStyle = '#78350F';
-  ctx.font = `bold ${Math.round(radius * 0.19)}px ${serifFont}`;
-  ctx.fillText(CERTIFICATE_TEXTS.sealBottom[language], centerX, centerY + radius * 0.28);
+  ctx.font = `bold ${Math.round(radius * 0.16)}px ${serifFont}`;
+  ctx.fillText(CERTIFICATE_TEXTS.sealCombined[language], centerX, centerY + radius * 0.28);
 
   ctx.restore();
 }

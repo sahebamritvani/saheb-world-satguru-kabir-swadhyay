@@ -71,7 +71,6 @@ import {
 import {
   DarshanObjectFit,
   DarshanPortraitState,
-  compressDarshanImage,
   getCustomDarshanState,
   publishAdminDarshanPortrait,
   resetAdminDarshanPortrait,
@@ -602,8 +601,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     if (!file) return;
     setIsUploadingPortrait(true);
     try {
-      const dataUrl = await compressDarshanImage(file);
-      const res = await publishAdminDarshanPortrait(dataUrl, portraitState.objectFit);
+      const res = await publishAdminDarshanPortrait(file, portraitState.objectFit);
       if (res.syncedToCloud) {
         setAdminNotice(
           language === 'pb'
@@ -611,6 +609,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             : language === 'en'
             ? '✓ Portrait updated & synced globally!'
             : '✓ पावन स्वरूप अपडेट व ग्लोबल सिंक सफल!'
+        );
+      } else if (res.savedLocally) {
+        setAdminNotice(
+          language === 'pb'
+            ? '✓ ਪਾਵਨ ਸਰੂਪ IndexedDB ਵਿੱਚ ਸਥਾਈ ਤੌਰ ਤੇ ਸੇਵ ਹੋਇਆ!'
+            : language === 'en'
+            ? '✓ Portrait saved permanently in IndexedDB!'
+            : '✓ पावन स्वरूप स्थायी रूप से IndexedDB में सहेजा गया!'
         );
       } else {
         setAdminNotice(
@@ -1976,7 +1982,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         className="min-h-[40px] py-2 px-3 rounded-xl border border-stone-300 dark:border-zinc-700 text-xs font-bold font-serif hover:bg-black/5 transition cursor-pointer flex items-center gap-1"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
-                        <span>रीसेट</span>
+                        <span>डिफ़ॉल्ट चित्र पर लौटें (Reset to Default)</span>
                       </button>
                     )}
                   </div>

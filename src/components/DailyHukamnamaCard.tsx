@@ -188,14 +188,14 @@ export const DailyHukamnamaCard: React.FC<DailyHukamnamaCardProps> = ({
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <span style={{ color: theme.sacredMaroon }} className="font-serif font-black text-sm sm:text-base">
-                {isPb ? '☬ ਦੈਨਿਕ ਹੁਕਮਨਾਮਾ' : isEn ? '☬ Daily Hukamnama' : '☬ पावन दैनिक हुकमनामा'}
+                {isPb ? '☬ ਦੈਨਿਕ ਪਾਵਨ ਹੁਕਮਨਾਮਾ' : isEn ? '☬ Daily Pawan Hukamnama' : '☬ दैनिक पावन हुकमनामा'}
               </span>
             </div>
             <p className="text-[11px] font-serif text-amber-950/80 dark:text-amber-200/80 font-bold">
-              {isPb ? 'बंदीछोड़ सतगुरु कबीर साहेब का आज का फरमान' : isEn ? "Bandichhor Satguru Kabir Saheb's Today's Decree" : 'बंदीछोड़ सतगुरु कबीर साहेब का आज का फरमान'}
+              {isPb ? 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ — ਕਬੀਰ ਸਾਹਿਬ ਜੀ ਦੀ ਬਾਣੀ (ਰੋਜ਼ਾਨਾ 12:00 AM ਤਬਦੀਲ)' : isEn ? "Sri Guru Granth Sahib Ji — Kabir Ji's Vani (Auto-updates daily at 12:00 AM)" : 'श्री गुरु ग्रंथ साहिब जी — कबीर साहेब जी की पावन वाणी (दैनिक 12:00 AM स्वतः परिवर्तन)'}
             </p>
             <p style={{ color: theme.textSecondary }} className="text-xs font-serif">
-              {isPb ? 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ' : isEn ? 'Sri Guru Granth Sahib Ji' : 'श्री गुरु ग्रंथ साहिब जी'} •{' '}
+              {isPb ? 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ' : isEn ? 'Sri Guru Granth Sahib Ji' : 'श्री गुरु ग्रंथ साहिਬ जी'} •{' '}
               {isPb ? 'ਅੰਗ' : isEn ? 'Ang' : 'अंग'} {verse.ang} {verse.raag ? `(${verse.raag})` : ''}
             </p>
           </div>
@@ -243,35 +243,56 @@ export const DailyHukamnamaCard: React.FC<DailyHukamnamaCardProps> = ({
           style={{ backgroundColor: theme.bgSecondary, borderColor: theme.cardBorder }}
           className="p-4 rounded-2xl border shadow-inner"
         >
-          {/* Original Gurmukhi always preserved cleanly at the top */}
-          <div className="space-y-1 text-center">
-            {verse.moolGurmukhi.map((line: string, idx: number) => (
-              <p
-                key={idx}
-                style={{ color: theme.sacredMaroon }}
-                className="font-serif font-black text-base sm:text-xl leading-relaxed tracking-normal"
-              >
-                {sanitizeSacredLine(line)}
-              </p>
-            ))}
-          </div>
-
-          {/* Active Language Script Sync (Devanagari for Hindi / Roman for English) */}
-          {language !== 'pb' && (
-            <div className="mt-3 pt-2.5 border-t text-center space-y-1" style={{ borderColor: theme.cardBorder }}>
-              {(isEn && verse.moolRoman?.length ? verse.moolRoman : verse.moolDevanagari).map(
-                (line: string, idx: number) => (
+          {language === 'pb' ? (
+            <div className="space-y-1 text-center">
+              {verse.moolGurmukhi.map((line: string, idx: number) => (
+                <p
+                  key={idx}
+                  style={{ color: theme.sacredMaroon }}
+                  className="font-serif font-black text-base sm:text-xl leading-relaxed tracking-normal"
+                >
+                  {sanitizeSacredLine(line)}
+                </p>
+              ))}
+            </div>
+          ) : isEn ? (
+            <div className="space-y-2.5 text-center">
+              {verse.moolRoman && verse.moolRoman.length > 0 && (
+                <div className="space-y-1">
+                  {verse.moolRoman.map((line: string, idx: number) => (
+                    <p
+                      key={idx}
+                      style={{ color: theme.sacredMaroon }}
+                      className="font-serif font-bold text-sm sm:text-lg italic leading-relaxed"
+                    >
+                      {sanitizeSacredLine(line)}
+                    </p>
+                  ))}
+                </div>
+              )}
+              <div className="pt-2 border-t space-y-1" style={{ borderColor: theme.cardBorder }}>
+                {verse.moolDevanagari.map((line: string, idx: number) => (
                   <p
-                    key={idx}
+                    key={`en-dev-${idx}`}
                     style={{ color: theme.textPrimary }}
-                    className={`font-serif font-bold ${
-                      isEn ? 'text-xs sm:text-sm italic opacity-90' : 'text-sm sm:text-lg'
-                    } leading-relaxed`}
+                    className="font-serif font-bold text-sm sm:text-base leading-relaxed"
                   >
                     {sanitizeSacredLine(line)}
                   </p>
-                )
-              )}
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-1 text-center">
+              {verse.moolDevanagari.map((line: string, idx: number) => (
+                <p
+                  key={idx}
+                  style={{ color: theme.sacredMaroon }}
+                  className="font-serif font-black text-base sm:text-xl leading-relaxed tracking-normal"
+                >
+                  {sanitizeSacredLine(line)}
+                </p>
+              ))}
             </div>
           )}
         </div>

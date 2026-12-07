@@ -17,7 +17,6 @@ export type DashboardCardAction =
   | { kind: 'meditation-timer' }
   | { kind: 'dhun' }
   | { kind: 'daily-anchor' }
-  | { kind: 'modal'; eventName: 'sahebworld_open_kar_nainon_deedar' | 'sahebworld_open_santo_shabdai_shabd' }
   | { kind: 'about-modal'; section: 'guide' | 'about' | 'disclaimer' | 'privacy' };
 
 export type DashboardCardIconKey =
@@ -324,7 +323,7 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
     icon: 'book',
     accentClass: 'text-amber-700 dark:text-amber-300',
     hoverBorderClass: 'hover:border-amber-600',
-    action: { kind: 'modal', eventName: 'sahebworld_open_kar_nainon_deedar' },
+    action: { kind: 'granth', slug: 'kar-nainon-deedar' },
   },
   {
     slotId: 'slot-10-santo-shabdai',
@@ -341,7 +340,7 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
     icon: 'atom',
     accentClass: 'text-indigo-700 dark:text-indigo-300',
     hoverBorderClass: 'hover:border-indigo-600',
-    action: { kind: 'modal', eventName: 'sahebworld_open_santo_shabdai_shabd' },
+    action: { kind: 'granth', slug: 'santo-shabdai-shabd' },
   },
   {
     slotId: 'slot-11-satyanaam-sutra',
@@ -1200,6 +1199,27 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
     accentClass: 'text-amber-700 dark:text-amber-300',
     hoverBorderClass: 'hover:border-amber-600',
     action: { kind: 'view', view: 'satyanaam-panacea' },
+  },
+  {
+    slotId: 'slot-60-teerth-darshan',
+    slotNumber: 60,
+    categoryId: 6,
+    kicker: { hi: 'पावन तीर्थ वॉलपेपर', pb: 'ਪਾਵਨ ਤੀਰਥ ਵਾਲਪੇਪਰ', en: 'Sacred Teerth Wallpapers' },
+    title: { 
+      hi: 'दिव्य दर्शन एवं पावन तीर्थ वॉलपेपर गैलरी', 
+      pb: 'ਦਿਵਯ ਦਰਸ਼ਨ ਅਤੇ ਪਾਵਨ ਤੀਰਥ ਵਾਲਪੇਪਰ ਗੈਲਰੀ', 
+      en: 'Divya Darshan & Sacred Teerth Wallpapers' 
+    },
+    description: {
+      hi: 'सतगुरु कबीर साहेब एवं पावन तीर्थ स्थलों की HD झांकी और वॉलपेपर संग्रह।',
+      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹਿਬ ਅਤੇ ਪਾਵਨ ਤੀਰਥ ਅਸਥਾਨਾਂ ਦੀ HD ਝਾਕੀ ਤੇ ਵਾਲਪੇਪਰ ਸੰਗ੍ਰਹਿ।',
+      en: 'High-definition photo gallery of Satguru Kabir Saheb and sacred pilgrimage sites.',
+    },
+    actionLabel: { hi: 'गैलरी देखें', pb: 'ਗੈਲਰੀ ਦੇਖੋ', en: 'View Gallery' },
+    icon: 'image',
+    accentClass: 'text-amber-700 dark:text-amber-300',
+    hoverBorderClass: 'hover:border-amber-600',
+    action: { kind: 'view', view: 'teerth-wallpapers' },
   },
 ];
 

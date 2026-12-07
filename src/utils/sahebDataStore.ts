@@ -88,7 +88,10 @@ export const SAHEB_59_SLOTS: readonly CanonicalSlotRef[] = [
   { slotNumber: 57, slotId: 'slot-57-kabir-gyan-quiz' },
   { slotNumber: 58, slotId: 'slot-58-vansh-bayalis' },
   { slotNumber: 59, slotId: 'slot-59-satyanaam-panacea' },
+  { slotNumber: 60, slotId: 'slot-60-teerth-darshan' },
 ] as const;
+
+export const SAHEB_60_SLOTS = SAHEB_59_SLOTS; // alias
 
 const SLOT_NUMBER_TO_ID = new Map<number, string>(
   SAHEB_59_SLOTS.map((s) => [s.slotNumber, s.slotId])
@@ -96,7 +99,7 @@ const SLOT_NUMBER_TO_ID = new Map<number, string>(
 const SLOT_ID_TO_NUMBER = new Map<string, number>(
   SAHEB_59_SLOTS.map((s) => [s.slotId, s.slotNumber])
 );
-// Aliases & legacy SGGS slot mapping -> canonical 59 slots
+// Aliases & legacy SGGS slot mapping -> canonical 60 slots
 SLOT_ID_TO_NUMBER.set('slot-23-shanka-samadhan', 23);
 for (let ch = 1; ch <= 21; ch++) {
   SLOT_ID_TO_NUMBER.set(`slot-sggs-${ch}`, 8);
@@ -104,7 +107,7 @@ for (let ch = 1; ch <= 21; ch++) {
 
 export function resolveSlotNumber(slotOrId: number | string): number | null {
   if (typeof slotOrId === 'number') {
-    return Number.isInteger(slotOrId) && slotOrId >= 1 && slotOrId <= 59 ? slotOrId : null;
+    return Number.isInteger(slotOrId) && slotOrId >= 1 && slotOrId <= 60 ? slotOrId : null;
   }
   const str = String(slotOrId || '').trim();
   if (!str) return null;
@@ -113,7 +116,7 @@ export function resolveSlotNumber(slotOrId: number | string): number | null {
   const numMatch = str.match(/^(?:slot[-_#\s]*)?(\d{1,2})\b/i);
   if (numMatch) {
     const n = Number(numMatch[1]);
-    if (n >= 1 && n <= 59) return n;
+    if (n >= 1 && n <= 60) return n;
   }
   return null;
 }
@@ -225,6 +228,38 @@ function toLocTriple(val: unknown, fallback = ''): LocalizedTextTriple {
   };
 }
 
+/**
+ * Explanation fields (Bhavarth, Chintan, Acharan, Samarpan, Shabdarth) must NEVER
+ * have Hindi Devanagari prose blindly converted char-by-char into broken Gurmukhi.
+ */
+function toExplanationTriple(val: unknown, fallback = ''): LocalizedTextTriple {
+  if (typeof val === 'string') {
+    const hi = stripSmartPasteTags(val.trim());
+    return {
+      hi,
+      pb: '',
+      en: '',
+    };
+  }
+  if (val && typeof val === 'object' && !Array.isArray(val)) {
+    const o = val as Record<string, unknown>;
+    const hi = stripSmartPasteTags(String(o.hi ?? o.hindi ?? o.en ?? fallback).trim());
+    const pbRaw = stripSmartPasteTags(String(o.pb ?? o.pa ?? o.punjabi ?? '').trim());
+    const enRaw = stripSmartPasteTags(String(o.en ?? o.english ?? '').trim());
+    return {
+      hi,
+      pb: pbRaw,
+      en: enRaw,
+    };
+  }
+  const cleanFb = stripSmartPasteTags(fallback);
+  return {
+    hi: cleanFb,
+    pb: '',
+    en: '',
+  };
+}
+
 function toStringLinesClean(val: unknown): string[] {
   if (Array.isArray(val)) {
     return val
@@ -312,15 +347,15 @@ export function normalizeRawRecordToSlotItem(
   const title = toLocTriple(titleRaw, `प्रविष्टि ${idx + 1}`);
   const lines = toLinesTriple(raw);
   const bhavarthSrc = raw.bhavarth ?? raw.answer ?? raw.saralBhavarth ?? raw.context ?? raw.meaning ?? raw.explanation;
-  const bhavarth = bhavarthSrc ? toLocTriple(bhavarthSrc) : undefined;
+  const bhavarth = bhavarthSrc ? toExplanationTriple(bhavarthSrc) : undefined;
   const chintanSrc = raw.chintan ?? raw.contemplation ?? raw.outwardImagery;
-  const chintan = chintanSrc ? toLocTriple(chintanSrc) : undefined;
+  const chintan = chintanSrc ? toExplanationTriple(chintanSrc) : undefined;
   const acharanaSrc = raw.acharana ?? raw.practicalApplication ?? raw.practicalSadhana ?? raw.dailyDiscipline;
-  const acharana = acharanaSrc ? toLocTriple(acharanaSrc) : undefined;
+  const acharana = acharanaSrc ? toExplanationTriple(acharanaSrc) : undefined;
   const samarpanSrc = raw.samarpan ?? raw.samarpanPrayer ?? raw.deepInsight;
-  const samarpan = samarpanSrc ? toLocTriple(samarpanSrc) : undefined;
+  const samarpan = samarpanSrc ? toExplanationTriple(samarpanSrc) : undefined;
   const contextSrc = raw.context ?? raw.contextNote;
-  const context = contextSrc ? toLocTriple(contextSrc) : undefined;
+  const context = contextSrc ? toExplanationTriple(contextSrc) : undefined;
 
   // Normalize shabdarth if present
   let shabdarth: SahebSlotItem['shabdarth'];
@@ -357,18 +392,24 @@ export function normalizeRawRecordToSlotItem(
       if (entry && typeof entry === 'object') {
         const eo = entry as Record<string, unknown>;
         const word = stripSmartPasteTags(String(eo.word ?? '')).trim();
+        const wordPb = stripSmartPasteTags(String(eo.wordPb ?? '')).trim();
+        const wordEn = stripSmartPasteTags(String(eo.wordEn ?? '')).trim();
         if (!word) return;
         const m = eo.meaning;
-        const mLoc = toLocTriple(m);
-        if (mLoc.hi) {
-          hiList.push({ word, meaning: mLoc.hi });
-          pbList.push({ word: devanagariToGurmukhi(word), meaning: mLoc.pb });
-          enList.push({ word, meaning: mLoc.en });
+        const mLoc = toExplanationTriple(m);
+        if (mLoc.hi || mLoc.pb || mLoc.en) {
+          if (mLoc.hi) hiList.push({ word, meaning: mLoc.hi });
+          if (mLoc.pb) pbList.push({ word: wordPb || word, meaning: mLoc.pb });
+          if (mLoc.en) enList.push({ word: wordEn || word, meaning: mLoc.en });
         }
       }
     });
-    if (hiList.length > 0) {
-      shabdarth = { hi: hiList, pb: pbList, en: enList };
+    if (hiList.length > 0 || pbList.length > 0 || enList.length > 0) {
+      shabdarth = {
+        hi: hiList,
+        pb: pbList.length > 0 ? pbList : hiList,
+        en: enList.length > 0 ? enList : hiList,
+      };
     }
   }
 
@@ -708,6 +749,10 @@ function hydrateSyncFromLocalStorage(): void {
       mergeLegacySggsIntoSlot8(legacySggsMerged);
     }
   } catch {}
+}
+
+export function refreshSahebStoreFromLocalStorage(): void {
+  hydrateSyncFromLocalStorage();
 }
 
 function mergeLegacySggsIntoSlot8(extraItems: Record<string, unknown>[]): void {
@@ -1467,6 +1512,119 @@ export async function purgeAllSlotsData(): Promise<void> {
   await idbClearAllMasterRecords();
   emitSlotUpdatedEvents('all', 'purge');
 }
+
+export function getAllSlotRecordsSnapshot(): SlotStorageRecord[] {
+  return Array.from(slotStoreMemory.values()).map((rec) => ({
+    ...rec,
+    overrides: { ...(rec.overrides || {}) },
+    deletedIds: [...(rec.deletedIds || [])],
+  }));
+}
+
+export async function batchRestoreSlotRecords(records: SlotStorageRecord[]): Promise<void> {
+  if (!records || records.length === 0) return;
+
+  for (const record of records) {
+    slotStoreMemory.set(record.slotNumber, record);
+    if (typeof window !== 'undefined') {
+      try {
+        const legacyEnv = {
+          rawJson: record.rawJson,
+          updatedAt: record.updatedAt,
+          itemCount: record.itemCount,
+        };
+        if (record.rawJson && record.rawJson.trim()) {
+          localStorage.setItem(`${SAHEB_LEGACY_SLOT_PREFIX}${record.slotId}`, JSON.stringify(legacyEnv));
+        } else {
+          localStorage.removeItem(`${SAHEB_LEGACY_SLOT_PREFIX}${record.slotId}`);
+        }
+      } catch {
+        // Ignore quota limits; IndexedDB holds full payload
+      }
+    }
+  }
+
+  if (typeof window !== 'undefined') {
+    syncLocalStorageMirror();
+  }
+
+  // Batch write to SahebWorldMasterDB
+  const masterDb = await openMasterDb();
+  if (masterDb) {
+    try {
+      await new Promise<void>((resolve) => {
+        const tx = masterDb.transaction('slots', 'readwrite');
+        const store = tx.objectStore('slots');
+        for (const rec of records) {
+          store.put(rec, String(rec.slotNumber));
+        }
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    } catch {
+    } finally {
+      masterDb.close();
+    }
+  }
+
+  // Batch write to legacy IndexedDB (`sahebworld_admin_injector_db` -> `slots`)
+  const legacyDb = await openLegacyAdminDb();
+  if (legacyDb) {
+    try {
+      await new Promise<void>((resolve) => {
+        const tx = legacyDb.transaction(SAHEB_LEGACY_IDB_STORE, 'readwrite');
+        const store = tx.objectStore(SAHEB_LEGACY_IDB_STORE);
+        for (const rec of records) {
+          if (rec.rawJson && rec.rawJson.trim()) {
+            store.put(
+              {
+                rawJson: rec.rawJson,
+                updatedAt: rec.updatedAt,
+                itemCount: rec.itemCount,
+              },
+              rec.slotId
+            );
+          }
+        }
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    } catch {
+    } finally {
+      legacyDb.close();
+    }
+  }
+
+  emitSlotUpdatedEvents('all', 'hydrate');
+
+  // Background Firestore sync without blocking the UI
+  const cloudWrites = records.map(async (record) => {
+    const overridesJson = JSON.stringify(record.overrides || {});
+    const rawJsonSafe = record.rawJson || '';
+    const deletedIdsSafe = (record.deletedIds || []).slice(0, 2000);
+    if (rawJsonSafe.length <= 850_000 && overridesJson.length <= 850_000) {
+      await setDoc(doc(db, 'injected_slots', record.slotId), {
+        slotNumber: record.slotNumber,
+        slotId: record.slotId,
+        rawJson: rawJsonSafe,
+        overridesJson,
+        deletedIds: deletedIdsSafe,
+        itemCount: record.itemCount,
+        updatedAt: record.updatedAt,
+      }).catch(() => {});
+    }
+    if (rawJsonSafe && rawJsonSafe.length <= 850_000) {
+      await setDoc(doc(db, 'saheb_world_public_data', record.slotId), {
+        rawJson: rawJsonSafe,
+        updatedAt: record.updatedAt,
+        itemCount: record.itemCount,
+        slotId: record.slotId,
+      }).catch(() => {});
+    }
+  });
+  syncPromiseWithTimeout(Promise.allSettled(cloudWrites), 2000).catch(() => {});
+}
+
 
 // ---------------------------------------------------------------------------
 // Startup Hydration (`SahebWorldMasterDB`, legacy IDB, Firestore `injected_slots`)

@@ -1,4 +1,5 @@
-import { GranthVerse } from './granthTypes';
+import { GranthVerse, MasterGranth } from './granthTypes';
+import { enrichVerseWith5Steps } from '../../utils/verseEnricher';
 
 export interface MudraSoundInfo {
   shabdName: { hi: string; pb: string; en: string } | string;
@@ -468,3 +469,58 @@ export const MUDRA_SOUND_SUMMARY: MudraSoundInfo[] = [
     spiritualLevelAndTrap: { hi: "पंचम शब्द - ज्योति मण्डल", pb: "ਪੰਜਵਾਂ ਸ਼ਬਦ - ਜੋਤੀ ਮੰਡਲ", en: "5th Sound - Jyoti Mandal" } 
   },
 ];
+
+export const SANTO_SHABDAI_SHABD_GRANTH: MasterGranth = {
+  id: 'santo-shabdai-shabd-granth',
+  slug: 'santo-shabdai-shabd',
+  title: {
+    hi: 'संतो शबदई शबद बखाना (५ शब्द · ५ मुद्रा भेद)',
+    pb: 'ਸੰਤੋ ਸ਼ਬਦਈ ਸ਼ਬਦ ਬਖਾਨਾ (੫ ਸ਼ਬਦ · ੫ ਮੁਦ੍ਰਾ ਭੇਦ)',
+    en: 'Santo Shabdai Shabd Bakhana (5 Shabads & 5 Mudras)',
+  },
+  shortTitle: {
+    hi: 'संतो शबदई शबद बखाना',
+    pb: 'ਸੰਤੋ ਸ਼ਬਦਈ ਸ਼ਬਦ ਬਖਾਨਾ',
+    en: 'Santo Shabdai Shabd',
+  },
+  subtitle: {
+    hi: 'पंच शब्द, पंच मुद्रा एवं निःअक्षर सत्यनाम का परम तत्व-बोध',
+    pb: 'ਪੰਜ ਸ਼ਬਦ, ਪੰਜ ਮੁਦ੍ਰਾ ਅਤੇ ਨਿਃਅੱਖਰ ਸਤਯਨਾਮ ਦਾ ਪਰਮ ਤੱਤ-ਬੋਧ',
+    en: 'Esoteric Exposition of 5 Cosmic Sounds, 5 Mudras & Nih-Akshar Satyanaam',
+  },
+  category: 'rahasya',
+  iconName: 'Atom',
+  bannerColor: 'from-indigo-700 to-purple-900',
+  accentColor: 'text-indigo-700',
+  totalChapters: 1,
+  estimatedHours: { hi: '४५ मिनट स्वाध्याय', pb: '੪੫ ਮਿੰਟ ਅਧਿਐਨ', en: '45 Mins Study' },
+  description: {
+    hi: 'सतगुरु कबीर साहेब की गूढ़ वाणी "संतो शब्दई शब्द बखाना" जिसमें पांच अक्षरी शब्दों, पांच योग मुद्राओं की सीमा तथा उनसे परे निःअक्षर सत्यनाम का निर्णायक भेद स्पष्ट किया गया है।',
+    pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਗੂੜ੍ਹ ਬਾਣੀ "ਸੰਤੋ ਸ਼ਬਦਈ ਸ਼ਬਦ ਬਖਾਨਾ" ਜਿਸ ਵਿੱਚ ੫ ਸ਼ਬਦਾਂ, ੫ ਮੁਦ੍ਰਾਵਾਂ ਦੀ ਸੀਮਾ ਤੇ ਨਿਃਅੱਖਰ ਸਤਯਨਾਮ ਦਾ ਭੇਦ ਦਰਸਾਇਆ ਗਿਆ ਹੈ।',
+    en: 'Profound discourse distinguishing the 5 temporal sounds and yogic mudras from the Eternal Unwritten Word, Nih-Akshar Satyanaam.',
+  },
+  chapters: [
+    {
+      id: 'ssss-all-verses',
+      sectionId: 'ssss-all-verses',
+      chapterNumber: 1,
+      title: {
+        hi: '१. संतो शबदई शबद बखाना — सम्पूर्ण १४ पद (टेक सहित)',
+        pb: '੧. ਸੰਤੋ ਸ਼ਬਦਈ ਸ਼ਬਦ ਬਖਾਨਾ — ਸਮੁੱਚੇ ੧੪ ਪਦ (ਟੇਕ ਸਮੇਤ)',
+        en: '1. Santo Shabdai Shabd — Complete 14 Stanzas (With Refrain)',
+      },
+      subtitle: {
+        hi: 'सोहं, निरंजन, रंरकार, शक्ति व ओंकार की सीमा से परे निःअक्षर उजियारा',
+        pb: 'ਸੋਹੰ, ਨਿਰੰਜਨ, ਰੰਰਕਾਰ, ਸ਼ਕਤੀ ਤੇ ਓੰਕਾਰ ਦੀ ਸੀਮਾ ਤੋਂ ਪਾਰ ਨਿਃਅੱਖਰ ਉਜਿਆਰਾ',
+        en: 'Transcending the 5 temporal sounds into the Eternal Light of Nih-Akshar',
+      },
+      description: {
+        hi: 'पांच शब्द, पांच मुद्रा और सिद्ध-नाथों के बंधनों से पार सत्यनाम साहेब का ५-चरणीय विवेचन सहित प्रामाणिक पाठ।',
+        pb: 'ਪੰਜ ਸ਼ਬਦ, ਪੰਜ ਮੁਦ੍ਰਾ ਅਤੇ ਸਿੱਧ-ਨਾਥਾਂ ਦੀਆਂ ਹੱਦਾਂ ਤੋਂ ਪਾਰ ਸਤਯਨਾਮ ਦਾ ੫-ਪੜਾਵੀ ਵਿਵੇਚਨ ਸਹਿਤ ਪਾਠ।',
+        en: 'Authentic text with full 5-step explanation revealing the path beyond the 5 cosmic sounds.',
+      },
+      verses: SANTO_SHABDAI_SHABD_VERSES.map((v) => enrichVerseWith5Steps(v, 'संतो शबदई शबद बखाना')),
+    },
+  ],
+};
+

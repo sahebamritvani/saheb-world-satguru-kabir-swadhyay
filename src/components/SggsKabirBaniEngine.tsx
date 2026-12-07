@@ -112,7 +112,12 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
   const [isOverviewExpanded, setIsOverviewExpanded] = useState<boolean>(true);
   const [openIntroCardId, setOpenIntroCardId] = useState<string | null>(SGGS_GRANTH_PARICHAY_CARDS[0]?.id ?? null);
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [scriptMode, setScriptMode] = useState<'pb' | 'hi' | 'en' | 'tri'>('tri');
+  const [scriptMode, setScriptMode] = useState<'pb' | 'hi' | 'en' | 'tri'>(
+    language === 'pb' ? 'pb' : language === 'hi' ? 'hi' : 'en'
+  );
+  useEffect(() => {
+    setScriptMode(language === 'pb' ? 'pb' : language === 'hi' ? 'hi' : 'en');
+  }, [language]);
   const [expandedVerseId, setExpandedVerseId] = useState<string | null>('sggs-shabad-aval-allah');
   const [activeStepTab, setActiveStepTab] = useState<{ [verseId: string]: number }>({});
   const [copiedVerseId, setCopiedVerseId] = useState<string | null>(null);
@@ -276,7 +281,14 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
       return;
     }
 
-    const linesToRecite = language === 'pb' ? verse.moolGurmukhi : verse.moolDevanagari;
+    const linesToRecite =
+      language === 'pb'
+        ? verse.moolGurmukhi
+        : language === 'en'
+        ? verse.moolRoman.length > 0
+          ? verse.moolRoman
+          : verse.moolDevanagari
+        : verse.moolDevanagari;
     const meaning = verse.bhavarth[language] || verse.bhavarth.hi;
     const chunks = [...linesToRecite, meaning];
 
@@ -1542,12 +1554,29 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
                       </div>
                     )}
 
+                    {/* Roman Transliteration (shown first in English mode, last in Tri-script mode) */}
+                    {scriptMode === 'en' && (
+                      <div className="space-y-1 text-left">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400 block mb-0.5">
+                          🔤 Roman Phonetic:
+                        </span>
+                        {verse.moolRoman.map((line, lIdx) => (
+                          <p
+                            key={lIdx}
+                            className="font-mono text-xs sm:text-sm leading-relaxed text-gray-700 dark:text-gray-200 italic font-semibold"
+                          >
+                            {line}
+                          </p>
+                        ))}
+                      </div>
+                    )}
+
                     {/* Devanagari Lines */}
-                    {(scriptMode === 'hi' || scriptMode === 'tri') && (
-                      <div className="space-y-1 text-left pt-2 border-t border-amber-500/10">
-                        {scriptMode === 'tri' && (
+                    {(scriptMode === 'hi' || scriptMode === 'en' || scriptMode === 'tri') && (
+                      <div className={`space-y-1 text-left ${scriptMode !== 'hi' ? 'pt-2 border-t border-amber-500/10' : ''}`}>
+                        {(scriptMode === 'tri' || scriptMode === 'en') && (
                           <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400 block mb-0.5">
-                            🪷 देवनागरी पाठ:
+                            {scriptMode === 'en' ? '🪷 Devanagari Script:' : '🪷 देवनागरी पाठ:'}
                           </span>
                         )}
                         {verse.moolDevanagari.map((line, lIdx) => (
@@ -1561,18 +1590,16 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
                       </div>
                     )}
 
-                    {/* Roman Transliteration */}
-                    {(scriptMode === 'en' || scriptMode === 'tri') && (
+                    {/* Roman Transliteration in Tri-script mode */}
+                    {scriptMode === 'tri' && (
                       <div className="space-y-1 text-left pt-2 border-t border-amber-500/10">
-                        {scriptMode === 'tri' && (
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400 block mb-0.5">
-                            {language === 'pb'
-                              ? '🔤 ਰੋਮਨ ਉਚਾਰਨ:'
-                              : language === 'en'
-                              ? '🔤 Roman Phonetic:'
-                              : '🔤 रोमन उच्चारण:'}
-                          </span>
-                        )}
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400 block mb-0.5">
+                          {language === 'pb'
+                            ? '🔤 ਰੋਮਨ ਉਚਾਰਨ:'
+                            : language === 'en'
+                            ? '🔤 Roman Phonetic:'
+                            : '🔤 रोमन उच्चारण:'}
+                        </span>
                         {verse.moolRoman.map((line, lIdx) => (
                           <p
                             key={lIdx}
@@ -1622,7 +1649,9 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             {verse.shabdarth.map((sh, shIdx) => (
                               <div key={shIdx} className="p-2 rounded-xl bg-white dark:bg-zinc-900 border border-amber-500/10 text-xs font-serif">
-                                <strong className="text-amber-800 dark:text-amber-300 block">{sh.word}</strong>
+                                <strong className="text-amber-800 dark:text-amber-300 block">
+                                  {language === 'pb' ? (sh.wordPb || sh.word) : language === 'en' ? (sh.wordEn || sh.word) : sh.word}
+                                </strong>
                                 <span className="opacity-90">{sh.meaning[language] || sh.meaning.hi}</span>
                               </div>
                             ))}

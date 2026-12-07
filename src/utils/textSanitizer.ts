@@ -346,7 +346,7 @@ export function sanitizeSacredText(text: string): string {
       'ਏ': 'ए', 'ਐ': 'ऐ', 'ਓ': 'ओ', 'ਔ': 'औ',
       'ੲ': 'इ', 'ੳ': 'उ',
       'ਾ': 'ा', 'ਿ': 'ि', 'ੀ': 'ी', 'ੁ': 'ु', 'ੂ': 'ू',
-      'ੇ': 'े', 'ै': 'ै', 'ੋ': 'ो', 'ौ': 'ौ',
+      'ੇ': 'े', 'ੈ': 'ै', 'ੋ': 'ो', 'ੌ': 'ौ',
       'ਁ': 'ँ', 'ਂ': 'ं', 'ੰ': 'ं', 'ਃ': 'ः', '਼': '़', '੍': '्', 'ੱ': '', 'ੑ': '', 'ੵ': '्य',
       'ਕ': 'क', 'ਖ': 'ख', 'ਗ': 'ग', 'ਘ': 'घ', 'ਙ': 'ङ',
       'ਚ': 'च', 'ਛ': 'छ', 'ਜ': 'ज', 'ਝ': 'झ', 'ਞ': 'ञ',
@@ -433,22 +433,53 @@ export function sanitizeSacredText(text: string): string {
 }
 
 /**
- * Devanagari to Gurmukhi script transliterator
+ * Clean Gurmukhi / Punjabi text without ever converting Gurmukhi characters to Devanagari.
+ */
+export function sanitizePunjabiSacredText(text: string): string {
+  if (!text) return '';
+  return text
+    .split(/\r?\n/)
+    .map((rawLine) => {
+      let line = rawLine
+        .replace(/\u00A0/g, ' ')
+        .replace(/[\u200B\uFEFF]/g, '')
+        .replace(/[ \t]+([\u0A3E-\u0A4D\u0A01-\u0A03\u0A70\u0A71])/g, '$1')
+        .replace(/\u0A01/g, 'ਂ')
+        .replace(/[ \t]+/g, ' ')
+        .trim();
+      if (!line) return '';
+      line = line
+        .replace(/\|\|/g, '॥')
+        .replace(/\|/g, '।')
+        .replace(/।।+/g, '॥')
+        .replace(/[ \t]+([।॥,;:?!])/g, '$1')
+        .replace(/[ \t]{2,}/g, ' ')
+        .trim();
+      return line;
+    })
+    .join('\n');
+}
+
+/**
+ * Devanagari to Gurmukhi script transliterator (Mool scripture lines & titles only)
  */
 export function devanagariToGurmukhi(devText: string): string {
   if (!devText) return '';
   const d2g: Record<string, string> = {
+    'क्ष': 'ਕਸ਼', 'त्र': 'ਤ੍ਰ', 'ज्ञ': 'ਗ੍ਯ', 'श्र': 'ਸ਼੍ਰ',
+    'ड़': 'ੜ', 'ढ़': 'ੜ੍ਹ',
     'अ': 'ਅ', 'आ': 'ਆ', 'इ': 'ਇ', 'ई': 'ਈ', 'उ': 'ਉ', 'ऊ': 'ਊ',
     'ए': 'ਏ', 'ऐ': 'ਐ', 'ओ': 'ਓ', 'औ': 'ਔ', 'ऋ': 'ਰਿ',
-    'ा': 'ਾ', 'ਿ': 'ਿ', 'ੀ': 'ੀ', 'ु': 'ੁ', 'ू': 'ੂ',
-    'े': 'ੇ', 'ै': 'ੈ', 'ो': 'ੋ', 'ौ': 'ੌ', 'ं': 'ਂ', 'ँ': 'ਁ',
+    'ा': 'ਾ', 'ि': 'ਿ', 'ी': 'ੀ', 'ु': 'ੁ', 'ू': 'ੂ',
+    'े': 'ੇ', 'ै': 'ੈ', 'ो': 'ੋ', 'ौ': 'ੌ', 'ॉ': 'ੌ', 'ॅ': 'ੇ',
+    'ं': 'ਂ', 'ँ': 'ਂ', 'ः': 'ਃ',
     'क': 'ਕ', 'ख': 'ਖ', 'ग': 'ਗ', 'घ': 'ਘ', 'ङ': 'ਙ',
     'च': 'ਚ', 'छ': 'ਛ', 'ज': 'ਜ', 'झ': 'ਝ', 'ञ': 'ਞ',
     'ट': 'ਟ', 'ठ': 'ਠ', 'ड': 'ਡ', 'ढ': 'ਢ', 'ण': 'ਣ',
     'त': 'ਤ', 'थ': 'ਥ', 'द': 'ਦ', 'ध': 'ਧ', 'न': 'ਨ',
     'प': 'ਪ', 'फ': 'ਫ', 'ब': 'ਬ', 'भ': 'ਭ', 'म': 'ਮ',
     'य': 'ਯ', 'र': 'ਰ', 'ल': 'ਲ', 'व': 'ਵ', 'श': 'ਸ਼',
-    'ष': 'ਸ਼', 'स': 'ਸ', 'ह': 'ਹ', 'ड़': 'ੜ', 'ढ़': 'ੜ੍ਹ',
+    'ष': 'ਸ਼', 'स': 'ਸ', 'ह': 'ਹ',
     '्': '', '़': '', '।': '।', '॥': '॥'
   };
   let result = '';
@@ -1240,11 +1271,11 @@ export function cleanTextForSpeech(rawText: string, langCode: 'hi' | 'pb' | 'en'
 }
 
 const SMART_PASTE_TAG_PATTERN =
-  /\[\/?(?:SLOT|TITLE|SECTION|DEVANAGARI|GURMUKHI|ENGLISH|ROMAN|BHAVARTH|SHABDARTH|CHINTAN|ACHARAN|ACHARANA|SAMARPAN|PRASANG|CONTEXT|PANKTI|VERSE|OUTWARD|INWARD|SADHANA|QUESTION|ANSWER|MEANING|TEXT|LINE|LINES|CHAPTER|NUMBER|REALM|ANG|RAAG|TYPE|AUTHOR|CATEGORY|TAGS|HI|PB|EN)(?:\s*:[^\]]*|\s+\d+)?\]/gi;
+  /\[\/?(?:SLOT|TARGET_SLOT|TITLE|TITLE_HI|TITLE_PA|TITLE_PB|TITLE_EN|SECTION|SECTION_ID|ORDER|INDEX|NUM|CHAPTER|NUMBER|REALM|ANG|RAAG|TYPE|AUTHOR|CATEGORY|TAGS|DEVANAGARI|GURMUKHI|ENGLISH|ENGLISH_TRANSLATION|ROMAN|MOOL_VANI|BHAVARTH|BHAVARTH_HI|BHAVARTH_PA|BHAVARTH_PB|BHAVARTH_EN|SARAL_BHAVARTH|SARAL_BHAVARTH_HI|SARAL_BHAVARTH_PA|SARAL_BHAVARTH_PB|SARAL_BHAVARTH_EN|SHABDARTH|SHABDARTH_HI|SHABDARTH_PA|SHABDARTH_PB|SHABDARTH_EN|CHINTAN|CHINTAN_HI|CHINTAN_PA|CHINTAN_PB|CHINTAN_EN|CONTEMPLATION|ACHARAN|ACHARAN_HI|ACHARAN_PA|ACHARAN_PB|ACHARAN_EN|ACHARANA|ACHARANA_HI|ACHARANA_PA|ACHARANA_PB|ACHARANA_EN|PRACTICAL|SAMARPAN|SAMARPAN_HI|SAMARPAN_PA|SAMARPAN_PB|SAMARPAN_EN|PRAYER|PRASANG|PRASANG_HI|PRASANG_PA|PRASANG_PB|PRASANG_EN|CONTEXT|PANKTI|VERSE|OUTWARD|INWARD|SADHANA|DEEP_INSIGHT|DAILY_DISCIPLINE|JIGYASA|SATGURU_VANI|DOHA|QUESTION|ANSWER|MEANING|TEXT|LINE|LINES|HI|PA|PB|EN)(?:\s*:[^\]]*|\s+\d+)?\]/gi;
 
 /**
  * Removes stray opening or closing Smart Paste markup tags such as
- * `[DEVANAGARI]`, `[/DEVANAGARI]`, `[/BHAVARTH]`, `[/GURMUKHI]`, `[SLOT: X]`, etc.
+ * `[DEVANAGARI]`, `[/DEVANAGARI]`, `[/BHAVARTH]`, `[/BHAVARTH_PA]`, `[SLOT: X]`, etc.
  */
 export function stripSmartPasteTags(rawText: string): string {
   if (!rawText) return '';

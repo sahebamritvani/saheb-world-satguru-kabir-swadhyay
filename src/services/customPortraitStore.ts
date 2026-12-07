@@ -1,4 +1,4 @@
-import { doc, getDoc, onSnapshot, deleteDoc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { doc, onSnapshot, deleteDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { db, auth, handleFirestoreError, OperationType } from '../lib/firebase';
 import { isAuthorizedAdminEmail } from './adminAuth';
 
@@ -11,21 +11,67 @@ export interface DarshanPortraitState {
   updatedBy?: string | null;
 }
 
+interface StoredDarshanIdbRecord {
+  imageBlob?: Blob | null;
+  imageData: string | null;
+  thumbnailData?: string | null;
+  objectFit: DarshanObjectFit;
+  updatedAt?: string | null;
+  updatedBy?: string | null;
+  fileName?: string;
+  mimeType?: string;
+}
+
 const LOCAL_IMAGE_KEY = 'sahebworld_custom_darshan_image';
+const LOCAL_HAS_CUSTOM_FLAG_KEY = 'saheb_slot14_has_custom_img';
 const LOCAL_FIT_KEY = 'sahebworld_custom_darshan_fit';
 const LOCAL_UPDATED_AT_KEY = 'sahebworld_custom_darshan_updated_at';
 const IDB_NAME = 'sahebworld_sacred_media';
 const IDB_STORE = 'config';
-const IDB_KEY = 'darshan_portrait';
+export const SLOT14_IDB_KEY = 'saheb_slot14_divine_darshan_img';
+const LEGACY_IDB_KEY = 'darshan_portrait';
 const SACRED_CONFIG_COLLECTION = 'sacred_config';
 const DARSHAN_DOC_ID = 'darshan_portrait';
 const MAX_FIRESTORE_DATA_URL_LENGTH = 700_000;
+const MAX_LOCALSTORAGE_THUMB_LENGTH = 90_000;
 
 type ImageListener = (image: string | null) => void;
 type StateListener = (state: DarshanPortraitState) => void;
 
 const imageListeners = new Set<ImageListener>();
 const stateListeners = new Set<StateListener>();
+
+let activeObjectUrl: string | null = null;
+let activeBlobSignature: string | null = null;
+let hasCustomImageInIdb = false;
+
+function scheduleRevokeUrl(url: string | null): void {
+  if (!url || !url.startsWith('blob:')) return;
+  if (typeof window === 'undefined') return;
+  window.setTimeout(() => {
+    try {
+      URL.revokeObjectURL(url);
+    } catch {}
+  }, 2500);
+}
+
+function resolveDisplayUrlFromBlob(blob: Blob | null | undefined, updatedAt?: string | null): string | null {
+  if (!blob || !(blob instanceof Blob) || blob.size === 0 || typeof URL === 'undefined') {
+    return null;
+  }
+  const sig = `${updatedAt || ''}:${blob.size}:${blob.type}`;
+  if (activeObjectUrl && activeBlobSignature === sig) {
+    return activeObjectUrl;
+  }
+  const prevUrl = activeObjectUrl;
+  const nextUrl = URL.createObjectURL(blob);
+  activeObjectUrl = nextUrl;
+  activeBlobSignature = sig;
+  if (prevUrl && prevUrl !== nextUrl) {
+    scheduleRevokeUrl(prevUrl);
+  }
+  return nextUrl;
+}
 
 function readLocalState(): DarshanPortraitState {
   if (typeof window === 'undefined') {
@@ -44,23 +90,44 @@ function readLocalState(): DarshanPortraitState {
 
 let currentState: DarshanPortraitState = readLocalState();
 let cloudSyncInitialized = false;
+let idbHydrationPromise: Promise<DarshanPortraitState> | null = null;
 
-function writeLocalStorageCache(state: DarshanPortraitState) {
+function writeLocalStorageThumbnailMirror(
+  thumbnailOrDataUrl: string | null,
+  objectFit: DarshanObjectFit,
+  updatedAt?: string | null
+) {
   if (typeof window === 'undefined') return;
   try {
-    if (state.imageData) {
-      localStorage.setItem(LOCAL_IMAGE_KEY, state.imageData);
+    if (thumbnailOrDataUrl && !thumbnailOrDataUrl.startsWith('blob:')) {
+      const compactThumb =
+        thumbnailOrDataUrl.length <= MAX_LOCALSTORAGE_THUMB_LENGTH ? thumbnailOrDataUrl : null;
+      if (compactThumb) {
+        localStorage.setItem(LOCAL_IMAGE_KEY, compactThumb);
+      }
+      localStorage.setItem(LOCAL_HAS_CUSTOM_FLAG_KEY, 'true');
+    } else if (thumbnailOrDataUrl) {
+      localStorage.setItem(LOCAL_HAS_CUSTOM_FLAG_KEY, 'true');
     } else {
       localStorage.removeItem(LOCAL_IMAGE_KEY);
+      localStorage.removeItem(LOCAL_HAS_CUSTOM_FLAG_KEY);
     }
-    localStorage.setItem(LOCAL_FIT_KEY, state.objectFit || 'contain');
-    if (state.updatedAt) {
-      localStorage.setItem(LOCAL_UPDATED_AT_KEY, state.updatedAt);
+    localStorage.setItem(LOCAL_FIT_KEY, objectFit || 'contain');
+    if (updatedAt) {
+      localStorage.setItem(LOCAL_UPDATED_AT_KEY, updatedAt);
     } else {
       localStorage.removeItem(LOCAL_UPDATED_AT_KEY);
     }
   } catch {
-    // localStorage might be full (~5MB); IndexedDB still stores the image safely
+    // Quota fallback: flag + full blob/image in IndexedDB remain authoritative
+    try {
+      if (thumbnailOrDataUrl) {
+        localStorage.setItem(LOCAL_HAS_CUSTOM_FLAG_KEY, 'true');
+      } else {
+        localStorage.removeItem(LOCAL_IMAGE_KEY);
+        localStorage.removeItem(LOCAL_HAS_CUSTOM_FLAG_KEY);
+      }
+    } catch {}
   }
 }
 
@@ -82,13 +149,13 @@ function openMediaDB(): Promise<IDBDatabase> {
   });
 }
 
-async function writeIndexedDBCache(state: DarshanPortraitState): Promise<void> {
+async function writeIndexedDBRecord(record: StoredDarshanIdbRecord): Promise<void> {
   try {
     const database = await openMediaDB();
     await new Promise<void>((resolve, reject) => {
       const tx = database.transaction(IDB_STORE, 'readwrite');
       const store = tx.objectStore(IDB_STORE);
-      store.put(state, IDB_KEY);
+      store.put(record, SLOT14_IDB_KEY);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     });
@@ -98,15 +165,48 @@ async function writeIndexedDBCache(state: DarshanPortraitState): Promise<void> {
   }
 }
 
-async function readIndexedDBCache(): Promise<DarshanPortraitState | null> {
+async function deleteIndexedDBRecord(): Promise<void> {
   try {
     const database = await openMediaDB();
-    const result = await new Promise<DarshanPortraitState | null>((resolve, reject) => {
+    await new Promise<void>((resolve, reject) => {
+      const tx = database.transaction(IDB_STORE, 'readwrite');
+      const store = tx.objectStore(IDB_STORE);
+      store.delete(SLOT14_IDB_KEY);
+      store.delete(LEGACY_IDB_KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    database.close();
+  } catch {
+    // Graceful noop if IndexedDB blocked
+  }
+}
+
+async function readIndexedDBRecord(): Promise<StoredDarshanIdbRecord | null> {
+  try {
+    const database = await openMediaDB();
+    const result = await new Promise<StoredDarshanIdbRecord | null>((resolve, reject) => {
       const tx = database.transaction(IDB_STORE, 'readonly');
       const store = tx.objectStore(IDB_STORE);
-      const req = store.get(IDB_KEY);
-      req.onsuccess = () => resolve((req.result as DarshanPortraitState) || null);
-      req.onerror = () => reject(req.error);
+      const primaryReq = store.get(SLOT14_IDB_KEY);
+      primaryReq.onsuccess = () => {
+        const primaryVal = primaryReq.result as StoredDarshanIdbRecord | undefined;
+        if (primaryVal && (primaryVal.imageBlob || primaryVal.imageData || primaryVal.thumbnailData)) {
+          resolve(primaryVal);
+          return;
+        }
+        const legacyReq = store.get(LEGACY_IDB_KEY);
+        legacyReq.onsuccess = () => {
+          const legacyVal = legacyReq.result as StoredDarshanIdbRecord | undefined;
+          if (legacyVal && (legacyVal.imageBlob || legacyVal.imageData || legacyVal.thumbnailData)) {
+            resolve(legacyVal);
+          } else {
+            resolve(null);
+          }
+        };
+        legacyReq.onerror = () => resolve(null);
+      };
+      primaryReq.onerror = () => reject(primaryReq.error);
     });
     database.close();
     return result;
@@ -115,51 +215,189 @@ async function readIndexedDBCache(): Promise<DarshanPortraitState | null> {
   }
 }
 
-function notifyAllListeners(next: DarshanPortraitState) {
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(reader.error || new Error('Blob read failed'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+function dataUrlToBlob(dataUrl: string): Blob | null {
+  try {
+    const parts = dataUrl.split(',');
+    if (parts.length < 2) return null;
+    const mimeMatch = parts[0].match(/data:([^;]+);/);
+    const mime = mimeMatch?.[1] || 'image/jpeg';
+    const bstr = atob(parts[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    while (n--) {
+      u8arr[n] = bstr.charCodeAt(n);
+    }
+    return new Blob([u8arr], { type: mime });
+  } catch {
+    return null;
+  }
+}
+
+function createCompactThumbnailFromSource(src: string | Blob): Promise<string | null> {
+  return new Promise((resolve) => {
+    if (typeof document === 'undefined') {
+      resolve(null);
+      return;
+    }
+    const img = new Image();
+    let tempUrl: string | null = null;
+    const cleanup = () => {
+      if (tempUrl) {
+        try {
+          URL.revokeObjectURL(tempUrl);
+        } catch {}
+      }
+    };
+    img.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          cleanup();
+          resolve(null);
+          return;
+        }
+        const maxDim = 320;
+        const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+        const w = Math.max(1, Math.round((img.width || 320) * scale));
+        const h = Math.max(1, Math.round((img.height || 320) * scale));
+        canvas.width = w;
+        canvas.height = h;
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const thumb = canvas.toDataURL('image/jpeg', 0.65);
+        cleanup();
+        resolve(thumb.length <= MAX_LOCALSTORAGE_THUMB_LENGTH ? thumb : null);
+      } catch {
+        cleanup();
+        resolve(null);
+      }
+    };
+    img.onerror = () => {
+      cleanup();
+      resolve(null);
+    };
+    if (src instanceof Blob) {
+      tempUrl = URL.createObjectURL(src);
+      img.src = tempUrl;
+    } else {
+      img.src = src;
+    }
+  });
+}
+
+function emitStateToListeners(next: DarshanPortraitState, dispatchDomEvents = true) {
   currentState = next;
-  writeLocalStorageCache(next);
-  writeIndexedDBCache(next).catch(() => {});
   imageListeners.forEach((listener) => listener(next.imageData));
   stateListeners.forEach((listener) => listener(next));
-  if (typeof window !== 'undefined') {
+  if (dispatchDomEvents && typeof window !== 'undefined') {
     try {
-      window.dispatchEvent(new CustomEvent('saheb-slot-updated', { detail: { slotNumber: 14, slotId: 'slot-14-divine-darshan' } }));
+      window.dispatchEvent(
+        new CustomEvent('saheb-slot-updated', { detail: { slotNumber: 14, slotId: 'slot-14-divine-darshan' } })
+      );
       window.dispatchEvent(new Event('saheb-data-updated'));
     } catch {}
   }
+}
+
+/**
+ * Checks IndexedDB (`saheb_slot14_divine_darshan_img`) FIRST and hydrates `currentState`.
+ * Never falls back to default while a valid custom image exists in IndexedDB.
+ */
+export async function ensureDarshanPortraitHydratedFromIdb(forceNotify = false): Promise<DarshanPortraitState> {
+  if (typeof window === 'undefined') return currentState;
+
+  const runner = async (): Promise<DarshanPortraitState> => {
+    const idbRecord = await readIndexedDBRecord();
+    if (idbRecord && (idbRecord.imageBlob || idbRecord.imageData || idbRecord.thumbnailData)) {
+      hasCustomImageInIdb = true;
+      const resolvedUrl =
+        resolveDisplayUrlFromBlob(idbRecord.imageBlob, idbRecord.updatedAt) ||
+        idbRecord.imageData ||
+        idbRecord.thumbnailData ||
+        null;
+
+      const resolvedFit: DarshanObjectFit = idbRecord.objectFit === 'cover' ? 'cover' : 'contain';
+      const next: DarshanPortraitState = {
+        imageData: resolvedUrl,
+        objectFit: resolvedFit,
+        updatedAt: idbRecord.updatedAt || currentState.updatedAt || null,
+        updatedBy: idbRecord.updatedBy || 'local-admin',
+      };
+
+      const thumbToMirror =
+        idbRecord.thumbnailData ||
+        (idbRecord.imageData && idbRecord.imageData.length <= MAX_LOCALSTORAGE_THUMB_LENGTH
+          ? idbRecord.imageData
+          : null);
+      writeLocalStorageThumbnailMirror(thumbToMirror || resolvedUrl, resolvedFit, next.updatedAt);
+
+      // Ensure legacy record is promoted under canonical SLOT14_IDB_KEY
+      writeIndexedDBRecord({
+        ...idbRecord,
+        objectFit: resolvedFit,
+      }).catch(() => {});
+
+      const changed =
+        currentState.imageData !== next.imageData ||
+        currentState.objectFit !== next.objectFit ||
+        currentState.updatedAt !== next.updatedAt;
+      currentState = next;
+      if (changed || forceNotify) {
+        imageListeners.forEach((l) => l(currentState.imageData));
+        stateListeners.forEach((l) => l(currentState));
+      }
+      return currentState;
+    }
+
+    hasCustomImageInIdb = false;
+    return currentState;
+  };
+
+  if (!idbHydrationPromise || forceNotify) {
+    idbHydrationPromise = runner();
+  }
+  return idbHydrationPromise;
 }
 
 function initCloudAndOfflineHydration() {
   if (cloudSyncInitialized || typeof window === 'undefined') return;
   cloudSyncInitialized = true;
 
-  // 1. Hydrate from IndexedDB first (instant offline persistence on PWA & Capacitor APK)
-  readIndexedDBCache()
-    .then((idbState) => {
-      if (idbState && (idbState.imageData || idbState.objectFit !== currentState.objectFit)) {
-        // Only apply IndexedDB if memory didn't already receive a newer cloud update
-        if (!currentState.imageData && idbState.imageData) {
-          currentState = {
-            imageData: idbState.imageData,
-            objectFit: idbState.objectFit === 'cover' ? 'cover' : 'contain',
-            updatedAt: idbState.updatedAt || null,
-            updatedBy: idbState.updatedBy || null,
-          };
-          imageListeners.forEach((l) => l(currentState.imageData));
-          stateListeners.forEach((l) => l(currentState));
-        }
-      }
-    })
-    .catch(() => {});
+  // 1. Check IndexedDB FIRST (instant permanent persistence across reloads/re-renders)
+  const hydrationTask = ensureDarshanPortraitHydratedFromIdb(true).catch(() => currentState);
 
-  // 2. Real-time Firestore sync (Public Read so all devotees & APK see Admin-uploaded Swaroop)
+  // Cross-tab storage updates also re-verify IndexedDB first
+  window.addEventListener('storage', (e: StorageEvent) => {
+    if (
+      !e.key ||
+      e.key === LOCAL_HAS_CUSTOM_FLAG_KEY ||
+      e.key === LOCAL_IMAGE_KEY ||
+      e.key === LOCAL_FIT_KEY ||
+      e.key === LOCAL_UPDATED_AT_KEY
+    ) {
+      ensureDarshanPortraitHydratedFromIdb(true).catch(() => {});
+    }
+  });
+
+  // 2. Real-time Firestore sync ONLY after IndexedDB check completes
   try {
     const docRef = doc(db, SACRED_CONFIG_COLLECTION, DARSHAN_DOC_ID);
     onSnapshot(
       docRef,
-      (snapshot) => {
+      async (snapshot) => {
+        await hydrationTask;
         if (!snapshot.exists()) {
-          // Never wipe locally saved portrait when server doc is absent (e.g., PIN-only local admin publish)
+          // Never wipe locally saved IndexedDB portrait when server doc is absent
           return;
         }
         const data = snapshot.data() as {
@@ -179,25 +417,38 @@ function initCloudAndOfflineHydration() {
 
           const localTs = currentState.updatedAt ? Date.parse(currentState.updatedAt) : 0;
           const serverTs = updatedAtStr ? Date.parse(updatedAtStr) : 0;
-          if (currentState.imageData && localTs > serverTs && currentState.updatedBy === 'local-admin') {
+          if (hasCustomImageInIdb && currentState.imageData && localTs >= serverTs) {
             return;
           }
 
-          notifyAllListeners({
+          const blob = dataUrlToBlob(data.imageData);
+          const thumb = await createCompactThumbnailFromSource(data.imageData);
+          const nextState: DarshanPortraitState = {
             imageData: data.imageData,
             objectFit: parsedFit,
             updatedAt: updatedAtStr,
             updatedBy: data.updatedBy || null,
+          };
+          hasCustomImageInIdb = true;
+          writeLocalStorageThumbnailMirror(thumb || data.imageData, parsedFit, updatedAtStr);
+          await writeIndexedDBRecord({
+            imageBlob: blob,
+            imageData: data.imageData,
+            thumbnailData: thumb,
+            objectFit: parsedFit,
+            updatedAt: updatedAtStr,
+            updatedBy: data.updatedBy || null,
           });
+          emitStateToListeners(nextState, true);
         }
       },
       (error) => {
-        // Non-fatal: keep cached portrait intact for offline / restricted preview
+        // Non-fatal: keep IndexedDB portrait intact
         handleFirestoreError(error, OperationType.GET, `${SACRED_CONFIG_COLLECTION}/${DARSHAN_DOC_ID}`);
       }
     );
   } catch {
-    // Non-fatal fallback to local cache
+    // Non-fatal fallback to IndexedDB/localStorage cache
   }
 }
 
@@ -217,13 +468,8 @@ export const getDarshanObjectFit = (): DarshanObjectFit => {
   return currentState.objectFit;
 };
 
-export async function compressDarshanImage(file: File): Promise<string> {
-  const rawDataUrl = await new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result || ''));
-    reader.onerror = () => reject(reader.error || new Error('File read failed'));
-    reader.readAsDataURL(file);
-  });
+export async function compressDarshanImage(file: File | Blob): Promise<string> {
+  const rawDataUrl = await blobToDataUrl(file);
 
   if (
     rawDataUrl.length <= 450_000 &&
@@ -242,8 +488,8 @@ export async function compressDarshanImage(file: File): Promise<string> {
         return;
       }
 
-      const dimensionSteps = [1080, 900, 760, 640];
-      const qualities = [0.85, 0.76, 0.66, 0.56];
+      const dimensionSteps = [1080, 900, 760, 640, 480];
+      const qualities = [0.85, 0.76, 0.66, 0.54, 0.44];
 
       for (const maxDim of dimensionSteps) {
         const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
@@ -263,7 +509,7 @@ export async function compressDarshanImage(file: File): Promise<string> {
         }
       }
 
-      reject(new Error('Image exceeds maximum compressed size (700KB). Please select a smaller photo.'));
+      resolve(rawDataUrl);
     };
     img.onerror = () => reject(new Error('Invalid image file'));
     img.src = rawDataUrl;
@@ -283,37 +529,101 @@ export function isFirebaseAdminSessionActive(): boolean {
 }
 
 export async function publishAdminDarshanPortrait(
-  dataUrl: string,
+  fileOrDataUrl: File | Blob | string,
   objectFit: DarshanObjectFit = currentState.objectFit
 ): Promise<PublishResult> {
-  if (!/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(dataUrl) || dataUrl.length > 750_000) {
+  const updatedAt = new Date().toISOString();
+  const updatedBy = auth?.currentUser?.email || 'local-admin';
+
+  let imageBlob: Blob | null = null;
+  let storedDataUrl: string | null = null;
+  let fileName: string | undefined;
+  let mimeType: string | undefined;
+
+  if (fileOrDataUrl instanceof Blob) {
+    imageBlob = fileOrDataUrl;
+    mimeType = fileOrDataUrl.type || 'image/jpeg';
+    if ('name' in fileOrDataUrl && typeof (fileOrDataUrl as File).name === 'string') {
+      fileName = (fileOrDataUrl as File).name;
+    }
+    try {
+      storedDataUrl = await compressDarshanImage(fileOrDataUrl);
+    } catch {
+      storedDataUrl = await blobToDataUrl(fileOrDataUrl).catch(() => null);
+    }
+  } else if (typeof fileOrDataUrl === 'string' && /^data:image\//i.test(fileOrDataUrl)) {
+    storedDataUrl = fileOrDataUrl;
+    imageBlob = dataUrlToBlob(fileOrDataUrl);
+    mimeType = imageBlob?.type;
+  } else {
     return {
       savedLocally: false,
       syncedToCloud: false,
-      error: 'Image format or size invalid for sacred vault.',
+      error: 'Invalid image format.',
     };
   }
 
-  const nextState: DarshanPortraitState = {
-    imageData: dataUrl,
-    objectFit,
-    updatedAt: new Date().toISOString(),
-    updatedBy: auth.currentUser?.email || 'local-admin',
-  };
-  notifyAllListeners(nextState);
+  const thumbnailData =
+    (await createCompactThumbnailFromSource(imageBlob || storedDataUrl || '')) ||
+    (storedDataUrl && storedDataUrl.length <= MAX_LOCALSTORAGE_THUMB_LENGTH ? storedDataUrl : null);
 
-  if (!isFirebaseAdminSessionActive()) {
+  const displayUrl =
+    resolveDisplayUrlFromBlob(imageBlob, updatedAt) ||
+    storedDataUrl ||
+    thumbnailData;
+
+  if (!displayUrl) {
+    return {
+      savedLocally: false,
+      syncedToCloud: false,
+      error: 'Unable to store portrait image.',
+    };
+  }
+
+  const recordToPersist: StoredDarshanIdbRecord = {
+    imageBlob,
+    imageData: storedDataUrl,
+    thumbnailData,
+    objectFit,
+    updatedAt,
+    updatedBy,
+    ...(fileName ? { fileName } : {}),
+    ...(mimeType ? { mimeType } : {}),
+  };
+
+  hasCustomImageInIdb = true;
+  await writeIndexedDBRecord(recordToPersist);
+  writeLocalStorageThumbnailMirror(thumbnailData || storedDataUrl || displayUrl, objectFit, updatedAt);
+
+  emitStateToListeners(
+    {
+      imageData: displayUrl,
+      objectFit,
+      updatedAt,
+      updatedBy,
+    },
+    true
+  );
+
+  const cloudSafeDataUrl =
+    storedDataUrl &&
+    storedDataUrl.length <= 750_000 &&
+    /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(storedDataUrl)
+      ? storedDataUrl
+      : thumbnailData;
+
+  if (!isFirebaseAdminSessionActive() || !cloudSafeDataUrl) {
     return {
       savedLocally: true,
       syncedToCloud: false,
-      needsGoogleAdminSignIn: true,
+      needsGoogleAdminSignIn: !isFirebaseAdminSessionActive(),
     };
   }
 
   try {
     const docRef = doc(db, SACRED_CONFIG_COLLECTION, DARSHAN_DOC_ID);
     await setDoc(docRef, {
-      imageData: dataUrl,
+      imageData: cloudSafeDataUrl,
       objectFit,
       updatedAt: serverTimestamp(),
       updatedBy: auth.currentUser!.email!,
@@ -330,29 +640,52 @@ export async function publishAdminDarshanPortrait(
 }
 
 export async function updateAdminDarshanObjectFit(objectFit: DarshanObjectFit): Promise<PublishResult> {
+  const existingRecord = await readIndexedDBRecord();
+  const updatedAt = new Date().toISOString();
   const nextState: DarshanPortraitState = {
     ...currentState,
     objectFit,
-    updatedAt: new Date().toISOString(),
+    updatedAt,
   };
-  notifyAllListeners(nextState);
+
+  if (existingRecord && (existingRecord.imageBlob || existingRecord.imageData || existingRecord.thumbnailData)) {
+    await writeIndexedDBRecord({
+      ...existingRecord,
+      objectFit,
+      updatedAt,
+    });
+    writeLocalStorageThumbnailMirror(
+      existingRecord.thumbnailData || currentState.imageData,
+      objectFit,
+      updatedAt
+    );
+  } else {
+    writeLocalStorageThumbnailMirror(currentState.imageData, objectFit, updatedAt);
+  }
+
+  emitStateToListeners(nextState, true);
 
   if (!currentState.imageData) {
     return { savedLocally: true, syncedToCloud: false };
   }
 
-  if (!isFirebaseAdminSessionActive()) {
+  const cloudImage =
+    existingRecord?.imageData && existingRecord.imageData.length <= 750_000
+      ? existingRecord.imageData
+      : existingRecord?.thumbnailData || null;
+
+  if (!isFirebaseAdminSessionActive() || !cloudImage) {
     return {
       savedLocally: true,
       syncedToCloud: false,
-      needsGoogleAdminSignIn: true,
+      needsGoogleAdminSignIn: !isFirebaseAdminSessionActive(),
     };
   }
 
   try {
     const docRef = doc(db, SACRED_CONFIG_COLLECTION, DARSHAN_DOC_ID);
     await setDoc(docRef, {
-      imageData: currentState.imageData,
+      imageData: cloudImage,
       objectFit,
       updatedAt: serverTimestamp(),
       updatedBy: auth.currentUser!.email!,
@@ -365,12 +698,25 @@ export async function updateAdminDarshanObjectFit(objectFit: DarshanObjectFit): 
 }
 
 export async function resetAdminDarshanPortrait(): Promise<PublishResult> {
-  notifyAllListeners({
-    imageData: null,
-    objectFit: currentState.objectFit,
-    updatedAt: null,
-    updatedBy: null,
-  });
+  hasCustomImageInIdb = false;
+  if (activeObjectUrl) {
+    scheduleRevokeUrl(activeObjectUrl);
+    activeObjectUrl = null;
+    activeBlobSignature = null;
+  }
+
+  await deleteIndexedDBRecord();
+  writeLocalStorageThumbnailMirror(null, currentState.objectFit, null);
+
+  emitStateToListeners(
+    {
+      imageData: null,
+      objectFit: currentState.objectFit,
+      updatedAt: null,
+      updatedBy: null,
+    },
+    true
+  );
 
   if (!isFirebaseAdminSessionActive()) {
     return { savedLocally: true, syncedToCloud: false, needsGoogleAdminSignIn: true };
@@ -409,3 +755,60 @@ export const subscribeToCustomPortraitState = (listener: StateListener) => {
     stateListeners.delete(listener);
   };
 };
+
+export async function readDarshanPortraitFromIdb(): Promise<DarshanPortraitState | null> {
+  const rec = await readIndexedDBRecord();
+  if (!rec) return null;
+  let exportImageData = rec.imageData || null;
+  if (!exportImageData && rec.imageBlob instanceof Blob && rec.imageBlob.size > 0) {
+    exportImageData = await blobToDataUrl(rec.imageBlob).catch(() => rec.thumbnailData || null);
+  }
+  if (!exportImageData && rec.thumbnailData) {
+    exportImageData = rec.thumbnailData;
+  }
+  if (!exportImageData) return null;
+  return {
+    imageData: exportImageData,
+    objectFit: rec.objectFit === 'cover' ? 'cover' : 'contain',
+    updatedAt: rec.updatedAt || null,
+    updatedBy: rec.updatedBy || null,
+  };
+}
+
+export async function restoreDarshanPortraitFromBackup(
+  state: DarshanPortraitState | null | undefined
+): Promise<boolean> {
+  if (!state || !state.imageData || typeof state.imageData !== 'string') {
+    return false;
+  }
+  const objectFit: DarshanObjectFit = state.objectFit === 'cover' ? 'cover' : 'contain';
+  const updatedAt = state.updatedAt || new Date().toISOString();
+  const updatedBy = state.updatedBy || 'backup-restore';
+  const imageBlob = dataUrlToBlob(state.imageData);
+  const thumbnailData = await createCompactThumbnailFromSource(imageBlob || state.imageData);
+  const displayUrl =
+    resolveDisplayUrlFromBlob(imageBlob, updatedAt) ||
+    state.imageData;
+
+  hasCustomImageInIdb = true;
+  await writeIndexedDBRecord({
+    imageBlob,
+    imageData: state.imageData,
+    thumbnailData,
+    objectFit,
+    updatedAt,
+    updatedBy,
+  });
+  writeLocalStorageThumbnailMirror(thumbnailData || state.imageData, objectFit, updatedAt);
+
+  emitStateToListeners(
+    {
+      imageData: displayUrl,
+      objectFit,
+      updatedAt,
+      updatedBy,
+    },
+    true
+  );
+  return true;
+}

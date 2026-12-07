@@ -43,17 +43,22 @@ import {
   ArrowLeft,
   Settings,
   Moon,
-  MessageCircle
+  MessageCircle,
+  Flower2,
+  Atom,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Language, SACRED_BRANDING, ReaderCustomTheme, ReaderFontSize, ReaderTarget, AppView } from '../types';
 import { translations, getVerseTypeLabel } from '../data/translations';
 import { useAppTheme, FONT_STYLE_OPTIONS, LINE_HEIGHT_PRESETS, resolveLineHeightClass } from '../theme/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
-import { hindiToPunjabiWordConverter } from '../services/transliteration';
-import { MASTER_GRANTH_CATALOG, SAKHI_SANGRAH_ANG_METADATA, loadMasterGranth, loadMasterGranthChapter, clearMasterGranthCaches } from '../data/granths/masterGranthIndex';
+import { MASTER_GRANTH_CATALOG, SAKHI_SANGRAH_ANG_METADATA, getSlotNumberForGranthSlug, loadMasterGranth, loadMasterGranthChapter, clearMasterGranthCaches } from '../data/granths/masterGranthIndex';
 import { KABIR_SAGAR_BODHS } from '../data/granths/kabirSagar';
 import { BIJAK_11_SECTIONS } from '../data/granths/bijakGranth';
+import { KAMAL_STAGES_SUMMARY } from '../data/granths/karNainonDeedar';
+import { MUDRA_SOUND_SUMMARY } from '../data/granths/santoShabdaiShabd';
 import { getTodayDateKey, SADHANA_GOAL_EVENT } from '../services/haziriStore';
 import { MasterGranth, GranthChapter, GranthVerse } from '../data/granths/granthTypes';
 import {
@@ -121,6 +126,7 @@ interface MasterGranthLibraryProps {
   onClose?: () => void;
   onSelectView?: (view: AppView) => void;
   onOpenSettings?: () => void;
+  onActiveGranthChange?: (slug: string) => void;
 }
 
 export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
@@ -132,6 +138,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
   onClose,
   onSelectView,
   onOpenSettings,
+  onActiveGranthChange,
 }) => {
   const { 
     theme, 
@@ -186,12 +193,18 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
   const [shabdawaliSearchQuery, setShabdawaliSearchQuery] = useState<string>('');
   const [showGranthavaliOverview, setShowGranthavaliOverview] = useState<boolean>(true);
   const [granthavaliSearchQuery, setGranthavaliSearchQuery] = useState<string>('');
+  const [showKarNainonOverview, setShowKarNainonOverview] = useState<boolean>(false);
+  const [showSantoShabdaiOverview, setShowSantoShabdaiOverview] = useState<boolean>(false);
 
   useEffect(() => {
     if (initialGranthId) {
       setSelectedGranthSlug(initialGranthId);
     }
   }, [initialGranthId]);
+
+  useEffect(() => {
+    onActiveGranthChange?.(selectedGranthSlug);
+  }, [selectedGranthSlug, onActiveGranthChange]);
 
   useEffect(() => {
     const handleAdminSlotsUpdated = () => {
@@ -1184,9 +1197,9 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                       className="px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-[11px]"
                     >
                       <strong className="text-amber-900 dark:text-amber-200">
-                        {language === 'pb' ? hindiToPunjabiWordConverter(sh.word) : sh.word}:
+                        {language === 'pb' ? ((sh as any).wordPb || sh.word) : language === 'en' ? ((sh as any).wordEn || sh.word) : sh.word}:
                       </strong>{' '}
-                      {language === 'pb' ? hindiToPunjabiWordConverter(sh.meaning) : sh.meaning}
+                      {sh.meaning}
                     </span>
                   ))}
                 </div>
@@ -1215,9 +1228,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                   <span>{language === 'pb' ? '🔮 ਗੂੜ੍ਹ ਭਾਵਾਰਥ (Inner Meaning):' : language === 'en' ? '🔮 Deep Spiritual Meaning:' : '🔮 गहन दार्शनिक एवं आंतरिक अर्थ:'}</span>
                 </div>
                 <p className="leading-relaxed opacity-95 text-xs sm:text-sm font-serif" style={{ color: themeStyle.text }}>
-                  {language === 'pb'
-                    ? hindiToPunjabiWordConverter(verse.bhavarth.pb || verse.bhavarth.hi)
-                    : (verse.bhavarth[language] || verse.bhavarth.hi)}
+                  {verse.bhavarth[language] || verse.bhavarth.hi}
                 </p>
               </div>
             )}
@@ -1786,6 +1797,10 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                     return { text: language === 'pb' ? 'ਮੁੱਖ ਰਾਗ ਤੇ ਅੰਗ' : language === 'en' ? 'Ragas & Sakhis' : 'मुख्य राग व अंग', color: 'bg-indigo-500/20 text-indigo-800 border-indigo-500/40' };
                   case 'ulatbaasi':
                     return { text: language === 'pb' ? 'ਗੂੜ੍ਹ ਰਹੱਸ ਪਦ' : language === 'en' ? 'Mystic Inversions' : 'गूढ़ रहस्य पहेली', color: 'bg-purple-500/20 text-purple-800 border-purple-500/40' };
+                  case 'kar-nainon-deedar':
+                    return { text: language === 'pb' ? 'ਦਿਵਯ ਦੀਦਾਰ · Slot #9' : language === 'en' ? 'Inner Vision · Slot #9' : 'दिव्य दीदार · Slot #9', color: 'bg-amber-500/20 text-amber-800 border-amber-500/40' };
+                  case 'santo-shabdai-shabd':
+                    return { text: language === 'pb' ? '੫ ਸ਼ਬਦ · Slot #10' : language === 'en' ? '5 Shabads · Slot #10' : '५ शब्द · Slot #10', color: 'bg-indigo-500/20 text-indigo-800 border-indigo-500/40' };
                   default:
                     return { text: language === 'pb' ? 'ਪਵਿੱਤਰ ਗ੍ਰੰਥ' : language === 'en' ? 'Holy Granth' : 'पवित्र ग्रन्थ', color: 'bg-amber-500/20 text-amber-800 border-amber-500/40' };
                 }
@@ -2323,6 +2338,8 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                   { slug: 'shabdawali', hi: 'शब्दावली', pb: 'ਸ਼ਬਦਾਵਲੀ', en: 'Shabdavali' },
                   { slug: 'granthavali', hi: 'ग्रंथावली', pb: 'ਗ੍ਰੰਥਾਵਲੀ', en: 'Granthavali' },
                   { slug: 'ulatbaasi', hi: 'उलटबांसी', pb: 'ਉਲਟਬਾਂਸੀ', en: 'Ulatbaasi' },
+                  { slug: 'kar-nainon-deedar', hi: 'कर नैनों दीदार', pb: 'ਕਰ ਨੈਨੋਂ ਦੀਦਾਰ', en: 'Kar Nainon Deedar' },
+                  { slug: 'santo-shabdai-shabd', hi: 'संतो शबदई शबद', pb: 'ਸੰਤੋ ਸ਼ਬਦਈ ਸ਼ਬਦ', en: 'Santo Shabdai' },
                 ].map((g) => {
                   const isActive = selectedGranthSlug === g.slug;
                   return (
@@ -2363,7 +2380,10 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
         >
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b pb-4" style={{ borderColor: themeStyle.border }}>
             <div className="space-y-1">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/30 font-mono">
+                  Slot #{getSlotNumberForGranthSlug(currentGranth.slug)}
+                </span>
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/10 text-amber-700 border border-amber-500/20">
                   {currentGranth.shortTitle[language]}
                 </span>
@@ -2379,7 +2399,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
               </p>
             </div>
 
-            {/* Chapter Selection Dropdown & PDF Export */}
+            {/* Chapter Selection Dropdown, Audio Read-Aloud & PDF Export */}
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-bold opacity-75">{t.selectChapterLabel}</span>
               <select
@@ -2405,6 +2425,25 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
 
               <button
                 type="button"
+                id="granth-audio-read-aloud-btn"
+                onClick={handleToggleFullRecitation}
+                className={`px-3 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-sm ${
+                  isSpeaking || isFullRecitationActive
+                    ? 'bg-[#8B2500] text-white border-[#8B2500] animate-pulse'
+                    : 'bg-amber-600 text-white border-amber-700 hover:bg-amber-700'
+                }`}
+                title={language === 'pb' ? 'ਬਾਣੀ ਸੁਣੋ / ਰੋਕੋ' : language === 'en' ? 'Audio Read-Aloud' : 'वाणी श्रवण करें (Audio Read-Aloud)'}
+              >
+                {isSpeaking || isFullRecitationActive ? <VolumeX size={15} /> : <Volume2 size={15} />}
+                <span>
+                  {isSpeaking || isFullRecitationActive
+                    ? (language === 'pb' ? 'ਵਾਚਣ ਰੋਕੋ' : language === 'en' ? 'Stop Audio' : 'वाचन रोकें')
+                    : (language === 'pb' ? 'ਬਾਣੀ ਸੁਣੋ' : language === 'en' ? 'Audio Read-Aloud' : 'वाणी सुनें')}
+                </span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => {
                   try {
                     window.print();
@@ -2427,6 +2466,115 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
           <p className="text-xs sm:text-sm leading-relaxed opacity-90 italic">
             {currentGranth.description[language]}
           </p>
+
+          {/* Slot #9: Kar Nainon Deedar 19-Stage Chakra Map */}
+          {selectedGranthSlug === 'kar-nainon-deedar' && (
+            <div className="pt-3 border-t border-dashed space-y-3" style={{ borderColor: themeStyle.border }}>
+              <button
+                type="button"
+                onClick={() => {
+                  sacredHaptics.lightTap();
+                  setShowKarNainonOverview((prev) => !prev);
+                }}
+                className="w-full flex items-center justify-between cursor-pointer p-3 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 transition text-left"
+              >
+                <div className="flex items-center gap-2">
+                  <Flower2 className="w-5 h-5 text-amber-700 dark:text-amber-300 shrink-0" />
+                  <span className="font-serif font-black text-sm sm:text-base text-amber-900 dark:text-amber-200">
+                    {language === 'pb'
+                      ? '🪷 ਮੂਲਾਧਾਰ ਤੋਂ ਅਨਾਮੀ ਧਾਮ: ੧੯ ਅਧਿਆਤਮਕ ਪੜਾਅ ਸਾਰਣੀ'
+                      : language === 'en'
+                      ? '🪷 Inner Ascension Chakra Map (19 Spiritual Levels: Mooladhara to Anami Dham)'
+                      : '🪷 मूलाधार से अनामी धाम तक: १९ आध्यात्मिक कमल व मण्डल मानचित्र'}
+                  </span>
+                </div>
+                {showKarNainonOverview ? (
+                  <ChevronUp className="w-4 h-4 text-amber-700 shrink-0" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-amber-700 shrink-0" />
+                )}
+              </button>
+
+              {showKarNainonOverview && (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  {KAMAL_STAGES_SUMMARY.map((stage, sIdx) => (
+                    <div
+                      key={sIdx}
+                      style={{ backgroundColor: themeStyle.highlight, borderColor: themeStyle.border }}
+                      className="p-3 rounded-xl border space-y-1 text-xs font-serif"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-black text-amber-800 dark:text-amber-300">
+                          {sIdx + 1}. {stage.name}
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-800 dark:text-amber-200 font-mono text-[10px]">
+                          पद्य #{stage.verseNo}
+                        </span>
+                      </div>
+                      <p className="opacity-85"><strong>{language === 'en' ? 'Stage:' : 'स्वरूप:'}</strong> {stage.petalsOrStage}</p>
+                      <p className="opacity-85"><strong>{language === 'en' ? 'Sound / Deity:' : 'नाद / देव:'}</strong> {stage.deityOrSound}</p>
+                      <p className="opacity-85"><strong>{language === 'en' ? 'Mantra:' : 'मंत्र / शब्द:'}</strong> {stage.mantraOrWord}</p>
+                      <p className="text-amber-700 dark:text-amber-300 italic">{stage.spiritualMeaning}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Slot #10: Santo Shabdai Shabd 5 Sounds & 5 Mudras Reference Matrix */}
+          {selectedGranthSlug === 'santo-shabdai-shabd' && (
+            <div className="pt-3 border-t border-dashed space-y-3" style={{ borderColor: themeStyle.border }}>
+              <button
+                type="button"
+                onClick={() => {
+                  sacredHaptics.lightTap();
+                  setShowSantoShabdaiOverview((prev) => !prev);
+                }}
+                className="w-full flex items-center justify-between cursor-pointer p-3 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 transition text-left"
+              >
+                <div className="flex items-center gap-2">
+                  <Atom className="w-5 h-5 text-indigo-700 dark:text-indigo-300 shrink-0" />
+                  <span className="font-serif font-black text-sm sm:text-base text-indigo-900 dark:text-indigo-200">
+                    {language === 'pb'
+                      ? '⚛️ ੫ ਸ਼ਬਦ · ੫ ਮੁਦ੍ਰਾ ਤੱਤ-ਬੋਧ ਸਾਰਣੀ (ਕਾਲ-ਜਾਲ ਬਨਾਮ ਸਤਯਨਾਮ)'
+                      : language === 'en'
+                      ? '⚛️ 5 Shabads & 5 Mudras Matrix (Kaal Bounds vs. Nih-Akshar Satyanaam)'
+                      : '⚛️ ५ शब्द · ५ मुद्रा तत्व-बोध सारणी (अक्षर सीमा बनाम निःअक्षर सत्यनाम)'}
+                  </span>
+                </div>
+                {showSantoShabdaiOverview ? (
+                  <ChevronUp className="w-4 h-4 text-indigo-700 shrink-0" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-indigo-700 shrink-0" />
+                )}
+              </button>
+
+              {showSantoShabdaiOverview && (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  {MUDRA_SOUND_SUMMARY.map((item, mIdx) => {
+                    const pick = (val: { hi: string; pb: string; en: string } | string) =>
+                      typeof val === 'string' ? val : val[language] || val.hi;
+                    return (
+                      <div
+                        key={mIdx}
+                        style={{ backgroundColor: themeStyle.highlight, borderColor: themeStyle.border }}
+                        className="p-3 rounded-xl border space-y-1 text-xs font-serif"
+                      >
+                        <div className="font-black text-indigo-800 dark:text-indigo-300">
+                          {mIdx + 1}. {pick(item.shabdName)}
+                        </div>
+                        <p className="opacity-85"><strong>{language === 'en' ? 'Mudra:' : 'मुद्रा:'}</strong> {pick(item.mudraName)}</p>
+                        <p className="opacity-85"><strong>{language === 'en' ? 'Location:' : 'स्थान:'}</strong> {pick(item.bodyLocation)}</p>
+                        <p className="opacity-85"><strong>{language === 'en' ? 'Rishi / Deity:' : 'ऋषि / देव:'}</strong> {pick(item.associatedRishiDeity)}</p>
+                        <p className="text-indigo-700 dark:text-indigo-300 italic">{pick(item.spiritualLevelAndTrap)}</p>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Unified Ulatvasi Granth link to 3D Quest & Quiz */}
           {selectedGranthSlug === 'ulatbaasi' && (
@@ -4893,16 +5041,28 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                         <>
                           {/* Main Sacred Verse Lines (Interactive Sandhukkari Words) */}
                           <div className={`space-y-3 py-2 text-center md:text-left ${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} font-black ${fontStyle.verse}`} style={{ color: themeStyle.text }}>
-                            {verse.lines[language]?.map((line, lIdx) => (
+                            {(verse.lines[language]?.length ? verse.lines[language] : verse.lines.hi)?.map((line, lIdx) => (
                               <p key={lIdx} className="leading-relaxed drop-shadow-2xs">
                                 {renderInteractiveLine(line)}
                               </p>
                             ))}
+                            {language === 'en' &&
+                              verse.lines.hi?.length > 0 &&
+                              verse.lines.hi.join('\n') !== (verse.lines.en || []).join('\n') && (
+                                <div className="pt-2 mt-2 border-t border-amber-500/15 space-y-1.5 opacity-90">
+                                  {verse.lines.hi.map((line, lIdx) => (
+                                    <p key={`en-dev-${lIdx}`} className="leading-relaxed text-[0.92em]">
+                                      {renderInteractiveLine(line)}
+                                    </p>
+                                  ))}
+                                </div>
+                              )}
                           </div>
 
                           {/* Word-by-Word Shabdarth Pills */}
                           {(() => {
-                            const shabdarthList = verse.shabdarth?.[language] || verse.shabdarth?.hi || [];
+                            const shabdarthList =
+                              (verse.shabdarth?.[language]?.length ? verse.shabdarth[language] : verse.shabdarth?.hi) || [];
                             if (!shabdarthList || shabdarthList.length === 0) return null;
                             return (
                               <div
@@ -4914,8 +5074,13 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                                 </span>
                                 <div className="flex flex-wrap gap-2">
                                   {shabdarthList.map((sh, sIdx) => {
-                                    const displayWord = language === 'pb' ? hindiToPunjabiWordConverter(sh.word) : sh.word;
-                                    const displayMeaning = language === 'pb' ? hindiToPunjabiWordConverter(sh.meaning) : sh.meaning;
+                                    const displayWord =
+                                      language === 'pb'
+                                        ? ((sh as any).wordPb || sh.word)
+                                        : language === 'en'
+                                        ? ((sh as any).wordEn || sh.word)
+                                        : sh.word;
+                                    const displayMeaning = sh.meaning;
                                     return (
                                       <span key={sIdx} className="px-2 py-0.5 rounded-md bg-black/5 dark:bg-white/10 text-[0.6875rem]">
                                         <strong className="text-amber-800 dark:text-amber-200">{displayWord}:</strong> {displayMeaning}
@@ -4938,9 +5103,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                                 <span>{language === 'pb' ? 'ਪਾਵਨ ਭਾਵਾਰਥ:' : language === 'en' ? 'Divine Exegesis:' : 'पावन भावार्थ:'}</span>
                               </div>
                               <p style={{ color: themeStyle.text }} className="opacity-95">
-                                {language === 'pb' 
-                                  ? hindiToPunjabiWordConverter(verse.bhavarth.pb || verse.bhavarth.hi) 
-                                  : (verse.bhavarth[language] || verse.bhavarth.hi)}
+                                {verse.bhavarth[language] || verse.bhavarth.hi}
                               </p>
                             </div>
                           )}
@@ -5176,7 +5339,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                           </div>
                         ) : (
                           <div className="space-y-2 py-1">
-                            {verse.lines[language]?.map((line, lIdx) => (
+                            {(verse.lines[language]?.length ? verse.lines[language] : verse.lines.hi)?.map((line, lIdx) => (
                               <p
                                 key={lIdx}
                                 style={{ color: themeStyle.text }}
@@ -5185,6 +5348,21 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                                 {renderInteractiveLine(line)}
                               </p>
                             ))}
+                            {language === 'en' &&
+                              verse.lines.hi?.length > 0 &&
+                              verse.lines.hi.join('\n') !== (verse.lines.en || []).join('\n') && (
+                                <div className="pt-1.5 mt-1.5 border-t border-amber-500/15 space-y-1.5 opacity-90">
+                                  {verse.lines.hi.map((line, lIdx) => (
+                                    <p
+                                      key={`p-en-dev-${lIdx}`}
+                                      style={{ color: themeStyle.text }}
+                                      className={`${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} font-bold ${fontStyle.verse}`}
+                                    >
+                                      {renderInteractiveLine(line)}
+                                    </p>
+                                  ))}
+                                </div>
+                              )}
                           </div>
                         )}
                       </div>
@@ -5246,7 +5424,8 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
 
                         {/* Word Meanings (शब्दारथ) */}
                         {(() => {
-                          const shabdarthList = verse.shabdarth?.[language] || verse.shabdarth?.hi || [];
+                          const shabdarthList =
+                            (verse.shabdarth?.[language]?.length ? verse.shabdarth[language] : verse.shabdarth?.hi) || [];
                           if (!shabdarthList || shabdarthList.length === 0) return null;
                           return (
                             <div
@@ -5258,8 +5437,13 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                               </span>
                               <div className="flex flex-wrap gap-2">
                                 {shabdarthList.map((sh, sIdx) => {
-                                  const displayWord = language === 'pb' ? hindiToPunjabiWordConverter(sh.word) : sh.word;
-                                  const displayMeaning = language === 'pb' ? hindiToPunjabiWordConverter(sh.meaning) : sh.meaning;
+                                  const displayWord =
+                                    language === 'pb'
+                                      ? ((sh as any).wordPb || sh.word)
+                                      : language === 'en'
+                                      ? ((sh as any).wordEn || sh.word)
+                                      : sh.word;
+                                  const displayMeaning = sh.meaning;
                                   return (
                                     <span key={sIdx} className="text-[0.6875rem] opacity-90">
                                       <strong className="text-amber-800 dark:text-amber-200">{displayWord}:</strong> {displayMeaning}
@@ -5282,9 +5466,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                                 <span>{language === 'pb' ? 'ਪੜਾਅ ੨: ਭਾਵਾਰਥ' : language === 'en' ? 'Step 2: Core Meaning' : 'चरण २: शब्दार्थ एवं भावार्थ'}</span>
                               </span>
                               <p className={`leading-relaxed opacity-95 ${fontStyle.text}`} style={{ color: themeStyle.text }}>
-                                {language === 'pb'
-                                  ? hindiToPunjabiWordConverter(verse.bhavarth.pb || verse.bhavarth.hi)
-                                  : (verse.bhavarth[language] || verse.bhavarth.hi)}
+                                {verse.bhavarth[language] || verse.bhavarth.hi}
                               </p>
                             </div>
                           )
@@ -5298,9 +5480,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                               <span>{language === 'pb' ? 'ਪੜਾਅ ੩: ਦੈਨਿਕ ਚਿੰਤਨ' : language === 'en' ? 'Step 3: Contemplation' : 'चरण ३: दैनिक चिंतन एवं आत्म-मनन'}</span>
                             </span>
                             <p className="text-xs italic leading-relaxed opacity-95">
-                              {language === 'pb'
-                                ? hindiToPunjabiWordConverter(verse.contemplation.pb || verse.contemplation.hi)
-                                : (verse.contemplation[language] || verse.contemplation.hi)}
+                              {verse.contemplation[language] || verse.contemplation.hi}
                             </p>
                           </div>
                         )}
@@ -5313,9 +5493,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                               <span>{language === 'pb' ? 'ਪੜਾਅ ੪: ਜੀਵਨ ਆਚਰਨ' : language === 'en' ? 'Step 4: Living Practice' : 'चरण ४: व्यावहारिक आचरण एवं जीवन उपयोग'}</span>
                             </span>
                             <p className="text-xs leading-relaxed opacity-95">
-                              {language === 'pb'
-                                ? hindiToPunjabiWordConverter(verse.practicalApplication.pb || verse.practicalApplication.hi)
-                                : (verse.practicalApplication[language] || verse.practicalApplication.hi)}
+                              {verse.practicalApplication[language] || verse.practicalApplication.hi}
                             </p>
                           </div>
                         )}
@@ -5328,9 +5506,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                               <span>{language === 'pb' ? 'ਪੜਾਅ ੫: ਸਮਰਪਣ ਤੇ ਅਰਦਾਸ' : language === 'en' ? 'Step 5: Prayer & Surrender' : 'चरण ५: समर्पण एवं पावन प्रार्थना'}</span>
                             </span>
                             <p className="text-xs italic leading-relaxed opacity-95">
-                              {language === 'pb'
-                                ? hindiToPunjabiWordConverter(verse.samarpanPrayer.pb || verse.samarpanPrayer.hi)
-                                : (verse.samarpanPrayer[language] || verse.samarpanPrayer.hi)}
+                              {verse.samarpanPrayer[language] || verse.samarpanPrayer.hi}
                             </p>
                           </div>
                         )}
@@ -5616,15 +5792,32 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                           return <div className="space-y-1">{interlLines}</div>;
                         })()
                       ) : (
-                        verse.lines[language]?.map((line, lIdx) => (
-                          <p
-                            key={lIdx}
-                            style={{ color: themeStyle.text }}
-                            className={`${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} font-bold ${fontStyle.verse}`}
-                          >
-                            {renderInteractiveLine(line)}
-                          </p>
-                        ))
+                        <>
+                          {(verse.lines[language]?.length ? verse.lines[language] : verse.lines.hi)?.map((line, lIdx) => (
+                            <p
+                              key={lIdx}
+                              style={{ color: themeStyle.text }}
+                              className={`${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} font-bold ${fontStyle.verse}`}
+                            >
+                              {renderInteractiveLine(line)}
+                            </p>
+                          ))}
+                          {language === 'en' &&
+                            verse.lines.hi?.length > 0 &&
+                            verse.lines.hi.join('\n') !== (verse.lines.en || []).join('\n') && (
+                              <div className="pt-1.5 mt-1.5 border-t border-amber-500/15 space-y-1 opacity-90">
+                                {verse.lines.hi.map((line, lIdx) => (
+                                  <p
+                                    key={`l-en-dev-${lIdx}`}
+                                    style={{ color: themeStyle.text }}
+                                    className={`${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} font-bold ${fontStyle.verse}`}
+                                  >
+                                    {renderInteractiveLine(line)}
+                                  </p>
+                                ))}
+                              </div>
+                            )}
+                        </>
                       )}
                     </div>
 
@@ -5633,7 +5826,8 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                       (selectedGranthSlug !== 'ulatbaasi' || Boolean(revealedUlatbaasiIds[String(verse.id)])) && (
                       <div className="space-y-3 pt-1">
                         {(() => {
-                          const shabdarthList = verse.shabdarth?.[language] || verse.shabdarth?.hi || [];
+                          const shabdarthList =
+                            (verse.shabdarth?.[language]?.length ? verse.shabdarth[language] : verse.shabdarth?.hi) || [];
                           if (!shabdarthList || shabdarthList.length === 0) return null;
                           return (
                             <div
@@ -5648,8 +5842,13 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                               </span>
                               <div className="flex flex-wrap gap-x-4 gap-y-1">
                                 {shabdarthList.map((sh, sIdx) => {
-                                  const displayWord = language === 'pb' ? hindiToPunjabiWordConverter(sh.word) : sh.word;
-                                  const displayMeaning = language === 'pb' ? hindiToPunjabiWordConverter(sh.meaning) : sh.meaning;
+                                  const displayWord =
+                                    language === 'pb'
+                                      ? ((sh as any).wordPb || sh.word)
+                                      : language === 'en'
+                                      ? ((sh as any).wordEn || sh.word)
+                                      : sh.word;
+                                  const displayMeaning = sh.meaning;
                                   return (
                                     <span key={sIdx} className="opacity-90">
                                       <strong className="text-amber-800 dark:text-amber-200">{displayWord}:</strong> {displayMeaning}
@@ -5668,9 +5867,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                               📖 {language === 'pb' ? 'ਪੜਾਅ ੨: ਭਾਵਾਰਥ' : language === 'en' ? 'Step 2: Meaning' : 'चरण २: शब्दार्थ एवं भावार्थ'}
                             </span>
                             <p className={`${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} opacity-95 ${fontStyle.text}`}>
-                              {language === 'pb'
-                                ? hindiToPunjabiWordConverter(verse.bhavarth.pb || verse.bhavarth.hi)
-                                : (verse.bhavarth[language] || verse.bhavarth.hi)}
+                              {verse.bhavarth[language] || verse.bhavarth.hi}
                             </p>
                           </div>
                         )}
