@@ -789,6 +789,36 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
     }
   );
 
+  const shortDateFormatted = activeDate.toLocaleDateString(
+    language === 'hi' ? 'hi-IN' : language === 'pb' ? 'pa-IN' : 'en-US',
+    {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }
+  );
+
+  const dateIsoValue = `${activeDate.getFullYear()}-${String(activeDate.getMonth() + 1).padStart(2, '0')}-${String(activeDate.getDate()).padStart(2, '0')}`;
+  const todayIsoValue = (() => {
+    const n = new Date();
+    return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+  })();
+  const datePickerRef = React.useRef<HTMLInputElement | null>(null);
+
+  const shiftDailyDateBy = (deltaDays: number) => {
+    if (!onSelectDate) return;
+    sacredHaptics.lightTap();
+    const next = new Date(
+      activeDate.getFullYear(),
+      activeDate.getMonth(),
+      activeDate.getDate() + deltaDays
+    );
+    const today = new Date();
+    today.setHours(23, 59, 59, 999);
+    if (next > today) return;
+    onSelectDate(next);
+  };
+
   const exactTop = SACRED_BRANDING.header[language];
   const exactBottom = SACRED_BRANDING.footer[language];
 
@@ -1248,20 +1278,97 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
       >
         {/* Card Body */}
         <div className="p-4 sm:p-6 space-y-4 sm:space-y-5 max-w-full">
-          {/* Daily Pawan Sakhi Title Banner */}
+          {/* Daily Pawan Sakhi Title Banner with Slot #13 & Date Navigator */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 border-b pb-3.5" style={{ borderColor: theme.cardBorder }}>
             <div>
-              <h2 style={{ color: theme.sacredMaroon }} className="font-serif font-black text-base sm:text-lg">
-                {language === 'pb' ? 'ਦੈਨਿਕ ਪਾਵਨ ਸਾਖੀ (ਬੰਦੀਛੋੜ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਾ ਅੰਮ੍ਰਿਤ ਬਚਨ)' : language === 'en' ? 'Daily Pawan Sakhi (Bandichhor Satguru Kabir Saheb Amrit Vachan)' : 'दैनिक पावन साखी (बंदीछोड़ सतगुरु कबीर साहेब का अमृत वचन)'}
-              </h2>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black font-serif bg-amber-500/20 text-amber-900 dark:text-amber-200 border border-amber-500/35 shrink-0">
+                  Slot #13
+                </span>
+                <h2 style={{ color: theme.sacredMaroon }} className="font-serif font-black text-base sm:text-lg">
+                  {language === 'pb' ? 'ਦੈਨਿਕ ਪਾਵਨ ਸਾਖੀ (ਬੰਦੀਛੋੜ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਾ ਅੰਮ੍ਰਿਤ ਬਚਨ)' : language === 'en' ? 'Daily Pawan Sakhi (Bandichhor Satguru Kabir Saheb Amrit Vachan)' : 'दैनिक पावन साखी (बंदीछोड़ सतगुरु कबीर साहेब का अमृत वचन)'}
+                </h2>
+              </div>
               <p className="text-xs font-serif font-bold text-amber-900/80 dark:text-amber-200/80 mt-0.5">
-                {language === 'pb' ? `ਰੋਜ਼ਾਨਾ 12:00 AM स्वतः परिवर्तन • ${sakhi.categoryTitle?.pb || 'ਗੁਰੂ ਪਰਖ ਕੋ ਅੰਗ'}` : language === 'en' ? `Auto-updates daily at 12:00 AM • ${sakhi.categoryTitle?.en || 'Guru Parakh Ko Ang'}` : `दैनिक 12:00 AM स्वतः परिवर्तन • ${sakhi.categoryTitle?.hi || 'गुरु पारख को अंग'}`}
+                {language === 'pb' ? `ਰੋਜ਼ਾਨਾ 12:00 AM स्वतः ਪਰਿਵਰਤਨ • ${sakhi.categoryTitle?.pb || 'ਗੁਰੂ ਪਰਖ ਕੋ ਅੰਗ'}` : language === 'en' ? `Auto-updates daily at 12:00 AM • ${sakhi.categoryTitle?.en || 'Guru Parakh Ko Ang'}` : `दैनिक 12:00 AM स्वतः परिवर्तन • ${sakhi.categoryTitle?.hi || 'गुरु पारख को अंग'}`}
               </p>
             </div>
-            <div className="self-end sm:self-center">
-              <span className="text-xs font-serif font-bold px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/30 whitespace-nowrap">
-                {dateFormatted}
-              </span>
+
+            {/* Interactive Date Navigator for Swadhyay of Any Date (e.g. 1 दिस॰ 2026 | आज) */}
+            <div className="self-end sm:self-center flex items-center gap-1.5 flex-wrap">
+              <div className="inline-flex items-center gap-1 rounded-xl bg-amber-500/10 border border-amber-500/35 p-1 shadow-2xs">
+                <button
+                  type="button"
+                  onClick={() => shiftDailyDateBy(-1)}
+                  className="p-1 rounded-lg hover:bg-amber-500/20 text-amber-900 dark:text-amber-200 transition cursor-pointer"
+                  title={language === 'pb' ? 'ਪਿਛਲੇ ਦਿਨ ਦੀ ਸਾਖੀ' : language === 'en' ? 'Previous Day Sakhi' : 'पिछले दिन की साखी'}
+                  aria-label="Previous day"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    try {
+                      const inp = datePickerRef.current as (HTMLInputElement & { showPicker?: () => void }) | null;
+                      if (inp?.showPicker) inp.showPicker();
+                      else inp?.click();
+                    } catch {
+                      datePickerRef.current?.click();
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg hover:bg-amber-500/15 text-xs font-serif font-black text-amber-900 dark:text-amber-100 transition cursor-pointer whitespace-nowrap"
+                  title={language === 'pb' ? 'ਤਾਰੀਖ਼ ਬਦਲੋ (ਪਿਛਲੇ ਦਿਨਾਂ ਦਾ ਸਵਾਧਿਆਇ)' : language === 'en' ? 'Pick Date for Past Sakhi Swadhyay' : 'तिथि बदलें (पिछली तिथियों का स्वाध्याय)'}
+                >
+                  <Calendar className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300 shrink-0" />
+                  <span>{shortDateFormatted}</span>
+                </button>
+
+                <input
+                  ref={datePickerRef}
+                  type="date"
+                  max={todayIsoValue}
+                  value={dateIsoValue}
+                  onChange={(e) => {
+                    if (!e.target.value || !onSelectDate) return;
+                    const [yy, mm, dd] = e.target.value.split('-').map(Number);
+                    if (yy && mm && dd) {
+                      sacredHaptics.lightTap();
+                      onSelectDate(new Date(yy, mm - 1, dd));
+                    }
+                  }}
+                  className="sr-only"
+                  aria-label="Select Sakhi Date"
+                />
+
+                <button
+                  type="button"
+                  disabled={isToday}
+                  onClick={() => shiftDailyDateBy(1)}
+                  className="p-1 rounded-lg hover:bg-amber-500/20 text-amber-900 dark:text-amber-200 transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                  title={language === 'pb' ? 'ਅਗਲੇ ਦਿਨ ਦੀ ਸਾਖੀ' : language === 'en' ? 'Next Day Sakhi' : 'अगले दिन की साखी'}
+                  aria-label="Next day"
+                >
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  sacredHaptics.lightTap();
+                  if (onSelectDate) onSelectDate(new Date());
+                }}
+                className={`px-2.5 py-1.5 rounded-xl text-xs font-serif font-black border transition cursor-pointer whitespace-nowrap ${
+                  isToday
+                    ? 'bg-[#8B2500] text-white border-[#8B2500] shadow-xs'
+                    : 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-900 dark:text-emerald-200 border-emerald-500/40'
+                }`}
+                title={language === 'pb' ? 'ਅੱਜ ਦੀ ਸਾਖੀ ਉੱਤੇ ਆਓ' : language === 'en' ? "Jump to Today's Sakhi" : 'आज की साखी पर लौटें'}
+              >
+                {language === 'pb' ? 'ਅੱਜ' : language === 'en' ? 'Today' : 'आज'}
+              </button>
             </div>
           </div>
 
@@ -1321,13 +1428,10 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
                 <span className="text-[0.6875rem]">{isSpeaking ? (language === 'hi' ? 'रोकें' : language === 'pb' ? 'ਰੋਕੋ' : 'Stop') : t.listenBtn}</span>
               </button>
 
-              {/* Swadhyay 10-Step Guide */}
+              {/* Swadhyay 11-Step Guide for currently selected date/sakhi */}
               <button
                 type="button"
-                onClick={() => {
-                  if (onNavigateView) onNavigateView('swadhyay');
-                  else onStartSwadhyay();
-                }}
+                onClick={() => onStartSwadhyay()}
                 style={{
                   backgroundColor: theme.stepActiveBg,
                   borderColor: theme.accentGold,

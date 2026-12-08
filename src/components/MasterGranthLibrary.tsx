@@ -67,6 +67,7 @@ import {
   CONSOLIDATED_INJECTED_STORAGE_KEY,
 } from '../services/adminSlotInjectorStore';
 import { SAHEB_SLOT_UPDATED_EVENT } from '../utils/sahebDataStore';
+import { devanagariToRoman } from '../utils/textSanitizer';
 import { SacredLoader } from './SacredLoader';
 import { PaginationControls } from './PaginationControls';
 import { generateUniqueUlatvasiAnalysis } from '../services/ulatvasiEssenceEngine';
@@ -503,16 +504,57 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
     setUserHighlights(userHighlightService.getAll());
   };
 
+  const getEffectiveVerseLines = (verse: GranthVerse, targetLang: Language): string[] => {
+    const hiLines = verse.lines.hi || [];
+    if (targetLang === 'en') {
+      const rawEn = verse.lines.en || [];
+      const hasValidRoman =
+        rawEn.length > 0 &&
+        rawEn.some((l) => Boolean(l?.trim()) && !/[\u0900-\u097F\u0A00-\u0A7F]/.test(l));
+      if (hasValidRoman) return rawEn;
+      return hiLines.map((l) => (/[\u0900-\u097F]/.test(l) ? devanagariToRoman(l) : l));
+    }
+    if (targetLang === 'pb') {
+      return verse.lines.pb?.length ? verse.lines.pb : hiLines;
+    }
+    return hiLines;
+  };
+
   const renderInteractiveLine = (text: string) => {
     if (!text) return null;
-    const terms = findSandhukkariTerms(text);
-    if (terms.length === 0) return <span>{text}</span>;
+    const processedText = isLarivaarMode ? text.replace(/\s+/g, '') : text;
+    const terms = findSandhukkariTerms(processedText);
+
+    const renderVisraamText = (segment: string, keyPrefix: string) => {
+      if (!isVisraamHighlightEnabled) {
+        return <span key={keyPrefix}>{segment}</span>;
+      }
+      const pauseWords = ['कहै', 'कबीर', 'सुन', 'मन', 'भाई', 'साहेब', 'सतगुरु', 'नाम', 'ज्ञान', 'जीव', 'काल', 'माया', 'सुनि', 'Kबीर', 'Kabir', 'Saheb', 'Satguru', 'Naam'];
+      const parts = segment.split(/(\s+)/);
+      return (
+        <React.Fragment key={keyPrefix}>
+          {parts.map((w, wIdx) => {
+            const isVisraam = pauseWords.some((p) => w.includes(p));
+            return (
+              <span
+                key={`${keyPrefix}-${wIdx}`}
+                className={isVisraam ? 'text-orange-600 dark:text-orange-400 font-extrabold underline decoration-orange-500/40 underline-offset-4' : ''}
+              >
+                {w}
+              </span>
+            );
+          })}
+        </React.Fragment>
+      );
+    };
+
+    if (terms.length === 0) return renderVisraamText(processedText, 'plain');
 
     const termWords = terms.map(t => t.word).concat(terms.map(t => t.punjabi)).filter(Boolean);
     termWords.sort((a, b) => b.length - a.length);
 
     const regex = new RegExp(`(${termWords.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'g');
-    const parts = text.split(regex);
+    const parts = processedText.split(regex);
 
     return (
       <>
@@ -534,7 +576,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
               </span>
             );
           }
-          return <span key={idx}>{part}</span>;
+          return renderVisraamText(part, `seg-${idx}`);
         })}
       </>
     );
@@ -896,6 +938,88 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
       if (pageFlipTimer) clearInterval(pageFlipTimer);
     };
   }, [isAutoPlaying, isAutoScrollPaused, autoScrollSpeed, isPageFlipMode, filteredVerses.length]);
+
+  // Synchronize global Reading Suite mode changes cleanly into Granth readers
+  useEffect(() => {
+    const handleFramework = (e: Event) => {
+      const fw = (e as CustomEvent).detail?.framework;
+      if (fw === 'flip') {
+        setIsPageFlipMode(true);
+        setIsParallelView(false);
+        setIsInterlinearView(false);
+        setZenMode(false);
+      } else if (fw === 'parallel') {
+        setIsParallelView(true);
+        setIsPageFlipMode(false);
+        setIsInterlinearView(false);
+        setZenMode(false);
+      } else if (fw === 'scroll') {
+        setIsPageFlipMode(false);
+        setIsParallelView(false);
+        setIsInterlinearView(false);
+        setZenMode(false);
+        setIsLarivaarMode(false);
+        setIsAutoPlaying(false);
+      }
+    };
+
+    const handleToggleZen = (e: Event) => {
+      const active = (e as CustomEvent).detail?.active;
+      setZenMode((prev) => (typeof active === 'boolean' ? active : !prev));
+    };
+
+    const handleToggleLarivaar = (e: Event) => {
+      const active = (e as CustomEvent).detail?.active;
+      setIsLarivaarMode((prev) => (typeof active === 'boolean' ? active : !prev));
+    };
+
+    const handleToggleVisraam = (e: Event) => {
+      const active = (e as CustomEvent).detail?.active;
+      setIsVisraamHighlightEnabled((prev) => (typeof active === 'boolean' ? active : !prev));
+    };
+
+    const handleAutoScrollToggle = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail?.active !== undefined) {
+        setIsAutoPlaying(Boolean(detail.active));
+      }
+      if (detail?.speed !== undefined) {
+        setAutoScrollSpeed(detail.speed);
+      }
+    };
+
+    const handleAutoScrollSpeed = (e: Event) => {
+      const speed = (e as CustomEvent).detail?.speed;
+      if (speed !== undefined) {
+        setAutoScrollSpeed(speed);
+      }
+    };
+
+    const handleTheme = (e: Event) => {
+      const thm = (e as CustomEvent).detail?.theme;
+      if (thm) {
+        changeReaderTheme(thm);
+      }
+    };
+
+    window.addEventListener('sahebworld_framework_changed', handleFramework as EventListener);
+    window.addEventListener('sahebworld_toggle_zen_mode', handleToggleZen as EventListener);
+    window.addEventListener('sahebworld_toggle_larivaar_mode', handleToggleLarivaar as EventListener);
+    window.addEventListener('sahebworld_toggle_visraam_mode', handleToggleVisraam as EventListener);
+    window.addEventListener('sahebworld_autoscroll_toggled', handleAutoScrollToggle as EventListener);
+    window.addEventListener('sahebworld_autoscroll_speed_changed', handleAutoScrollSpeed as EventListener);
+    window.addEventListener('sahebworld_reader_theme_changed', handleTheme as EventListener);
+
+    return () => {
+      window.removeEventListener('sahebworld_framework_changed', handleFramework as EventListener);
+      window.removeEventListener('sahebworld_toggle_zen_mode', handleToggleZen as EventListener);
+      window.removeEventListener('sahebworld_toggle_larivaar_mode', handleToggleLarivaar as EventListener);
+      window.removeEventListener('sahebworld_toggle_visraam_mode', handleToggleVisraam as EventListener);
+      window.removeEventListener('sahebworld_autoscroll_toggled', handleAutoScrollToggle as EventListener);
+      window.removeEventListener('sahebworld_autoscroll_speed_changed', handleAutoScrollSpeed as EventListener);
+      window.removeEventListener('sahebworld_reader_theme_changed', handleTheme as EventListener);
+    };
+  }, []);
 
   // Keyboard navigation for page flip
   useEffect(() => {
@@ -4043,21 +4167,21 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
 
             {/* Scrollable Body */}
             <div className="saheb-modal-body space-y-6 overscroll-contain custom-scrollbar">
-            {/* TAB 1: READING CONTROLS & 8 SACRED READING MODES */}
+            {/* TAB 1: READING CONTROLS & 9 SACRED READING MODES */}
             {suiteActiveTab === 'controls' && (
               <div className="space-y-6">
                 
-                {/* 👑 8 SACRED READING MODES SELECTOR */}
+                {/* 👑 9 SACRED READING MODES SELECTOR */}
                 <div className="p-4 rounded-3xl border-2 border-amber-500/30 bg-amber-500/10 space-y-3">
                   <div className="flex items-center justify-between border-b border-amber-500/20 pb-2">
                     <div className="flex items-center gap-2">
                       <span className="text-lg">📖</span>
                       <h4 className="font-serif font-black text-xs sm:text-sm text-amber-950 dark:text-amber-200 uppercase tracking-wider">
-                        {language === 'pb' ? '੮ ਪਾਵਨ ਪਾਠ ਮੋਡ' : language === 'en' ? '8 Sacred Reading Modes' : '८ प्रकार के पावन पाठ मोड'}
+                        {language === 'pb' ? '੯ ਪਾਵਨ ਪਾਠ ਮੋਡ' : language === 'en' ? '9 Sacred Reading Modes' : '९ प्रकार के पावन पाठ मोड'}
                       </h4>
                     </div>
                     <span className="px-2 py-0.5 rounded-full bg-[#8B2500] text-white text-[0.625rem] font-bold font-mono">
-                      8 MODES
+                      9 MODES
                     </span>
                   </div>
 
@@ -4069,10 +4193,15 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                         titleHi: '१. निरंतर स्क्रॉल मोड',
                         titlePb: '੧. ਨਿਰੰਤਰ ਸਕ੍ਰੋਲ ਮੋਡ',
                         titleEn: '1. Continuous Scroll',
-                        active: !isPageFlipMode && !isParallelView,
+                        active: !isPageFlipMode && !isParallelView && !zenMode && !isLarivaarMode && !isAutoPlaying,
                         action: () => {
                           setIsPageFlipMode(false);
                           setIsParallelView(false);
+                          setIsInterlinearView(false);
+                          setZenMode(false);
+                          setIsLarivaarMode(false);
+                          setIsAutoPlaying(false);
+                          setShowAdvancedSuiteModal(false);
                         },
                       },
                       {
@@ -4085,6 +4214,9 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                         action: () => {
                           setIsPageFlipMode(true);
                           setIsParallelView(false);
+                          setIsInterlinearView(false);
+                          setZenMode(false);
+                          setShowAdvancedSuiteModal(false);
                         },
                       },
                       {
@@ -4097,6 +4229,9 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                         action: () => {
                           setIsParallelView(true);
                           setIsPageFlipMode(false);
+                          setIsInterlinearView(false);
+                          setZenMode(false);
+                          setShowAdvancedSuiteModal(false);
                         },
                       },
                       {
@@ -4118,7 +4253,10 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                         titlePb: '੫. ਲਾਰੀਵਾਰ ਅਖੰਡ ਪਾਠ',
                         titleEn: '5. Larivaar Akhand Mode',
                         active: isLarivaarMode,
-                        action: () => setIsLarivaarMode(!isLarivaarMode),
+                        action: () => {
+                          setIsLarivaarMode(!isLarivaarMode);
+                          setShowAdvancedSuiteModal(false);
+                        },
                       },
                       {
                         id: 'visraam',
@@ -4127,7 +4265,10 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                         titlePb: '੬. ਵਿਸ਼ਰਾਮ ਹਾਈਲਾਈਟ',
                         titleEn: '6. Visraam Pause Marks',
                         active: isVisraamHighlightEnabled,
-                        action: () => setIsVisraamHighlightEnabled(!isVisraamHighlightEnabled),
+                        action: () => {
+                          setIsVisraamHighlightEnabled(!isVisraamHighlightEnabled);
+                          setShowAdvancedSuiteModal(false);
+                        },
                       },
                       {
                         id: 'autoplay',
@@ -4136,18 +4277,33 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                         titlePb: '੭. ਸਵੈ-ਸਕ੍ਰੋਲ ਤੇ ਸੁਆਸ',
                         titleEn: '7. Auto-Scroll & Breath',
                         active: isAutoPlaying,
-                        action: () => setIsAutoPlaying(!isAutoPlaying),
+                        action: () => {
+                          setIsAutoPlaying(!isAutoPlaying);
+                          setShowAdvancedSuiteModal(false);
+                        },
                       },
                       {
                         id: 'swadhyay',
                         icon: '📚',
-                        titleHi: '८. स्वाध्याय ८-चरण मर्म',
-                        titlePb: '੮. ਸਵਾਧਿਆਇ ੮-ਚਰਣ ਮਨਨ',
-                        titleEn: '8. 8-Step Swadhyay Study',
+                        titleHi: '८. ११-चरणीय स्वाध्याय',
+                        titlePb: '੮. ੧੧-ਚਰਣ ਸਵਾਧਿਆਇ',
+                        titleEn: '8. 11-Step Swadhyay Study',
                         active: false,
                         action: () => {
                           setShowAdvancedSuiteModal(false);
                           if (onSelectView) onSelectView('swadhyay');
+                        },
+                      },
+                      {
+                        id: 'akhand-path',
+                        icon: '🔱',
+                        titleHi: '९. अखंड साखी पाठ मोड',
+                        titlePb: '੯. ਅਖੰਡ ਸਾਖੀ ਪਾਠ ਮੋਡ',
+                        titleEn: '9. Akhand Sakhi Path',
+                        active: false,
+                        action: () => {
+                          setShowAdvancedSuiteModal(false);
+                          if (onSelectView) onSelectView('akhand-path');
                         },
                       },
                     ].map((mode) => (
@@ -4516,6 +4672,8 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                         key={m.id}
                         type="button"
                         onClick={() => {
+                          sacredHaptics.lightTap();
+                          setIsInterlinearView(false);
                           if (m.id === 'scroll') {
                             setIsPageFlipMode(false);
                             setIsParallelView(false);
@@ -4526,6 +4684,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                             setIsParallelView(false);
                             setIsPageFlipMode(true);
                           }
+                          setShowAdvancedSuiteModal(false);
                         }}
                         className={`p-2.5 rounded-xl border text-xs font-bold transition cursor-pointer text-center ${
                           (m.id === 'scroll' && !isPageFlipMode && !isParallelView) ||
@@ -5040,24 +5199,30 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                       ) : (
                         <>
                           {/* Main Sacred Verse Lines (Interactive Sandhukkari Words) */}
-                          <div className={`space-y-3 py-2 text-center md:text-left ${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} font-black ${fontStyle.verse}`} style={{ color: themeStyle.text }}>
-                            {(verse.lines[language]?.length ? verse.lines[language] : verse.lines.hi)?.map((line, lIdx) => (
-                              <p key={lIdx} className="leading-relaxed drop-shadow-2xs">
-                                {renderInteractiveLine(line)}
-                              </p>
-                            ))}
-                            {language === 'en' &&
-                              verse.lines.hi?.length > 0 &&
-                              verse.lines.hi.join('\n') !== (verse.lines.en || []).join('\n') && (
-                                <div className="pt-2 mt-2 border-t border-amber-500/15 space-y-1.5 opacity-90">
-                                  {verse.lines.hi.map((line, lIdx) => (
-                                    <p key={`en-dev-${lIdx}`} className="leading-relaxed text-[0.92em]">
-                                      {renderInteractiveLine(line)}
-                                    </p>
-                                  ))}
-                                </div>
-                              )}
-                          </div>
+                          {(() => {
+                            const primaryLines = getEffectiveVerseLines(verse, language);
+                            const hiLines = verse.lines.hi || [];
+                            return (
+                              <div className={`space-y-3 py-2 text-center md:text-left ${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} font-black ${fontStyle.verse}`} style={{ color: themeStyle.text }}>
+                                {primaryLines.map((line, lIdx) => (
+                                  <p key={lIdx} className="leading-relaxed drop-shadow-2xs">
+                                    {renderInteractiveLine(line)}
+                                  </p>
+                                ))}
+                                {language === 'en' &&
+                                  hiLines.length > 0 &&
+                                  hiLines.join('\n') !== primaryLines.join('\n') && (
+                                    <div className="pt-2 mt-2 border-t border-amber-500/15 space-y-1.5 opacity-90">
+                                      {hiLines.map((line, lIdx) => (
+                                        <p key={`en-dev-${lIdx}`} className="leading-relaxed text-[0.92em]">
+                                          {renderInteractiveLine(line)}
+                                        </p>
+                                      ))}
+                                    </div>
+                                  )}
+                              </div>
+                            );
+                          })()}
 
                           {/* Word-by-Word Shabdarth Pills */}
                           {(() => {
@@ -5338,32 +5503,38 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                             {renderKabirSagarSamvad(verse, { columnMode: 'left' })}
                           </div>
                         ) : (
-                          <div className="space-y-2 py-1">
-                            {(verse.lines[language]?.length ? verse.lines[language] : verse.lines.hi)?.map((line, lIdx) => (
-                              <p
-                                key={lIdx}
-                                style={{ color: themeStyle.text }}
-                                className={`${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} font-bold sm:font-black ${fontStyle.verse}`}
-                              >
-                                {renderInteractiveLine(line)}
-                              </p>
-                            ))}
-                            {language === 'en' &&
-                              verse.lines.hi?.length > 0 &&
-                              verse.lines.hi.join('\n') !== (verse.lines.en || []).join('\n') && (
-                                <div className="pt-1.5 mt-1.5 border-t border-amber-500/15 space-y-1.5 opacity-90">
-                                  {verse.lines.hi.map((line, lIdx) => (
-                                    <p
-                                      key={`p-en-dev-${lIdx}`}
-                                      style={{ color: themeStyle.text }}
-                                      className={`${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} font-bold ${fontStyle.verse}`}
-                                    >
-                                      {renderInteractiveLine(line)}
-                                    </p>
-                                  ))}
-                                </div>
-                              )}
-                          </div>
+                          (() => {
+                            const primaryLines = getEffectiveVerseLines(verse, language);
+                            const hiLines = verse.lines.hi || [];
+                            return (
+                              <div className="space-y-2 py-1">
+                                {primaryLines.map((line, lIdx) => (
+                                  <p
+                                    key={lIdx}
+                                    style={{ color: themeStyle.text }}
+                                    className={`${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} font-bold sm:font-black ${fontStyle.verse}`}
+                                  >
+                                    {renderInteractiveLine(line)}
+                                  </p>
+                                ))}
+                                {language === 'en' &&
+                                  hiLines.length > 0 &&
+                                  hiLines.join('\n') !== primaryLines.join('\n') && (
+                                    <div className="pt-1.5 mt-1.5 border-t border-amber-500/15 space-y-1.5 opacity-90">
+                                      {hiLines.map((line, lIdx) => (
+                                        <p
+                                          key={`p-en-dev-${lIdx}`}
+                                          style={{ color: themeStyle.text }}
+                                          className={`${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} font-bold ${fontStyle.verse}`}
+                                        >
+                                          {renderInteractiveLine(line)}
+                                        </p>
+                                      ))}
+                                    </div>
+                                  )}
+                              </div>
+                            );
+                          })()
                         )}
                       </div>
 
@@ -5765,7 +5936,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                         (() => {
                           const hi = verse.lines.hi || [];
                           const pb = verse.lines.pb || [];
-                          const en = verse.lines.en || [];
+                          const en = getEffectiveVerseLines(verse, 'en');
                           const maxLines = Math.max(hi.length, pb.length, en.length);
                           const interlLines = [];
                           for(let i=0; i<maxLines; i++) {
@@ -5792,32 +5963,38 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                           return <div className="space-y-1">{interlLines}</div>;
                         })()
                       ) : (
-                        <>
-                          {(verse.lines[language]?.length ? verse.lines[language] : verse.lines.hi)?.map((line, lIdx) => (
-                            <p
-                              key={lIdx}
-                              style={{ color: themeStyle.text }}
-                              className={`${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} font-bold ${fontStyle.verse}`}
-                            >
-                              {renderInteractiveLine(line)}
-                            </p>
-                          ))}
-                          {language === 'en' &&
-                            verse.lines.hi?.length > 0 &&
-                            verse.lines.hi.join('\n') !== (verse.lines.en || []).join('\n') && (
-                              <div className="pt-1.5 mt-1.5 border-t border-amber-500/15 space-y-1 opacity-90">
-                                {verse.lines.hi.map((line, lIdx) => (
-                                  <p
-                                    key={`l-en-dev-${lIdx}`}
-                                    style={{ color: themeStyle.text }}
-                                    className={`${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} font-bold ${fontStyle.verse}`}
-                                  >
-                                    {renderInteractiveLine(line)}
-                                  </p>
-                                ))}
-                              </div>
-                            )}
-                        </>
+                        (() => {
+                          const primaryLines = getEffectiveVerseLines(verse, language);
+                          const hiLines = verse.lines.hi || [];
+                          return (
+                            <>
+                              {primaryLines.map((line, lIdx) => (
+                                <p
+                                  key={lIdx}
+                                  style={{ color: themeStyle.text }}
+                                  className={`${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} font-bold ${fontStyle.verse}`}
+                                >
+                                  {renderInteractiveLine(line)}
+                                </p>
+                              ))}
+                              {language === 'en' &&
+                                hiLines.length > 0 &&
+                                hiLines.join('\n') !== primaryLines.join('\n') && (
+                                  <div className="pt-1.5 mt-1.5 border-t border-amber-500/15 space-y-1 opacity-90">
+                                    {hiLines.map((line, lIdx) => (
+                                      <p
+                                        key={`l-en-dev-${lIdx}`}
+                                        style={{ color: themeStyle.text }}
+                                        className={`${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} font-bold ${fontStyle.verse}`}
+                                      >
+                                        {renderInteractiveLine(line)}
+                                      </p>
+                                    ))}
+                                  </div>
+                                )}
+                            </>
+                          );
+                        })()
                       )}
                     </div>
 

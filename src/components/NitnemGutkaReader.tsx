@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import {
   BookOpen,
   Volume2,
@@ -66,6 +67,7 @@ import {
   refreshAdminSlotStoreFromStorage,
 } from '../services/adminSlotInjectorStore';
 import { SAHEB_SLOT_UPDATED_EVENT } from '../utils/sahebDataStore';
+import { devanagariToRoman } from '../utils/textSanitizer';
 import { SacredLoader } from './SacredLoader';
 import { 
   MASTER_NITNEM_INDEX, 
@@ -643,7 +645,8 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
       case 'parallel':
         setIsPageFlipMode(false);
         setShowBhavarthGlobal(true);
-        setIsSanthiyaMode(true);
+        setVerseBhavarthOverrides({});
+        setIsSanthiyaMode(false);
         setIsZenMode(false);
         setIsLarivaarMode(false);
         setIsVisraamHighlightEnabled(false);
@@ -655,6 +658,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
         setIsLarivaarMode(false);
         setIsVisraamHighlightEnabled(false);
         setIsAutoPlaying(false);
+        setIsSanthiyaMode(false);
         break;
       case 'larivaar':
         setIsLarivaarMode(true);
@@ -662,6 +666,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
         setIsZenMode(false);
         setIsVisraamHighlightEnabled(false);
         setIsAutoPlaying(false);
+        setIsSanthiyaMode(false);
         break;
       case 'visraam':
         setIsVisraamHighlightEnabled(true);
@@ -669,6 +674,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
         setIsZenMode(false);
         setIsLarivaarMode(false);
         setIsAutoPlaying(false);
+        setIsSanthiyaMode(false);
         break;
       case 'autoplay':
         setIsPageFlipMode(false);
@@ -676,6 +682,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
         setIsZenMode(false);
         setIsLarivaarMode(false);
         setIsVisraamHighlightEnabled(false);
+        setIsSanthiyaMode(false);
         break;
       case 'swadhyay':
         setIsPageFlipMode(false);
@@ -684,6 +691,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
         setIsLarivaarMode(false);
         setIsVisraamHighlightEnabled(false);
         setIsAutoPlaying(false);
+        setIsSanthiyaMode(false);
         break;
       case 'akhand':
         setIsPageFlipMode(false);
@@ -692,6 +700,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
         setIsZenMode(false);
         setIsLarivaarMode(false);
         setIsVisraamHighlightEnabled(false);
+        setIsSanthiyaMode(false);
         if (!isFullBaniAudioPlaying) {
           handleToggleFullBaniAudio();
         }
@@ -1157,8 +1166,19 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
     const handleFramework = (e: Event) => {
       const fw = (e as CustomEvent).detail?.framework;
       if (fw) {
+        setCurrentReadingMode(fw === 'flip' ? 'pothi' : fw);
         setIsPageFlipMode(fw === 'flip');
-        setIsSanthiyaMode(fw === 'parallel');
+        setIsSanthiyaMode(false);
+        if (fw === 'parallel') {
+          setShowBhavarthGlobal(true);
+          setVerseBhavarthOverrides({});
+        }
+        if (fw === 'scroll' || fw === 'flip' || fw === 'parallel') {
+          setIsZenMode(false);
+          setIsLarivaarMode(false);
+          setIsVisraamHighlightEnabled(false);
+          setIsAutoPlaying(false);
+        }
       }
     };
 
@@ -1166,6 +1186,9 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
       const active = (e as CustomEvent).detail?.active;
       if (active !== undefined) {
         setIsAutoPlaying(active);
+        if (active) {
+          setCurrentReadingMode('autoplay');
+        }
       }
     };
 
@@ -1190,16 +1213,31 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
       }
     };
 
-    const handleToggleZen = () => {
-      setIsZenMode(prev => !prev);
+    const handleToggleZen = (e: Event) => {
+      const explicit = (e as CustomEvent).detail?.active;
+      setIsZenMode((prev) => {
+        const next = typeof explicit === 'boolean' ? explicit : !prev;
+        if (next) setCurrentReadingMode('zen');
+        return next;
+      });
     };
 
-    const handleToggleLarivaar = () => {
-      setIsLarivaarMode(prev => !prev);
+    const handleToggleLarivaar = (e: Event) => {
+      const explicit = (e as CustomEvent).detail?.active;
+      setIsLarivaarMode((prev) => {
+        const next = typeof explicit === 'boolean' ? explicit : !prev;
+        if (next) setCurrentReadingMode('larivaar');
+        return next;
+      });
     };
 
-    const handleToggleVisraam = () => {
-      setIsVisraamHighlightEnabled(prev => !prev);
+    const handleToggleVisraam = (e: Event) => {
+      const explicit = (e as CustomEvent).detail?.active;
+      setIsVisraamHighlightEnabled((prev) => {
+        const next = typeof explicit === 'boolean' ? explicit : !prev;
+        if (next) setCurrentReadingMode('visraam');
+        return next;
+      });
     };
 
     window.addEventListener('sahebworld_framework_changed', handleFramework as EventListener);
@@ -2316,22 +2354,32 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
 
   // Memoized pages for 3D Pothi Flip Book Mode with hand touch/drag page-turning in sober colors
   const pothiPages: PothiPageData[] = useMemo(() => {
-    return versesList.map((verse, idx) => ({
-      id: verse.id,
-      angNumber: idx + 1,
-      granthTitle: currentSection.title[language] || currentSection.title.hi,
-      chapterTitle: getVerseTypeLabel(verse.type || 'doha', verse.id, language),
-      originalLines: {
-        hi: verse.lines.hi,
-        pb: verse.lines.pb,
-        en: verse.lines.en,
-      },
-      bhavarth: (verse.bhavarth || verse.englishTranslation || verse.translationEn) ? {
-        hi: verse.bhavarth?.hi || '',
-        pb: verse.bhavarth?.pb || verse.bhavarth?.hi || '',
-        en: verse.englishTranslation || verse.translationEn || verse.bhavarth?.en || verse.bhavarth?.hi || '',
-      } : undefined
-    }));
+    return versesList.map((verse, idx) => {
+      const rawEn = verse.lines.en || [];
+      const hasValidRoman =
+        rawEn.length > 0 &&
+        rawEn.some((l) => Boolean(l?.trim()) && !/[\u0900-\u097F\u0A00-\u0A7F]/.test(l));
+      const resolvedEn = hasValidRoman
+        ? rawEn
+        : (verse.lines.hi || []).map((l) => (/[\u0900-\u097F]/.test(l) ? devanagariToRoman(l) : l));
+
+      return {
+        id: verse.id,
+        angNumber: idx + 1,
+        granthTitle: currentSection.title[language] || currentSection.title.hi,
+        chapterTitle: getVerseTypeLabel(verse.type || 'doha', verse.id, language),
+        originalLines: {
+          hi: verse.lines.hi,
+          pb: verse.lines.pb,
+          en: resolvedEn,
+        },
+        bhavarth: (verse.bhavarth || verse.englishTranslation || verse.translationEn) ? {
+          hi: verse.bhavarth?.hi || '',
+          pb: verse.bhavarth?.pb || verse.bhavarth?.hi || '',
+          en: verse.englishTranslation || verse.translationEn || verse.bhavarth?.en || verse.bhavarth?.hi || '',
+        } : undefined
+      };
+    });
   }, [versesList, currentSection, language]);
 
   return (
@@ -3837,9 +3885,15 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                       const isRead = readVersesSet.has(verse.id);
                       const isPlayingAudio = playingVoiceVerseId === verse.id;
 
-                      const hindiLines = verse.lines.hi;
+                      const hindiLines = verse.lines.hi || [];
                       const punjabiLines = verse.lines.pb || [];
-                      const englishLines = verse.lines.en || [];
+                      const rawEnglishLines = verse.lines.en || [];
+                      const hasValidRomanLines =
+                        rawEnglishLines.length > 0 &&
+                        rawEnglishLines.some((l) => Boolean(l?.trim()) && !/[\u0900-\u097F\u0A00-\u0A7F]/.test(l));
+                      const englishLines = hasValidRomanLines
+                        ? rawEnglishLines
+                        : hindiLines.map((l) => (/[\u0900-\u097F]/.test(l) ? devanagariToRoman(l) : l));
 
                       const currentScript = getVerseScript(verse.id);
                       const activeTab = getActiveVerseTab(verse.id);
@@ -4200,8 +4254,64 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                               </div>
                             )}
 
-                            {/* Render Main Text according to selected script */}
-                            {currentScript === 'tri' ? (
+                            {/* Render Main Text according to selected script (Side-by-side in Parallel Mode) */}
+                            {currentReadingMode === 'parallel' && !isPureVaniMode ? (
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch my-2">
+                                {/* Left Column: Sacred Original Verse */}
+                                <div className="p-3 sm:p-4 rounded-2xl border border-amber-500/25 bg-white/50 dark:bg-black/20">
+                                  <span className="text-[0.625rem] font-mono font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 block mb-2 text-center">
+                                    {language === 'pb' ? 'ਮੂਲ ਪਾਵਨ ਬਾਣੀ' : language === 'en' ? 'Original Sacred Verse' : 'मूल पावन वाणी'}
+                                  </span>
+                                  {currentScript === 'tri' ? (
+                                    <div className="space-y-3">
+                                      {renderVerseLines(hindiLines, 'hi', 'देवनागरी (Hindi)')}
+                                      {punjabiLines.length > 0 && renderVerseLines(punjabiLines, 'pb', 'ਗੁਰਮੁਖੀ (Gurmukhi)')}
+                                      {englishLines.length > 0 && renderVerseLines(englishLines, 'en', 'Roman Phonetic')}
+                                    </div>
+                                  ) : currentScript === 'pb' ? (
+                                    renderVerseLines(punjabiLines.length > 0 ? punjabiLines : hindiLines, 'pb')
+                                  ) : currentScript === 'en' ? (
+                                    <div className="space-y-2.5">
+                                      {englishLines.length > 0 && renderVerseLines(englishLines, 'en', 'Roman Phonetic')}
+                                      {hindiLines.length > 0 && renderVerseLines(hindiLines, 'hi', 'Devanagari Script')}
+                                    </div>
+                                  ) : (
+                                    renderVerseLines(hindiLines, 'hi')
+                                  )}
+                                </div>
+
+                                {/* Right Column: Parallel Meaning & Translation */}
+                                <div className="p-3.5 sm:p-4 rounded-2xl border border-amber-500/30 bg-amber-500/10 dark:bg-amber-950/35 flex flex-col justify-center space-y-2.5 text-left">
+                                  <span className="text-[0.625rem] font-mono font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 flex items-center gap-1">
+                                    <Sparkles size={12} />
+                                    <span>
+                                      {language === 'pb'
+                                        ? 'ਸਮਾਨਾਂਤਰ ਭਾਵਾਰਥ ਤੇ ਅਨੁਵਾਦ'
+                                        : language === 'en'
+                                        ? 'Parallel Translation & Meaning'
+                                        : 'समानांतर भावार्थ एवं अर्थ'}
+                                    </span>
+                                  </span>
+                                  <div className={`${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} leading-relaxed text-xs sm:text-sm text-amber-950 dark:text-amber-100`}>
+                                    <SmartGlossaryText
+                                      text={
+                                        language === 'en'
+                                          ? (verse.englishTranslation?.trim() ||
+                                            verse.translationEn?.trim() ||
+                                            (verse.bhavarth?.en && verse.bhavarth.en.trim() !== (verse.bhavarth.hi || '').trim()
+                                              ? verse.bhavarth.en.trim()
+                                              : '') ||
+                                            steekData.englishTranslation)
+                                          : (verse.bhavarth?.[language]?.trim() ||
+                                            verse.bhavarth?.hi?.trim() ||
+                                            'सतगुरु कबीर साहेब की यह पावन वाणी जीवात्मा को सत्य का दर्शन कराती है।')
+                                      }
+                                      language={language}
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+                            ) : currentScript === 'tri' ? (
                               <div className="space-y-4 my-2">
                                 {renderVerseLines(hindiLines, 'hi', 'देवनागरी (Hindi)')}
                                 {punjabiLines.length > 0 && renderVerseLines(punjabiLines, 'pb', 'ਗੁਰਮੁਖੀ (Gurmukhi)')}
@@ -4958,25 +5068,27 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
         </div>
       )}
 
-      {/* Digital Jaap Mala Modal Dialog */}
-      {showMalaModal && (
-        <div
-          className="saheb-modal-backdrop z-[120] bg-black/70 backdrop-blur-xs"
-          onClick={() => setShowMalaModal(false)}
-        >
+      {/* Digital Jaap Mala Modal Dialog (Portaled to body above sticky headers) */}
+      {showMalaModal && typeof document !== 'undefined' &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="saheb-modal-dialog animate-in fade-in zoom-in-95 duration-200"
+            className="saheb-modal-backdrop saheb-modal-top bg-black/75 backdrop-blur-sm"
+            onClick={() => setShowMalaModal(false)}
           >
-            <div className="saheb-modal-body !p-0">
-              <JaapMalaCounter
-                language={language}
-                onClose={() => setShowMalaModal(false)}
-              />
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="saheb-modal-dialog animate-in fade-in zoom-in-95 duration-200 shadow-2xl"
+            >
+              <div className="saheb-modal-body !p-0">
+                <JaapMalaCounter
+                  language={language}
+                  onClose={() => setShowMalaModal(false)}
+                />
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
 
       {/* Tap-to-Mean Sandhukkari Non-Intrusive Tooltip */}
       {selectedGlossaryTerm && (

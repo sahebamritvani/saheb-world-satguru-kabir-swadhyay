@@ -35,17 +35,54 @@ function fisherYatesShuffle<T>(arr: T[]): T[] {
  * Shuffles BOTH the order of questions AND the order of A/B/C/D options cleanly,
  * keeping option-level feedback and isCorrect flags tied to each option.
  */
-export function shuffleGeneratedQuiz<T extends { options: QuizOption[] }>(
-  questions: T[]
-): T[] {
+export function shuffleGeneratedQuiz<
+  T extends { options: QuizOption[]; correctIndex?: number }
+>(questions: T[]): T[] {
   if (!Array.isArray(questions) || questions.length === 0) return [];
   const reorderedQuestions = fisherYatesShuffle(questions);
-  return reorderedQuestions.map((q) => {
+
+  // Build balanced random target slots so A/B/C/D answers never clump on one letter (e.g. all C or all A)
+  const targetSlots: number[] = [];
+  while (targetSlots.length < reorderedQuestions.length) {
+    targetSlots.push(...fisherYatesShuffle([0, 1, 2, 3]));
+  }
+  const balancedTargets = fisherYatesShuffle(targetSlots.slice(0, reorderedQuestions.length));
+
+  return reorderedQuestions.map((q, qIdx) => {
     const rawOpts = Array.isArray(q.options) ? q.options.slice(0, 4) : [];
-    const shuffledOpts = fisherYatesShuffle(rawOpts);
+    if (rawOpts.length === 0) return q;
+
+    const correctIdxOrig = rawOpts.findIndex((o) => o.isCorrect);
+    const resolvedOrigIdx =
+      correctIdxOrig >= 0
+        ? correctIdxOrig
+        : typeof q.correctIndex === 'number' && q.correctIndex >= 0 && q.correctIndex < rawOpts.length
+        ? q.correctIndex
+        : 0;
+
+    const correctOpt = { ...rawOpts[resolvedOrigIdx], isCorrect: true };
+    const distractors = fisherYatesShuffle(
+      rawOpts
+        .filter((_, idx) => idx !== resolvedOrigIdx)
+        .map((o) => ({ ...o, isCorrect: false }))
+    );
+
+    const desiredSlot = balancedTargets[qIdx] % rawOpts.length;
+    const shuffledOpts: QuizOption[] = [];
+    let dCursor = 0;
+    for (let slot = 0; slot < rawOpts.length; slot++) {
+      if (slot === desiredSlot) {
+        shuffledOpts.push(correctOpt);
+      } else {
+        shuffledOpts.push(distractors[dCursor++]);
+      }
+    }
+
+    const nextCorrectIndex = shuffledOpts.findIndex((o) => o.isCorrect);
     return {
       ...q,
       options: shuffledOpts,
+      correctIndex: nextCorrectIndex >= 0 ? nextCorrectIndex : 0,
     };
   });
 }

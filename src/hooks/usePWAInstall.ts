@@ -13,12 +13,14 @@ if (typeof window !== 'undefined') {
   window.addEventListener('beforeinstallprompt', (e: Event) => {
     e.preventDefault();
     globalDeferredPrompt = e as BeforeInstallPromptEvent;
+    (window as any).__deferredInstallPrompt = globalDeferredPrompt;
     (window as any).__saheb_pwa_prompt = globalDeferredPrompt;
     promptListeners.forEach((cb) => cb(globalDeferredPrompt));
   });
 
   window.addEventListener('appinstalled', () => {
     globalDeferredPrompt = null;
+    (window as any).__deferredInstallPrompt = null;
     (window as any).__saheb_pwa_prompt = null;
     promptListeners.forEach((cb) => cb(null));
   });

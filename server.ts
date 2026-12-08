@@ -25,7 +25,15 @@ function shuffleQuizQuestionsAndOptions<
 >(questions: T[]): T[] {
   if (!Array.isArray(questions) || questions.length === 0) return [];
   const shuffledQuestions = shuffleArray(questions);
-  return shuffledQuestions.map((q) => {
+
+  // Balanced random slots ensure correct options are spread across A/B/C/D in non-predictable order
+  const pool: number[] = [];
+  while (pool.length < shuffledQuestions.length) {
+    pool.push(...shuffleArray([0, 1, 2, 3]));
+  }
+  const balancedTargets = shuffleArray(pool.slice(0, shuffledQuestions.length));
+
+  return shuffledQuestions.map((q, qIdx) => {
     const rawOpts = Array.isArray(q.options) ? q.options.slice(0, 4) : [];
     const optCount = rawOpts.length;
     if (optCount === 0) return q;
@@ -40,15 +48,27 @@ function shuffleQuizQuestionsAndOptions<
         ? q.correctIndex
         : 0;
 
-    const indices = Array.from({ length: optCount }, (_, i) => i);
-    const perm = shuffleArray(indices);
-    const newCorrectIndex = Math.max(0, perm.indexOf(origCorrectIdx));
+    const desiredSlot = balancedTargets[qIdx] % optCount;
+    const wrongIndices = shuffleArray(
+      Array.from({ length: optCount }, (_, i) => i).filter((i) => i !== origCorrectIdx)
+    );
+
+    const perm: number[] = [];
+    let wCursor = 0;
+    for (let slot = 0; slot < optCount; slot++) {
+      if (slot === desiredSlot) {
+        perm.push(origCorrectIdx);
+      } else {
+        perm.push(wrongIndices[wCursor++]);
+      }
+    }
+
     const newOptions = perm.map((origPos, newIdx) => {
       const item = rawOpts[origPos];
       if (typeof item === 'object' && item !== null) {
         return {
           ...item,
-          isCorrect: newIdx === newCorrectIndex,
+          isCorrect: newIdx === desiredSlot,
         };
       }
       return item;
@@ -57,7 +77,7 @@ function shuffleQuizQuestionsAndOptions<
     return {
       ...q,
       options: newOptions,
-      correctIndex: newCorrectIndex,
+      correctIndex: desiredSlot,
     };
   });
 }
@@ -418,7 +438,7 @@ TONE, COLLECTIVE PRONOUNS & STRICT RESPECTFUL TERMINOLOGY RULES:
             ? 'The soul wanders due to mental vikaars and Maya influence, purified only by Satguru’s wisdom.'
             : 'मन के विकारों और माया के प्रभाव के कारण आत्मा भटकती है, जिसे केवल सतगुरु का ज्ञान ही शुद्ध करता है।'
         },
-        step5_quiz: [
+        step5_quiz: shuffleQuizQuestionsAndOptions([
           {
             question: isPb ? 'ਇਸ ਪਾਵਨ ਬਚਨ ਦਾ ਮੁੱਖ ਆਧਾਰ ਕੀ ਹੈ?' : isEn ? 'What is the core theme of this sacred verse?' : 'इस पावन वचन का मुख्य आध्यात्मिक संदेश क्या है?',
             options: [
@@ -474,7 +494,7 @@ TONE, COLLECTIVE PRONOUNS & STRICT RESPECTFUL TERMINOLOGY RULES:
             correctIndex: 0,
             explanation: isPb ? 'ਨਿੱਤ ਸਿਮਰਨ ਜੀਵਨ ਨੂੰ ਤਾਰਦਾ ਹੈ।' : isEn ? 'Daily Simran elevates the soul.' : 'नियमित सुमिरन जीवन को उन्नत करता है।'
           }
-        ],
+        ]),
         step6_spiritualInsight: {
           mysticalCoding: isPb
             ? 'ਇਸ ਸਾਖੀ ਵਿੱਚ ਅੰਦਰੂਨੀ ਸੂਰਤ ਅਤੇ ਸ਼ਬਦ ਦੇ ਮੇਲ ਦਾ ਗੂੜ੍ਹ ਰਹੱਸ ਸਮਾਇਆ ਹੈ।'

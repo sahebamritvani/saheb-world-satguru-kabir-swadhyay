@@ -208,25 +208,94 @@ function parseSingleLangShabdarthPairs(
     .filter((x): x is { word: string; meaning: string } => x !== null);
 }
 
+function detectSggsChapterAndShabadNum(
+  fields: Record<string, string>,
+  blockText: string,
+  forcedChapterNum?: number
+): { chapterNum: number; shabadNumber: number } {
+  const combined = `${fields.CHAPTER || ''} ${fields.RAAG || ''} ${fields.TITLE || ''} ${fields.TITLE_HI || ''} ${fields.TITLE_EN || ''} ${fields.TITLE_PA || ''} ${fields.ANG || ''} ${blockText}`;
+  const asciiCombined = toAsciiDigits(combined).toLowerCase();
+
+  let chNum = forcedChapterNum || 1;
+  const explicitCh = Number(toAsciiDigits(fields.CHAPTER || ''));
+  if (Number.isFinite(explicitCh) && explicitCh >= 1 && explicitCh <= 21) {
+    chNum = explicitCh;
+  } else {
+    const ang = Number(toAsciiDigits(fields.ANG || ''));
+    if (Number.isFinite(ang) && ang > 0) {
+      if (ang >= 91 && ang <= 93) chNum = 1;
+      else if (ang >= 323 && ang <= 340) chNum = 2;
+      else if (ang >= 340 && ang <= 343) chNum = 3;
+      else if (ang === 343) chNum = 4;
+      else if (ang >= 344 && ang <= 345) chNum = 5;
+      else if (ang >= 475 && ang <= 484) chNum = 6;
+      else if (ang === 524) chNum = 7;
+      else if (ang >= 654 && ang <= 656) chNum = 8;
+      else if (ang >= 691 && ang <= 692) chNum = 9;
+      else if (ang === 727) chNum = 10;
+      else if (ang >= 792 && ang <= 793) chNum = 11;
+      else if (ang >= 855 && ang <= 858) chNum = 12;
+      else if (ang >= 870 && ang <= 873) chNum = 13;
+      else if (ang >= 968 && ang <= 972) chNum = 14;
+      else if (ang >= 1102 && ang <= 1106) chNum = 15;
+      else if (ang >= 1123 && ang <= 1124) chNum = 16;
+      else if (ang >= 1157 && ang <= 1162) chNum = 17;
+      else if (ang >= 1193 && ang <= 1196) chNum = 18;
+      else if (ang >= 1251 && ang <= 1253) chNum = 19;
+      else if (ang >= 1349 && ang <= 1351) chNum = 20;
+      else if (ang >= 1364 && ang <= 1377) chNum = 21;
+    } else if (
+      asciiCombined.includes('राग गौड़ी') ||
+      asciiCombined.includes('राग गउड़ी') ||
+      asciiCombined.includes('गौड़ी') ||
+      asciiCombined.includes('गउड़ी') ||
+      asciiCombined.includes('gauri')
+    ) {
+      if (asciiCombined.includes('बावन') || asciiCombined.includes('bavan')) chNum = 3;
+      else if (asciiCombined.includes('पंद्रह') || asciiCombined.includes('thiti')) chNum = 4;
+      else if (asciiCombined.includes('सत वार') || asciiCombined.includes('vaar')) chNum = 5;
+      else chNum = 2;
+    } else {
+      for (const ch of SGGS_21_CHAPTERS) {
+        if (ch.raagAliases.some((alias) => asciiCombined.includes(alias.toLowerCase()))) {
+          chNum = ch.number;
+          break;
+        }
+      }
+    }
+  }
+
+  let shabadNumber = 1;
+  const explicitShab = Number(toAsciiDigits(fields.SHABAD_NO || fields.ORDER || fields.INDEX || fields.NUM || ''));
+  if (Number.isFinite(explicitShab) && explicitShab > 0) {
+    shabadNumber = explicitShab;
+  } else {
+    const titleMatch = asciiCombined.match(/(?:shabad|শব্দ|शब्द|पद|शबद|#)\s*[:#]?\s*(\d{1,3})/);
+    if (titleMatch) {
+      shabadNumber = Number(titleMatch[1]);
+    } else {
+      const numMatch = asciiCombined.match(/\b(\d{1,3})\b/);
+      if (numMatch) {
+        shabadNumber = Number(numMatch[1]);
+      }
+    }
+  }
+
+  return { chapterNum: chNum, shabadNumber };
+}
+
 function buildSggsItemFromFields(
   fields: Record<string, string>,
   slotId: AdminGranthSlotId,
   existingCount: number,
-  forcedChapterNum?: number
+  forcedChapterNum?: number,
+  blockText = ''
 ): Record<string, unknown> {
-  const chNumFromField = Number(toAsciiDigits(fields.CHAPTER || fields.RAAG || ''));
-  const chNum =
-    forcedChapterNum ||
-    (Number.isFinite(chNumFromField) && chNumFromField >= 1 && chNumFromField <= 21
-      ? chNumFromField
-      : slotId.startsWith('slot-sggs-')
-      ? Number(slotId.replace('slot-sggs-', ''))
-      : 1);
+  const { chapterNum: chNum, shabadNumber } = detectSggsChapterAndShabadNum(fields, blockText, forcedChapterNum);
   const chMeta = SGGS_21_CHAPTERS.find((c) => c.number === chNum) || SGGS_21_CHAPTERS[0];
   const angRaw = Number(toAsciiDigits(fields.ANG || ''));
   const ang = Number.isFinite(angRaw) && angRaw > 0 ? angRaw : chMeta.angStart;
-  const orderRaw = Number(toAsciiDigits(fields.ORDER || fields.INDEX || fields.NUM || ''));
-  const order = Number.isFinite(orderRaw) && orderRaw > 0 ? orderRaw : ang;
+  const order = shabadNumber;
 
   let moolDevanagari = stripSmartPasteTags(fields.DEVANAGARI || fields.MOOL_VANI || fields.LINES || fields.RAW_BODY || '')
     .split('\n')
@@ -536,15 +605,49 @@ export async function executeSmartMultiSlotPaste(
       } catch {}
 
       const merged = [...existingArr];
-      blockEntries.forEach(({ fields, sggsChapterNum }) => {
-        const built = buildSggsItemFromFields(fields, 'slot-8-sggs', merged.length, sggsChapterNum);
-        merged.push(built);
+      const savedSummaries: string[] = [];
+      blockEntries.forEach(({ fields, sggsChapterNum }, idx) => {
+        const built = buildSggsItemFromFields(fields, 'slot-8-sggs', merged.length, sggsChapterNum, rawBlocks[idx] || '');
+        const chNum = Number(built.chapterNum || built.chapterNumber || 1);
+        const shabNum = Number(built.order || built.shabadNumber || 1);
+        const uniqueId = `slot-8-sggs-ch${chNum}-sh${shabNum}`;
+        built.id = uniqueId;
+
+        const existingIdx = merged.findIndex((it) => {
+          const itCh = Number(it.chapterNum || it.chapterNumber || 1);
+          const itOrd = Number(it.order || it.shabadNumber || it.ang || 1);
+          return itCh === chNum && itOrd === shabNum;
+        });
+
+        if (existingIdx >= 0) {
+          merged[existingIdx] = { ...merged[existingIdx], ...built };
+        } else {
+          merged.push(built);
+        }
+        savedSummaries.push(`Chapter ${chNum} | Shabad #${shabNum}`);
         totalSaved++;
       });
 
-      const sortedMerged = sortItemsAscending(merged);
-      const res = await injectSlotJson('slot-8-sggs', JSON.stringify(sortedMerged, null, 2));
-      if (res.ok) touched.push('slot-8-sggs');
+      merged.sort((a, b) => {
+        const chA = Number(a.chapterNum || a.chapterNumber || 1);
+        const chB = Number(b.chapterNum || b.chapterNumber || 1);
+        if (chA !== chB) return chA - chB;
+        const ordA = Number(a.order || a.shabadNumber || a.ang || 1);
+        const ordB = Number(b.order || b.shabadNumber || b.ang || 1);
+        return ordA - ordB;
+      });
+
+      const res = await injectSlotJson('slot-8-sggs', JSON.stringify(merged, null, 2));
+      if (res.ok) {
+        touched.push('slot-8-sggs');
+        const sampleSeq = savedSummaries.slice(0, 3).join(', ');
+        return {
+          ok: true,
+          savedCount: totalSaved,
+          slotsTouched: touched,
+          summaryHi: `✅ Saved Slot #8 | ${sampleSeq}${savedSummaries.length > 3 ? '...' : ''} (Total: ${totalSaved})`,
+        };
+      }
       continue;
     }
 

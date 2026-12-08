@@ -247,6 +247,7 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
           window.dispatchEvent(new CustomEvent('sahebworld_framework_changed', { detail: { framework: 'scroll' } }));
         } catch {}
         showToast(isHi ? 'निरंतर स्क्रॉल मोड सक्रिय!' : isPb ? 'ਨਿਰੰਤਰ ਸਕ੍ਰੋਲ ਮੋਡ ਚਾਲੂ!' : 'Continuous Scroll Mode Active!');
+        onClose();
         break;
       case 'flip':
         setReadingFramework('flip');
@@ -255,6 +256,7 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
           window.dispatchEvent(new CustomEvent('sahebworld_framework_changed', { detail: { framework: 'flip' } }));
         } catch {}
         showToast(isHi ? '३D पोथी पन्ना मोड सक्रिय!' : isPb ? '੩D ਪੋਥੀ ਪੰਨਾ ਮੋਡ ਚਾਲੂ!' : '3D Pothi Flip Mode Active!');
+        onClose();
         break;
       case 'parallel':
         setReadingFramework('parallel');
@@ -263,12 +265,13 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
           window.dispatchEvent(new CustomEvent('sahebworld_framework_changed', { detail: { framework: 'parallel' } }));
         } catch {}
         showToast(isHi ? 'समानांतर तुलना मोड सक्रिय!' : isPb ? 'ਸਮਾਨਾਂਤਰ ਤੁਲਨਾ ਮੋਡ ਚਾਲੂ!' : 'Parallel Translation Mode Active!');
+        onClose();
         break;
       case 'zen':
         setZenModeActive(true);
         try {
           localStorage.setItem('sahebworld_zen_mode', 'true');
-          window.dispatchEvent(new CustomEvent('sahebworld_toggle_zen_mode'));
+          window.dispatchEvent(new CustomEvent('sahebworld_toggle_zen_mode', { detail: { active: true } }));
         } catch {}
         showToast(isHi ? 'ज़ेन एकाग्रता मोड सक्रिय!' : isPb ? 'ਜੇਨ ਇਕਾਗਰਤਾ ਮੋਡ ਚਾਲੂ!' : 'Zen Focus Mode Active!');
         onClose();
@@ -277,17 +280,19 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
         setLarivaarModeActive(true);
         try {
           localStorage.setItem('sahebworld_larivaar_mode', 'true');
-          window.dispatchEvent(new CustomEvent('sahebworld_toggle_larivaar_mode'));
+          window.dispatchEvent(new CustomEvent('sahebworld_toggle_larivaar_mode', { detail: { active: true } }));
         } catch {}
         showToast(isHi ? 'लारीवार अखंड पाठ मोड सक्रिय!' : isPb ? 'ਲਾਰੀਵਾਰ ਅਖੰਡ ਪਾਠ ਮੋਡ ਚਾਲੂ!' : 'Larivaar Mode Active!');
+        onClose();
         break;
       case 'visraam':
         setVisraamModeActive(true);
         try {
           localStorage.setItem('sahebworld_visraam_mode', 'true');
-          window.dispatchEvent(new CustomEvent('sahebworld_toggle_visraam_mode'));
+          window.dispatchEvent(new CustomEvent('sahebworld_toggle_visraam_mode', { detail: { active: true } }));
         } catch {}
-        showToast(isHi ? 'विश्राम हाइलाइट मोड सक्रिय!' : isPb ? 'ਵਿਸ਼ਰਾਮ ਹයිਲਾਈਟ ਮੋਡ ਚਾਲੂ!' : 'Visraam Highlight Mode Active!');
+        showToast(isHi ? 'विश्राम हाइलाइट मोड सक्रिय!' : isPb ? 'ਵਿਸ਼ਰਾਮ ਹਾਈਲਾਈਟ ਮੋਡ ਚਾਲੂ!' : 'Visraam Highlight Mode Active!');
+        onClose();
         break;
       case 'autoplay':
         setAutoScrollActive(true);
@@ -296,6 +301,7 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
           window.dispatchEvent(new CustomEvent('sahebworld_autoscroll_toggled', { detail: { active: true, speed: autoScrollSpeed } }));
         } catch {}
         showToast(isHi ? 'स्वतः स्क्रॉल एवं श्वास मोड सक्रिय!' : isPb ? 'ਸਵੈ-ਸਕ੍ਰੋਲ ਤੇ ਸੁਆਸ ਮੋਡ ਚਾਲੂ!' : 'Auto-Scroll & Breath Mode Active!');
+        onClose();
         break;
       case 'swadhyay':
         onClose();
@@ -543,8 +549,10 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
                     icon: '📜',
                     titleHi: '१. निरंतर स्क्रॉल मोड',
                     titlePb: '੧. ਨਿਰੰਤਰ ਸਕ੍ਰੋਲ ਮੋਡ',
+                    titleEn: '1. Continuous Scroll',
                     descHi: 'अखंड ऊर्ध्वाधर स्क्रॉल प्रवाह व ऑटो-स्क्रॉल',
                     descPb: 'ਅਖੰਡ ਸਕ੍ਰੋਲ ਪ੍ਰਵਾਹ ਤੇ ਆਟੋ-ਸਕ੍ਰੋਲ',
+                    descEn: 'Seamless vertical scrolling flow',
                     active: readingFramework === 'scroll' && !autoScrollActive && !zenModeActive && !larivaarModeActive && !visraamModeActive,
                     action: () => handleSelectReadingMode('scroll'),
                   },
@@ -553,8 +561,10 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
                     icon: '📖',
                     titleHi: '२. ३D पोथी पन्ना मोड',
                     titlePb: '੨. ੩D ਪੋਥੀ ਪੰਨਾ ਮੋਡ',
+                    titleEn: '2. 3D Pothi Flip',
                     descHi: 'हस्तलिखित ३D पोथी पन्ना पलटने का अनुभव',
                     descPb: 'ਹਸਤਲਿਖਤ ੩D ਪੋਥੀ ਪੰਨਾ ਪਲਟਣ ਦਾ ਅਨੁਭਵ',
+                    descEn: 'Traditional page-turn reading view',
                     active: readingFramework === 'flip',
                     action: () => handleSelectReadingMode('flip'),
                   },
@@ -563,8 +573,10 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
                     icon: '📊',
                     titleHi: '३. समानांतर द्विभाषिक तुलना मोड',
                     titlePb: '੩. ਸਮਾਨਾਂਤਰ ਤੁਲਨਾ ਮੋਡ',
+                    titleEn: '3. Parallel Bilingual',
                     descHi: 'मूल वाणी व पद-प्रति-पद अर्थ साथ-साथ',
                     descPb: 'ਮੂਲ ਬਾਣੀ ਤੇ ਅਰਥ ਨਾਲ-ਨਾਲ',
+                    descEn: 'Original verse and meaning side-by-side',
                     active: readingFramework === 'parallel',
                     action: () => handleSelectReadingMode('parallel'),
                   },
@@ -573,8 +585,10 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
                     icon: '🧘',
                     titleHi: '४. सहज पाठ एवं ज़ेन एकाग्रता मोड',
                     titlePb: '੪. ਜੇਨ ਇਕਾਗਰਤਾ ਮੋਡ',
+                    titleEn: '4. Zen Focus Mode',
                     descHi: 'बिना रुकावट केवल पावन वाणी पर निर्विकल्प ध्यान',
                     descPb: 'ਬਿਨਾ ਰੁਕਾਵਟ ਕੇਵਲ ਬਾਣੀ ਉੱਤੇ ਧਿਆਨ',
+                    descEn: 'Distraction-free meditative reading',
                     active: zenModeActive,
                     action: () => handleSelectReadingMode('zen'),
                   },
@@ -583,8 +597,10 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
                     icon: '🪷',
                     titleHi: '५. लारीवार अखंड पाठ मोड',
                     titlePb: '੫. ਲਾਰੀਵਾਰ ਅਖੰਡ ਮੋਡ',
+                    titleEn: '5. Larivaar Akhand',
                     descHi: 'शब्दों के बीच बिना स्पेस के पारंपरिक अखंड पाठ',
                     descPb: 'ਸ਼ਬਦਾਂ ਵਿਚਕਾਰ ਬਿਨਾ ਸਪੇਸ ਦੇ ਅਖੰਡ ਪਾਠ',
+                    descEn: 'Traditional unbroken continuous script',
                     active: larivaarModeActive,
                     action: () => handleSelectReadingMode('larivaar'),
                   },
@@ -593,8 +609,10 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
                     icon: '🎯',
                     titleHi: '६. विश्राम हाइलाइट मोड',
                     titlePb: '੬. ਵਿਸ਼ਰਾਮ ਹਾਈਲਾਈਟ ਮੋਡ',
+                    titleEn: '6. Visraam Highlight',
                     descHi: 'शुद्ध उच्चारण व लय हेतु विश्राम स्थलों का अंकन',
                     descPb: 'ਸ਼ੁੱਧ ਉੱਚਾਰਣ ਤੇ ਲਯ ਹੇਤੂ ਵਿਸ਼ਰਾਮ ਹਾਈਲਾਈਟ',
+                    descEn: 'Pronunciation pause cues highlighted',
                     active: visraamModeActive,
                     action: () => handleSelectReadingMode('visraam'),
                   },
@@ -603,28 +621,34 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
                     icon: '⚡',
                     titleHi: '७. स्वतः स्क्रॉल एवं दिव्य श्वास चक्र',
                     titlePb: '੭. ਸਵੈ-ਸਕ੍ਰੋਲ ਤੇ ਸੁਆਸ ਚੱਕਰ',
+                    titleEn: '7. Auto-Scroll & Breath',
                     descHi: '0.5x-5x गति स्क्रॉल, श्वास प्राणायाम व पृष्ठभूमि धुन',
                     descPb: '੦.੫x-੫x ਗਤੀ ਸਕ੍ਰੋਲ, ਸੁਆਸ ਚੱਕਰ ਤੇ ਪਿਛੋਕੜ ਧੁਨ',
+                    descEn: 'Guided auto-scroll & breathing rhythm',
                     active: autoScrollActive,
                     action: () => handleSelectReadingMode('autoplay'),
                   },
                   {
                     id: 'swadhyay',
                     icon: '📚',
-                    titleHi: '८. स्वाध्याय ८-चरण मर्म चिंतन मोड',
-                    titlePb: '੮. ਸਵਾਧਿਆਇ ੮-ਚਰਣ ਮਨਨ ਮੋਡ',
-                    descHi: 'वाणी का क्रमबद्ध ८ चरणों में आध्यात्मिक स्वाध्याय',
-                    descPb: 'ਬਾਣੀ ਦਾ ਕ੍ਰਮਬੱਧ ੮ ਚਰਣਾਂ ਵਿਚ ਗੂੜ੍ਹ ਅਧਿਐਨ',
+                    titleHi: '८. ११-चरणीय स्वाध्याय (मर्म चिंतन)',
+                    titlePb: '੮. ੧੧-ਚਰਣ ਸਵਾਧਿਆਇ (ਮਨਨ)',
+                    titleEn: '8. 11-Step Swadhyay',
+                    descHi: 'वाणी का क्रमबद्ध ११ चरणों में आध्यात्मिक स्वाध्याय',
+                    descPb: 'ਬਾਣੀ ਦਾ ਕ੍ਰਮਬੱਧ ੧੧ ਚਰਣਾਂ ਵਿਚ ਗੂੜ੍ਹ ਅਧਿਐਨ',
+                    descEn: '11 structured steps of deep Swadhyay',
                     active: false,
                     action: () => handleSelectReadingMode('swadhyay'),
                   },
                   {
                     id: 'akhand-path',
                     icon: '🔱',
-                    titleHi: '९. अखंड पाठ मोड',
-                    titlePb: '੯. ਅਖੰਡ ਪਾਠ ਮੋਡ',
+                    titleHi: '९. अखंड साखी पाठ मोड',
+                    titlePb: '੯. ਅਖੰਡ ਸਾਖੀ ਪਾਠ ਮੋਡ',
+                    titleEn: '9. Akhand Sakhi Path',
                     descHi: 'अविराम साखी पाठ',
                     descPb: 'ਨਿਰੰਤਰ ਸਾਖੀ ਪਾਠ',
+                    descEn: 'Continuous unbroken Sakhi recitation',
                     active: false,
                     action: () => handleSelectReadingMode('akhand-path'),
                   },
@@ -645,10 +669,10 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
                     <span className="text-2xl shrink-0 leading-none pt-0.5">{mode.icon}</span>
                     <div className="min-w-0 flex-1">
                       <span className="font-serif font-black text-xs block leading-snug">
-                        {isPb ? mode.titlePb : mode.titleHi}
+                        {isPb ? mode.titlePb : isHi ? mode.titleHi : mode.titleEn}
                       </span>
                       <span className={`text-[10px] font-serif block mt-0.5 line-clamp-1 ${mode.active ? 'text-amber-100' : 'text-gray-500 dark:text-gray-400'}`}>
-                        {isPb ? mode.descPb : mode.descHi}
+                        {isPb ? mode.descPb : isHi ? mode.descHi : mode.descEn}
                       </span>
                     </div>
                   </button>

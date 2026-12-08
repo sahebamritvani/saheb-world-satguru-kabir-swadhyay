@@ -572,17 +572,26 @@ function MainApp() {
     };
   }, []);
 
-  // Auto-advance daily sakhi when calendar day changes (at midnight or when tab is reopened)
+  // Auto-advance daily sakhi ONLY when the real system calendar day changes across midnight
+  const lastSystemDayRef = React.useRef<string>(
+    (() => {
+      const n = new Date();
+      return `${n.getFullYear()}-${n.getMonth()}-${n.getDate()}`;
+    })()
+  );
+
   useEffect(() => {
     const checkDateChange = () => {
       const now = new Date();
-      setDailyDate((prevDate) => {
-        const isSameDay =
-          prevDate.getFullYear() === now.getFullYear() &&
-          prevDate.getMonth() === now.getMonth() &&
-          prevDate.getDate() === now.getDate();
-        return isSameDay ? prevDate : now;
-      });
+      const nowKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+      if (nowKey !== lastSystemDayRef.current) {
+        const prevSystemKey = lastSystemDayRef.current;
+        lastSystemDayRef.current = nowKey;
+        setDailyDate((prevDate) => {
+          const prevKey = `${prevDate.getFullYear()}-${prevDate.getMonth()}-${prevDate.getDate()}`;
+          return prevKey === prevSystemKey ? now : prevDate;
+        });
+      }
     };
 
     const intervalId = setInterval(checkDateChange, 30000);
@@ -1615,7 +1624,7 @@ function MainApp() {
         'divine-darshan', 'chetavani-saarang', 'sggs-kabir-bani', 'satya-naam', 'aatma-bhushan',
         'gyan-chakra', 'nature-wallpaper', 'mool-siddhant', 'hukamnama',
         'vani-card-maker', 'satvik-sankalp', 'kabir-gyan-quiz', 'vansh-bayalis', 'satyanaam-panacea',
-        'amritvani-sangrah', 'divya-darshan-gallery', 'chouka-aarti-mangal', 'shanka-samadhan'
+        'amritvani-sangrah', 'divya-darshan-gallery', 'teerth-wallpapers', 'chouka-aarti-mangal', 'shanka-samadhan'
       ].includes(currentView) && (
         <DailyPawanSakhi
           sakhi={currentDailySakhi}

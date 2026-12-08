@@ -2815,6 +2815,12 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
         setItemsList(parseJsonToEasyItems(refreshedRaw));
       }
       showSuccessToast(res.messageHi);
+    } catch (err) {
+      setActionError(
+        err instanceof Error
+          ? `नितनेम रिकवरी त्रुटि: ${err.message}`
+          : 'नितनेम डेटा रिकवर करने में समस्या आई। कृपया पुनः प्रयास करें।'
+      );
     } finally {
       setIsSaving(false);
     }

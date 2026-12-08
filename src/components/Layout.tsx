@@ -575,11 +575,19 @@ export const Layout: React.FC<LayoutProps> = ({
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e);
+      if (typeof window !== 'undefined') {
+        (window as any).__deferredInstallPrompt = e;
+        (window as any).__saheb_pwa_prompt = e;
+      }
     };
 
     const handleAppInstalled = () => {
       setIsAppInstalled(true);
       setDeferredPrompt(null);
+      if (typeof window !== 'undefined') {
+        (window as any).__deferredInstallPrompt = null;
+        (window as any).__saheb_pwa_prompt = null;
+      }
     };
 
     const handleOpenInstallModal = () => {
@@ -595,7 +603,7 @@ export const Layout: React.FC<LayoutProps> = ({
     window.addEventListener('sahebworld:open-install-modal', handleOpenInstallModal);
     window.addEventListener('sahebworld:share-app', handleShareAppEvent);
 
-    if (window.matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone) {
+    if (window.matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone === true) {
       setIsAppInstalled(true);
     }
 
@@ -680,7 +688,11 @@ export const Layout: React.FC<LayoutProps> = ({
   const isRunningInIframe = pwaInIframe;
 
   const tryNativePWAInstall = async (): Promise<boolean> => {
-    const prompt = deferredPrompt || (typeof window !== 'undefined' ? (window as any).__saheb_pwa_prompt : null);
+    const prompt =
+      deferredPrompt ||
+      (typeof window !== 'undefined'
+        ? (window as any).__deferredInstallPrompt || (window as any).__saheb_pwa_prompt
+        : null);
     if (prompt && typeof prompt.prompt === 'function') {
       try {
         await prompt.prompt();
@@ -689,6 +701,7 @@ export const Layout: React.FC<LayoutProps> = ({
           setIsAppInstalled(true);
           setDeferredPrompt(null);
           if (typeof window !== 'undefined') {
+            (window as any).__deferredInstallPrompt = null;
             (window as any).__saheb_pwa_prompt = null;
           }
           setInstallFeedbackToast(
@@ -736,7 +749,52 @@ export const Layout: React.FC<LayoutProps> = ({
 
   const handleModalInstantInstall = async () => {
     sacredHaptics.lightTap();
-    await tryNativePWAInstall();
+    const globalPrompt =
+      typeof window !== 'undefined' ? (window as any).__deferredInstallPrompt : null;
+    if (globalPrompt && typeof globalPrompt.prompt === 'function') {
+      try {
+        await globalPrompt.prompt();
+        const choice = await globalPrompt.userChoice;
+        if (choice?.outcome === 'accepted') {
+          setIsAppInstalled(true);
+          (window as any).__deferredInstallPrompt = null;
+          (window as any).__saheb_pwa_prompt = null;
+          setInstallFeedbackToast(
+            language === 'pb'
+              ? '✓ ਐਪ ਤੁਹਾਡੇ ਫੋਨ ਵਿੱਚ ਇੰਸਟਾਲ ਹੋ ਰਹੀ ਹੈ...'
+              : language === 'en'
+              ? '✓ Installing Saheb World...'
+              : '✓ ऐप आपके फोन में इंस्टॉल हो रही है...'
+          );
+          setTimeout(() => {
+            setShowInstallModal(false);
+            setInstallFeedbackToast(null);
+          }, 2200);
+          return;
+        }
+      } catch {
+        // Fall through to unified handler
+      }
+    }
+    const ok = await tryNativePWAInstall();
+    if (!ok) {
+      setInstallFeedbackToast(
+        isIOSDevice
+          ? language === 'pb'
+            ? 'Safari ਦੇ Share (↑) → "Add to Home Screen" ਦਬਾਓ'
+            : language === 'en'
+            ? 'Tap Safari Share (↑) → "Add to Home Screen"'
+            : 'Safari के Share (↑) → "Add to Home Screen" चुनें'
+          : language === 'pb'
+          ? 'ਬ੍ਰਾਊਜ਼ਰ ਮੇਨੂ (⋮) → "Install app / Add to Home screen" ਦਬਾਓ'
+          : language === 'en'
+          ? 'Open Browser Menu (⋮) → "Install app / Add to Home screen"'
+          : 'ब्राउज़र के मेनू (⋮) → "Install app / Add to Home screen" चुनें'
+      );
+      setTimeout(() => {
+        setInstallFeedbackToast(null);
+      }, 5000);
+    }
   };
 
   const exactTop = SACRED_BRANDING.header[language];
@@ -3223,9 +3281,24 @@ export const Layout: React.FC<LayoutProps> = ({
                     </div>
                   </div>
 
-                  {/* Clean Native Install Action or Serene Ready Status Badge */}
-                  {((isInstallable || !!deferredPrompt || (typeof window !== 'undefined' && !!(window as any).__saheb_pwa_prompt)) && !pwaStandalone && !isAppInstalled) ? (
-                    <div className="pt-1">
+                  {/* Strict Standalone Check: Show installed message ONLY in standalone display mode; otherwise always show working Install App button */}
+                  {(typeof window !== 'undefined' &&
+                    (window.matchMedia('(display-mode: standalone)').matches === true ||
+                      (window.navigator as unknown as { standalone?: boolean }).standalone === true)) ? (
+                    <div className="p-4 rounded-xl border border-amber-500/35 bg-white/80 dark:bg-black/30 text-center space-y-1.5 font-serif shadow-xs">
+                      <div className="flex items-center justify-center gap-2 text-emerald-700 dark:text-emerald-400 font-bold text-xs sm:text-sm">
+                        <CheckCircle2 className="w-5 h-5 shrink-0" />
+                        <span>
+                          {language === 'pb'
+                            ? '✓ ਇਹ ਐਪ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਵਿੱਚ ਇੰਸਟਾਲ ਹੈ'
+                            : language === 'en'
+                            ? '✓ Saheb World is installed on your device'
+                            : '✓ यह ऐप आपके डिवाइस में इंस्टॉल है'}
+                        </span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="pt-1 space-y-2">
                       <button
                         type="button"
                         id="modal-instant-install-btn"
@@ -3245,25 +3318,6 @@ export const Layout: React.FC<LayoutProps> = ({
                             : '📲 ऐप इंस्टॉल करें (Install App)'}
                         </span>
                       </button>
-                    </div>
-                  ) : (
-                    <div className="p-4 rounded-xl border border-amber-500/35 bg-white/80 dark:bg-black/30 text-center space-y-1.5 font-serif shadow-xs">
-                      <div className="flex items-center justify-center gap-2 text-emerald-700 dark:text-emerald-400 font-bold text-xs sm:text-sm">
-                        <CheckCircle2 className="w-5 h-5 shrink-0" />
-                        <span>
-                          {pwaStandalone || isAppInstalled
-                            ? language === 'pb'
-                              ? '✓ ਇਹ ਐਪ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਵਿੱਚ ਇੰਸਟਾਲ ਹੈ'
-                              : language === 'en'
-                              ? '✓ Saheb World is installed on your device'
-                              : '✓ यह ऐप आपके डिवाइस में इंस्टॉल है'
-                            : language === 'pb'
-                            ? '✓ ਇਹ ਐਪ ਇੰਸਟਾਲ ਲਈ ਤਿਆਰ ਹੈ (ਬ੍ਰਾਊਜ਼ਰ ਮੇਨੂ ⋮ → Install app / Add to Home screen)'
-                            : language === 'en'
-                            ? '✓ Ready to install (Browser Menu ⋮ → Install app / Add to Home screen)'
-                            : '✓ यह ऐप इंस्टॉल के लिए तैयार है (ब्राउज़र मेनू ⋮ → Install app / Add to Home screen)'}
-                        </span>
-                      </div>
                     </div>
                   )}
                 </div>
@@ -3493,10 +3547,10 @@ export const Layout: React.FC<LayoutProps> = ({
                   className="text-base sm:text-lg font-serif font-black leading-snug"
                 >
                   {language === 'pb'
-                    ? 'ਕੀ ਤੁਸੀਂ Saheb World ਤੋਂ ਬਾਹਰ ਜਾਣਾ ਚਾਹੁੰਦੇ ਹੋ?'
+                    ? 'ਕੀ ਤੁਸੀਂ ਸਾਹੇਬ ਵਰਲਡ ਤੋਂ ਬਾਹਰ ਜਾਣਾ ਚਾਹੁੰਦੇ ਹੋ?'
                     : language === 'en'
                     ? 'Do you want to exit Saheb World?'
-                    : 'क्या आप Saheb World से बाहर जाना चाहते हैं?'}
+                    : 'क्या आप साहेब वर्ल्ड से बाहर जाना चाहते हैं?'}
                 </h3>
                 <p className="text-xs font-serif opacity-80" style={{ color: theme.textSecondary }}>
                   {language === 'pb'
@@ -3532,29 +3586,18 @@ export const Layout: React.FC<LayoutProps> = ({
                       const cap = (window as any).Capacitor;
                       if (cap?.Plugins?.App?.exitApp) {
                         cap.Plugins.App.exitApp();
-                        return;
                       }
                     } catch {}
                     try {
                       const navApp = (navigator as any).app;
                       if (navApp?.exitApp) {
                         navApp.exitApp();
-                        return;
                       }
                     } catch {}
                     try {
-                      if (window.history.length > 1) {
-                        window.history.go(-(window.history.length - 1));
-                      }
-                    } catch {}
-                    try {
-                      window.open('', '_self');
                       window.close();
                     } catch {}
-                    // Fallback to serene Session Closed screen if window didn't close
-                    setTimeout(() => {
-                      setShowSessionClosedScreen(true);
-                    }, 300);
+                    setShowSessionClosedScreen(true);
                   }}
                   style={{
                     backgroundColor: '#6B1D1D',
@@ -3570,7 +3613,7 @@ export const Layout: React.FC<LayoutProps> = ({
         )}
       </AnimatePresence>
 
-      {/* Serene Session Closed / Sadhana Vishram Screen (Fallback for mobile browsers blocking programmatic close) */}
+      {/* Serene Session Closed / Sadhana Vishram Screen */}
       <AnimatePresence>
         {showSessionClosedScreen && (
           <motion.div
@@ -3598,11 +3641,11 @@ export const Layout: React.FC<LayoutProps> = ({
                 {language === 'pb'
                   ? 'ਤੁਹਾਡਾ ਸਵਾਧਿਆਇ ਸੁਰੱਖਿਅਤ ਹੈ। ਹੁਣ ਤੁਸੀਂ ਫ਼ੋਨ ਦਾ Home ਬਟਨ ਦਬਾ ਸਕਦੇ ਹੋ।'
                   : language === 'en'
-                  ? 'Your Swadhyay progress is safely saved. You can now press your phone\'s Home button.'
+                  ? 'Your Swadhyay progress is safely saved. You may now press your phone\'s Home button.'
                   : 'आपका स्वाध्याय सुरक्षित है। अब आप फ़ोन का Home बटन दबा सकते हैं।'}
               </p>
               <div className="pt-2 text-sm font-serif italic text-amber-700 dark:text-amber-300 font-semibold">
-                {language === 'pb' ? '।।ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ।। 🙏' : language === 'en' ? '।।Saheb Bandgi Saheb।। 🙏' : '।।साहेब बंदगी साहेब।। 🙏'}
+                {language === 'pb' ? '।।ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।। 🙏' : language === 'en' ? '|| Saheb Bandagi Saheb || 🙏' : '।।साहेब बंदगी साहेब।। 🙏'}
               </div>
             </div>
 
@@ -3622,7 +3665,11 @@ export const Layout: React.FC<LayoutProps> = ({
               >
                 <RefreshCw className="w-4 h-4" />
                 <span>
-                  {language === 'pb' ? 'ਮੁੜ ਦਾਖਲ ਹੋਵੋ' : language === 'en' ? 'Re-open App' : 'पुनः प्रवेश करें'}
+                  {language === 'pb'
+                    ? 'ਸਾਹੇਬ ਵਰਲਡ ਵਿੱਚ ਮੁੜ ਪ੍ਰਵੇਸ਼ ਕਰੋ'
+                    : language === 'en'
+                    ? 'Re-enter Saheb World'
+                    : 'साहेब वर्ल्ड में पुनः प्रवेश करें'}
                 </span>
               </button>
             </div>

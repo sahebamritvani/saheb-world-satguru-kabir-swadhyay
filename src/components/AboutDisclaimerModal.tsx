@@ -251,13 +251,16 @@ export const AboutDisclaimerModal: React.FC<AboutDisclaimerModalProps> = ({
           style={{ backgroundColor: theme.stepActiveBg, borderColor: theme.cardBorder }}
           className="border-b py-2.5 px-4 text-center select-none flex items-center justify-between shrink-0"
         >
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 flex-wrap">
             <Sparkles className="w-4 h-4 text-amber-600 animate-pulse" />
             <span
               style={{ color: theme.sacredMaroon }}
               className="text-sm sm:text-base font-bold tracking-wider font-serif"
             >
               {exactTop}
+            </span>
+            <span className="text-[10px] font-black font-serif px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-900 dark:text-amber-200 border border-amber-500/35">
+              Slot #{currentTab === 'guide' ? 51 : currentTab === 'about' ? 52 : currentTab === 'disclaimer' ? 53 : 54}
             </span>
           </div>
           <button

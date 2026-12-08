@@ -318,7 +318,6 @@ export function sanitizeSacredText(text: string): string {
   const convertGurmukhiToDevanagariInLine = (input: string): string => {
     if (!/[\u0A00-\u0A7F]/.test(input)) return input;
     const multiMap: [RegExp, string][] = [
-      [/ੴ/g, 'ॐ'],
       [/ਉੁ/g, 'उ'],
       [/ੳੁ/g, 'उ'],
       [/ੳੂ/g, 'ऊ'],

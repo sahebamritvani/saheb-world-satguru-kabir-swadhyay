@@ -89,13 +89,32 @@ const VIEW_TITLES: Record<string, { hi: string; pb: string; en: string }> = {
   'divya-darshan-gallery': { hi: 'सतगुरु कबीर दिव्य दर्शन एवं पावन चित्र दीर्घा', pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਦਿਵਯ ਦਰਸ਼ਨ ਤੇ ਪਾਵਨ ਚਿੱਤਰ ਗੈਲਰੀ', en: 'Satguru Kabir Divya Darshan & Sacred Gallery' },
   'chouka-aarti-mangal': { hi: 'सतगुरु कबीर पावन चौका आरती एवं मंगल पाठ', pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਪਾਵਨ ਚੌਕਾ ਆਰਤੀ ਤੇ ਮੰਗਲ ਪਾਠ', en: 'Satguru Kabir Pawan Chouka Aarti & Mangal Path' },
   'shanka-samadhan': { hi: 'सतगुरु कबीर आध्यात्मिक शंका-समाधान एवं सतगुरु वचन', pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਅਧਿਆਤਮਿਕ ਸ਼ੰਕਾ-ਸਮਾਧਾਨ ਤੇ ਸਤਿਗੁਰੂ ਬਚਨ', en: 'Satguru Kabir Spiritual Q&A & Satguru Vachan' },
+  'teerth-wallpapers': { hi: 'दिव्य दर्शन एवं पावन तीर्थ वॉलपेपर गैलरी', pb: 'ਦਿਵਯ ਦਰਸ਼ਨ ਅਤੇ ਪਾਵਨ ਤੀਰਥ ਵਾਲਪੇਪਰ ਗੈਲਰੀ', en: 'Divya Darshan & Sacred Teerth Wallpapers' },
 };
 
 const VIEW_SLOT_FALLBACKS: Partial<Record<AppView, number>> = {
+  'nitnem-gutka': 1,
+  'grantha': 4,
   'amritvani-sangrah': 12,
+  'daily': 13,
+  'divine-darshan': 14,
+  'akhand-path': 15,
+  'aarti-sanctuary': 16,
+  'aatma-bhushan': 17,
+  'gyan-chakra': 17,
+  'hukamnama': 18,
+  'das-sutra': 19,
+  'dainik-chintan': 20,
   'divya-darshan-gallery': 21,
   'chouka-aarti-mangal': 22,
   'shanka-samadhan': 23,
+  'dhun': 23,
+  'mantra-tracker': 24,
+  'meditation-timer': 25,
+  'swadhyay': 33,
+  'quiz': 33,
+  'ulatvasi-quiz': 34,
+  'teerth-wallpapers': 60,
 };
 
 export const MasterFeatureCardLayout: React.FC<MasterFeatureCardLayoutProps> = ({
@@ -117,6 +136,11 @@ export const MasterFeatureCardLayout: React.FC<MasterFeatureCardLayoutProps> = (
   // Find metadata from catalog if not explicitly passed
   const cardInCatalog = ALL_DASHBOARD_CARDS.find((c) => {
     if (c.action.kind === 'view' && c.action.view === currentView) return true;
+    if (c.action.kind === 'swadhyay' && (currentView === 'swadhyay' || currentView === 'quiz')) return true;
+    if (c.action.kind === 'akhand-path' && currentView === 'akhand-path') return true;
+    if (c.action.kind === 'meditation-timer' && currentView === 'meditation-timer') return true;
+    if (c.action.kind === 'dhun' && currentView === 'dhun') return true;
+    if (c.action.kind === 'daily-anchor' && currentView === 'daily') return true;
     return false;
   });
 

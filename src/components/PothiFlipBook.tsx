@@ -33,7 +33,7 @@ import {
 import { Language, ReaderCustomTheme, ReaderFontSize } from '../types';
 import { useAppTheme } from '../theme/ThemeContext';
 import { speechReciter } from '../services/audioDhun';
-import { devanagariToGurmukhi } from '../utils/textSanitizer';
+import { devanagariToGurmukhi, devanagariToRoman } from '../utils/textSanitizer';
 
 // Handle both ESM default and CommonJS export formats safely
 const FlipBookComponent: any = (HTMLFlipBook as any)?.default || HTMLFlipBook;
@@ -223,12 +223,24 @@ export const PothiAngPage = forwardRef<HTMLDivElement, {
 
   const fCls = getFontSizeClass();
 
-  // Extract lines for current language
-  const linesToRender = pageData.originalLines[language] && pageData.originalLines[language]!.length > 0
-    ? pageData.originalLines[language]!
-    : language === 'pb' && pageData.originalLines.hi
-    ? pageData.originalLines.hi.map(l => devanagariToGurmukhi(l))
-    : pageData.originalLines.hi || [];
+  // Extract lines for current language (with automatic Roman transliteration fallback for English)
+  const hiLines = pageData.originalLines.hi || [];
+  const rawEnLines = pageData.originalLines.en || [];
+  const hasCleanRomanEn =
+    rawEnLines.length > 0 &&
+    rawEnLines.some((l) => Boolean(l?.trim()) && !/[\u0900-\u097F\u0A00-\u0A7F]/.test(l));
+  const resolvedEnLines = hasCleanRomanEn
+    ? rawEnLines
+    : hiLines.map((l) => (/[\u0900-\u097F]/.test(l) ? devanagariToRoman(l) : l));
+
+  const linesToRender =
+    language === 'en'
+      ? (resolvedEnLines.length > 0 ? resolvedEnLines : hiLines)
+      : language === 'pb'
+      ? (pageData.originalLines.pb && pageData.originalLines.pb.length > 0
+          ? pageData.originalLines.pb
+          : hiLines.map((l) => devanagariToGurmukhi(l)))
+      : hiLines;
 
   // Extract bhavarth for current language (never run character-by-character Hindi-to-Gurmukhi on explanations)
   const bhavarthToRender = pageData.bhavarth?.[language] || pageData.bhavarth?.hi || '';
@@ -283,6 +295,19 @@ export const PothiAngPage = forwardRef<HTMLDivElement, {
                   {line}
                 </p>
               ))}
+              {language === 'en' && hiLines.length > 0 && hiLines.join('\n') !== linesToRender.join('\n') && (
+                <div className="pt-2 mt-2 border-t border-amber-500/20 space-y-2 opacity-90">
+                  {hiLines.map((line, lIdx) => (
+                    <p
+                      key={`pothi-dev-${lIdx}`}
+                      className={`font-serif tracking-wide font-bold ${fCls.meaning}`}
+                      style={{ color: st.text }}
+                    >
+                      {line}
+                    </p>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>

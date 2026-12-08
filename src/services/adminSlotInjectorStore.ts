@@ -33,7 +33,7 @@ import {
 } from '../utils/sahebDataStore';
 import { MASTER_NITNEM_INDEX } from '../data/nitnemMasterIndex';
 import { db } from '../lib/firebase';
-import { doc, setDoc, onSnapshot, deleteField, collection, deleteDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, onSnapshot, deleteField, collection, deleteDoc } from 'firebase/firestore';
 
 export const ADMIN_SLOTS_UPDATED_EVENT = 'sahebworld:admin-slots-updated';
 export const SAHEB_DATA_UPDATED_EVENT = 'saheb-data-updated';
@@ -2461,9 +2461,43 @@ export async function recoverNitnemSlotData(): Promise<{
   messageHi: string;
 }> {
   const slotId: AdminGranthSlotId = 'slot-1-nitnem';
+  try {
+    refreshAdminSlotStoreFromStorage();
+    await hydrateAdminSlotsFromIndexedDB();
+  } catch {}
+
   let bestEnv: StoredSlotEnvelope | null = readEnvelope(slotId);
 
-  // Check IndexedDB and localStorage without wiping anything
+  const considerCandidateRaw = (candidateRaw: unknown, sourceTs?: number) => {
+    if (typeof candidateRaw !== 'string' || !candidateRaw.trim()) return;
+    try {
+      let unwrapped = candidateRaw.trim();
+      let parsed = JSON.parse(unwrapped);
+      if (typeof parsed === 'string') {
+        unwrapped = parsed;
+        parsed = JSON.parse(unwrapped);
+      }
+      const count = countParsedItems(parsed);
+      if (count <= 0) return;
+      const bestCount = bestEnv?.itemCount || 0;
+      const ts = typeof sourceTs === 'number' && Number.isFinite(sourceTs) ? sourceTs : Date.now();
+      if (!bestEnv || count > bestCount || (count === bestCount && ts > (bestEnv.updatedAt || 0))) {
+        bestEnv = {
+          rawJson: typeof parsed === 'string' ? parsed : JSON.stringify(parsed, null, 2),
+          updatedAt: ts,
+          itemCount: count,
+        };
+      }
+    } catch {}
+  };
+
+  // 1. Check unified memory store record (Slot #1)
+  const unifiedRec = getSlotRecord(1) || getSlotRecord(slotId);
+  if (unifiedRec?.rawJson) {
+    considerCandidateRaw(unifiedRec.rawJson, unifiedRec.updatedAt);
+  }
+
+  // 2. Check legacy Admin Injector IndexedDB
   const dbRef = await openAdminDb();
   if (dbRef) {
     try {
@@ -2473,37 +2507,145 @@ export async function recoverNitnemSlotData(): Promise<{
         req.onsuccess = () => resolve((req.result as StoredSlotEnvelope) || null);
         req.onerror = () => resolve(null);
       });
-      if (idbEnv && typeof idbEnv.rawJson === 'string' && idbEnv.rawJson.trim()) {
-        if (!bestEnv || (idbEnv.itemCount || 0) >= (bestEnv.itemCount || 0)) {
-          bestEnv = idbEnv;
-        }
+      if (idbEnv?.rawJson) {
+        considerCandidateRaw(idbEnv.rawJson, idbEnv.updatedAt);
       }
     } catch {
-      // ignore
     } finally {
       dbRef.close();
     }
   }
 
-  // Also scan any legacy nitnem backup keys in localStorage safely
+  // 3. Check SahebWorldMasterDB IndexedDB directly
+  if (typeof window !== 'undefined' && 'indexedDB' in window) {
+    try {
+      await new Promise<void>((resolve) => {
+        const req = window.indexedDB.open('SahebWorldMasterDB', 2);
+        req.onerror = () => resolve();
+        req.onsuccess = () => {
+          const masterDb = req.result;
+          try {
+            if (!masterDb.objectStoreNames.contains('slots')) {
+              masterDb.close();
+              resolve();
+              return;
+            }
+            const tx = masterDb.transaction('slots', 'readonly');
+            const store = tx.objectStore('slots');
+            const r1 = store.get('1');
+            const r2 = store.get(slotId);
+            r1.onsuccess = () => {
+              const rec1 = r1.result as { rawJson?: string; updatedAt?: number } | undefined;
+              if (rec1?.rawJson) considerCandidateRaw(rec1.rawJson, rec1.updatedAt);
+            };
+            r2.onsuccess = () => {
+              const rec2 = r2.result as { rawJson?: string; updatedAt?: number } | undefined;
+              if (rec2?.rawJson) considerCandidateRaw(rec2.rawJson, rec2.updatedAt);
+            };
+            tx.oncomplete = () => {
+              masterDb.close();
+              resolve();
+            };
+            tx.onerror = () => {
+              masterDb.close();
+              resolve();
+            };
+          } catch {
+            masterDb.close();
+            resolve();
+          }
+        };
+      });
+    } catch {}
+  }
+
+  // 4. Scan all localStorage backup & permanent keys safely
   if (typeof window !== 'undefined') {
     try {
       for (let i = 0; i < window.localStorage.length; i++) {
         const k = window.localStorage.key(i);
         if (!k) continue;
-        if (k === getStorageKey(slotId) || k === 'sahebworld_nitnem_backup' || k === 'saheb_slot_nitnem') {
-          const raw = window.localStorage.getItem(k);
-          if (!raw) continue;
-          try {
-            const p = JSON.parse(raw);
-            const candidateRaw = typeof p === 'object' && p !== null && typeof p.rawJson === 'string' ? p.rawJson : raw;
-            const parsedCand = JSON.parse(candidateRaw);
-            const count = countParsedItems(parsedCand);
-            if (count > (bestEnv?.itemCount || 0)) {
-              bestEnv = { rawJson: candidateRaw, updatedAt: Date.now(), itemCount: count };
+        const isCandidateKey =
+          k === getStorageKey(slotId) ||
+          k === CONSOLIDATED_INJECTED_STORAGE_KEY ||
+          k === 'sahebworld_nitnem_backup' ||
+          k === 'saheb_slot_nitnem' ||
+          k === 'saheb_permanent_admin_data' ||
+          k.toLowerCase().includes('nitnem');
+        if (!isCandidateKey) continue;
+        const raw = window.localStorage.getItem(k);
+        if (!raw) continue;
+        try {
+          const parsedKey = JSON.parse(raw);
+          if (parsedKey && typeof parsedKey === 'object') {
+            if (typeof (parsedKey as any).rawJson === 'string') {
+              considerCandidateRaw((parsedKey as any).rawJson, (parsedKey as any).updatedAt);
+            } else if ((parsedKey as any)[slotId]?.rawJson) {
+              considerCandidateRaw((parsedKey as any)[slotId].rawJson, (parsedKey as any)[slotId].updatedAt);
+            } else if ((parsedKey as any).slots?.['1']?.rawJson) {
+              considerCandidateRaw((parsedKey as any).slots['1'].rawJson, (parsedKey as any).slots['1'].updatedAt);
+            } else if ((parsedKey as any)['1']?.rawJson) {
+              considerCandidateRaw((parsedKey as any)['1'].rawJson, (parsedKey as any)['1'].updatedAt);
+            } else if ((parsedKey as any).slots?.[slotId]?.rawJson) {
+              considerCandidateRaw((parsedKey as any).slots[slotId].rawJson, (parsedKey as any).slots[slotId].updatedAt);
+            } else {
+              considerCandidateRaw(raw);
             }
-          } catch {}
-        }
+          }
+        } catch {}
+      }
+    } catch {}
+  }
+
+  // 5. Check Firestore public slot backup (with short timeout so offline still works immediately)
+  try {
+    const cloudRead = (async () => {
+      const candidates = [
+        doc(db, 'saheb_world_public_data', slotId),
+        doc(db, 'saheb_world_public_data', 'slots'),
+        doc(db, 'injected_slots', slotId),
+      ];
+      for (const docRef of candidates) {
+        try {
+          const snap = await getDoc(docRef);
+          if (!snap.exists()) continue;
+          const d = snap.data() as Record<string, any>;
+          if (typeof d?.rawJson === 'string') {
+            considerCandidateRaw(d.rawJson, d.updatedAt);
+          } else if (d?.[slotId]?.rawJson) {
+            considerCandidateRaw(d[slotId].rawJson, d[slotId].updatedAt);
+          } else if (d?.['1']?.rawJson) {
+            considerCandidateRaw(d['1'].rawJson, d['1'].updatedAt);
+          }
+        } catch {}
+      }
+    })();
+    await Promise.race([cloudRead, new Promise((resolve) => setTimeout(resolve, 2500))]);
+  } catch {}
+
+  // 6. If no custom uploaded data exists anywhere, recover cleanly from canonical Nitnem Gutka data
+  let recoveredFromCanonical = false;
+  if (!bestEnv || !bestEnv.rawJson || (bestEnv.itemCount || 0) === 0) {
+    try {
+      const nitnemMod = await import('../data/nitnemData');
+      const sections = await nitnemMod.loadAllNitnemSections();
+      if (Array.isArray(sections) && sections.length > 0) {
+        const canonicalPayload = {
+          chapters: sections.map((sec, idx) => ({
+            id: sec.id,
+            sectionId: sec.majorCategoryId || 'prabhat-path',
+            order: idx + 1,
+            title: sec.title,
+            subtitle: sec.subtitle,
+            verses: sec.verses,
+          })),
+        };
+        bestEnv = {
+          rawJson: JSON.stringify(canonicalPayload, null, 2),
+          updatedAt: Date.now(),
+          itemCount: canonicalPayload.chapters.length,
+        };
+        recoveredFromCanonical = true;
       }
     } catch {}
   }
@@ -2512,13 +2654,12 @@ export async function recoverNitnemSlotData(): Promise<{
     return {
       recovered: false,
       itemCount: 0,
-      messageHi: 'स्लॉट #1 नितनेम गुटका साहेब के सभी अंतर्निहित पाठ सुरक्षित हैं (कोई रिकवरी आवश्यकता नहीं)।',
+      messageHi: 'स्लॉट #1 नितनेम गुटका साहेब का कोई अतिरिक्त बैकअप नहीं मिला, अंतर्निहित पाठ सुरक्षित हैं।',
     };
   }
 
   let normalizedRaw = bestEnv.rawJson;
   try {
-    // Unwrap double-stringified envelopes if present
     let parsedOnce = JSON.parse(normalizedRaw);
     if (typeof parsedOnce === 'string') {
       parsedOnce = JSON.parse(parsedOnce);
@@ -2539,13 +2680,21 @@ export async function recoverNitnemSlotData(): Promise<{
       itemCount: finalCount,
     };
     memoryRawStore.set(slotId, updatedEnv);
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(getStorageKey(slotId), JSON.stringify(updatedEnv));
+        syncConsolidatedLocalStorage();
+      } catch {}
+    }
     await setSlotInjectedPayload(slotId, sortedJson, finalCount);
     await idbPutSlot(slotId, updatedEnv);
     dispatchSlotSyncEvents(slotId, 'recover', finalCount);
     return {
       recovered: true,
       itemCount: finalCount,
-      messageHi: `✓ नितनेम गुटका साहेब के ${finalCount} सहेजे गए पाठ सफलतापूर्वक पुनः लोड व क्रमबद्ध किए गए!`,
+      messageHi: recoveredFromCanonical
+        ? `✓ नितनेम गुटका साहेब के सभी ${finalCount} प्रमाणिक पाठ डेटाबेस से सफलतापूर्वक लोड व क्रमबद्ध किए गए!`
+        : `✓ नितनेम गुटका साहेब के ${finalCount} सहेजे गए पाठ सफलतापूर्वक रिकवर व क्रमबद्ध किए गए!`,
     };
   } catch {
     return {

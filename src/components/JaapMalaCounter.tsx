@@ -51,6 +51,7 @@ export const JaapMalaCounter: React.FC<JaapMalaCounterProps> = ({
   const [soundFeedback, setSoundFeedback] = useState<boolean>(true);
   const [isCompletedToast, setIsCompletedToast] = useState<boolean>(false);
   const [isBeadAnimating, setIsBeadAnimating] = useState<boolean>(false);
+  const [confirmReset, setConfirmReset] = useState<boolean>(false);
 
   useEffect(() => {
     try {
@@ -114,9 +115,12 @@ export const JaapMalaCounter: React.FC<JaapMalaCounterProps> = ({
   };
 
   const handleReset = () => {
-    if (window.confirm(language === 'pb' ? 'ਕੀ ਤੁਸੀਂ ਮਾਲਾ ਗਿਣਤੀ ਰੀਸੈਟ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ?' : language === 'en' ? 'Reset Jaap count to zero?' : 'क्या आप जाप गिनती रीसेट करना चाहते हैं?')) {
-      setCount(0);
-    }
+    setConfirmReset(true);
+  };
+
+  const confirmAndReset = () => {
+    setCount(0);
+    setConfirmReset(false);
   };
 
   const labels = {
@@ -129,7 +133,7 @@ export const JaapMalaCounter: React.FC<JaapMalaCounterProps> = ({
   };
 
   return (
-    <div className={`bg-[#faf7ee] dark:bg-[#1a1612] w-full border-0 rounded-none shadow-none p-4 sm:p-6 select-none`}>
+    <div className="bg-[#faf7ee] dark:bg-[#1a1612] w-full border-2 border-amber-500/45 rounded-2xl shadow-xl p-4 sm:p-6 select-none">
       {/* Header */}
       <div className="flex items-center justify-between pb-3 mb-3 border-b border-black/5 dark:border-white/5">
         <div className="flex items-center gap-2">
@@ -148,7 +152,7 @@ export const JaapMalaCounter: React.FC<JaapMalaCounterProps> = ({
           <button
             type="button"
             onClick={() => setSoundFeedback(!soundFeedback)}
-            className="p-1.5 rounded-lg text-gray-500 hover:bg-amber-100 dark:hover:bg-zinc-800 transition"
+            className="p-1.5 rounded-lg text-gray-500 hover:bg-amber-100 dark:hover:bg-zinc-800 transition cursor-pointer"
             title="Sound Feedback"
           >
             {soundFeedback ? <Volume2 size={15} /> : <VolumeX size={15} />}
@@ -156,7 +160,7 @@ export const JaapMalaCounter: React.FC<JaapMalaCounterProps> = ({
           <button
             type="button"
             onClick={handleReset}
-            className="p-1.5 rounded-lg text-gray-500 hover:bg-amber-100 dark:hover:bg-zinc-800 transition"
+            className="p-1.5 rounded-lg text-gray-500 hover:bg-amber-100 dark:hover:bg-zinc-800 transition cursor-pointer"
             title="Reset"
           >
             <RotateCcw size={15} />
@@ -165,13 +169,43 @@ export const JaapMalaCounter: React.FC<JaapMalaCounterProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-gray-500 hover:bg-amber-100 dark:hover:bg-zinc-800 transition flex items-center gap-1"
+              className="p-1.5 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-amber-100 dark:hover:bg-zinc-800 transition flex items-center justify-center cursor-pointer"
+              aria-label="Close Jaap Mala Counter"
+              title={language === 'pb' ? 'ਬੰਦ ਕਰੋ' : language === 'en' ? 'Close' : 'बंद करें'}
             >
-              <ArrowLeft size={16} />
+              <X size={17} />
             </button>
           )}
         </div>
       </div>
+
+      {confirmReset && (
+        <div className="mb-3 p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 flex flex-wrap items-center justify-between gap-2 text-xs font-serif">
+          <span className="font-bold text-amber-950 dark:text-amber-200">
+            {language === 'pb'
+              ? 'ਮਾਲਾ ਗਿਣਤੀ ਰੀਸੈਟ ਕਰਨੀ ਹੈ?'
+              : language === 'en'
+              ? 'Reset Jaap count to 0?'
+              : 'क्या आप जाप गिनती 0 पर रीसेट करना चाहते हैं?'}
+          </span>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={confirmAndReset}
+              className="px-2.5 py-1 rounded-lg bg-[#8B2500] text-white font-bold cursor-pointer hover:opacity-90"
+            >
+              {language === 'pb' ? 'ਹਾਂ' : language === 'en' ? 'Yes' : 'हाँ'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmReset(false)}
+              className="px-2.5 py-1 rounded-lg bg-black/10 dark:bg-white/10 text-gray-800 dark:text-gray-200 font-bold cursor-pointer"
+            >
+              {language === 'pb' ? 'ਨਹੀਂ' : language === 'en' ? 'Cancel' : 'नहीं'}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Target Selector */}
       <div className="flex items-center justify-between mb-4">

@@ -820,6 +820,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           window.dispatchEvent(new CustomEvent('sahebworld_framework_changed', { detail: { framework: 'scroll' } }));
         } catch {}
         showSuiteNotice(isHi ? 'निरंतर स्क्रॉल मोड सक्रिय!' : isPb ? 'ਨਿਰੰਤਰ ਸਕ੍ਰੋਲ ਮੋਡ ਚਾਲੂ!' : 'Continuous Scroll Mode Active!');
+        handleCloseModal();
         break;
       case 'flip':
         setReadingFramework('flip');
@@ -828,6 +829,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           window.dispatchEvent(new CustomEvent('sahebworld_framework_changed', { detail: { framework: 'flip' } }));
         } catch {}
         showSuiteNotice(isHi ? '३D पोथी पन्ना मोड सक्रिय!' : isPb ? '੩D ਪੋਥੀ ਪੰਨਾ ਮੋਡ ਚਾਲੂ!' : '3D Pothi Flip Mode Active!');
+        handleCloseModal();
         break;
       case 'parallel':
         setReadingFramework('parallel');
@@ -836,12 +838,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           window.dispatchEvent(new CustomEvent('sahebworld_framework_changed', { detail: { framework: 'parallel' } }));
         } catch {}
         showSuiteNotice(isHi ? 'समानांतर तुलना मोड सक्रिय!' : isPb ? 'ਸਮਾਨਾਂਤਰ ਤੁਲਨਾ ਮੋਡ ਚਾਲੂ!' : 'Parallel Translation Mode Active!');
+        handleCloseModal();
         break;
       case 'zen':
         setZenModeActive(true);
         try {
           localStorage.setItem('sahebworld_zen_mode', 'true');
-          window.dispatchEvent(new CustomEvent('sahebworld_toggle_zen_mode'));
+          window.dispatchEvent(new CustomEvent('sahebworld_toggle_zen_mode', { detail: { active: true } }));
         } catch {}
         showSuiteNotice(isHi ? 'ज़ेन एकाग्रता मोड सक्रिय!' : isPb ? 'ਜੇਨ ਇਕਾਗਰਤਾ ਮੋਡ ਚਾਲੂ!' : 'Zen Focus Mode Active!');
         handleCloseModal();
@@ -850,17 +853,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         setLarivaarModeActive(true);
         try {
           localStorage.setItem('sahebworld_larivaar_mode', 'true');
-          window.dispatchEvent(new CustomEvent('sahebworld_toggle_larivaar_mode'));
+          window.dispatchEvent(new CustomEvent('sahebworld_toggle_larivaar_mode', { detail: { active: true } }));
         } catch {}
         showSuiteNotice(isHi ? 'लारीवार अखंड पाठ मोड सक्रिय!' : isPb ? 'ਲਾਰੀਵਾਰ ਅਖੰਡ ਪਾਠ ਮੋਡ ਚਾਲੂ!' : 'Larivaar Mode Active!');
+        handleCloseModal();
         break;
       case 'visraam':
         setVisraamModeActive(true);
         try {
           localStorage.setItem('sahebworld_visraam_mode', 'true');
-          window.dispatchEvent(new CustomEvent('sahebworld_toggle_visraam_mode'));
+          window.dispatchEvent(new CustomEvent('sahebworld_toggle_visraam_mode', { detail: { active: true } }));
         } catch {}
         showSuiteNotice(isHi ? 'विश्राम हाइलाइट मोड सक्रिय!' : isPb ? 'ਵਿਸ਼ਰਾਮ ਹਾਈਲਾਈਟ ਮੋਡ ਚਾਲੂ!' : 'Visraam Highlight Mode Active!');
+        handleCloseModal();
         break;
       case 'autoplay':
         setAutoScrollActive(true);
@@ -869,6 +874,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           window.dispatchEvent(new CustomEvent('sahebworld_autoscroll_toggled', { detail: { active: true, speed: autoScrollSpeed } }));
         } catch {}
         showSuiteNotice(isHi ? 'स्वतः स्क्रॉल एवं श्वास मोड सक्रिय!' : isPb ? 'ਸਵੈ-ਸਕ੍ਰੋਲ ਤੇ ਸੁਆਸ ਮੋਡ ਚਾਲੂ!' : 'Auto-Scroll & Breath Mode Active!');
+        handleCloseModal();
         break;
       case 'swadhyay':
         handleCloseModal();
@@ -3025,12 +3031,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         {
                           id: 'swadhyay',
                           icon: '📚',
-                          titleHi: '८. स्वाध्याय ८-चरण मर्म',
-                          titlePb: '੮. ਸਵਾਧਿਆਇ ੮-ਚਰਣ ਮਨਨ',
-                          titleEn: '8. 8-Step Swadhyay',
-                          descHi: 'क्रमबद्ध आध्यात्मिक चिंतन',
-                          descPb: 'ਕ੍ਰਮਬੱਧ ਗੂੜ੍ਹ ਅਧਿਐਨ',
-                          descEn: 'Deep structured study',
+                          titleHi: '८. ११-चरणीय स्वाध्याय',
+                          titlePb: '੮. ੧੧-ਚਰਣ ਸਵਾਧਿਆਇ',
+                          titleEn: '8. 11-Step Swadhyay',
+                          descHi: '११ चरणों में क्रमबद्ध चिंतन',
+                          descPb: '੧੧ ਚਰਣਾਂ ਵਿਚ ਗੂੜ੍ਹ ਅਧਿਐਨ',
+                          descEn: '11-stage deep structured study',
                           active: false,
                           action: () => handleSelectReadingMode('swadhyay'),
                         },

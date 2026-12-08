@@ -549,6 +549,20 @@ export const SGGS_KABIR_RAAGS = SGGS_21_CHAPTERS.map((ch) => ({
 }));
 
 export function resolveVerseChapterNumber(verse: SggsKabirVerse): number | null {
+  const textToCheck = `${verse.raag || ''} ${verse.title?.hi || ''} ${verse.title?.pb || ''} ${verse.title?.en || ''} ${(verse.moolDevanagari || []).join(' ')}`.toLowerCase();
+  if (
+    textToCheck.includes('राग गौड़ी') ||
+    textToCheck.includes('राग गउड़ी') ||
+    textToCheck.includes('गौड़ी') ||
+    textToCheck.includes('गउड़ी') ||
+    textToCheck.includes('gauri') ||
+    (typeof verse.ang === 'number' && verse.ang >= 323 && verse.ang <= 340)
+  ) {
+    if (textToCheck.includes('बावन') || textToCheck.includes('bavan') || (typeof verse.ang === 'number' && verse.ang >= 340 && verse.ang <= 342)) return 3;
+    if (textToCheck.includes('पंद्रह') || textToCheck.includes('thiti') || (typeof verse.ang === 'number' && verse.ang === 343)) return 4;
+    if (textToCheck.includes('सत वार') || textToCheck.includes('vaar') || (typeof verse.ang === 'number' && verse.ang >= 344 && verse.ang <= 345)) return 5;
+    return 2;
+  }
   if (typeof verse.chapterNum === 'number' && verse.chapterNum >= 1 && verse.chapterNum <= 21) {
     return verse.chapterNum;
   }
@@ -589,7 +603,7 @@ export function resolveVerseChapterNumber(verse: SggsKabirVerse): number | null 
     if (verse.ang >= 1251 && verse.ang <= 1253) return 19;
     if (verse.ang >= 1349 && verse.ang <= 1351) return 20;
   }
-  return null;
+  return 1;
 }
 
 export const FALLBACK_HUKAMNAMA_VERSE: SggsKabirVerse = {

@@ -858,9 +858,13 @@ export async function fetchAiElevenStepSwadhyay(params: {
     throw new Error('Invalid response structure from AI Swadhyay endpoint.');
   }
 
-  const normalizedServerQuestions = Array.isArray(json.data.step5_quiz)
-    ? json.data.step5_quiz.slice(0, 5).map((q: any, idx: number) =>
-        normalizeElevenStepQuizQuestion(q, language, idx)
+  const normalizedServerQuestions: ElevenStepQuizQuestion[] = Array.isArray(json.data.step5_quiz)
+    ? shuffleGeneratedQuiz<ElevenStepQuizQuestion>(
+        json.data.step5_quiz
+          .slice(0, 5)
+          .map((q: any, idx: number): ElevenStepQuizQuestion =>
+            normalizeElevenStepQuizQuestion(q, language, idx)
+          )
       )
     : [];
   const payload = {
@@ -953,7 +957,9 @@ export function mergeAiIntoElevenStepData(
     );
     if (!dup) questionPool.push(fallbackQ);
   }
-  const validQuestions = questionPool.length > 0 ? questionPool.slice(0, 5) : base.step5_quiz.questions.slice(0, 5);
+  const validQuestions = shuffleGeneratedQuiz(
+    questionPool.length > 0 ? questionPool.slice(0, 5) : base.step5_quiz.questions.slice(0, 5)
+  );
 
   const validBullets =
     Array.isArray(ai.step7_keyLearning) && ai.step7_keyLearning.length >= 4
