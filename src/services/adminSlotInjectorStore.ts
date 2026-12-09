@@ -1947,6 +1947,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
     },
     targetSlug: 'teerth-wallpapers',
     targetViews: ['teerth-wallpapers'],
+    nativeReaderHandled: true,
     description: {
       hi: 'सतगुरु कबीर साहेब एवं पावन तीर्थ स्थलों की HD झांकी गैलरी',
       pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹਿਬ ਅਤੇ ਪਾਵਨ ਤੀਰਥ ਅਸਥਾਨਾਂ ਦੀ HD ਝਾਕੀ ਗੈਲਰੀ',
@@ -2831,6 +2832,31 @@ export function getSampleJsonForSlot(slotId: AdminGranthSlotId): string {
   const slot = ADMIN_GRANTH_SLOTS.find((s) => s.id === slotId);
   if (slot?.sampleJson) return slot.sampleJson;
 
+  if (slotId === 'slot-60-teerth-darshan') {
+    return JSON.stringify(
+      [
+        {
+          id: 'satguru-ji-01',
+          chapterNumber: 1,
+          shabadNumber: 1,
+          title: {
+            hi: 'सतगुरु कबीर साहेब पावन दर्शन १',
+            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹਿਬ ਪਾਵਨ ਦਰਸ਼ਨ ੧',
+            en: 'Satguru Kabir Saheb Sacred Darshan 1',
+          },
+          subtitle: {
+            hi: 'Cloudinary HD पावन दर्शन वॉलपेपर',
+            pb: 'Cloudinary HD ਪਾਵਨ ਦਰਸ਼ਨ ਵਾਲਪੇਪਰ',
+            en: 'Cloudinary HD Sacred Wallpaper',
+          },
+          imageUrl: 'https://res.cloudinary.com/h2q54ogt/image/upload/f_auto,q_auto/v1796797455/Satguru_ji_01.jpg',
+        },
+      ],
+      null,
+      2
+    );
+  }
+
   if (slotId.startsWith('slot-sggs-') || slotId === 'slot-8-sggs') {
     const chNum = slotId.startsWith('slot-sggs-') ? Number(slotId.replace('slot-sggs-', '')) : 1;
     const chMeta = SGGS_21_CHAPTERS.find((c) => c.number === chNum) || SGGS_21_CHAPTERS[0];
@@ -3247,7 +3273,30 @@ export async function injectSlotJson(
 
   let normalizedRaw = sanitizeRawPayloadTags(rawJson.trim());
   try {
-    const sortedObj = sortSlotPayloadAscending(JSON.parse(normalizedRaw));
+    let parsedObj = JSON.parse(normalizedRaw);
+    if (canonicalId === 'slot-60-teerth-darshan' && Array.isArray(parsedObj)) {
+      const sanitizeCloudinaryEntry = (entry: any) => {
+        if (!entry || typeof entry !== 'object') return entry;
+        const rawUrl = String(entry.imageUrl || entry.image || '').trim();
+        if (/^data:/i.test(rawUrl) || rawUrl.startsWith('/assets/')) {
+          return null;
+        }
+        if (rawUrl && /res\.cloudinary\.com/i.test(rawUrl) && /\/upload\//i.test(rawUrl)) {
+          const idx = rawUrl.toLowerCase().indexOf('/upload/');
+          const prefix = rawUrl.slice(0, idx);
+          const rest = rawUrl
+            .slice(idx + '/upload/'.length)
+            .replace(/^(?:f_auto,q_auto|q_auto,f_auto)\//i, '');
+          return {
+            ...entry,
+            imageUrl: `${prefix}/upload/f_auto,q_auto/${rest}`,
+          };
+        }
+        return entry;
+      };
+      parsedObj = parsedObj.map(sanitizeCloudinaryEntry).filter(Boolean);
+    }
+    const sortedObj = sortSlotPayloadAscending(parsedObj);
     normalizedRaw = JSON.stringify(sortedObj, null, 2);
   } catch {}
 

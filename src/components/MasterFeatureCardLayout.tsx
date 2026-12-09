@@ -218,16 +218,18 @@ export const MasterFeatureCardLayout: React.FC<MasterFeatureCardLayoutProps> = (
               </span>
             </button>
 
-            {/* 100% Offline Badge */}
-            <span 
-              className="inline-flex items-center gap-1 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[9.5px] sm:text-xs font-serif font-bold bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 shadow-2xs shrink-0"
-              title="100% Offline Functional"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-pulse shrink-0" />
-              <span>
-                {language === 'pb' ? '੧੦੦% ਔਫਲਾਈਨ' : language === 'en' ? '100% Offline' : '१००% ऑफ़लाइन'}
+            {/* 100% Offline Badge (omitted on online Cloudinary wallpaper screen) */}
+            {currentView !== 'teerth-wallpapers' && (
+              <span 
+                className="inline-flex items-center gap-1 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[9.5px] sm:text-xs font-serif font-bold bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 shadow-2xs shrink-0"
+                title="100% Offline Functional"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-pulse shrink-0" />
+                <span>
+                  {language === 'pb' ? '੧੦੦% ਔਫਲਾਈਨ' : language === 'en' ? '100% Offline' : '१००% ऑफ़लाइन'}
+                </span>
               </span>
-            </span>
+            )}
           </div>
 
           {/* Right: Compact Language Toggle + Font + Settings */}

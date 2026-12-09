@@ -44,7 +44,7 @@ export async function testFirebaseConnection(): Promise<boolean> {
     return true;
   } catch (error) {
     if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Please check your Firebase configuration.');
+      console.warn('Firestore connection check deferred while offline.');
     }
     return false;
   }
