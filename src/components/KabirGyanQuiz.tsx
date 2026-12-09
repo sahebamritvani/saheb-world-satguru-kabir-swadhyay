@@ -894,45 +894,45 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
 
   const certStrings = {
     hi: {
-      invocation: '।। सत्यनाम ।।',
+      invocation: '🌹।।सत्यनाम।।🌹',
       certTitle: 'कबीर ज्ञान प्रमाण-पत्र',
       certSubtitle: 'श्री सतगुरु कबीर साहेब स्वाध्याय पीठ — साहेब वर्ल्ड',
       preamble: 'सप्रेम प्रमाणित किया जाता है कि परम श्रद्धालु हंस जन:',
       certBody:
         'ने सतगुरु कबीर साहेब के पावन ज्ञान एवं वंश बयालीस प्रश्नोत्तरी को पूर्ण श्रद्धा, विवेक एवं भक्ति-भाव के साथ संपन्न किया है।',
-      verseHeading: '✦ पावन कबीर वाणी आशीर्वाद ✦',
+      verseHeading: '✦ पावन आशीर्वाद ✦',
       scoreLabel: 'प्राप्तांक:',
-      closingSalutation: '।। साहेब बंदगी साहेब ।।',
+      closingSalutation: '।।साहेब बंदगी साहेब।।🙏',
       downloadBtn: '📥 प्रमाण-पत्र डाउनलोड करें',
       shareBtn: 'शेयर करें',
       openModalBtn: 'प्रीव्यू / डाउनलोड',
       closeBtn: 'बंद करें',
     },
     pb: {
-      invocation: '।। ਸਤਯਨਾਮ ।।',
+      invocation: '🌹।।ਸਤਯਨਾਮ।।🌹',
       certTitle: 'ਕਬੀਰ ਗਿਆਨ ਪ੍ਰਮਾਣ-ਪੱਤਰ',
       certSubtitle: 'ਸ੍ਰੀ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਸਵਾਧਿਆਇ ਪੀਠ — ਸਾਹੇਬ ਵਰਲਡ',
       preamble: 'ਸਪ੍ਰੇਮ ਪ੍ਰਮਾਣਿਤ ਕੀਤਾ ਜਾਂਦਾ ਹੈ ਕਿ ਪਰਮ ਸ਼ਰਧਾਲੂ ਹੰਸ ਜਨ:',
       certBody:
         'ਨੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਪਾਵਨ ਗਿਆਨ ਅਤੇ ਵੰਸ਼ ਬਿਆਲੀ ਪ੍ਰਸ਼ਨੋਤਰੀ ਨੂੰ ਪੂਰਨ ਸ਼ਰਧਾ, ਵਿਵੇਕ ਅਤੇ ਭਗਤੀ-ਭਾਵ ਨਾਲ ਸੰਪੰਨ ਕੀਤਾ ਹੈ।',
-      verseHeading: '✦ ਪਾਵਨ ਕਬੀਰ ਬਾਣੀ ਅਸੀਸ ✦',
+      verseHeading: '✦ ਪਾਵਨ ਅਸੀਸ ✦',
       scoreLabel: 'ਪ੍ਰਾਪਤ ਅੰਕ:',
-      closingSalutation: '।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।।',
+      closingSalutation: '।।ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ।।🙏',
       downloadBtn: '📥 ਪ੍ਰਮਾਣ-ਪੱਤਰ ਡਾਊਨਲੋਡ ਕਰੋ',
       shareBtn: 'ਸ਼ੇਅਰ ਕਰੋ',
       openModalBtn: 'ਪ੍ਰੀਵਿਊ / ਡਾਊਨਲੋਡ',
       closeBtn: 'ਬੰਦ ਕਰੋ',
     },
     en: {
-      invocation: '|| Satyanam ||',
+      invocation: '🌹।।Satyanaam।।🌹',
       certTitle: 'Certificate of Appreciation',
       certSubtitle: 'Sri Satguru Kabir Saheb Swadhyay Peeth — Saheb World',
       preamble: 'It is lovingly certified that devout seeker:',
       certBody:
         "has successfully completed Satguru Kabir Saheb's Sacred Wisdom & Vansh Bayalis Quiz with pure devotion and spiritual insight.",
-      verseHeading: '✦ Sacred Kabir Vani Blessing ✦',
+      verseHeading: '✦ Sacred Blessing ✦',
       scoreLabel: 'Final Score:',
-      closingSalutation: '|| Saheb Bandagi Saheb ||',
+      closingSalutation: '।।Saheb Bandagi Saheb।।🙏',
       downloadBtn: '📥 Download Certificate',
       shareBtn: 'Share',
       openModalBtn: 'Preview / Download',
@@ -1058,24 +1058,27 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
 
     if (isLandscape) {
       // 16:9 Wide Landscape Layout (1920 x 1080)
-      drawSwaroopMedallion(ctx, w / 2, 122, 52, swaroopImg, serifFont, certLang);
-
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
 
       ctx.fillStyle = '#B45309';
-      ctx.font = `bold 30px ${serifFont}`;
-      ctx.fillText(certStrings.invocation, w / 2, 188);
+      ctx.font = `bold 29px ${serifFont}`;
+      ctx.fillText(certStrings.invocation, w / 2, 62);
+
+      drawSwaroopMedallion(ctx, w / 2, 146, 42, swaroopImg, serifFont, certLang);
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
 
       ctx.fillStyle = '#6B1D1D';
-      ctx.font = `bold 46px ${serifFont}`;
-      ctx.fillText(certStrings.certTitle, w / 2, 228);
+      ctx.font = `bold 44px ${serifFont}`;
+      ctx.fillText(certStrings.certTitle, w / 2, 200);
 
       ctx.fillStyle = '#92400E';
-      ctx.font = `italic 600 22px ${serifFont}`;
-      ctx.fillText(certStrings.certSubtitle, w / 2, 282);
+      ctx.font = `italic 600 21px ${serifFont}`;
+      ctx.fillText(certStrings.certSubtitle, w / 2, 252);
 
-      drawHorizontalOrnamentDivider(ctx, w / 2, 322, 420);
+      drawHorizontalOrnamentDivider(ctx, w / 2, 288, 420);
 
       ctx.fillStyle = '#4A3018';
       ctx.font = `600 24px ${serifFont}`;
@@ -1157,49 +1160,59 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
       ctx.stroke();
 
       const footerCenterY = 938;
-      drawSacredGoldenSeal(ctx, w / 2, footerCenterY, 56, certLang, serifFont);
+      const sealR16 = 52;
+      drawSacredGoldenSeal(ctx, w / 2, footerCenterY, sealR16, certLang, serifFont);
+      const maxSideW16 = w / 2 - (sealR16 + 28) - 120;
 
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#78350F';
-      ctx.font = `600 26px ${sansFont}`;
-      ctx.fillText(dateLabel, 130, footerCenterY);
+      ctx.font = `600 24px ${sansFont}`;
+      ctx.fillText(dateLabel, 120, footerCenterY, maxSideW16);
 
+      let closingSize16 = 26;
+      ctx.font = `bold ${closingSize16}px ${serifFont}`;
+      while (ctx.measureText(certStrings.closingSalutation).width > maxSideW16 && closingSize16 > 16) {
+        closingSize16 -= 1;
+        ctx.font = `bold ${closingSize16}px ${serifFont}`;
+      }
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#6B1D1D';
-      ctx.font = `bold 32px ${serifFont}`;
-      ctx.fillText(certStrings.closingSalutation, w - 130, footerCenterY);
+      ctx.fillText(certStrings.closingSalutation, w - 120, footerCenterY, maxSideW16);
     } else {
       // 9:16 Portrait Royal Layout (1080 x 1920)
-      drawSwaroopMedallion(ctx, w / 2, 186, 78, swaroopImg, serifFont, certLang);
-
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
 
       ctx.fillStyle = '#B45309';
       ctx.font = `bold 36px ${serifFont}`;
-      ctx.fillText(certStrings.invocation, w / 2, 292);
+      ctx.fillText(certStrings.invocation, w / 2, 78);
+
+      drawSwaroopMedallion(ctx, w / 2, 198, 68, swaroopImg, serifFont, certLang);
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
 
       ctx.fillStyle = '#6B1D1D';
       ctx.font = `bold 46px ${serifFont}`;
       const titleLines = wrapTextLines(ctx, certStrings.certTitle, w - 190);
-      let titleY = 350;
+      let titleY = 286;
       for (const tLine of titleLines) {
         ctx.fillText(tLine, w / 2, titleY);
-        titleY += 58;
+        titleY += 56;
       }
 
       ctx.fillStyle = '#92400E';
-      ctx.font = `italic 600 25px ${serifFont}`;
+      ctx.font = `italic 600 24px ${serifFont}`;
       const subLines = wrapTextLines(ctx, certStrings.certSubtitle, w - 180);
-      let subY = titleY + 6;
+      let subY = titleY + 4;
       for (const sLine of subLines) {
         ctx.fillText(sLine, w / 2, subY);
-        subY += 34;
+        subY += 32;
       }
 
-      const dividerY = subY + 28;
+      const dividerY = subY + 22;
       drawHorizontalOrnamentDivider(ctx, w / 2, dividerY, 310);
 
       const preambleY = dividerY + 40;
@@ -1290,26 +1303,33 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
       ctx.lineTo(w - 96, footerDividerY);
       ctx.stroke();
 
-      const footerRowY = h - 165;
-      drawSacredGoldenSeal(ctx, w / 2, footerRowY, 78, certLang, serifFont);
+      const footerRowY = h - 160;
+      const sealR9 = 70;
+      drawSacredGoldenSeal(ctx, w / 2, footerRowY, sealR9, certLang, serifFont);
+      const maxSideColW = w / 2 - (sealR9 + 24) - 92;
 
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#78350F';
-      ctx.font = `600 22px ${sansFont}`;
-      const dateParts = wrapTextLines(ctx, dateLabel, 310);
+      ctx.font = `600 20px ${sansFont}`;
+      const dateParts = wrapTextLines(ctx, dateLabel, maxSideColW);
       if (dateParts.length === 1) {
-        ctx.fillText(dateParts[0], 98, footerRowY);
+        ctx.fillText(dateParts[0], 92, footerRowY, maxSideColW);
       } else {
-        ctx.fillText(dateParts[0], 98, footerRowY - 14);
-        ctx.fillText(dateParts.slice(1).join(' '), 98, footerRowY + 14);
+        ctx.fillText(dateParts[0], 92, footerRowY - 13, maxSideColW);
+        ctx.fillText(dateParts.slice(1).join(' '), 92, footerRowY + 13, maxSideColW);
       }
 
+      let closingSize9 = 21;
+      ctx.font = `bold ${closingSize9}px ${serifFont}`;
+      while (ctx.measureText(certStrings.closingSalutation).width > maxSideColW && closingSize9 > 15) {
+        closingSize9 -= 1;
+        ctx.font = `bold ${closingSize9}px ${serifFont}`;
+      }
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#6B1D1D';
-      ctx.font = `bold 26px ${serifFont}`;
-      ctx.fillText(certStrings.closingSalutation, w - 98, footerRowY);
+      ctx.fillText(certStrings.closingSalutation, w - 92, footerRowY, maxSideColW);
     }
 
     const ratioSuffix = isLandscape ? '16x9' : '9x16';
@@ -1767,9 +1787,9 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
                   </div>
 
                   {/* Balanced 3-Column Footer with Sacred Golden Seal */}
-                  <div className="pt-2.5 border-t border-[#6B1D1D]/25 grid grid-cols-3 items-center gap-1.5 px-1 relative z-10">
-                    <div className="text-left">
-                      <span className="font-sans font-semibold text-amber-950/85 text-[9.5px] sm:text-[11px] leading-snug block">
+                  <div className="pt-2.5 border-t border-[#6B1D1D]/25 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 sm:gap-2 px-1 relative z-10">
+                    <div className="text-left min-w-0">
+                      <span className="font-sans font-semibold text-amber-950/85 text-[9px] sm:text-[10.5px] leading-snug block">
                         {certLang === 'pb'
                           ? `ਤਿਥੀ : ${formattedDate}`
                           : certLang === 'en'
@@ -1777,11 +1797,11 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
                           : `दिनांक: ${formattedDate}`}
                       </span>
                     </div>
-                    <div className="flex justify-center">
+                    <div className="flex justify-center shrink-0">
                       <SacredGoldenSeal language={certLang} compact />
                     </div>
-                    <div className="text-right">
-                      <span className="font-bold font-serif text-[#6B1D1D] text-[10px] sm:text-xs leading-snug block">
+                    <div className="text-right min-w-0">
+                      <span className="font-bold font-serif text-[#6B1D1D] text-[8.5px] sm:text-[10.5px] leading-tight block break-words">
                         {certStrings.closingSalutation}
                       </span>
                     </div>

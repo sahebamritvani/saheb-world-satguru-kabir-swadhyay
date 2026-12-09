@@ -213,7 +213,7 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
     const certTitle = getCertificateTitle(certLang);
     const certSubtitle = getCertificateSubtitle(certLang);
     const closing = CERTIFICATE_TEXTS.closingSalutation[certLang];
-    const shareText = `${CERTIFICATE_TEXTS.satyanaam[certLang]}\n${certTitle}\n${certSubtitle}\n\n${CERTIFICATE_TEXTS.preamble[certLang]}\n${formattedSeekerName}\n${CERTIFICATE_TEXTS.completion[certLang]}\n\n"${primaryDoha}"\n\n"${cleanBlessing}"\n\n${closing}\n🌹 ।। सत्यनाम ।। 🌹 — Saheb World (सतगुरु कबीर स्वाध्याय)`;
+    const shareText = `${CERTIFICATE_TEXTS.satyanaam[certLang]}\n${certTitle}\n${certSubtitle}\n\n${CERTIFICATE_TEXTS.preamble[certLang]}\n${formattedSeekerName}\n${CERTIFICATE_TEXTS.completion[certLang]}\n\n${CERTIFICATE_TEXTS.blessingHeading[certLang]}\n"${primaryDoha}"\n\n${CERTIFICATE_TEXTS.sakhiSutraHeading[certLang]}\n${activeMoolSakhi && activeMoolSakhi !== primaryDoha ? `${activeMoolSakhi}\n\n` : ''}"${cleanBlessing}"\n\n${closing}\n${CERTIFICATE_TEXTS.satyanaam[certLang]} — Saheb World`;
 
     try {
       const dataUrl = await captureCertificatePngDataUrl();
@@ -466,14 +466,17 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
                 {/* Refined Traditional Golden Ornamental Corner Flourishes */}
                 <CertificateCornerFlourishes compact={isLandscape} />
 
-                {/* Top Emblem & Header */}
-                <div className="text-center w-full space-y-1 pt-1 relative z-10">
+                {/* Top Center Invocation + Emblem & Header */}
+                <div className="text-center w-full space-y-1 pt-0.5 relative z-10">
+                  <p className="text-amber-800 font-serif font-black tracking-wide text-xs sm:text-sm pb-0.5">
+                    {CERTIFICATE_TEXTS.satyanaam[certLang]}
+                  </p>
                   <div className="flex justify-center mb-0.5">
                     {!swaroopImgError ? (
                       <div
                         style={{ borderRadius: '50%', overflow: 'hidden' }}
                         className={`relative rounded-full p-0.5 bg-gradient-to-tr from-[#6B1D1D] via-[#D97706] to-amber-400 shadow-md ring-2 ring-amber-500/30 ${
-                          isLandscape ? 'w-10 h-10' : 'w-13 h-13'
+                          isLandscape ? 'w-10 h-10' : 'w-12 h-12'
                         }`}
                       >
                         <div
@@ -506,9 +509,6 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
                     )}
                   </div>
 
-                  <p className="text-amber-800 font-serif font-black tracking-widest text-xs sm:text-sm">
-                    {CERTIFICATE_TEXTS.satyanaam[certLang]}
-                  </p>
                   <h2
                     className={`font-black font-serif text-[#6B1D1D] tracking-wide leading-tight ${
                       isLandscape ? 'text-base sm:text-xl' : 'text-base sm:text-lg'
@@ -550,30 +550,48 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
                   )}
                 </div>
 
-                {/* Golden-Bordered Verse Box (expands smoothly so there is zero empty white gap) */}
-                <div className="flex-1 flex flex-col justify-center p-3 sm:p-4 rounded-2xl border-2 border-[#D97706] bg-[#FEF9EE] ring-1 ring-amber-500/20 text-center space-y-1.5 shadow-sm relative z-10">
-                  <p className="text-[10px] sm:text-xs font-sans font-bold tracking-wider text-amber-900">
-                    {CERTIFICATE_TEXTS.verseBoxHeading[certLang]}
-                  </p>
-                  <p className="font-serif font-black text-xs sm:text-sm text-[#6B1D1D] whitespace-pre-line leading-relaxed [word-break:keep-all]">
-                    {primaryDoha}
-                  </p>
-                  {activeMoolSakhi && activeMoolSakhi !== primaryDoha && (
-                    <p className="font-serif font-bold text-[11px] sm:text-xs text-[#78350F] whitespace-pre-line leading-snug pt-0.5">
-                      {activeMoolSakhi}
+                {/* Two Separated Golden Sanctuary Boxes: 1. पावन आशीर्वाद (Constant) & 2. साखी सूत्र (Dynamic per Sakhi) */}
+                <div
+                  className={`flex-1 relative z-10 ${
+                    isLandscape
+                      ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-stretch'
+                      : 'flex flex-col justify-center gap-2'
+                  }`}
+                >
+                  {/* Card 1: ✦ पावन आशीर्वाद ✦ */}
+                  <div className="flex flex-col justify-center p-2.5 sm:p-3.5 rounded-2xl border-2 border-[#D97706] bg-[#FEF9EE] ring-1 ring-amber-500/20 text-center space-y-1 shadow-sm">
+                    <p className="text-[10px] sm:text-xs font-sans font-bold tracking-wider text-amber-900">
+                      {CERTIFICATE_TEXTS.blessingHeading[certLang]}
                     </p>
-                  )}
-                  {cleanBlessing && (
-                    <p className="text-[11px] sm:text-xs font-serif italic font-semibold text-[#5C2410] leading-relaxed pt-0.5">
-                      &ldquo;{cleanBlessing}&rdquo;
+                    <p className="font-serif font-black text-xs sm:text-[13px] text-[#6B1D1D] whitespace-pre-line leading-relaxed [word-break:keep-all]">
+                      {primaryDoha}
                     </p>
+                  </div>
+
+                  {/* Card 2: ✦ साखी सूत्र ✦ (Sakhi + Satguru Ki Kripa Blessing) */}
+                  {(activeMoolSakhi || cleanBlessing) && (
+                    <div className="flex flex-col justify-center p-2.5 sm:p-3.5 rounded-2xl border-2 border-[#D97706] bg-[#FEF9EE] ring-1 ring-amber-500/20 text-center space-y-1.5 shadow-sm">
+                      <p className="text-[10px] sm:text-xs font-sans font-bold tracking-wider text-amber-900">
+                        {CERTIFICATE_TEXTS.sakhiSutraHeading[certLang]}
+                      </p>
+                      {activeMoolSakhi && activeMoolSakhi !== primaryDoha && (
+                        <p className="font-serif font-bold text-[11px] sm:text-xs text-[#6B1D1D] whitespace-pre-line leading-snug">
+                          {activeMoolSakhi}
+                        </p>
+                      )}
+                      {cleanBlessing && (
+                        <p className="text-[10.5px] sm:text-xs font-serif italic font-semibold text-[#5C2410] leading-relaxed">
+                          &ldquo;{cleanBlessing}&rdquo;
+                        </p>
+                      )}
+                    </div>
                   )}
                 </div>
 
                 {/* Balanced Royal Footer Row with Sacred Golden Emblem / Seal */}
-                <div className="pt-2.5 border-t border-[#6B1D1D]/25 grid grid-cols-3 items-center gap-1.5 px-1 relative z-10">
-                  <div className="text-left">
-                    <span className="font-sans font-semibold text-amber-950/85 text-[9.5px] sm:text-[11px] leading-snug block">
+                <div className="pt-2.5 border-t border-[#6B1D1D]/25 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 sm:gap-2 px-1 relative z-10">
+                  <div className="text-left min-w-0">
+                    <span className="font-sans font-semibold text-amber-950/85 text-[9px] sm:text-[10.5px] leading-snug block">
                       {certLang === 'pb'
                         ? `ਤਿਥੀ : ${formattedDate}`
                         : certLang === 'en'
@@ -582,12 +600,12 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
                     </span>
                   </div>
 
-                  <div className="flex justify-center">
+                  <div className="flex justify-center shrink-0">
                     <SacredGoldenSeal language={certLang} compact />
                   </div>
 
-                  <div className="text-right">
-                    <span className="font-bold font-serif text-[#6B1D1D] text-[10px] sm:text-xs leading-snug block">
+                  <div className="text-right min-w-0">
+                    <span className="font-bold font-serif text-[#6B1D1D] text-[8.5px] sm:text-[10.5px] leading-tight block break-words">
                       {CERTIFICATE_TEXTS.closingSalutation[certLang]}
                     </span>
                   </div>

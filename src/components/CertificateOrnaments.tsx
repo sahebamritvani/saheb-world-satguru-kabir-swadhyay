@@ -13,9 +13,9 @@ export const SEAL_TEXT_BY_LANG: Record<Language, { top: string; bottom: string; 
     combined: 'ਸਤਯਨਾਮ • ਸਾਹੇਬ ਵਰਲਡ',
   },
   en: {
-    top: 'Satyanam',
+    top: 'Satyanaam',
     bottom: 'Saheb World',
-    combined: 'Satyanam • Saheb World',
+    combined: 'Satyanaam • Saheb World',
   },
 };
 
@@ -99,7 +99,7 @@ export const SacredGoldenSeal: React.FC<{ language: Language; compact?: boolean 
   compact = false,
 }) => {
   const seal = SEAL_TEXT_BY_LANG[language] || SEAL_TEXT_BY_LANG.hi;
-  const dim = compact ? 'w-16 h-16 sm:w-20 sm:h-20' : 'w-20 h-20 sm:w-24 sm:h-24';
+  const dim = compact ? 'w-14 h-14 sm:w-[72px] sm:h-[72px]' : 'w-20 h-20 sm:w-24 sm:h-24';
 
   return (
     <div
@@ -155,10 +155,10 @@ export const SacredGoldenSeal: React.FC<{ language: Language; compact?: boolean 
         {/* Subtle Lotus/Star Crest at top */}
         <text
           x="60"
-          y="33"
+          y="29"
           textAnchor="middle"
           fill="#B45309"
-          fontSize="11"
+          fontSize="10"
           fontWeight="bold"
         >
           ✦
@@ -166,12 +166,12 @@ export const SacredGoldenSeal: React.FC<{ language: Language; compact?: boolean 
       </svg>
 
       {/* Crisp Typography Inside Seal */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-2 pt-1.5 leading-tight">
-        <span className="font-serif font-black text-[#6B1D1D] text-[9px] sm:text-[10.5px] tracking-tight">
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-2 pt-2.5 leading-none">
+        <span className="font-serif font-black text-[#6B1D1D] text-[8px] sm:text-[9.5px] tracking-tight">
           {seal.top}
         </span>
-        <span className="text-[7px] text-[#B45309] leading-none my-0.5">•</span>
-        <span className="font-serif font-extrabold text-[#78350F] text-[7.5px] sm:text-[8.5px] tracking-tight">
+        <span className="text-[6.5px] text-[#B45309] leading-none my-0.5">•</span>
+        <span className="font-serif font-extrabold text-[#78350F] text-[6.5px] sm:text-[8px] tracking-tight">
           {seal.bottom}
         </span>
       </div>

@@ -316,8 +316,8 @@ export const SACRED_BLESSING_DOHA: Record<Language, string> = {
 export const CERTIFICATE_TEXTS = {
   satyanaam: {
     hi: '🌹।।सत्यनाम।।🌹',
-    pb: '🌹।। ਸਤਯਨਾਮ।।🌹',
-    en: '🌹।।satyanaam।।🌹',
+    pb: '🌹।।ਸਤਯਨਾਮ।।🌹',
+    en: '🌹।।Satyanaam।।🌹',
   },
   preamble: {
     hi: 'सप्रेम प्रमाणित किया जाता है कि परम श्रद्धालु हंस जन:',
@@ -334,20 +334,30 @@ export const CERTIFICATE_TEXTS = {
     pb: 'ਨੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਪਾਵਨ ੧੧-ਚਰਣੀ ਸਵਾਧਿਆਇ ਅਤੇ ਅੰਤਹਕਰਣ ਸਤਿਸੰਗ ਨੂੰ ਪੂਰਨ ਸ਼ਰਧਾ, ਇਕਾਗਰਤਾ ਤੇ ਸਤਿ-ਸੰਕਲਪ ਨਾਲ ਸੰਪੰਨ ਕੀਤਾ ਹੈ।',
     en: "has successfully completed Satguru Kabir Saheb's sacred 11-step Swadhyay and inner contemplation with pure devotion, focus, and divine commitment.",
   },
+  blessingHeading: {
+    hi: '✦ पावन आशीर्वाद ✦',
+    pb: '✦ ਪਾਵਨ ਅਸੀਸ ✦',
+    en: '✦ Sacred Blessing ✦',
+  },
+  sakhiSutraHeading: {
+    hi: '✦ साखी सूत्र ✦',
+    pb: '✦ ਸਾਖੀ ਸੂਤਰ ✦',
+    en: '✦ Sakhi Sutra ✦',
+  },
   verseBoxHeading: {
-    hi: '✦ पावन आशीर्वाद एवं साखी सूत्र ✦',
-    pb: '✦ ਪਾਵਨ ਅਸੀਸ ਤੇ ਸਾਖੀ ਸੂਤਰ ✦',
-    en: '✦ Sacred Blessing & Verse ✦',
+    hi: '✦ पावन आशीर्वाद ✦',
+    pb: '✦ ਪਾਵਨ ਅਸੀਸ ✦',
+    en: '✦ Sacred Blessing ✦',
   },
   closingSalutation: {
     hi: '।।साहेब बंदगी साहेब।।🙏',
     pb: '।।ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ।।🙏',
-    en: '|| Saheb Bandagi Saheb || 🙏',
+    en: '।।Saheb Bandagi Saheb।।🙏',
   },
   sealTop: {
     hi: 'सत्यनाम',
     pb: 'ਸਤਯਨਾਮ',
-    en: 'Satyanam',
+    en: 'Satyanaam',
   },
   sealBottom: {
     hi: 'साहेब वर्ल्ड',
@@ -357,7 +367,7 @@ export const CERTIFICATE_TEXTS = {
   sealCombined: {
     hi: 'सत्यनाम • साहेब वर्ल्ड',
     pb: 'ਸਤਯਨਾਮ • ਸਾਹੇਬ ਵਰਲਡ',
-    en: 'Satyanam • Saheb World',
+    en: 'Satyanaam • Saheb World',
   },
 };
 
@@ -698,24 +708,24 @@ export function drawSacredGoldenSeal(
   ctx.fillStyle = '#B45309';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = `bold ${Math.round(radius * 0.22)}px serif`;
-  ctx.fillText('✦', centerX, centerY - radius * 0.44);
+  ctx.font = `bold ${Math.round(radius * 0.19)}px serif`;
+  ctx.fillText('✦', centerX, centerY - radius * 0.48);
 
-  // Seal top sacred word
+  // Seal top sacred word (सत्यनाम)
   ctx.fillStyle = '#6B1D1D';
-  ctx.font = `bold ${Math.round(radius * 0.22)}px ${serifFont}`;
-  ctx.fillText(CERTIFICATE_TEXTS.sealTop[language], centerX, centerY - radius * 0.15);
+  ctx.font = `bold ${Math.round(radius * 0.21)}px ${serifFont}`;
+  ctx.fillText(CERTIFICATE_TEXTS.sealTop[language], centerX, centerY - radius * 0.16, innerR * 1.45);
 
   // Center golden separator dot
   ctx.fillStyle = '#B45309';
   ctx.beginPath();
-  ctx.arc(centerX, centerY + radius * 0.05, Math.max(2, radius * 0.035), 0, Math.PI * 2);
+  ctx.arc(centerX, centerY + radius * 0.06, Math.max(2, radius * 0.032), 0, Math.PI * 2);
   ctx.fill();
 
-  // Seal bottom brand (सत्यनाम • साहेब वर्ल्ड)
+  // Seal bottom brand (साहेब वर्ल्ड)
   ctx.fillStyle = '#78350F';
-  ctx.font = `bold ${Math.round(radius * 0.16)}px ${serifFont}`;
-  ctx.fillText(CERTIFICATE_TEXTS.sealCombined[language], centerX, centerY + radius * 0.28);
+  ctx.font = `bold ${Math.round(radius * 0.18)}px ${serifFont}`;
+  ctx.fillText(CERTIFICATE_TEXTS.sealBottom[language], centerX, centerY + radius * 0.31, innerR * 1.48);
 
   ctx.restore();
 }
@@ -930,123 +940,153 @@ export async function generateCertificateCanvas(
     // =========================================================================
     // 16:9 WIDE LANDSCAPE ROYAL LAYOUT (1920 x 1080) — ZERO OVERLAP, ZERO GAPS
     // =========================================================================
-    const medallionRadius = 52;
-    drawSwaroopMedallion(ctx, width / 2, 122, medallionRadius, swaroopImg, serifFont, language);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+
+    // Top Center Sacred Invocation BEFORE emblem
+    ctx.fillStyle = '#B45309';
+    ctx.font = `bold 29px ${serifFont}`;
+    ctx.fillText(CERTIFICATE_TEXTS.satyanaam[language], width / 2, 62);
+
+    const medallionRadius = 42;
+    drawSwaroopMedallion(ctx, width / 2, 146, medallionRadius, swaroopImg, serifFont, language);
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
 
-    ctx.fillStyle = '#B45309';
-    ctx.font = `bold 30px ${serifFont}`;
-    ctx.fillText(CERTIFICATE_TEXTS.satyanaam[language], width / 2, 188);
-
     ctx.fillStyle = '#6B1D1D';
-    ctx.font = `bold 46px ${serifFont}`;
-    ctx.fillText(getCertificateTitle(language), width / 2, 228);
+    ctx.font = `bold 44px ${serifFont}`;
+    ctx.fillText(getCertificateTitle(language), width / 2, 200);
 
     ctx.fillStyle = '#92400E';
-    ctx.font = `italic 600 22px ${serifFont}`;
-    ctx.fillText(getCertificateSubtitle(language), width / 2, 282);
+    ctx.font = `italic 600 21px ${serifFont}`;
+    ctx.fillText(getCertificateSubtitle(language), width / 2, 252);
 
-    drawHorizontalOrnamentDivider(ctx, width / 2, 322, 420);
+    drawHorizontalOrnamentDivider(ctx, width / 2, 288, 420);
 
     // Seeker Recognition Section
     ctx.fillStyle = '#4A3018';
-    ctx.font = `600 24px ${serifFont}`;
-    ctx.fillText(CERTIFICATE_TEXTS.preamble[language], width / 2, 344);
+    ctx.font = `600 22px ${serifFont}`;
+    ctx.fillText(CERTIFICATE_TEXTS.preamble[language], width / 2, 310);
 
     // Auto-scale seeker name font if very long
-    let nameFontSize = 50;
+    let nameFontSize = 48;
     ctx.font = `bold ${nameFontSize}px ${serifFont}`;
-    while (ctx.measureText(seekerDisplayName).width > width - 320 && nameFontSize > 32) {
+    while (ctx.measureText(seekerDisplayName).width > width - 320 && nameFontSize > 30) {
       nameFontSize -= 2;
       ctx.font = `bold ${nameFontSize}px ${serifFont}`;
     }
     ctx.fillStyle = '#6B1D1D';
-    ctx.fillText(seekerDisplayName, width / 2, 382);
+    ctx.fillText(seekerDisplayName, width / 2, 342);
 
     ctx.fillStyle = '#38200B';
-    ctx.font = `500 23px ${serifFont}`;
+    ctx.font = `500 22px ${serifFont}`;
     const compLines = wrapTextLines(ctx, CERTIFICATE_TEXTS.completion[language], width - 360);
-    let compY = 446;
+    let compY = 402;
     for (const line of compLines) {
       ctx.fillText(line, width / 2, compY);
-      compY += 32;
+      compY += 30;
     }
 
     if (localizedSource) {
       ctx.fillStyle = '#78350F';
-      ctx.font = `bold 20px ${sansFont}`;
-      ctx.fillText(localizedSource, width / 2, compY + 6);
-      compY += 34;
+      ctx.font = `bold 19px ${sansFont}`;
+      ctx.fillText(localizedSource, width / 2, compY + 4);
+      compY += 30;
     } else {
-      compY += 8;
+      compY += 6;
     }
 
-    // Golden-Bordered Verse Box filling cleanly down to footer divider
-    const footerDividerY = 858;
-    const boxX = 120;
-    const boxW = width - 240;
-    const boxY = Math.max(compY + 10, 526);
-    const boxH = Math.max(210, footerDividerY - 26 - boxY);
+    // Two Clearly Separated Golden Cards (1: पावन आशीर्वाद, 2: साखी सूत्र)
+    const footerDividerY = 866;
+    const totalSpanX = 110;
+    const totalSpanW = width - totalSpanX * 2;
+    const gapBetweenCards = 28;
+    const cardW = (totalSpanW - gapBetweenCards) / 2;
+    const cardsY = Math.max(compY + 10, 496);
+    const cardsH = Math.max(240, footerDividerY - 22 - cardsY);
 
+    // Card 1: ✦ पावन आशीर्वाद ✦ (Fixed Universal Blessing Doha)
+    const card1X = totalSpanX;
     ctx.fillStyle = '#FEF9EE';
-    drawRoundedRect(ctx, boxX, boxY, boxW, boxH, 20);
+    drawRoundedRect(ctx, card1X, cardsY, cardW, cardsH, 20);
     ctx.fill();
-
     ctx.strokeStyle = '#D97706';
     ctx.lineWidth = 3.5;
-    drawRoundedRect(ctx, boxX, boxY, boxW, boxH, 20);
+    drawRoundedRect(ctx, card1X, cardsY, cardW, cardsH, 20);
     ctx.stroke();
 
-    // Pre-measure inner box text to center vertically inside boxH
-    const dohaSize = showDistinctSakhi ? 28 : 34;
-    const dohaLineH = showDistinctSakhi ? 38 : 46;
-    const sakhiSize = 25;
-    const sakhiLineH = 34;
-    const blessingSize = 21;
-    const blessingLineH = 29;
-
-    ctx.font = `italic 600 ${blessingSize}px ${serifFont}`;
-    const blessingLines = cleanBlessing
-      ? wrapTextLines(ctx, `“${cleanBlessing}”`, boxW - 120).slice(0, 2)
-      : [];
-
-    let totalInnerH = 28 + 10 + dohaLines.length * dohaLineH;
-    if (showDistinctSakhi) totalInnerH += 10 + activeSakhiLines.length * sakhiLineH;
-    if (blessingLines.length > 0) totalInnerH += 10 + blessingLines.length * blessingLineH;
-
-    let cursorY = boxY + Math.max(20, (boxH - totalInnerH) / 2);
+    const dohaSize16 = 29;
+    const dohaLineH16 = 44;
+    ctx.font = `bold ${dohaSize16}px ${serifFont}`;
+    const wrappedDoha16 = wrapTextLines(ctx, primaryDoha, cardW - 64);
+    const card1InnerH = 34 + 14 + wrappedDoha16.length * dohaLineH16;
+    let c1Y = cardsY + Math.max(24, (cardsH - card1InnerH) / 2);
 
     ctx.fillStyle = '#92400E';
     ctx.font = `bold 20px ${sansFont}`;
-    ctx.fillText(CERTIFICATE_TEXTS.verseBoxHeading[language], width / 2, cursorY);
-    cursorY += 36;
+    ctx.fillText(CERTIFICATE_TEXTS.blessingHeading[language], card1X + cardW / 2, c1Y);
+    c1Y += 44;
 
     ctx.fillStyle = '#6B1D1D';
-    ctx.font = `bold ${dohaSize}px ${serifFont}`;
-    for (const line of dohaLines) {
-      ctx.fillText(line, width / 2, cursorY);
-      cursorY += dohaLineH;
+    ctx.font = `bold ${dohaSize16}px ${serifFont}`;
+    for (const line of wrappedDoha16) {
+      ctx.fillText(line, card1X + cardW / 2, c1Y);
+      c1Y += dohaLineH16;
     }
 
-    if (showDistinctSakhi) {
-      cursorY += 8;
-      ctx.fillStyle = '#78350F';
-      ctx.font = `600 ${sakhiSize}px ${serifFont}`;
-      for (const line of activeSakhiLines.slice(0, 2)) {
-        ctx.fillText(line, width / 2, cursorY);
-        cursorY += sakhiLineH;
+    // Card 2: ✦ साखी सूत्र ✦ (Sakhi Verse + Dynamic Satguru Ki Kripa Blessing)
+    const card2X = card1X + cardW + gapBetweenCards;
+    ctx.fillStyle = '#FEF9EE';
+    drawRoundedRect(ctx, card2X, cardsY, cardW, cardsH, 20);
+    ctx.fill();
+    ctx.strokeStyle = '#D97706';
+    ctx.lineWidth = 3.5;
+    drawRoundedRect(ctx, card2X, cardsY, cardW, cardsH, 20);
+    ctx.stroke();
+
+    const sakhiSize16 = 24;
+    const sakhiLineH16 = 34;
+    const blessingSize16 = 20;
+    const blessingLineH16 = 28;
+
+    ctx.font = `600 ${sakhiSize16}px ${serifFont}`;
+    const wrappedSakhi16 = activeSakhiDoha
+      ? wrapTextLines(ctx, activeSakhiDoha, cardW - 64).slice(0, 4)
+      : [];
+
+    ctx.font = `italic 600 ${blessingSize16}px ${serifFont}`;
+    const wrappedBlessing16 = cleanBlessing
+      ? wrapTextLines(ctx, `“${cleanBlessing}”`, cardW - 64).slice(0, 3)
+      : [];
+
+    let card2InnerH = 34 + 12;
+    if (wrappedSakhi16.length > 0) card2InnerH += wrappedSakhi16.length * sakhiLineH16 + 14;
+    if (wrappedBlessing16.length > 0) card2InnerH += wrappedBlessing16.length * blessingLineH16;
+
+    let c2Y = cardsY + Math.max(20, (cardsH - card2InnerH) / 2);
+
+    ctx.fillStyle = '#92400E';
+    ctx.font = `bold 20px ${sansFont}`;
+    ctx.fillText(CERTIFICATE_TEXTS.sakhiSutraHeading[language], card2X + cardW / 2, c2Y);
+    c2Y += 38;
+
+    if (wrappedSakhi16.length > 0) {
+      ctx.fillStyle = '#6B1D1D';
+      ctx.font = `bold ${sakhiSize16}px ${serifFont}`;
+      for (const sLine of wrappedSakhi16) {
+        ctx.fillText(sLine, card2X + cardW / 2, c2Y);
+        c2Y += sakhiLineH16;
       }
+      c2Y += 10;
     }
 
-    if (blessingLines.length > 0) {
-      cursorY += 8;
+    if (wrappedBlessing16.length > 0) {
       ctx.fillStyle = '#5C2410';
-      ctx.font = `italic 600 ${blessingSize}px ${serifFont}`;
-      for (const bLine of blessingLines) {
-        ctx.fillText(bLine, width / 2, cursorY);
-        cursorY += blessingLineH;
+      ctx.font = `italic 600 ${blessingSize16}px ${serifFont}`;
+      for (const bLine of wrappedBlessing16) {
+        ctx.fillText(bLine, card2X + cardW / 2, c2Y);
+        c2Y += blessingLineH16;
       }
     }
 
@@ -1058,176 +1098,232 @@ export async function generateCertificateCanvas(
     ctx.lineTo(width - 120, footerDividerY);
     ctx.stroke();
 
-    const footerCenterY = 938;
-    drawSacredGoldenSeal(ctx, width / 2, footerCenterY, 56, language, serifFont);
+    const footerCenterY = 944;
+    const sealR16 = 52;
+    drawSacredGoldenSeal(ctx, width / 2, footerCenterY, sealR16, language, serifFont);
+
+    const maxSideW16 = width / 2 - (sealR16 + 28) - 120;
 
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#78350F';
-    ctx.font = `600 26px ${sansFont}`;
-    ctx.fillText(dateLabel, 130, footerCenterY);
+    ctx.font = `600 24px ${sansFont}`;
+    ctx.fillText(dateLabel, 120, footerCenterY, maxSideW16);
 
+    const closingText16 = CERTIFICATE_TEXTS.closingSalutation[language];
+    let closingSize16 = 26;
+    ctx.font = `bold ${closingSize16}px ${serifFont}`;
+    while (ctx.measureText(closingText16).width > maxSideW16 && closingSize16 > 16) {
+      closingSize16 -= 1;
+      ctx.font = `bold ${closingSize16}px ${serifFont}`;
+    }
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#6B1D1D';
-    ctx.font = `bold 32px ${serifFont}`;
-    ctx.fillText(CERTIFICATE_TEXTS.closingSalutation[language], width - 130, footerCenterY);
+    ctx.fillText(closingText16, width - 120, footerCenterY, maxSideW16);
   } else {
     // =========================================================================
-    // 9:16 PORTRAIT ROYAL LAYOUT (1080 x 1920) — VERTICALLY BALANCED, NO BLANK GAP
+    // 9:16 PORTRAIT ROYAL LAYOUT (1080 x 1920) — VERTICALLY BALANCED, NO OVERLAP
     // =========================================================================
-    const medallionRadius = 78;
-    drawSwaroopMedallion(ctx, width / 2, 186, medallionRadius, swaroopImg, serifFont, language);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+
+    // Top Center Sacred Invocation BEFORE emblem
+    ctx.fillStyle = '#B45309';
+    ctx.font = `bold 36px ${serifFont}`;
+    ctx.fillText(CERTIFICATE_TEXTS.satyanaam[language], width / 2, 78);
+
+    const medallionRadius = 68;
+    drawSwaroopMedallion(ctx, width / 2, 198, medallionRadius, swaroopImg, serifFont, language);
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
 
-    ctx.fillStyle = '#B45309';
-    ctx.font = `bold 36px ${serifFont}`;
-    ctx.fillText(CERTIFICATE_TEXTS.satyanaam[language], width / 2, 292);
-
     ctx.fillStyle = '#6B1D1D';
     ctx.font = `bold 46px ${serifFont}`;
     const titleLines = wrapTextLines(ctx, getCertificateTitle(language), width - 190);
-    let titleY = 350;
+    let titleY = 286;
     for (const tLine of titleLines) {
       ctx.fillText(tLine, width / 2, titleY);
-      titleY += 58;
+      titleY += 56;
     }
 
     ctx.fillStyle = '#92400E';
-    ctx.font = `italic 600 25px ${serifFont}`;
+    ctx.font = `italic 600 24px ${serifFont}`;
     const subLines = wrapTextLines(ctx, getCertificateSubtitle(language), width - 180);
-    let subY = titleY + 6;
+    let subY = titleY + 4;
     for (const sLine of subLines) {
       ctx.fillText(sLine, width / 2, subY);
-      subY += 34;
+      subY += 32;
     }
 
-    const dividerY = subY + 28;
+    const dividerY = subY + 22;
     drawHorizontalOrnamentDivider(ctx, width / 2, dividerY, 310);
 
     // Seeker Recognition Section
-    const preambleY = dividerY + 40;
+    const preambleY = dividerY + 32;
     ctx.fillStyle = '#4A3018';
-    ctx.font = `600 29px ${serifFont}`;
+    ctx.font = `600 28px ${serifFont}`;
     ctx.fillText(CERTIFICATE_TEXTS.preamble[language], width / 2, preambleY);
 
-    let nameFontSize = 54;
+    let nameFontSize = 52;
     ctx.font = `bold ${nameFontSize}px ${serifFont}`;
-    while (ctx.measureText(seekerDisplayName).width > width - 190 && nameFontSize > 34) {
+    while (ctx.measureText(seekerDisplayName).width > width - 190 && nameFontSize > 32) {
       nameFontSize -= 2;
       ctx.font = `bold ${nameFontSize}px ${serifFont}`;
     }
-    const nameY = preambleY + 56;
+    const nameY = preambleY + 50;
     ctx.fillStyle = '#6B1D1D';
     ctx.fillText(seekerDisplayName, width / 2, nameY);
 
     ctx.fillStyle = '#38200B';
-    ctx.font = `500 28px ${serifFont}`;
+    ctx.font = `500 27px ${serifFont}`;
     const completionLines = wrapTextLines(ctx, CERTIFICATE_TEXTS.completion[language], width - 190);
-    let compY = nameY + 80;
+    let compY = nameY + 72;
     for (const line of completionLines) {
       ctx.fillText(line, width / 2, compY);
-      compY += 46;
+      compY += 42;
     }
 
     if (localizedSource) {
       ctx.fillStyle = '#78350F';
-      ctx.font = `bold 23px ${sansFont}`;
+      ctx.font = `bold 22px ${sansFont}`;
       const srcLines = wrapTextLines(ctx, localizedSource, width - 200);
-      compY += 12;
+      compY += 8;
       for (const sLine of srcLines) {
         ctx.fillText(sLine, width / 2, compY);
-        compY += 32;
+        compY += 30;
       }
     }
 
-    // Golden-Bordered Verse Box expands proportionally down to footer divider — eliminating any blank gap!
-    const footerDividerY = height - 295; // y = 1625
+    // Two Separated Golden Cards Stacked Cleanly Between Body and Footer
+    const footerDividerY = height - 285; // y = 1635
     const boxX = 88;
     const boxW = width - 176;
-    const boxY = compY + 34;
-    const boxH = Math.max(300, footerDividerY - 46 - boxY);
+    const sectionTopY = compY + 24;
+    const totalCardsH = Math.max(460, footerDividerY - 34 - sectionTopY);
+    const cardGap = 22;
+
+    // Box 1: ✦ पावन आशीर्वाद ✦ (Fixed Universal Doha)
+    const dohaFontSize = 33;
+    const dohaLineH = 48;
+    ctx.font = `bold ${dohaFontSize}px ${serifFont}`;
+    const wrappedDohaLines = wrapTextLines(ctx, primaryDoha, boxW - 88);
+    const box1IdealH = 38 + 18 + wrappedDohaLines.length * dohaLineH + 44;
+    const box1H = Math.min(Math.round(totalCardsH * 0.36), Math.max(185, box1IdealH));
+    const box1Y = sectionTopY;
 
     ctx.fillStyle = '#FEF9EE';
-    drawRoundedRect(ctx, boxX, boxY, boxW, boxH, 24);
+    drawRoundedRect(ctx, boxX, box1Y, boxW, box1H, 22);
     ctx.fill();
-
     ctx.strokeStyle = '#D97706';
-    ctx.lineWidth = 4;
-    drawRoundedRect(ctx, boxX, boxY, boxW, boxH, 24);
+    ctx.lineWidth = 3.5;
+    drawRoundedRect(ctx, boxX, box1Y, boxW, box1H, 22);
     ctx.stroke();
 
-    // Subtle inner hairline accent inside verse box
-    ctx.strokeStyle = 'rgba(217, 119, 6, 0.25)';
+    ctx.strokeStyle = 'rgba(217, 119, 6, 0.22)';
     ctx.lineWidth = 1.5;
-    drawRoundedRect(ctx, boxX + 10, boxY + 10, boxW - 20, boxH - 20, 18);
+    drawRoundedRect(ctx, boxX + 9, box1Y + 9, boxW - 18, box1H - 18, 16);
     ctx.stroke();
 
-    // Measure inner verse content and center cleanly inside boxH
-    const dohaFontSize = 35;
-    const dohaLineH = 54;
-    const sakhiFontSize = 29;
-    const sakhiLineH = 44;
-    const blessingFontSize = 24;
-    const blessingLineH = 36;
-
-    ctx.font = `bold ${dohaFontSize}px ${serifFont}`;
-    const wrappedDohaLines = wrapTextLines(ctx, primaryDoha, boxW - 96);
-
-    ctx.font = `600 ${sakhiFontSize}px ${serifFont}`;
-    const wrappedSakhiLines = showDistinctSakhi
-      ? wrapTextLines(ctx, activeSakhiDoha, boxW - 96)
-      : [];
-
-    ctx.font = `italic 600 ${blessingFontSize}px ${serifFont}`;
-    const wrappedBlessingLines = cleanBlessing
-      ? wrapTextLines(ctx, `“${cleanBlessing}”`, boxW - 96)
-      : [];
-
-    let totalContentH = 38 + 20 + wrappedDohaLines.length * dohaLineH;
-    if (wrappedSakhiLines.length > 0) {
-      totalContentH += 24 + wrappedSakhiLines.length * sakhiLineH;
-    }
-    if (wrappedBlessingLines.length > 0) {
-      totalContentH += 24 + wrappedBlessingLines.length * blessingLineH;
-    }
-
-    let boxCursorY = boxY + Math.max(32, (boxH - totalContentH) / 2);
+    const box1InnerH = 34 + 14 + wrappedDohaLines.length * dohaLineH;
+    let b1Y = box1Y + Math.max(20, (box1H - box1InnerH) / 2);
 
     ctx.fillStyle = '#92400E';
-    ctx.font = `bold 23px ${sansFont}`;
-    ctx.fillText(CERTIFICATE_TEXTS.verseBoxHeading[language], width / 2, boxCursorY);
-    boxCursorY += 56;
+    ctx.font = `bold 22px ${sansFont}`;
+    ctx.fillText(CERTIFICATE_TEXTS.blessingHeading[language], width / 2, b1Y);
+    b1Y += 44;
 
     ctx.fillStyle = '#6B1D1D';
     ctx.font = `bold ${dohaFontSize}px ${serifFont}`;
     for (const line of wrappedDohaLines) {
-      ctx.fillText(line, width / 2, boxCursorY);
-      boxCursorY += dohaLineH;
+      ctx.fillText(line, width / 2, b1Y);
+      b1Y += dohaLineH;
     }
 
-    if (wrappedSakhiLines.length > 0) {
-      boxCursorY += 16;
-      drawHorizontalOrnamentDivider(ctx, width / 2, boxCursorY, 140);
-      boxCursorY += 22;
+    // Box 2: ✦ साखी सूत्र ✦ (Sakhi-specific couplet + Satguru Ki Kripa blessing)
+    const box2Y = box1Y + box1H + cardGap;
+    const box2H = Math.max(220, footerDividerY - 34 - box2Y);
 
-      ctx.fillStyle = '#78350F';
-      ctx.font = `600 ${sakhiFontSize}px ${serifFont}`;
+    ctx.fillStyle = '#FEF9EE';
+    drawRoundedRect(ctx, boxX, box2Y, boxW, box2H, 22);
+    ctx.fill();
+    ctx.strokeStyle = '#D97706';
+    ctx.lineWidth = 3.5;
+    drawRoundedRect(ctx, boxX, box2Y, boxW, box2H, 22);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(217, 119, 6, 0.22)';
+    ctx.lineWidth = 1.5;
+    drawRoundedRect(ctx, boxX + 9, box2Y + 9, boxW - 18, box2H - 18, 16);
+    ctx.stroke();
+
+    let sakhiFontSize = 29;
+    let sakhiLineH = 42;
+    let blessingFontSize = 23;
+    let blessingLineH = 34;
+
+    const sakhiTextForBox = activeSakhiDoha || primaryDoha;
+    ctx.font = `bold ${sakhiFontSize}px ${serifFont}`;
+    let wrappedSakhiLines = showDistinctSakhi
+      ? wrapTextLines(ctx, sakhiTextForBox, boxW - 88)
+      : [];
+
+    ctx.font = `italic 600 ${blessingFontSize}px ${serifFont}`;
+    let wrappedBlessingLines = cleanBlessing
+      ? wrapTextLines(ctx, `“${cleanBlessing}”`, boxW - 88)
+      : [];
+
+    // Shrink gracefully if a very long Sakhi would overflow Box 2
+    const calcBox2InnerH = () => {
+      let h = 44;
+      if (wrappedSakhiLines.length > 0) h += wrappedSakhiLines.length * sakhiLineH + 22;
+      if (wrappedBlessingLines.length > 0) h += wrappedBlessingLines.length * blessingLineH;
+      return h;
+    };
+    while (calcBox2InnerH() > box2H - 36 && sakhiFontSize > 21) {
+      sakhiFontSize -= 2;
+      sakhiLineH -= 3;
+      blessingFontSize = Math.max(18, blessingFontSize - 1);
+      blessingLineH = Math.max(26, blessingLineH - 2);
+      ctx.font = `bold ${sakhiFontSize}px ${serifFont}`;
+      wrappedSakhiLines = showDistinctSakhi
+        ? wrapTextLines(ctx, sakhiTextForBox, boxW - 88)
+        : [];
+      ctx.font = `italic 600 ${blessingFontSize}px ${serifFont}`;
+      wrappedBlessingLines = cleanBlessing
+        ? wrapTextLines(ctx, `“${cleanBlessing}”`, boxW - 88)
+        : [];
+    }
+
+    const totalBox2InnerH = calcBox2InnerH();
+    let b2Y = box2Y + Math.max(22, (box2H - totalBox2InnerH) / 2);
+
+    ctx.fillStyle = '#92400E';
+    ctx.font = `bold 22px ${sansFont}`;
+    ctx.fillText(CERTIFICATE_TEXTS.sakhiSutraHeading[language], width / 2, b2Y);
+    b2Y += 44;
+
+    if (wrappedSakhiLines.length > 0) {
+      ctx.fillStyle = '#6B1D1D';
+      ctx.font = `bold ${sakhiFontSize}px ${serifFont}`;
       for (const line of wrappedSakhiLines) {
-        ctx.fillText(line, width / 2, boxCursorY);
-        boxCursorY += sakhiLineH;
+        ctx.fillText(line, width / 2, b2Y);
+        b2Y += sakhiLineH;
+      }
+      if (wrappedBlessingLines.length > 0) {
+        b2Y += 8;
+        drawHorizontalOrnamentDivider(ctx, width / 2, b2Y, 120);
+        b2Y += 16;
       }
     }
 
     if (wrappedBlessingLines.length > 0) {
-      boxCursorY += 18;
       ctx.fillStyle = '#5C2410';
       ctx.font = `italic 600 ${blessingFontSize}px ${serifFont}`;
       for (const bLine of wrappedBlessingLines) {
-        ctx.fillText(bLine, width / 2, boxCursorY);
-        boxCursorY += blessingLineH;
+        ctx.fillText(bLine, width / 2, b2Y);
+        b2Y += blessingLineH;
       }
     }
 
@@ -1235,34 +1331,43 @@ export async function generateCertificateCanvas(
     ctx.strokeStyle = 'rgba(107, 29, 29, 0.28)';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(96, footerDividerY);
-    ctx.lineTo(width - 96, footerDividerY);
+    ctx.moveTo(92, footerDividerY);
+    ctx.lineTo(width - 92, footerDividerY);
     ctx.stroke();
 
-    const footerRowY = height - 165; // y = 1755
+    const footerRowY = height - 160; // y = 1760
+    const sealR9 = 70;
 
     // Center Sacred Golden Seal
-    drawSacredGoldenSeal(ctx, width / 2, footerRowY, 78, language, serifFont);
+    drawSacredGoldenSeal(ctx, width / 2, footerRowY, sealR9, language, serifFont);
+
+    const maxSideColW = width / 2 - (sealR9 + 24) - 92; // ~354px clear space per side
 
     // Left Date
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#78350F';
-    ctx.font = `600 22px ${sansFont}`;
-    const dateParts = wrapTextLines(ctx, dateLabel, 310);
+    ctx.font = `600 20px ${sansFont}`;
+    const dateParts = wrapTextLines(ctx, dateLabel, maxSideColW);
     if (dateParts.length === 1) {
-      ctx.fillText(dateParts[0], 98, footerRowY);
+      ctx.fillText(dateParts[0], 92, footerRowY, maxSideColW);
     } else {
-      ctx.fillText(dateParts[0], 98, footerRowY - 14);
-      ctx.fillText(dateParts.slice(1).join(' '), 98, footerRowY + 14);
+      ctx.fillText(dateParts[0], 92, footerRowY - 13, maxSideColW);
+      ctx.fillText(dateParts.slice(1).join(' '), 92, footerRowY + 13, maxSideColW);
     }
 
-    // Right Closing Salutation
+    // Right Closing Salutation — Auto-fit font size so it NEVER overlaps the center stamp
+    const closingText9 = CERTIFICATE_TEXTS.closingSalutation[language];
+    let closingSize9 = 21;
+    ctx.font = `bold ${closingSize9}px ${serifFont}`;
+    while (ctx.measureText(closingText9).width > maxSideColW && closingSize9 > 15) {
+      closingSize9 -= 1;
+      ctx.font = `bold ${closingSize9}px ${serifFont}`;
+    }
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#6B1D1D';
-    ctx.font = `bold 26px ${serifFont}`;
-    ctx.fillText(CERTIFICATE_TEXTS.closingSalutation[language], width - 98, footerRowY);
+    ctx.fillText(closingText9, width - 92, footerRowY, maxSideColW);
   }
 
   const dataUrl = canvas.toDataURL('image/png');
