@@ -3281,23 +3281,6 @@ export const Layout: React.FC<LayoutProps> = ({
                     </div>
                   </div>
 
-                  {/* Strict Standalone Check: Show installed message ONLY in standalone display mode; otherwise always show working Install App button */}
-                  {(typeof window !== 'undefined' &&
-                    (window.matchMedia('(display-mode: standalone)').matches === true ||
-                      (window.navigator as unknown as { standalone?: boolean }).standalone === true)) ? (
-                    <div className="p-4 rounded-xl border border-amber-500/35 bg-white/80 dark:bg-black/30 text-center space-y-1.5 font-serif shadow-xs">
-                      <div className="flex items-center justify-center gap-2 text-emerald-700 dark:text-emerald-400 font-bold text-xs sm:text-sm">
-                        <CheckCircle2 className="w-5 h-5 shrink-0" />
-                        <span>
-                          {language === 'pb'
-                            ? '✓ ਇਹ ਐਪ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਵਿੱਚ ਇੰਸਟਾਲ ਹੈ'
-                            : language === 'en'
-                            ? '✓ Saheb World is installed on your device'
-                            : '✓ यह ऐप आपके डिवाइस में इंस्टॉल है'}
-                        </span>
-                      </div>
-                    </div>
-                  ) : (
                     <div className="pt-1 space-y-2">
                       <button
                         type="button"
@@ -3319,7 +3302,6 @@ export const Layout: React.FC<LayoutProps> = ({
                         </span>
                       </button>
                     </div>
-                  )}
                 </div>
               </div>
 

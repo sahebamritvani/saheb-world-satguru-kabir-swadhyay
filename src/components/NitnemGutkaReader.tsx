@@ -95,7 +95,7 @@ import {
 import { HaziriModal } from './HaziriModal';
 import { translations, getVerseTypeLabel } from '../data/translations';
 import { sacredHaptics } from '../services/haptics';
-import { useAppTheme, FONT_STYLE_OPTIONS, resolveLineHeightClass } from '../theme/ThemeContext';
+import { useAppTheme, FONT_STYLE_OPTIONS, resolveLineHeightClass, resolveLineHeightNumeric } from '../theme/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { speechReciter, ambientReaderAudio, DhunSoundType } from '../services/audioDhun';
 import { AmbientSoundPlayer } from './AmbientSoundPlayer';

@@ -489,12 +489,22 @@ export const DivyaDarshanTeerthGalleryView: React.FC<TeerthGalleryViewProps> = (
                 className="relative overflow-hidden cursor-pointer p-3 sm:p-4 flex items-center justify-center min-h-[240px]"
               >
                 <div
-                  className={`overflow-hidden transition-all duration-300 w-full flex items-center justify-center ${
+                  className={`overflow-hidden transition-all duration-300 w-full flex items-center justify-center relative ${
                     isGoldBorderOn
-                      ? 'border-4 border-amber-500/80 shadow-2xl rounded-2xl p-2 bg-amber-50/40 dark:bg-stone-900/60'
+                      ? 'border-[3px] border-amber-500 shadow-[0_0_22px_rgba(217,119,6,0.35)] rounded-2xl p-3 bg-amber-50/50 dark:bg-stone-900/80 ring-2 ring-amber-300/60'
                       : 'border-0 shadow-none rounded-2xl p-0 bg-transparent'
                   }`}
                 >
+                  {isGoldBorderOn && (
+                    <>
+                      <div className="absolute top-1.5 left-2 text-[10px] text-amber-600 dark:text-amber-400 font-serif select-none pointer-events-none">╔═❖</div>
+                      <div className="absolute top-1.5 right-2 text-[10px] text-amber-600 dark:text-amber-400 font-serif select-none pointer-events-none">❖═╗</div>
+                      <div className="absolute bottom-1.5 left-2 text-[10px] text-amber-600 dark:text-amber-400 font-serif select-none pointer-events-none">╚═❖</div>
+                      <div className="absolute bottom-1.5 right-2 text-[10px] text-amber-600 dark:text-amber-400 font-serif select-none pointer-events-none">❖═╝</div>
+                      <div className="absolute top-1 left-1/2 -translate-x-1/2 text-[9px] text-amber-500 font-serif select-none pointer-events-none">🪷</div>
+                      <div className="absolute bottom-1 left-1/2 -translate-x-1/2 text-[9px] text-amber-500 font-serif select-none pointer-events-none">🪷</div>
+                    </>
+                  )}
                   <img
                     src={item.imageUrl}
                     alt={item.title[language] || item.title.hi}

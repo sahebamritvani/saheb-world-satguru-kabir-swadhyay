@@ -632,12 +632,22 @@ export const DivyaDarshanGalleryView: React.FC<DivyaDarshanGalleryViewProps> = (
               className="relative w-full aspect-[4/3] p-2.5 border-b flex items-center justify-center cursor-pointer overflow-hidden"
             >
               <div
-                className={`w-full h-full flex items-center justify-center transition-all duration-300 ${
+                className={`w-full h-full flex items-center justify-center transition-all duration-300 relative ${
                   isGoldBorderOn
-                    ? 'border-4 border-amber-500/80 shadow-xl rounded-xl p-2 bg-amber-50/40 dark:bg-stone-900/60'
+                    ? 'border-[3px] border-amber-500 shadow-[0_0_22px_rgba(217,119,6,0.35)] rounded-xl p-3 bg-amber-50/50 dark:bg-stone-900/80 ring-2 ring-amber-300/60'
                     : 'border-0 shadow-none rounded-xl p-0 bg-transparent'
                 }`}
               >
+                {isGoldBorderOn && (
+                  <>
+                    <div className="absolute top-1 left-1.5 text-[10px] text-amber-600 dark:text-amber-400 font-serif select-none pointer-events-none">╔═❖</div>
+                    <div className="absolute top-1 right-1.5 text-[10px] text-amber-600 dark:text-amber-400 font-serif select-none pointer-events-none">❖═╗</div>
+                    <div className="absolute bottom-1 left-1.5 text-[10px] text-amber-600 dark:text-amber-400 font-serif select-none pointer-events-none">╚═❖</div>
+                    <div className="absolute bottom-1 right-1.5 text-[10px] text-amber-600 dark:text-amber-400 font-serif select-none pointer-events-none">❖═╝</div>
+                    <div className="absolute top-0.5 left-1/2 -translate-x-1/2 text-[8px] text-amber-500 font-serif select-none pointer-events-none">🪷</div>
+                    <div className="absolute bottom-0.5 left-1/2 -translate-x-1/2 text-[8px] text-amber-500 font-serif select-none pointer-events-none">🪷</div>
+                  </>
+                )}
                 {item.imageUrl ? (
                   <img
                     src={item.imageUrl}
