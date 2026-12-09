@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Maximize2,
   X,
   Download,
   Share2,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { Language } from '../types';
 import { useAppTheme } from '../theme/ThemeContext';
@@ -141,6 +143,45 @@ export const DivyaDarshanTeerthGalleryView: React.FC<TeerthGalleryViewProps> = (
   const { theme, isDarkMode } = useAppTheme();
   const [lightboxItem, setLightboxItem] = useState<TeerthItem | null>(null);
   const [isGoldBorderOn, setIsGoldBorderOn] = useState(false);
+
+  const lightboxIndex = lightboxItem
+    ? SACRED_CLOUDINARY_WALLPAPERS.findIndex((w) => w.id === lightboxItem.id)
+    : -1;
+
+  const handleNavigateLightbox = (direction: -1 | 1) => {
+    if (lightboxIndex === -1 || SACRED_CLOUDINARY_WALLPAPERS.length === 0) return;
+    sacredHaptics.lightTap();
+    const nextIdx =
+      (lightboxIndex + direction + SACRED_CLOUDINARY_WALLPAPERS.length) %
+      SACRED_CLOUDINARY_WALLPAPERS.length;
+    setLightboxItem(SACRED_CLOUDINARY_WALLPAPERS[nextIdx]);
+  };
+
+  useEffect(() => {
+    if (!lightboxItem) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        setLightboxItem(null);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        handleNavigateLightbox(-1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        handleNavigateLightbox(1);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown, true);
+    };
+  }, [lightboxItem, lightboxIndex]);
 
   const handleDownloadImage = async (item: TeerthItem) => {
     sacredHaptics.mediumTap();
@@ -417,54 +458,148 @@ export const DivyaDarshanTeerthGalleryView: React.FC<TeerthGalleryViewProps> = (
         ))}
       </div>
 
-      {/* Lightbox Modal */}
+      {/* Responsive Viewport-Safe Lightbox Modal */}
       {lightboxItem && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightboxItem.title[language] || lightboxItem.title.hi}
           onClick={() => setLightboxItem(null)}
-          className="fixed inset-0 z-[250] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn"
+          className="fixed inset-0 z-[250] flex items-center justify-center p-2.5 sm:p-5 bg-black/88 backdrop-blur-md animate-fadeIn"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative max-w-4xl w-full max-h-[90vh] flex flex-col items-center justify-center p-2"
+            className="relative w-full max-w-4xl max-h-[92dvh] rounded-2xl border border-amber-500/40 bg-[#140E0A]/95 text-white shadow-2xl flex flex-col overflow-hidden"
           >
-            <button
-              type="button"
-              onClick={() => setLightboxItem(null)}
-              aria-label="Close"
-              className="absolute -top-11 right-0 text-white bg-black/60 hover:bg-black p-2 rounded-full transition cursor-pointer"
-            >
-              <X className="w-6 h-6" />
-            </button>
-            <div
-              className={`relative transition-all duration-300 max-w-full max-h-[75vh] flex items-center justify-center ${
-                isGoldBorderOn
-                  ? 'border-4 border-amber-400 shadow-[0_0_32px_rgba(217,119,6,0.45)] rounded-2xl p-5 bg-stone-900/90 ring-2 ring-amber-300/60'
-                  : 'border-0 shadow-none p-1 bg-transparent'
-              }`}
-            >
-              {isGoldBorderOn && (
-                <>
-                  <div className="absolute top-1.5 left-2.5 text-xs text-amber-400 font-serif select-none pointer-events-none">╔═❖</div>
-                  <div className="absolute top-1.5 right-2.5 text-xs text-amber-400 font-serif select-none pointer-events-none">❖═╗</div>
-                  <div className="absolute bottom-1.5 left-2.5 text-xs text-amber-400 font-serif select-none pointer-events-none">╚═❖</div>
-                  <div className="absolute bottom-1.5 right-2.5 text-xs text-amber-400 font-serif select-none pointer-events-none">❖═╝</div>
-                </>
-              )}
-              <img
-                src={lightboxItem.imageUrl}
-                alt={lightboxItem.title[language] || lightboxItem.title.hi}
-                crossOrigin="anonymous"
-                referrerPolicy="no-referrer"
-                className="max-w-full max-h-[70vh] w-auto h-auto object-contain block"
-              />
+            {/* Sticky Popup Header Bar (Close button always safely inside viewport) */}
+            <div className="shrink-0 flex items-center justify-between gap-3 px-4 py-3 border-b border-amber-500/25 bg-black/45">
+              <div className="min-w-0 flex items-center gap-2.5">
+                {SACRED_CLOUDINARY_WALLPAPERS.length > 1 && lightboxIndex >= 0 && (
+                  <span className="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/35 text-amber-200 font-mono text-xs tabular-nums shrink-0">
+                    {lightboxIndex + 1} / {SACRED_CLOUDINARY_WALLPAPERS.length}
+                  </span>
+                )}
+                <h3 className="font-serif font-bold text-sm sm:text-base text-amber-50 truncate">
+                  {lightboxItem.title[language] || lightboxItem.title.hi}
+                </h3>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  sacredHaptics.lightTap();
+                  setLightboxItem(null);
+                }}
+                aria-label="Close"
+                className="w-9 h-9 rounded-full bg-white/15 hover:bg-red-600/80 border border-white/20 text-white flex items-center justify-center transition cursor-pointer shrink-0"
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
-            <div className="mt-4 text-center text-white space-y-1 px-2">
-              <h3 className="font-serif font-bold text-lg sm:text-xl break-words">
-                {lightboxItem.title[language] || lightboxItem.title.hi}
-              </h3>
-              <p className="text-xs sm:text-sm font-serif text-amber-200 break-words">
+
+            {/* Flexible Image Canvas Viewport — full object-contain for both Portrait & Landscape */}
+            <div className="relative flex-1 min-h-0 flex items-center justify-center p-3 sm:p-5 bg-black/40 overflow-hidden">
+              {SACRED_CLOUDINARY_WALLPAPERS.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => handleNavigateLightbox(-1)}
+                  aria-label="Previous wallpaper"
+                  className="absolute left-2 sm:left-3 z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/65 hover:bg-amber-600/90 border border-amber-400/40 text-white flex items-center justify-center transition cursor-pointer shadow-lg"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+              )}
+
+              <div
+                className={`relative max-w-full max-h-full flex items-center justify-center transition-all duration-300 ${
+                  isGoldBorderOn
+                    ? 'border-[3px] border-amber-400 shadow-[0_0_28px_rgba(217,119,6,0.45)] rounded-2xl p-3 sm:p-5 bg-stone-900/90 ring-2 ring-amber-300/60'
+                    : 'border-0 p-1 bg-transparent'
+                }`}
+              >
+                {isGoldBorderOn && (
+                  <>
+                    <div className="absolute top-1 left-2 text-[11px] text-amber-400 font-serif select-none pointer-events-none">╔═❖</div>
+                    <div className="absolute top-1 right-2 text-[11px] text-amber-400 font-serif select-none pointer-events-none">❖═╗</div>
+                    <div className="absolute bottom-1 left-2 text-[11px] text-amber-400 font-serif select-none pointer-events-none">╚═❖</div>
+                    <div className="absolute bottom-1 right-2 text-[11px] text-amber-400 font-serif select-none pointer-events-none">❖═╝</div>
+                  </>
+                )}
+                <img
+                  src={lightboxItem.imageUrl}
+                  alt={lightboxItem.title[language] || lightboxItem.title.hi}
+                  crossOrigin="anonymous"
+                  referrerPolicy="no-referrer"
+                  onError={(e) => {
+                    const imgEl = e.currentTarget as HTMLImageElement;
+                    if (!imgEl.dataset.fallbackApplied) {
+                      imgEl.dataset.fallbackApplied = '1';
+                      imgEl.src = '/Saheb_World_icon.jpg';
+                    }
+                  }}
+                  className="max-w-full max-h-[calc(92dvh-180px)] w-auto h-auto object-contain block rounded-lg"
+                />
+              </div>
+
+              {SACRED_CLOUDINARY_WALLPAPERS.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => handleNavigateLightbox(1)}
+                  aria-label="Next wallpaper"
+                  className="absolute right-2 sm:right-3 z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/65 hover:bg-amber-600/90 border border-amber-400/40 text-white flex items-center justify-center transition cursor-pointer shadow-lg"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              )}
+            </div>
+
+            {/* Sticky Popup Footer Bar */}
+            <div className="shrink-0 px-4 py-3 border-t border-amber-500/25 bg-black/50 space-y-2.5">
+              <p className="text-xs sm:text-sm font-serif text-amber-200/90 text-center break-words">
                 {lightboxItem.subtitle[language] || lightboxItem.subtitle.hi}
               </p>
+
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    sacredHaptics.lightTap();
+                    setIsGoldBorderOn((prev) => !prev);
+                  }}
+                  className={`px-3 py-2 rounded-xl border text-xs font-serif font-bold inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap ${
+                    isGoldBorderOn
+                      ? 'bg-amber-600 border-amber-400 text-white'
+                      : 'bg-white/10 border-amber-400/35 text-amber-100 hover:bg-white/15'
+                  }`}
+                >
+                  <span>🖼️</span>
+                  <span>
+                    {language === 'pb'
+                      ? `ਸੁਨਹਿਰੀ ਬਾਰਡਰ: ${isGoldBorderOn ? 'ਚਾਲੂ' : 'ਬੰਦ'}`
+                      : language === 'en'
+                      ? `Gold Border: ${isGoldBorderOn ? 'ON' : 'OFF'}`
+                      : `सुनहरा बॉर्डर: ${isGoldBorderOn ? 'चालू' : 'बंद'}`}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleDownloadImage(lightboxItem)}
+                  className="px-4 py-2 rounded-xl border border-amber-500 bg-[#7F1D1D] hover:bg-[#991B1B] text-amber-100 text-xs font-serif font-bold inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
+                >
+                  <Download className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                  <span>{language === 'pb' ? 'ਡਾਊਨਲੋਡ HD' : language === 'en' ? 'Download HD' : 'HD डाउनलोड'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleShareImage(lightboxItem)}
+                  className="px-3.5 py-2 rounded-xl border border-amber-400/35 bg-white/10 hover:bg-white/15 text-amber-100 text-xs font-serif font-bold inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
+                >
+                  <Share2 className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                  <span>{language === 'pb' ? 'ਸਾਂਝਾ ਕਰੋ' : language === 'en' ? 'Share' : 'शेयर करें'}</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>

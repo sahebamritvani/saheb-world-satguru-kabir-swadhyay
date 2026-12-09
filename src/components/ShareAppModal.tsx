@@ -264,7 +264,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
       try {
         const logoImg = new Image();
         logoImg.crossOrigin = 'anonymous';
-        logoImg.src = '/assets/aistudio/image_d117eedc_87c3cb27.jpg';
+        logoImg.src = '/Saheb_World_icon.jpg';
         await new Promise((resolve) => {
           logoImg.onload = resolve;
           logoImg.onerror = resolve;
@@ -451,7 +451,7 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
               <div className="flex justify-center my-2">
                 <div className="w-16 h-16 rounded-full border-2 border-amber-500/70 bg-[#FFFDF8] shadow-md overflow-hidden flex items-center justify-center">
                   <img
-                    src="/assets/aistudio/image_d117eedc_87c3cb27.jpg"
+                    src="/Saheb_World_icon.jpg"
                     alt="Saheb World"
                     className="w-full h-full object-contain"
                   />

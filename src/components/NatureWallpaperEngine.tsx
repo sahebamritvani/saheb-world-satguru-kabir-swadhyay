@@ -33,25 +33,6 @@ import { useAppTheme } from '../theme/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { sacredHaptics } from '../services/haptics';
 import { drawProceduralWallpaper, drawReadabilityVignette } from '../services/sacredWallpaperCanvasArt';
-const whiteLotusArchesWallpaper = '/assets/aistudio/image_21bc5373_563d737e.jpg';
-const magharDhamWallpaper = '/assets/aistudio/image_4bb71abb_9844512f.jpg';
-const kabirChauraKashiWallpaper = '/assets/aistudio/image_12fe3132_ce3d8775.jpg';
-const sahebEmblemWallpaper = '/assets/aistudio/image_7be454e1_cd01fee4.jpg';
-const mountainAshramWallpaper = '/assets/aistudio/image_190e3741_03d74806.jpg';
-const satyalokDhamWallpaper = '/assets/aistudio/_________________________3f48c913_bafef8aa.png';
-const samadhiSanctumWallpaper = '/assets/aistudio/image_908ff8d0_1510d7a3.jpg';
-const parijatFloralWallpaper = '/assets/aistudio/image_b7e4b339_ccc770c5.jpg';
-const goldenForestWaterfallWallpaper = '/assets/aistudio/image_42447d30_dd5d9469.jpg';
-const emeraldWaterfallWallpaper = '/assets/aistudio/download_4eb0c87d.jpeg';
-const goldenKamalDawnWallpaper = '/assets/aistudio/download__3__4a883f44.jpeg';
-const reflectionLotusLakeWallpaper = '/assets/aistudio/download__4__93e3fae7.jpeg';
-const radiantWhiteLotusWallpaper = '/assets/aistudio/download__2__c754f29b.jpeg';
-const mistyWaterfallLakeWallpaper = '/assets/aistudio/download__1__073dc25a.jpeg';
-const goldenFramedLotusWallpaper = '/assets/aistudio/image_6af5c4f1_8bfa6799.jpg';
-const roseArchGardenWallpaper = '/assets/aistudio/Rose_flower_garden_wallpaper_8639a00d_7bcf490f.png';
-const satyanaamPalaceWallpaper = '/assets/aistudio/unnamed_ae74dcb7.png';
-const satyanaamRainbowTemplesWallpaper = '/assets/aistudio/unnamed__2__f6fc29a4.png';
-const satyanaamCosmicMandirWallpaper = '/assets/aistudio/unnamed__1__66057f4e.png';
 
 interface NatureWallpaperEngineProps {
   language: Language;
@@ -353,7 +334,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : activeLang === 'en'
           ? 'Tranquil Floating Lotuses & White Marble Arches'
           : 'प्राकट्य नीर, पावन श्वेत मेहराब एवं कमल',
-      imgSrc: whiteLotusArchesWallpaper,
+      useProceduralCanvas: true,
       accent: '#38BDF8',
       previewGradient: 'linear-gradient(135deg, #01121C 0%, #042838 50%, #0A4C5D 100%)',
     },
@@ -372,7 +353,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : activeLang === 'en'
           ? 'Peaceful Marble Domes & Golden Frame'
           : 'शांत संगमरमर गुंबद, स्वर्ण बॉर्डर व प्रांगण',
-      imgSrc: magharDhamWallpaper,
+      useProceduralCanvas: true,
       accent: '#F59E0B',
       previewGradient: 'linear-gradient(135deg, #1C0D05 0%, #481E09 50%, #B4571A 100%)',
     },
@@ -391,7 +372,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : activeLang === 'en'
           ? 'Sunlit Banyan Canopy & White Marble Shrine'
           : 'पावन वट छाया, श्वेत मंदिर व स्वर्ण फ्रेम',
-      imgSrc: kabirChauraKashiWallpaper,
+      useProceduralCanvas: true,
       accent: '#FBBF24',
       previewGradient: 'linear-gradient(135deg, #160904 0%, #39170A 50%, #682912 100%)',
     },
@@ -410,7 +391,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : activeLang === 'en'
           ? 'Official Trilingual Golden Medallion on Lotus Lake'
           : '।। सत्यनाम ।। श्वेत कमल सरोवर स्वर्ण पदक',
-      imgSrc: sahebEmblemWallpaper,
+      useProceduralCanvas: true,
       accent: '#FACC15',
       previewGradient: 'linear-gradient(135deg, #2D0A0A 0%, #5C1910 50%, #B45309 100%)',
     },
@@ -429,7 +410,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : activeLang === 'en'
           ? 'Misty Hills Dawn Kabir Ashram & Golden Arch'
           : 'धुंध-छादित पर्वत व प्रभात कबीर आश्रम',
-      imgSrc: mountainAshramWallpaper,
+      useProceduralCanvas: true,
       accent: '#34D399',
       previewGradient: 'linear-gradient(135deg, #041A12 0%, #0D3B26 50%, #14532D 100%)',
     },
@@ -448,7 +429,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : activeLang === 'en'
           ? 'Satguru Darshan, Floral Offering & Eternal Diya'
           : 'सतगुरु दर्शन, पुष्प अर्पण व अखंड दीप',
-      imgSrc: samadhiSanctumWallpaper,
+      useProceduralCanvas: true,
       accent: '#F59E0B',
       previewGradient: 'linear-gradient(135deg, #1F1008 0%, #4D2614 50%, #9E4F28 100%)',
     },
@@ -467,7 +448,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : activeLang === 'en'
           ? 'Celestial Golden Palace & Radiant Steps'
           : 'स्वर्णिम प्रकाश महल व अनंत दिव्य सोपान',
-      imgSrc: satyalokDhamWallpaper,
+      useProceduralCanvas: true,
       accent: '#F59E0B',
       previewGradient: 'linear-gradient(135deg, #2B1704 0%, #92400E 50%, #FDE68A 100%)',
     },
@@ -486,7 +467,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : activeLang === 'en'
           ? 'Golden Satyanaam Sun Halo & Celestial Palace'
           : 'स्वर्ण सूर्य आभा, निर्झर व कमल सोपान',
-      imgSrc: satyanaamPalaceWallpaper,
+      useProceduralCanvas: true,
       accent: '#FACC15',
       previewGradient: 'linear-gradient(135deg, #2B1A06 0%, #9A6418 50%, #FDE68A 100%)',
     },
@@ -505,7 +486,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : activeLang === 'en'
           ? 'White Marble Sanctuaries & Rainbow Skies'
           : 'श्वेत मंदिर शिखर, इंद्रधनुषी आभा व कमल सरोवर',
-      imgSrc: satyanaamRainbowTemplesWallpaper,
+      useProceduralCanvas: true,
       accent: '#38BDF8',
       previewGradient: 'linear-gradient(135deg, #1E293B 0%, #0284C7 50%, #FDE68A 100%)',
     },
@@ -524,7 +505,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : activeLang === 'en'
           ? 'Radiant Cosmic Temple & Golden Lotus River'
           : 'अनंत दिव्य प्रकाश, स्वर्ण मंदिर व कमल सरिता',
-      imgSrc: satyanaamCosmicMandirWallpaper,
+      useProceduralCanvas: true,
       accent: '#F59E0B',
       previewGradient: 'linear-gradient(135deg, #2D1804 0%, #B45309 50%, #FEF08A 100%)',
     },
@@ -545,7 +526,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : activeLang === 'en'
           ? 'Pure White Blooming Lotuses & White Arches'
           : 'निर्मल सरोवर व सत्यलोक मेहराब दर्शन',
-      imgSrc: whiteLotusArchesWallpaper,
+      useProceduralCanvas: true,
       accent: '#34D399',
       previewGradient: 'linear-gradient(135deg, #04221C 0%, #073B30 50%, #0D5C4B 100%)',
     },
@@ -564,7 +545,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : activeLang === 'en'
           ? 'Sunlit White Parijat Jasmine & Soft Pink Roses'
           : 'सुगंधित पारिजात, गुलाबी गुलाब व प्रभात किरणें',
-      imgSrc: parijatFloralWallpaper,
+      useProceduralCanvas: true,
       accent: '#E11D48',
       previewGradient: 'linear-gradient(135deg, #1B070D 0%, #3B0D19 50%, #4A101E 100%)',
     },
@@ -583,7 +564,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : activeLang === 'en'
           ? 'Blooming Rose Trellis Path & Morning Sunlight'
           : 'सतरंगी गुलाब कुंज, पावन पथ व सुनहरी किरणें',
-      imgSrc: roseArchGardenWallpaper,
+      useProceduralCanvas: true,
       accent: '#FB7185',
       previewGradient: 'linear-gradient(135deg, #2A0812 0%, #881337 50%, #FB7185 100%)',
     },
@@ -602,7 +583,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : activeLang === 'en'
           ? 'Morning Sunbeams over White Lotus Pond'
           : 'प्रभात स्वर्ण किरणों में खिले पावन श्वेत कमल',
-      imgSrc: goldenKamalDawnWallpaper,
+      useProceduralCanvas: true,
       accent: '#FACC15',
       previewGradient: 'linear-gradient(135deg, #062216 0%, #14532D 50%, #CA8A04 100%)',
     },
@@ -621,7 +602,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : activeLang === 'en'
           ? 'White Lotuses Reflected in Still Pond Water'
           : 'निर्मल सरोवर जल पर श्वेत कमल प्रतिबिंब',
-      imgSrc: reflectionLotusLakeWallpaper,
+      useProceduralCanvas: true,
       accent: '#34D399',
       previewGradient: 'linear-gradient(135deg, #052E16 0%, #15803D 50%, #86EFAC 100%)',
     },
@@ -640,7 +621,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : activeLang === 'en'
           ? 'Pure Luminous White Lotus on Emerald Leaves'
           : 'हरित पत्तों पर दैदीप्यमान शुद्ध श्वेत कमल',
-      imgSrc: radiantWhiteLotusWallpaper,
+      useProceduralCanvas: true,
       accent: '#34D399',
       previewGradient: 'linear-gradient(135deg, #022C22 0%, #059669 50%, #D1FAE5 100%)',
     },
@@ -661,7 +642,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : activeLang === 'en'
           ? 'Golden Sunbeams, White Blossoms & Emerald Cascade'
           : 'स्वर्ण किरणें, श्वेत पुष्प व निर्मल जलप्रपात',
-      imgSrc: goldenForestWaterfallWallpaper,
+      useProceduralCanvas: true,
       accent: '#FACC15',
       previewGradient: 'linear-gradient(135deg, #241103 0%, #63320B 50%, #E08226 100%)',
     },
@@ -680,7 +661,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : activeLang === 'en'
           ? 'Lush Green Hills & Flowing Cascade'
           : 'हरियाली, पर्वत शृंखला व स्वच्छ निर्झर धारा',
-      imgSrc: emeraldWaterfallWallpaper,
+      useProceduralCanvas: true,
       accent: '#38BDF8',
       previewGradient: 'linear-gradient(135deg, #041724 0%, #0A3654 50%, #156B9E 100%)',
     },
@@ -699,7 +680,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : activeLang === 'en'
           ? 'Golden Sunrise Rays & Tranquil Nature'
           : 'धुंध-छादित प्रभात, स्वर्णिम किरणें व जलधारा',
-      imgSrc: goldenForestWaterfallWallpaper,
+      useProceduralCanvas: true,
       accent: '#FAD074',
       previewGradient: 'linear-gradient(135deg, #100726 0%, #2D1148 50%, #B45309 100%)',
     },
@@ -713,7 +694,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : activeLang === 'en'
           ? 'Sacred Banyan Shade & White Temple'
           : 'पावन वट वृक्ष छाया व श्वेत मंदिर',
-      imgSrc: kabirChauraKashiWallpaper,
+      useProceduralCanvas: true,
       accent: '#FACC15',
       previewGradient: 'linear-gradient(135deg, #1A120B 0%, #442D15 50%, #8A5B20 100%)',
     },
@@ -732,7 +713,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : activeLang === 'en'
           ? 'Misty Green Valley Cascade & Tranquil Lake'
           : 'धुंध से ढकी हरित वादियाँ, प्रपात व शांत जल',
-      imgSrc: mistyWaterfallLakeWallpaper,
+      useProceduralCanvas: true,
       accent: '#38BDF8',
       previewGradient: 'linear-gradient(135deg, #042F2E 0%, #0F766E 50%, #5EEAD4 100%)',
     },
@@ -753,7 +734,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : activeLang === 'en'
           ? 'Sacred Golden Frame & Trilingual Emblem'
           : '।। सत्यनाम ।। स्वर्ण फ्रेम व त्रिभाषी प्रतीक',
-      imgSrc: sahebEmblemWallpaper,
+      useProceduralCanvas: true,
       accent: '#FACC15',
       previewGradient: 'linear-gradient(135deg, #1A0606 0%, #2D0A0A 50%, #421010 100%)',
     },
@@ -772,7 +753,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : activeLang === 'en'
           ? 'Satyalok Celestial Gold Architecture'
           : 'सत्यलोक स्वर्ण महल व दिव्य प्रकाश सोपान',
-      imgSrc: satyalokDhamWallpaper,
+      useProceduralCanvas: true,
       accent: '#F59E0B',
       previewGradient: 'linear-gradient(135deg, #180B05 0%, #35160A 50%, #522210 100%)',
     },
@@ -791,6 +772,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : activeLang === 'en'
           ? 'Royal Cream & Gold'
           : 'स्वर्ण एवं प्राचीन भोजपत्र',
+      useProceduralCanvas: true,
       accent: '#FACC15',
       previewGradient: 'linear-gradient(135deg, #FAF3E0 0%, #F5E6C4 50%, #EBD5A0 100%)',
     },
@@ -809,7 +791,7 @@ export const NatureWallpaperEngine: React.FC<NatureWallpaperEngineProps> = ({
           : activeLang === 'en'
           ? 'Delicate Golden Border & Glowing White Lotus'
           : 'पारंपरिक स्वर्ण बॉर्डर व दैदीप्यमान श्वेत कमल',
-      imgSrc: goldenFramedLotusWallpaper,
+      useProceduralCanvas: true,
       accent: '#FACC15',
       previewGradient: 'linear-gradient(135deg, #FEFCE8 0%, #FDE68A 50%, #D97706 100%)',
     },

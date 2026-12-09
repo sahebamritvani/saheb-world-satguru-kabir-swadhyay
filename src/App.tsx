@@ -18,7 +18,6 @@ import { NetworkStatusIndicator } from './components/NetworkStatusIndicator';
 import { SacredMaryadaModal } from './components/SacredMaryadaModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AdminDataInjector } from './components/AdminDataInjector';
-import { AdminInjectedContentBanner } from './components/AdminInjectedContentBanner';
 import {
   ADMIN_SLOTS_UPDATED_EVENT,
   SAHEB_DATA_UPDATED_EVENT,
@@ -756,11 +755,6 @@ function MainApp() {
             onRetry={() => setErrorRetryKey((k) => k + 1)}
             onGoHome={() => handleSelectView('daily')}
           >
-            <AdminInjectedContentBanner
-              view={currentView}
-              language={language}
-              updateVersion={sakhiUpdateVersion}
-            />
             <Suspense fallback={<SacredLoader language={language} />}>
           {/* View 1: Daily Pawan Sakhi Swadhyay */}
       {currentView === 'daily' && (

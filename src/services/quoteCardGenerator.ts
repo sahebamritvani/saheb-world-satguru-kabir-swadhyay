@@ -1,25 +1,6 @@
 import { Sakhi, Language, SACRED_BRANDING } from '../types';
 import { formatCoupletIntoTwoLines, formatCoupletString } from '../utils/textSanitizer';
 import { SACRED_SHARE_TEMPLATE } from './shareTemplate';
-const whiteLotusArchesWallpaper = '/assets/aistudio/image_21bc5373_563d737e.jpg';
-const magharDhamWallpaper = '/assets/aistudio/image_4bb71abb_9844512f.jpg';
-const kabirChauraKashiWallpaper = '/assets/aistudio/image_12fe3132_ce3d8775.jpg';
-const mountainAshramWallpaper = '/assets/aistudio/image_190e3741_03d74806.jpg';
-const samadhiSanctumWallpaper = '/assets/aistudio/image_908ff8d0_1510d7a3.jpg';
-const parijatFloralWallpaper = '/assets/aistudio/image_b7e4b339_ccc770c5.jpg';
-const sahebEmblemWallpaper = '/assets/aistudio/image_7be454e1_cd01fee4.jpg';
-const satyalokDhamWallpaper = '/assets/aistudio/_________________________3f48c913_bafef8aa.png';
-const goldenForestWaterfallWallpaper = '/assets/aistudio/image_42447d30_dd5d9469.jpg';
-const emeraldWaterfallWallpaper = '/assets/aistudio/download_4eb0c87d.jpeg';
-const goldenKamalDawnWallpaper = '/assets/aistudio/download__3__4a883f44.jpeg';
-const reflectionLotusLakeWallpaper = '/assets/aistudio/download__4__93e3fae7.jpeg';
-const radiantWhiteLotusWallpaper = '/assets/aistudio/download__2__c754f29b.jpeg';
-const mistyWaterfallLakeWallpaper = '/assets/aistudio/download__1__073dc25a.jpeg';
-const goldenFramedLotusWallpaper = '/assets/aistudio/image_6af5c4f1_8bfa6799.jpg';
-const roseArchGardenWallpaper = '/assets/aistudio/Rose_flower_garden_wallpaper_8639a00d_7bcf490f.png';
-const satyanaamPalaceWallpaper = '/assets/aistudio/unnamed_ae74dcb7.png';
-const satyanaamRainbowTemplesWallpaper = '/assets/aistudio/unnamed__2__f6fc29a4.png';
-const satyanaamCosmicMandirWallpaper = '/assets/aistudio/unnamed__1__66057f4e.png';
 
 export interface GeneratedCardResult {
   blob: Blob;
@@ -49,7 +30,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#E0F2FE',
     secondary: '#7DD3FC',
     accent: '#38BDF8',
-    imageSrc: whiteLotusArchesWallpaper,
   },
   maghar_dham: {
     id: 'maghar_dham',
@@ -58,7 +38,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FEF3C7',
     secondary: '#FCD34D',
     accent: '#F59E0B',
-    imageSrc: magharDhamWallpaper,
   },
   kabir_chaura_kashi: {
     id: 'kabir_chaura_kashi',
@@ -67,7 +46,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FEF08A',
     secondary: '#FDE047',
     accent: '#FBBF24',
-    imageSrc: kabirChauraKashiWallpaper,
   },
   saheb_app_icon: {
     id: 'saheb_app_icon',
@@ -76,7 +54,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FEF3C7',
     secondary: '#FDE68A',
     accent: '#FACC15',
-    imageSrc: sahebEmblemWallpaper,
   },
   satlok_divya_dham: {
     id: 'satlok_divya_dham',
@@ -85,7 +62,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FFFBEB',
     secondary: '#FDE68A',
     accent: '#F59E0B',
-    imageSrc: satyalokDhamWallpaper,
   },
   damakheda_bandhavgarh: {
     id: 'damakheda_bandhavgarh',
@@ -94,7 +70,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#DCFCE7',
     secondary: '#86EFAC',
     accent: '#10B981',
-    imageSrc: mountainAshramWallpaper,
   },
   neeru_teela_entrance: {
     id: 'neeru_teela_entrance',
@@ -103,7 +78,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FFFDF7',
     secondary: '#FDE68A',
     accent: '#F59E0B',
-    imageSrc: mountainAshramWallpaper,
   },
   kabirchaura_charan_paduka: {
     id: 'kabirchaura_charan_paduka',
@@ -112,7 +86,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FFFDF7',
     secondary: '#FEF08A',
     accent: '#FBBF24',
-    imageSrc: kabirChauraKashiWallpaper,
   },
   maghar_sunset_samadhi: {
     id: 'maghar_sunset_samadhi',
@@ -121,7 +94,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FFFDF7',
     secondary: '#FED7AA',
     accent: '#F97316',
-    imageSrc: magharDhamWallpaper,
   },
   kabirchaura_campus_shikhara: {
     id: 'kabirchaura_campus_shikhara',
@@ -130,7 +102,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FFFDF7',
     secondary: '#BAE6FD',
     accent: '#38BDF8',
-    imageSrc: kabirChauraKashiWallpaper,
   },
   kabir_mandir_satsang_garbhagriha: {
     id: 'kabir_mandir_satsang_garbhagriha',
@@ -139,7 +110,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FFFDF7',
     secondary: '#FEF08A',
     accent: '#FACC15',
-    imageSrc: samadhiSanctumWallpaper,
   },
   kabir_samadhi_shrine_floral: {
     id: 'kabir_samadhi_shrine_floral',
@@ -148,7 +118,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FFFDF7',
     secondary: '#FDE68A',
     accent: '#F59E0B',
-    imageSrc: samadhiSanctumWallpaper,
   },
   kabir_inner_sanctum_door: {
     id: 'kabir_inner_sanctum_door',
@@ -157,7 +126,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FFFDF7',
     secondary: '#BBF7D0',
     accent: '#34D399',
-    imageSrc: samadhiSanctumWallpaper,
   },
   tapovan_golden_sunrise_banyan: {
     id: 'tapovan_golden_sunrise_banyan',
@@ -166,7 +134,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FFFDF7',
     secondary: '#FEF08A',
     accent: '#FACC15',
-    imageSrc: goldenForestWaterfallWallpaper,
   },
   divine_banyan_portal_light: {
     id: 'divine_banyan_portal_light',
@@ -175,7 +142,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FFFDF7',
     secondary: '#BBF7D0',
     accent: '#34D399',
-    imageSrc: kabirChauraKashiWallpaper,
   },
   sacred_hillside_nature_grove: {
     id: 'sacred_hillside_nature_grove',
@@ -184,7 +150,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FFFDF7',
     secondary: '#BAE6FD',
     accent: '#38BDF8',
-    imageSrc: emeraldWaterfallWallpaper,
   },
 
   // 🌸 श्रेणी २: पुष्प उद्यान एवं कमल (Flowers & Sacred Gardens)
@@ -195,7 +160,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#ECFDF5',
     secondary: '#6EE7B7',
     accent: '#34D399',
-    imageSrc: whiteLotusArchesWallpaper,
   },
   parijat_rose_garden: {
     id: 'parijat_rose_garden',
@@ -204,7 +168,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FFF1F2',
     secondary: '#FDA4AF',
     accent: '#E11D48',
-    imageSrc: parijatFloralWallpaper,
   },
 
   // 🌿 श्रेणी ३: शांत प्रकृति (Serene Nature)
@@ -215,7 +178,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FEF3C7',
     secondary: '#FDE68A',
     accent: '#FAD074',
-    imageSrc: goldenForestWaterfallWallpaper,
   },
   moonlit_serenity: {
     id: 'moonlit_serenity',
@@ -224,7 +186,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#F0F9FF',
     secondary: '#BAE6FD',
     accent: '#7DD3FC',
-    imageSrc: emeraldWaterfallWallpaper,
   },
 
   // 💠 श्रेणी ४: दिव्य ज्यामितीय पैटर्न (Sacred Geometric Patterns)
@@ -235,7 +196,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FEF9C3',
     secondary: '#FDE047',
     accent: '#FACC15',
-    imageSrc: sahebEmblemWallpaper,
   },
   royal_arch_lattice: {
     id: 'royal_arch_lattice',
@@ -244,7 +204,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FEF3C7',
     secondary: '#FCD34D',
     accent: '#F59E0B',
-    imageSrc: satyalokDhamWallpaper,
   },
   satyanaam_celestial_palace: {
     id: 'satyanaam_celestial_palace',
@@ -253,7 +212,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FFFBEB',
     secondary: '#FDE68A',
     accent: '#FACC15',
-    imageSrc: satyanaamPalaceWallpaper,
   },
   satyanaam_rainbow_temples: {
     id: 'satyanaam_rainbow_temples',
@@ -262,7 +220,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#F0F9FF',
     secondary: '#BAE6FD',
     accent: '#38BDF8',
-    imageSrc: satyanaamRainbowTemplesWallpaper,
   },
   satyanaam_cosmic_mandir: {
     id: 'satyanaam_cosmic_mandir',
@@ -271,7 +228,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FFFBEB',
     secondary: '#FEF08A',
     accent: '#F59E0B',
-    imageSrc: satyanaamCosmicMandirWallpaper,
   },
   rose_arch_garden: {
     id: 'rose_arch_garden',
@@ -280,7 +236,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FFF1F2',
     secondary: '#FDA4AF',
     accent: '#FB7185',
-    imageSrc: roseArchGardenWallpaper,
   },
   golden_kamal_sarovar_dawn: {
     id: 'golden_kamal_sarovar_dawn',
@@ -289,7 +244,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FEF9C3',
     secondary: '#FDE047',
     accent: '#FACC15',
-    imageSrc: goldenKamalDawnWallpaper,
   },
   reflection_lotus_lake: {
     id: 'reflection_lotus_lake',
@@ -298,7 +252,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#ECFDF5',
     secondary: '#86EFAC',
     accent: '#34D399',
-    imageSrc: reflectionLotusLakeWallpaper,
   },
   radiant_white_lotus_bloom: {
     id: 'radiant_white_lotus_bloom',
@@ -307,7 +260,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#ECFDF5',
     secondary: '#A7F3D0',
     accent: '#34D399',
-    imageSrc: radiantWhiteLotusWallpaper,
   },
   misty_emerald_waterfall_lake: {
     id: 'misty_emerald_waterfall_lake',
@@ -316,16 +268,14 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#F0FDFA',
     secondary: '#99F6E4',
     accent: '#2DD4BF',
-    imageSrc: mistyWaterfallLakeWallpaper,
   },
   sacred_framed_white_lotus: {
     id: 'sacred_framed_white_lotus',
     label: 'स्वर्ण फ्रेम — दिव्य श्वेत कमल',
-    bg: '#FEFCE8',
+    bg: '#422006',
     text: '#FFFDF7',
     secondary: '#FDE68A',
     accent: '#FACC15',
-    imageSrc: goldenFramedLotusWallpaper,
   },
 
   // 1. शाही भोजपत्र क्रीम (Royal Bhojpatra Cream & Gold)
@@ -344,7 +294,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#DCFCE7',
     secondary: '#86EFAC',
     accent: '#10B981',
-    imageSrc: mountainAshramWallpaper,
   },
   jagannath_puri_math: {
     id: 'jagannath_puri_math',
@@ -353,7 +302,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FEF9C3',
     secondary: '#FDE047',
     accent: '#EAB308',
-    imageSrc: mountainAshramWallpaper,
   },
   damakheda_darshan: {
     id: 'damakheda_darshan',
@@ -362,7 +310,6 @@ export const CARD_THEMES: Record<string, CardThemeItem> = {
     text: '#FFEDD5',
     secondary: '#FDBA74',
     accent: '#F97316',
-    imageSrc: samadhiSanctumWallpaper,
   },
 
   // Backward-compatible aliases
@@ -519,7 +466,7 @@ export async function generateQuoteCardCanvas(options: {
     try {
       const logoImg = new Image();
       logoImg.crossOrigin = 'anonymous';
-      logoImg.src = '/assets/aistudio/image_d117eedc_87c3cb27.jpg';
+      logoImg.src = '/Saheb_World_icon.jpg';
       await new Promise<void>((resolve) => {
         logoImg.onload = () => resolve();
         logoImg.onerror = () => resolve();

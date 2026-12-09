@@ -221,7 +221,7 @@ export async function renderStandardDohaCanvas(
   try {
     const img = new Image();
     img.crossOrigin = 'anonymous';
-    img.src = '/assets/aistudio/image_d117eedc_87c3cb27.jpg';
+    img.src = '/Saheb_World_icon.jpg';
     await new Promise((resolve) => {
       img.onload = resolve;
       img.onerror = resolve;

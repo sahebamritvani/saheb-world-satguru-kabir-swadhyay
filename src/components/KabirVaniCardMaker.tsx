@@ -131,7 +131,7 @@ export const SACRED_CARD_PHOTO_BACKGROUNDS: SacredCardPhotoBg[] = [
       pb: '।। ਸਤਯਨਾਮ ।। ਸ਼ਵੇਤ ਕਮਲ ਸੁਨਹਿਰੀ ਪ੍ਰਤੀਕ',
       en: 'Golden Medallion on White Lotus Waters',
     },
-    imgSrc: '/assets/aistudio/image_7be454e1_cd01fee4.jpg',
+    imgSrc: '',
     accentColor: '#FDE047',
     borderColor: '#F59E0B',
     innerBorderColor: 'rgba(245, 158, 11, 0.45)',
@@ -150,7 +150,7 @@ export const SACRED_CARD_PHOTO_BACKGROUNDS: SacredCardPhotoBg[] = [
       pb: 'ਸੁਨਹਿਰੀ ਪ੍ਰਕਾਸ਼ ਮਹਿਲ ਤੇ ਦਿਵਯ ਆਭਾ',
       en: 'Celestial Golden Palace & Radiant Steps',
     },
-    imgSrc: '/assets/aistudio/_________________________3f48c913_bafef8aa.png',
+    imgSrc: '',
     accentColor: '#FDE047',
     borderColor: '#FBBF24',
     innerBorderColor: 'rgba(251, 191, 36, 0.45)',
@@ -169,7 +169,7 @@ export const SACRED_CARD_PHOTO_BACKGROUNDS: SacredCardPhotoBg[] = [
       pb: 'ਪ੍ਰਭਾਤ ਪਾਵਨ ਸਮਾਧੀ ਤੇ ਸੁਨਹਿਰੀ ਬਾਰਡਰ',
       en: 'Morning Samadhi Sanctuary & Golden Lattice',
     },
-    imgSrc: '/assets/aistudio/image_4bb71abb_9844512f.jpg',
+    imgSrc: '',
     accentColor: '#FDE047',
     borderColor: '#F97316',
     innerBorderColor: 'rgba(249, 115, 22, 0.45)',
@@ -188,7 +188,7 @@ export const SACRED_CARD_PHOTO_BACKGROUNDS: SacredCardPhotoBg[] = [
       pb: 'ਪਾਵਨ ਬਰਗਦ ਛਾਂ ਤੇ ਸੁਨਹਿਰੀ ਪ੍ਰਾਂਗਣ',
       en: 'Sunlit Banyan Courtyard & White Dome',
     },
-    imgSrc: '/assets/aistudio/image_12fe3132_ce3d8775.jpg',
+    imgSrc: '',
     accentColor: '#FDE047',
     borderColor: '#F59E0B',
     innerBorderColor: 'rgba(245, 158, 11, 0.45)',
@@ -207,7 +207,7 @@ export const SACRED_CARD_PHOTO_BACKGROUNDS: SacredCardPhotoBg[] = [
       pb: 'ਪਰਬਤ ਵਾਦੀ ਤੇ ਸੁਨਹਿਰੀ ਮਹਿਰਾਬ ਆਸ਼ਰਮ',
       en: 'Mountain Valley Kabir Ashram at Dawn',
     },
-    imgSrc: '/assets/aistudio/image_190e3741_03d74806.jpg',
+    imgSrc: '',
     accentColor: '#FDE047',
     borderColor: '#FACC15',
     innerBorderColor: 'rgba(250, 204, 21, 0.45)',
@@ -226,7 +226,7 @@ export const SACRED_CARD_PHOTO_BACKGROUNDS: SacredCardPhotoBg[] = [
       pb: 'ਸਤਗੁਰੂ ਦਰਸ਼ਨ, ਪੁਸ਼ਪ ਅਰਪਨ ਤੇ ਅਖੰਡ ਦੀਪ',
       en: 'Satguru Portrait, Flowers & Eternal Diya',
     },
-    imgSrc: '/assets/aistudio/image_908ff8d0_1510d7a3.jpg',
+    imgSrc: '',
     accentColor: '#FDE047',
     borderColor: '#F59E0B',
     innerBorderColor: 'rgba(245, 158, 11, 0.45)',
@@ -245,7 +245,7 @@ export const SACRED_CARD_PHOTO_BACKGROUNDS: SacredCardPhotoBg[] = [
       pb: 'ਸ਼ਾਂਤ ਜਲ ਤੇ ਖਿੜੇ ਸ਼ਵੇਤ ਕਮਲ',
       en: 'Tranquil Floating Lotuses & White Arches',
     },
-    imgSrc: '/assets/aistudio/image_21bc5373_563d737e.jpg',
+    imgSrc: '',
     accentColor: '#86EFAC',
     borderColor: '#34D399',
     innerBorderColor: 'rgba(52, 211, 153, 0.45)',
@@ -264,7 +264,7 @@ export const SACRED_CARD_PHOTO_BACKGROUNDS: SacredCardPhotoBg[] = [
       pb: 'ਸੁਨਹਿਰੀ ਕਿਰਨਾਂ, ਫੁੱਲ ਤੇ ਨਿਰਮਲ ਝਰਨਾ',
       en: 'Golden Forest Rays & Emerald Waterfall',
     },
-    imgSrc: '/assets/aistudio/image_42447d30_dd5d9469.jpg',
+    imgSrc: '',
     accentColor: '#FDE047',
     borderColor: '#FACC15',
     innerBorderColor: 'rgba(250, 204, 21, 0.45)',
@@ -283,7 +283,7 @@ export const SACRED_CARD_PHOTO_BACKGROUNDS: SacredCardPhotoBg[] = [
       pb: 'ਤਾਜ਼ੇ ਪਾਰਿਜਾਤ ਤੇ ਗੁਲਾਬੀ ਗੁਲਾਬ ਫੁੱਲ',
       en: 'Dewy White Parijat & Soft Pink Roses',
     },
-    imgSrc: '/assets/aistudio/image_b7e4b339_ccc770c5.jpg',
+    imgSrc: '',
     accentColor: '#FDA4AF',
     borderColor: '#FB7185',
     innerBorderColor: 'rgba(251, 113, 133, 0.45)',
@@ -302,7 +302,7 @@ export const SACRED_CARD_PHOTO_BACKGROUNDS: SacredCardPhotoBg[] = [
       pb: 'ਹਰੀਆਂ ਪਹਾੜੀਆਂ ਤੇ ਨਿਰਮਲ ਝਰਨਾ ਧਾਰਾ',
       en: 'Lush Green Hills & Flowing Cascade',
     },
-    imgSrc: '/assets/aistudio/download_4eb0c87d.jpeg',
+    imgSrc: '',
     accentColor: '#7DD3FC',
     borderColor: '#38BDF8',
     innerBorderColor: 'rgba(56, 189, 248, 0.45)',
@@ -321,7 +321,7 @@ export const SACRED_CARD_PHOTO_BACKGROUNDS: SacredCardPhotoBg[] = [
       pb: 'ਸੁਨਹਿਰੀ ਸੂਰਜ ਮੰਡਲ, ਝਰਨੇ ਤੇ ਕਮਲ ਮਾਰਗ',
       en: 'Golden Sun Halo & Celestial Palace',
     },
-    imgSrc: '/assets/aistudio/unnamed_ae74dcb7.png',
+    imgSrc: '',
     accentColor: '#FDE047',
     borderColor: '#FACC15',
     innerBorderColor: 'rgba(250, 204, 21, 0.45)',
@@ -340,7 +340,7 @@ export const SACRED_CARD_PHOTO_BACKGROUNDS: SacredCardPhotoBg[] = [
       pb: 'ਸ਼ਵੇਤ ਮੰਦਿਰ, ਸਤਰੰਗੀ ਕਿਰਨਾਂ ਤੇ ਕਮਲ ਝਰਨੇ',
       en: 'White Marble Sanctuaries & Rainbow Skies',
     },
-    imgSrc: '/assets/aistudio/unnamed__2__f6fc29a4.png',
+    imgSrc: '',
     accentColor: '#7DD3FC',
     borderColor: '#38BDF8',
     innerBorderColor: 'rgba(56, 189, 248, 0.45)',
@@ -359,7 +359,7 @@ export const SACRED_CARD_PHOTO_BACKGROUNDS: SacredCardPhotoBg[] = [
       pb: 'ਬ੍ਰਹਮੰਡੀ ਪ੍ਰਕਾਸ਼, ਸੁਨਹਿਰੀ ਕਲਸ਼ ਤੇ ਧਿਆਨ ਮਾਰਗ',
       en: 'Radiant Cosmic Temple & Golden Lotus River',
     },
-    imgSrc: '/assets/aistudio/unnamed__1__66057f4e.png',
+    imgSrc: '',
     accentColor: '#FDE047',
     borderColor: '#F59E0B',
     innerBorderColor: 'rgba(245, 158, 11, 0.45)',
@@ -378,7 +378,7 @@ export const SACRED_CARD_PHOTO_BACKGROUNDS: SacredCardPhotoBg[] = [
       pb: 'ਰੰਗ-ਬਿਰੰਗੇ ਗੁਲਾਬ ਤੇ ਸਵੇਰ ਦੀ ਧੁੱਪ',
       en: 'Blooming Rose Trellis Path & Morning Light',
     },
-    imgSrc: '/assets/aistudio/Rose_flower_garden_wallpaper_8639a00d_7bcf490f.png',
+    imgSrc: '',
     accentColor: '#FDA4AF',
     borderColor: '#FB7185',
     innerBorderColor: 'rgba(251, 113, 133, 0.45)',
@@ -397,7 +397,7 @@ export const SACRED_CARD_PHOTO_BACKGROUNDS: SacredCardPhotoBg[] = [
       pb: 'ਸੁਨਹਿਰੀ ਬਾਰਡਰ ਤੇ ਨਿਰਮਲ ਜਲ ਤੇ ਦਿਵਯ ਕਮਲ',
       en: 'Delicate Golden Border & Glowing White Lotus',
     },
-    imgSrc: '/assets/aistudio/image_6af5c4f1_8bfa6799.jpg',
+    imgSrc: '',
     accentColor: '#FDE047',
     borderColor: '#FACC15',
     innerBorderColor: 'rgba(250, 204, 21, 0.45)',
@@ -416,7 +416,7 @@ export const SACRED_CARD_PHOTO_BACKGROUNDS: SacredCardPhotoBg[] = [
       pb: 'ਸਵੇਰ ਦੀ ਸੁਨਹਿਰੀ ਧੁੱਪ ਵਿੱਚ ਖਿੜੇ ਸ਼ਵੇਤ ਕਮਲ',
       en: 'Morning Sunbeams over White Lotus Pond',
     },
-    imgSrc: '/assets/aistudio/download__3__4a883f44.jpeg',
+    imgSrc: '',
     accentColor: '#FDE047',
     borderColor: '#FACC15',
     innerBorderColor: 'rgba(250, 204, 21, 0.45)',
@@ -435,7 +435,7 @@ export const SACRED_CARD_PHOTO_BACKGROUNDS: SacredCardPhotoBg[] = [
       pb: 'ਸ਼ਾਂਤ ਜਲ ਪ੍ਰਤਿਬਿੰਬ ਤੇ ਹਰੀਆਂ ਟਾਹਣੀਆਂ',
       en: 'White Lotuses Reflected in Still Pond Water',
     },
-    imgSrc: '/assets/aistudio/download__4__93e3fae7.jpeg',
+    imgSrc: '',
     accentColor: '#86EFAC',
     borderColor: '#34D399',
     innerBorderColor: 'rgba(52, 211, 153, 0.45)',
@@ -454,7 +454,7 @@ export const SACRED_CARD_PHOTO_BACKGROUNDS: SacredCardPhotoBg[] = [
       pb: 'ਸ਼ੁੱਧ ਸ਼ਵੇਤ ਕਮਲ ਦਲ ਤੇ ਹਰਿਆਲੀ',
       en: 'Pure Luminous White Lotus on Emerald Leaves',
     },
-    imgSrc: '/assets/aistudio/download__2__c754f29b.jpeg',
+    imgSrc: '',
     accentColor: '#86EFAC',
     borderColor: '#34D399',
     innerBorderColor: 'rgba(52, 211, 153, 0.45)',
@@ -473,7 +473,7 @@ export const SACRED_CARD_PHOTO_BACKGROUNDS: SacredCardPhotoBg[] = [
       pb: 'ਧੁੰਦ ਵਾਲੀਆਂ ਪਹਾੜੀਆਂ, ਝਰਨਾ ਤੇ ਸ਼ਾਂਤ ਝੀਲ',
       en: 'Misty Green Valley Cascade & Tranquil Lake',
     },
-    imgSrc: '/assets/aistudio/download__1__073dc25a.jpeg',
+    imgSrc: '',
     accentColor: '#5EEAD4',
     borderColor: '#14B8A6',
     innerBorderColor: 'rgba(20, 184, 166, 0.45)',
@@ -685,48 +685,53 @@ export const KabirVaniCardMaker: React.FC<KabirVaniCardMakerProps> = ({
 
     if (isPhotoBg) {
       let photoLoaded = false;
-      try {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        await new Promise<void>((resolve) => {
-          img.onload = () => resolve();
-          img.onerror = () => resolve();
-          img.src = activePhoto.imgSrc;
-        });
+      if (activePhoto.imgSrc) {
+        try {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          await new Promise<void>((resolve) => {
+            img.onload = () => resolve();
+            img.onerror = () => resolve();
+            img.src = activePhoto.imgSrc;
+          });
 
-        if (img.complete && img.naturalWidth > 0) {
-          photoLoaded = true;
-          const imgRatio = img.naturalWidth / img.naturalHeight;
-          const canvasRatio = 1;
-          let dw = size;
-          let dh = size;
-          let dx = 0;
-          let dy = 0;
-          if (imgRatio > canvasRatio) {
-            dh = size;
-            dw = size * imgRatio;
-            dx = (size - dw) / 2;
-          } else {
-            dw = size;
-            dh = size / imgRatio;
-            dy = (size - dh) / 2;
+          if (img.complete && img.naturalWidth > 0) {
+            photoLoaded = true;
+            const imgRatio = img.naturalWidth / img.naturalHeight;
+            const canvasRatio = 1;
+            let dw = size;
+            let dh = size;
+            let dx = 0;
+            let dy = 0;
+            if (imgRatio > canvasRatio) {
+              dh = size;
+              dw = size * imgRatio;
+              dx = (size - dw) / 2;
+            } else {
+              dw = size;
+              dh = size / imgRatio;
+              dy = (size - dh) / 2;
+            }
+            ctx.drawImage(img, dx, dy, dw, dh);
+
+            // Deep sacred dark scrim overlay for crisp contrast and legibility
+            ctx.fillStyle = 'rgba(12, 8, 4, 0.62)';
+            ctx.fillRect(0, 0, size, size);
           }
-          ctx.drawImage(img, dx, dy, dw, dh);
-
-          // Deep sacred dark scrim overlay for crisp contrast and legibility
-          ctx.fillStyle = 'rgba(12, 8, 4, 0.62)';
-          ctx.fillRect(0, 0, size, size);
+        } catch {
+          photoLoaded = false;
         }
-      } catch {
-        photoLoaded = false;
       }
 
       if (!photoLoaded) {
+        const hexMatches = activePhoto.previewBg.match(/#[0-9A-Fa-f]{6}/g);
         const grad = ctx.createLinearGradient(0, 0, size, size);
-        grad.addColorStop(0, '#2D0A0A');
-        grad.addColorStop(0.5, '#5C1910');
-        grad.addColorStop(1, '#B45309');
+        grad.addColorStop(0, hexMatches?.[0] || '#2D0A0A');
+        grad.addColorStop(0.5, activePhoto.borderColor || '#5C1910');
+        grad.addColorStop(1, hexMatches?.[1] || '#B45309');
         ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = 'rgba(12, 8, 4, 0.42)';
         ctx.fillRect(0, 0, size, size);
       }
     } else {
@@ -1172,14 +1177,21 @@ export const KabirVaniCardMaker: React.FC<KabirVaniCardMakerProps> = ({
                           isSelected ? 'ring-2 ring-amber-500/40 shadow-xs' : 'hover:border-amber-500/50'
                         }`}
                       >
-                        <img
-                          src={photo.imgSrc}
-                          alt={photo.name[language] || photo.name.hi}
-                          className="w-10 h-10 rounded-lg object-cover border border-amber-500/30 shrink-0"
-                          onError={(e) => {
-                            (e.target as HTMLElement).style.display = 'none';
-                          }}
-                        />
+                        {photo.imgSrc ? (
+                          <img
+                            src={photo.imgSrc}
+                            alt={photo.name[language] || photo.name.hi}
+                            className="w-10 h-10 rounded-lg object-cover border border-amber-500/30 shrink-0"
+                            onError={(e) => {
+                              (e.target as HTMLElement).style.display = 'none';
+                            }}
+                          />
+                        ) : (
+                          <span
+                            className="w-10 h-10 rounded-lg border border-amber-500/30 shrink-0"
+                            style={{ background: photo.previewBg }}
+                          />
+                        )}
                         <div className="min-w-0 flex-1">
                           <p style={{ color: theme.textPrimary }} className="text-xs font-serif font-bold truncate">
                             {photo.name[language] || photo.name.hi}
@@ -1319,7 +1331,12 @@ export const KabirVaniCardMaker: React.FC<KabirVaniCardMakerProps> = ({
               }`}
               style={{
                 border: `4px solid ${prefs.bgMode === 'photo' ? activePhoto.borderColor : activeTheme.borderColor}`,
-                backgroundImage: prefs.bgMode === 'photo' ? `url(${activePhoto.imgSrc})` : undefined,
+                backgroundImage:
+                  prefs.bgMode === 'photo'
+                    ? activePhoto.imgSrc
+                      ? `url(${activePhoto.imgSrc})`
+                      : activePhoto.previewBg
+                    : undefined,
                 backgroundSize: 'cover',
                 backgroundPosition: 'center',
               }}

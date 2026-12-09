@@ -343,7 +343,7 @@ export const MasterFeatureCardLayout: React.FC<MasterFeatureCardLayoutProps> = (
             aria-hidden="true"
           >
             <img 
-              src="/assets/aistudio/image_d117eedc_87c3cb27.jpg" 
+              src="/Saheb_World_icon.jpg" 
               alt="" 
               className="w-72 h-72 sm:w-96 sm:h-96 md:w-[480px] md:h-[480px] rounded-full object-contain filter contrast-125" 
             />

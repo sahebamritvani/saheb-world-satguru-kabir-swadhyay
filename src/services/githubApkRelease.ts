@@ -231,8 +231,8 @@ export async function fetchLatestGitHubApkRelease(
 
     const tagName = String(data?.tag_name || '').trim() || `v${CURRENT_APP_VERSION}`;
     const versionName = tagName.replace(/^v/i, '');
-    const apkDownloadUrl = apkAsset?.browser_download_url || getRollingApkDownloadUrl(repo);
-    const hasNewerVersion = compareVersionStrings(versionName, CURRENT_APP_VERSION) > 0;
+    const apkDownloadUrl = apkAsset?.browser_download_url || undefined;
+    const hasNewerVersion = Boolean(apkAsset) && compareVersionStrings(versionName, CURRENT_APP_VERSION) > 0;
 
     const result: GitHubApkReleaseInfo = {
       status: apkAsset ? 'ready' : 'no-releases-yet',
@@ -248,7 +248,9 @@ export async function fetchLatestGitHubApkRelease(
       hasNewerVersion,
     };
 
-    writeCachedRelease(result);
+    if (result.status === 'ready') {
+      writeCachedRelease(result);
+    }
     return result;
   } catch {
     const cached = readCachedRelease(repo);

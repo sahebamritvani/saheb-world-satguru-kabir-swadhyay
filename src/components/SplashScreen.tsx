@@ -126,7 +126,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
                 />
               ) : (
                 <img 
-                  src="/assets/aistudio/image_d117eedc_87c3cb27.jpg" 
+                  src="/Saheb_World_icon.jpg" 
                   alt="Saheb World - Satguru Kabir Saheb"
                   className="w-full h-full object-contain bg-[#FFFDF8] select-none"
                 />

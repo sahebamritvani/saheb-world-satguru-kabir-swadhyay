@@ -47,6 +47,7 @@ import {
   Lock,
   TrendingUp,
   ShieldAlert,
+  AlertCircle,
   SpellCheck,
   QrCode,
   Copy,
@@ -90,10 +91,14 @@ import { usePWAInstall } from '../hooks/usePWAInstall';
 import { PWAInstallButton } from './PWAInstallButton';
 import { isCapacitorAndroid, registerAndroidBackHandler } from '../services/capacitorBridge';
 import {
+  GitHubApkReleaseInfo,
   fetchLatestGitHubApkRelease,
+  formatApkSizeMb,
   getConfiguredGitHubRepo,
-  getRollingApkDownloadUrl,
+  getGitHubActionsPageUrl,
+  getGitHubReleasesPageUrl,
 } from '../services/githubApkRelease';
+import { getAndroidChromeIntentUrl, getInstallHandoffUrl } from '../utils/url';
 
 interface LayoutProps {
   currentView: AppView;
@@ -426,9 +431,31 @@ export const Layout: React.FC<LayoutProps> = ({
       return null;
     }
   };
-  const [directApkUrl, setDirectApkUrl] = useState<string>(() => {
-    return resolveCustomApkUrl() || getRollingApkDownloadUrl(getConfiguredGitHubRepo());
-  });
+  const customApkUrl = resolveCustomApkUrl();
+  const [apkReleaseInfo, setApkReleaseInfo] = useState<GitHubApkReleaseInfo | null>(null);
+  const [isCheckingApk, setIsCheckingApk] = useState<boolean>(false);
+  const [apkStatusMessage, setApkStatusMessage] = useState<string | null>(null);
+  const [installGuideMessage, setInstallGuideMessage] = useState<string | null>(null);
+
+  const checkApkReleaseStatus = async (): Promise<GitHubApkReleaseInfo | null> => {
+    if (customApkUrl) return null;
+    setIsCheckingApk(true);
+    try {
+      const info = await fetchLatestGitHubApkRelease();
+      setApkReleaseInfo(info);
+      return info;
+    } catch {
+      return null;
+    } finally {
+      setIsCheckingApk(false);
+    }
+  };
+
+  const verifiedApkUrl =
+    customApkUrl ||
+    (apkReleaseInfo?.status === 'ready' && apkReleaseInfo.apkDownloadUrl
+      ? apkReleaseInfo.apkDownloadUrl
+      : undefined);
   const [dismissedBottomInstallBar, setDismissedBottomInstallBar] = useState<boolean>(() => {
     try {
       return sessionStorage.getItem('sahebworld_dismiss_install_bar') === '1';
@@ -617,23 +644,27 @@ export const Layout: React.FC<LayoutProps> = ({
 
   useEffect(() => {
     if (!showInstallModal) return;
-    const customUrl = resolveCustomApkUrl();
-    if (customUrl) {
-      setDirectApkUrl(customUrl);
-      return;
-    }
+    setApkStatusMessage(null);
+    setInstallGuideMessage(null);
+    if (customApkUrl) return;
     let cancelled = false;
+    setIsCheckingApk(true);
     fetchLatestGitHubApkRelease()
       .then((info) => {
-        if (!cancelled && info.apkDownloadUrl) {
-          setDirectApkUrl(info.apkDownloadUrl);
+        if (!cancelled) {
+          setApkReleaseInfo(info);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) {
+          setIsCheckingApk(false);
+        }
+      });
     return () => {
       cancelled = true;
     };
-  }, [showInstallModal]);
+  }, [showInstallModal, customApkUrl]);
 
   // Android Capacitor hardware back button support
   useEffect(() => {
@@ -747,8 +778,58 @@ export const Layout: React.FC<LayoutProps> = ({
     setShowInstallModal(true);
   };
 
+  const getApkUnavailableMessage = (status?: string) => {
+    if (status === 'offline') {
+      return language === 'pb'
+        ? 'ਇਸ ਵੇਲੇ ਇੰਟਰਨੈੱਟ ਬੰਦ ਹੈ — APK ਡਾਊਨਲੋਡ ਲਈ ਇੰਟਰਨੈੱਟ ਚਾਲੂ ਕਰੋ ਜਾਂ ਉੱਪਰ "📲 ਐਪ ਇੰਸਟਾਲ ਕਰੋ" ਵਰਤੋ।'
+        : language === 'en'
+        ? 'You are offline right now — connect to the internet to check for the APK or use "📲 Install App" above.'
+        : 'फ़िलहाल इंटरनेट बंद है — APK डाउनलोड करने के लिए ऑनलाइन आएं या ऊपर "📲 ऐप इंस्टॉल करें" बटन का उपयोग करें।';
+    }
+    if (status === 'rate-limited') {
+      return language === 'pb'
+        ? 'GitHub ਤੋਂ APK ਜਾਣਕਾਰੀ ਮਿਲਣ ਵਿੱਚ ਸਮਾਂ ਲੱਗ ਰਿਹਾ ਹੈ — ਕਿਰਪਾ ਕਰਕੇ ਕੁਝ ਸਕਿੰਟਾਂ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ Releases ਪੰਨਾ ਖੋਲ੍ਹੋ।'
+        : language === 'en'
+        ? 'GitHub rate limit reached temporarily — please recheck shortly or open the Releases page below.'
+        : 'GitHub से APK जांचने की सीमा अस्थायी रूप से पूरी हो गई है — कुछ देर बाद पुनः जांचें या नीचे Releases पेज खोलें।';
+    }
+    return language === 'pb'
+      ? 'Saheb-World.apk ਅਜੇ GitHub Releases ਉੱਤੇ ਪ੍ਰਕਾਸ਼ਿਤ ਨਹੀਂ ਹੋਈ ਹੈ। ਬਿਨਾਂ ਕਿਸੇ ਉਡੀਕ ਦੇ 100% ਆਫ਼ਲਾਈਨ ਐਪ ਲਈ ਉੱਪਰ "📲 ਐਪ ਇੰਸਟਾਲ ਕਰੋ" ਬਟਨ ਦਬਾਓ।'
+      : language === 'en'
+      ? 'Saheb-World.apk is not published on GitHub Releases yet. Use "📲 Install App" above for immediate 100% offline installation on your device.'
+      : 'Saheb-World.apk अभी GitHub Releases पर प्रकाशित नहीं हुई है (बिल्ड लंबित है)। तुरंत 100% ऑफ़लाइन ऐप चलाने के लिए ऊपर "📲 ऐप इंस्टॉल करें" बटन का उपयोग करें।';
+  };
+
+  const handleApkUnavailableClick = async () => {
+    sacredHaptics.lightTap();
+    setInstallGuideMessage(null);
+    const latest = await checkApkReleaseStatus();
+    if (latest?.status === 'ready' && latest.apkDownloadUrl) {
+      setApkStatusMessage(null);
+      return;
+    }
+    setApkStatusMessage(getApkUnavailableMessage(latest?.status || apkReleaseInfo?.status));
+  };
+
   const handleModalInstantInstall = async () => {
     sacredHaptics.lightTap();
+    setApkStatusMessage(null);
+
+    if (isAppInstalled || pwaStandalone) {
+      setInstallGuideMessage(null);
+      setInstallFeedbackToast(
+        language === 'pb'
+          ? '✓ ਸਾਹੇਬ ਵਰਲਡ ਐਪ ਪਹਿਲਾਂ ਤੋਂ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਵਿੱਚ ਇੰਸਟਾਲ ਹੈ!'
+          : language === 'en'
+          ? '✓ Saheb World is already installed on your device!'
+          : '✓ साहेब वर्ल्ड ऐप पहले से आपके डिवाइस में इंस्टॉल है!'
+      );
+      setTimeout(() => {
+        setInstallFeedbackToast(null);
+      }, 3500);
+      return;
+    }
+
     const globalPrompt =
       typeof window !== 'undefined' ? (window as any).__deferredInstallPrompt : null;
     if (globalPrompt && typeof globalPrompt.prompt === 'function') {
@@ -757,6 +838,7 @@ export const Layout: React.FC<LayoutProps> = ({
         const choice = await globalPrompt.userChoice;
         if (choice?.outcome === 'accepted') {
           setIsAppInstalled(true);
+          setInstallGuideMessage(null);
           (window as any).__deferredInstallPrompt = null;
           (window as any).__saheb_pwa_prompt = null;
           setInstallFeedbackToast(
@@ -778,22 +860,29 @@ export const Layout: React.FC<LayoutProps> = ({
     }
     const ok = await tryNativePWAInstall();
     if (!ok) {
-      setInstallFeedbackToast(
-        isIOSDevice
-          ? language === 'pb'
-            ? 'Safari ਦੇ Share (↑) → "Add to Home Screen" ਦਬਾਓ'
+      if (isRunningInIframe) {
+        setInstallGuideMessage(
+          language === 'pb'
+            ? 'ਪ੍ਰੀਵਿਊ ਫਰੇਮ ਵਿੱਚ ਬ੍ਰਾਊਜ਼ਰ ਸਿੱਧਾ ਇੰਸਟਾਲ ਬਲਾਕ ਕਰਦਾ ਹੈ — ਹੇਠਾਂ "ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਖੋਲ੍ਹ ਕੇ ਇੰਸਟਾਲ ਕਰੋ" ਦਬਾਓ।'
             : language === 'en'
-            ? 'Tap Safari Share (↑) → "Add to Home Screen"'
-            : 'Safari के Share (↑) → "Add to Home Screen" चुनें'
-          : language === 'pb'
-          ? 'ਬ੍ਰਾਊਜ਼ਰ ਮੇਨੂ (⋮) → "Install app / Add to Home screen" ਦਬਾਓ'
-          : language === 'en'
-          ? 'Open Browser Menu (⋮) → "Install app / Add to Home screen"'
-          : 'ब्राउज़र के मेनू (⋮) → "Install app / Add to Home screen" चुनें'
-      );
-      setTimeout(() => {
-        setInstallFeedbackToast(null);
-      }, 5000);
+            ? 'Browsers block direct app installation inside embedded previews — tap "Open in Browser to Install" below.'
+            : 'प्रीव्यू विंडो के अंदर ब्राउज़र सीधे इंस्टॉल की अनुमति नहीं देता — कृपया नीचे "ब्राउज़र में खोलकर इंस्टॉल करें" पर टैप करें।'
+        );
+      } else {
+        setInstallGuideMessage(
+          isIOSDevice
+            ? language === 'pb'
+              ? 'iPhone / iPad ਵਿੱਚ ਇੰਸਟਾਲ ਕਰਨ ਲਈ Safari ਦੇ Share (↑) ਬਟਨ → "Add to Home Screen" ਦਬਾਓ।'
+              : language === 'en'
+              ? 'To install on iPhone / iPad: tap Safari Share (↑) → "Add to Home Screen".'
+              : 'iPhone / iPad पर इंस्टॉल करने के लिए Safari के Share (↑) बटन → "Add to Home Screen" चुनें।'
+            : language === 'pb'
+            ? 'ਇੰਸਟਾਲ ਕਰਨ ਲਈ Chrome / ਬ੍ਰਾਊਜ਼ਰ ਦੇ ਉੱਪਰ ਸੱਜੇ ਮੀਨੂ (⋮) → "Install app / Add to Home screen" ਦਬਾਓ।'
+            : language === 'en'
+            ? 'To install: open your browser menu (⋮) → "Install app / Add to Home screen".'
+            : 'इंस्टॉल करने के लिए अपने ब्राउज़र के ऊपर दाएं मेनू (⋮) → "Install app / Add to Home screen" चुनें।'
+        );
+      }
     }
   };
 
@@ -3342,29 +3431,150 @@ export const Layout: React.FC<LayoutProps> = ({
                       </span>
                     </button>
 
-                    <a
-                      id="modal-apk-download-btn"
-                      href={directApkUrl}
-                      download="Saheb-World.apk"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => sacredHaptics.lightTap()}
-                      style={{
-                        backgroundColor: theme.mode === 'mystic_dark' ? 'rgba(245, 158, 11, 0.14)' : '#FFFBEB',
-                        borderColor: theme.accentGold,
-                        color: theme.mode === 'mystic_dark' ? '#FDE68A' : theme.sacredMaroon,
-                      }}
-                      className="w-full min-h-[44px] py-2.5 px-4 rounded-xl border-2 font-bold font-serif text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs hover:brightness-95 active:scale-[0.98] transition cursor-pointer"
-                    >
-                      <Smartphone className="w-4 h-4 shrink-0 text-amber-600" />
-                      <span>
-                        {language === 'pb'
-                          ? '📥 ਸਾਹੇਬ ਵਰਲਡ (Saheb World.apk) ਡਾਊਨਲੋਡ ਕਰੋ'
-                          : language === 'en'
-                          ? '📥 Download Saheb World.apk'
-                          : '📥 साहेब वर्ल्ड ऐप (Saheb World.apk) डाउनलोड करें'}
-                      </span>
-                    </a>
+                    {installGuideMessage && (
+                      <div className="p-3 rounded-xl border border-amber-500/40 bg-amber-500/10 text-left space-y-2">
+                        <p
+                          className="text-xs font-serif font-semibold leading-relaxed"
+                          style={{ color: theme.mode === 'mystic_dark' ? '#FDE68A' : theme.sacredMaroon }}
+                        >
+                          {installGuideMessage}
+                        </p>
+                        {isRunningInIframe && (
+                          <a
+                            href={isAndroidDevice ? getAndroidChromeIntentUrl() : getInstallHandoffUrl()}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{
+                              backgroundColor: theme.buttonPrimaryBg,
+                              color: theme.buttonPrimaryText,
+                            }}
+                            className="w-full min-h-[40px] py-2 px-3 rounded-lg font-bold font-serif text-xs flex items-center justify-center gap-1.5 shadow-sm no-underline hover:brightness-105 transition"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                            <span>
+                              {language === 'pb'
+                                ? 'ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਖੋਲ੍ਹ ਕੇ ਇੰਸਟਾਲ ਕਰੋ'
+                                : language === 'en'
+                                ? 'Open in Browser to Install'
+                                : 'ब्राउज़र में खोलकर इंस्टॉल करें'}
+                            </span>
+                          </a>
+                        )}
+                      </div>
+                    )}
+
+                    {verifiedApkUrl ? (
+                      <a
+                        id="modal-apk-download-btn"
+                        href={verifiedApkUrl}
+                        download={apkReleaseInfo?.apkFileName || 'Saheb-World.apk'}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => sacredHaptics.lightTap()}
+                        style={{
+                          backgroundColor: theme.mode === 'mystic_dark' ? 'rgba(245, 158, 11, 0.14)' : '#FFFBEB',
+                          borderColor: theme.accentGold,
+                          color: theme.mode === 'mystic_dark' ? '#FDE68A' : theme.sacredMaroon,
+                        }}
+                        className="w-full min-h-[44px] py-2.5 px-4 rounded-xl border-2 font-bold font-serif text-xs sm:text-sm flex flex-col items-center justify-center gap-0.5 shadow-xs hover:brightness-95 active:scale-[0.98] transition cursor-pointer no-underline"
+                      >
+                        <span className="flex items-center justify-center gap-2">
+                          <Smartphone className="w-4 h-4 shrink-0 text-amber-600" />
+                          <span>
+                            {language === 'pb'
+                              ? '📥 ਸਾਹੇਬ ਵਰਲਡ (Saheb World.apk) ਡਾਊਨਲੋਡ ਕਰੋ'
+                              : language === 'en'
+                              ? '📥 Download Saheb World.apk'
+                              : '📥 साहेब वर्ल्ड ऐप (Saheb World.apk) डाउनलोड करें'}
+                          </span>
+                        </span>
+                        {(apkReleaseInfo?.tagName || apkReleaseInfo?.apkSizeBytes) && (
+                          <span className="text-[11px] font-normal opacity-80">
+                            {[apkReleaseInfo?.tagName, formatApkSizeMb(apkReleaseInfo?.apkSizeBytes)]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </span>
+                        )}
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        id="modal-apk-download-btn"
+                        onClick={handleApkUnavailableClick}
+                        disabled={isCheckingApk}
+                        style={{
+                          backgroundColor: theme.mode === 'mystic_dark' ? 'rgba(245, 158, 11, 0.14)' : '#FFFBEB',
+                          borderColor: theme.accentGold,
+                          color: theme.mode === 'mystic_dark' ? '#FDE68A' : theme.sacredMaroon,
+                        }}
+                        className="w-full min-h-[44px] py-2.5 px-4 rounded-xl border-2 font-bold font-serif text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs hover:brightness-95 active:scale-[0.98] transition cursor-pointer disabled:opacity-75"
+                      >
+                        {isCheckingApk ? (
+                          <RefreshCw className="w-4 h-4 shrink-0 animate-spin text-amber-600" />
+                        ) : (
+                          <Smartphone className="w-4 h-4 shrink-0 text-amber-600" />
+                        )}
+                        <span>
+                          {isCheckingApk
+                            ? language === 'pb'
+                              ? 'APK ਜਾਂਚੀ ਜਾ ਰਹੀ ਹੈ...'
+                              : language === 'en'
+                              ? 'Checking Saheb World.apk...'
+                              : 'Saheb World.apk जांची जा रही है...'
+                            : language === 'pb'
+                            ? '📥 ਸਾਹੇਬ ਵਰਲਡ (Saheb World.apk) ਡਾਊਨਲੋਡ ਕਰੋ'
+                            : language === 'en'
+                            ? '📥 Download Saheb World.apk'
+                            : '📥 साहेब वर्ल्ड ऐप (Saheb World.apk) डाउनलोड करें'}
+                        </span>
+                      </button>
+                    )}
+
+                    {apkStatusMessage && !verifiedApkUrl && (
+                      <div className="p-3 rounded-xl border border-amber-500/40 bg-amber-500/10 text-left space-y-2.5">
+                        <div className="flex items-start gap-2">
+                          <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                          <p
+                            className="text-xs font-serif font-semibold leading-relaxed"
+                            style={{ color: theme.mode === 'mystic_dark' ? '#FDE68A' : theme.sacredMaroon }}
+                          >
+                            {apkStatusMessage}
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={handleApkUnavailableClick}
+                            disabled={isCheckingApk}
+                            className="px-3 py-1.5 rounded-lg border border-amber-600/35 bg-white/70 dark:bg-zinc-900/70 text-[11px] font-bold font-serif flex items-center gap-1.5 hover:bg-amber-500/15 transition cursor-pointer"
+                            style={{ color: theme.mode === 'mystic_dark' ? '#FDE68A' : theme.sacredMaroon }}
+                          >
+                            <RefreshCw className={`w-3 h-3 shrink-0 ${isCheckingApk ? 'animate-spin' : ''}`} />
+                            <span>{language === 'pb' ? 'ਮੁੜ ਜਾਂਚੋ' : language === 'en' ? 'Recheck APK' : 'पुनः जांचें'}</span>
+                          </button>
+                          <a
+                            href={getGitHubReleasesPageUrl(getConfiguredGitHubRepo())}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-3 py-1.5 rounded-lg border border-amber-600/35 bg-white/70 dark:bg-zinc-900/70 text-[11px] font-bold font-serif flex items-center gap-1.5 hover:bg-amber-500/15 transition no-underline"
+                            style={{ color: theme.mode === 'mystic_dark' ? '#FDE68A' : theme.sacredMaroon }}
+                          >
+                            <ExternalLink className="w-3 h-3 shrink-0" />
+                            <span>GitHub Releases</span>
+                          </a>
+                          <a
+                            href={getGitHubActionsPageUrl(getConfiguredGitHubRepo())}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-3 py-1.5 rounded-lg border border-amber-600/35 bg-white/70 dark:bg-zinc-900/70 text-[11px] font-bold font-serif flex items-center gap-1.5 hover:bg-amber-500/15 transition no-underline"
+                            style={{ color: theme.mode === 'mystic_dark' ? '#FDE68A' : theme.sacredMaroon }}
+                          >
+                            <ExternalLink className="w-3 h-3 shrink-0" />
+                            <span>Actions</span>
+                          </a>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

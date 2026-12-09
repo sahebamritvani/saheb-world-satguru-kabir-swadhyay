@@ -370,7 +370,6 @@ export function getCertificateFooterBrand(language: Language): string {
 }
 
 const SWAROOP_IMAGE_PATHS = [
-  '/assets/aistudio/image_d117eedc_87c3cb27.jpg',
   '/Saheb_World_icon.jpg',
   '/icon.png',
 ];
