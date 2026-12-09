@@ -107,6 +107,7 @@ import {
   BackupStatsSummary,
   downloadFullSahebWorldBackup,
   getBackupPreviewCounts,
+  resetToBundledBackup,
   restoreFullSahebWorldBackup,
 } from '../services/fullBackupRestore';
 
@@ -816,7 +817,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
   }, []);
 
   useEffect(() => {
-    if (isOpen && !isAdmin) {
+    if (isOpen && (!isAdmin || (import.meta.env.PROD && !isAdminAuthenticated()))) {
       onClose();
     }
   }, [isOpen, isAdmin, onClose]);
@@ -1226,7 +1227,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     });
   }, [isUlatbansiSlot, ulatbansiUnifiedList, ulatbansiRealmFilter, ulatbansiItemSearch]);
 
-  if (!isOpen || !isAdmin) return null;
+  if (!isOpen || !isAdmin || (import.meta.env.PROD && !isAdminAuthenticated())) return null;
 
   const showSuccessToast = (msg: string) => {
     setToastMessage(msg);
@@ -3143,6 +3144,54 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     reader.readAsText(file);
   };
 
+  const handleResetToBundledBackup = async () => {
+    if (isRestoringBackup || isBackingUp) return;
+    setActionError(null);
+    setIsRestoringBackup(true);
+    try {
+      const result = await resetToBundledBackup();
+      if (!result.ok) {
+        setActionError(
+          language === 'pb'
+            ? result.errorPb || result.errorHi || 'ਬੈਕਅੱਪ ਰੀਸੈੱਟ ਕਰਨ ਵਿੱਚ ਗਲਤੀ ਆਈ।'
+            : language === 'en'
+            ? result.errorEn || 'Failed to reset to bundled backup.'
+            : result.errorHi || 'बंडल किए गए बैकअप पर लौटने में त्रुटि हुई।'
+        );
+        return;
+      }
+      refreshStatuses();
+      refreshUnifiedSlotState(selectedSlotMeta.slotNumber);
+      const existingRaw = getSlotRawJson(selectedSlotId);
+      setJsonInput(existingRaw);
+      setItemsList(parseJsonToEasyItems(existingRaw));
+      if (isUlatbansiSlot) {
+        setUlatbansiOverridesList(parseSlot6RawToItems(existingRaw));
+      }
+      if (isSggsSlot) {
+        setSggsItemsList(parseSggsJsonToItems(existingRaw, selectedSlotId, selectedSggsChapterNum));
+      }
+      getBackupPreviewCounts().then(setBackupStats).catch(() => {});
+      showSuccessToast(
+        language === 'pb'
+          ? result.messagePb
+          : language === 'en'
+          ? result.messageEn
+          : result.messageHi
+      );
+    } catch {
+      setActionError(
+        language === 'pb'
+          ? 'ਬੈਕਅੱਪ ਰੀਸੈੱਟ ਕਰਨ ਵਿੱਚ ਗਲਤੀ ਆਈ।'
+          : language === 'en'
+          ? 'Failed to reset to bundled backup.'
+          : 'बंडल किए गए बैकअप पर लौटने में त्रुटि हुई।'
+      );
+    } finally {
+      setIsRestoringBackup(false);
+    }
+  };
+
   const modalContent = (
     <div
       className="saheb-modal-backdrop animate-fade-in"
@@ -3307,6 +3356,33 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                     : '📤 बैकअप फ़ाइल से डेटा वापस लाएं (Restore Backup .JSON)'}
                 </span>
               </label>
+            </div>
+
+            {/* Secondary Action: Clear Local Drafts & Fall back cleanly to bundled JSON */}
+            <div className="pt-2 flex items-center justify-between gap-2 flex-wrap border-t border-amber-600/20 text-[11px] font-serif">
+              <span className="opacity-80">
+                {language === 'pb'
+                  ? 'ਮੂਲ ਸਥਿਤੀ ਤੇ ਵਾਪਸ ਜਾਓ (ਬੰਡਲ ਡੇਟਾ):'
+                  : language === 'en'
+                  ? 'Reset local drafts back to bundled source:'
+                  : 'स्थानीय बदलाव साफ़ कर बंडल किए गए बैकअप पर लौटें:'}
+              </span>
+              <button
+                type="button"
+                id="admin-reset-to-bundled-backup-btn"
+                onClick={handleResetToBundledBackup}
+                disabled={isRestoringBackup || isBackingUp}
+                className="px-3 py-1.5 rounded-xl border border-amber-600/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-950 dark:text-amber-200 font-bold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+              >
+                <RotateCcw className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                <span>
+                  {language === 'pb'
+                    ? '🔄 ਸਥਾਨਕ ਡਰਾਫਟ ਸਾਫ਼ ਕਰੋ (Reset to Bundled Backup)'
+                    : language === 'en'
+                    ? '🔄 Clear Local Drafts (Reset to Bundled Backup)'
+                    : '🔄 स्थानीय ड्राफ्ट साफ़ करें (Reset to Bundled Backup)'}
+                </span>
+              </button>
             </div>
           </div>
 

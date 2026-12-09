@@ -27,15 +27,19 @@ import {
   SAHEB_LOCAL_STORAGE_KEY,
   SlotStorageRecord,
   batchRestoreSlotRecords,
+  deduplicateSlotRawItems,
   emitSlotUpdatedEvents,
   extractRawItemsFromJson,
   getAllSlotRecordsSnapshot,
   getSlotRecord,
   hydrateSahebMasterStore,
+  purgeAllSlotsData,
   resolveCanonicalSlotId,
   resolveSlotNumber,
   sanitizeRawPayloadTags,
+  sortSlotShabadsNumerically,
 } from '../utils/sahebDataStore';
+import bundledSahebWorldBackup from '../data/saheb-world-backup.json';
 
 const LEGACY_ADMIN_IDB_NAME = 'sahebworld_admin_injector_db';
 const GALLERY_IDB_NAME = 'sahebworld_divya_gallery_db';
@@ -149,90 +153,8 @@ function normalizeLooseText(val: string): string {
     .replace(/\s+/g, ' ');
 }
 
-function deduplicateSlotRawItems(
-  slotNumber: number,
-  existingItems: Record<string, unknown>[],
-  incomingItems: Record<string, unknown>[]
-): Record<string, unknown>[] {
-  const combined: Record<string, unknown>[] = [];
-  const idIndexMap = new Map<string, number>();
-  const semanticIndexMap = new Map<string, number>();
 
-  const computeKeys = (item: Record<string, unknown>) => {
-    const idKey =
-      typeof item.id === 'string' && item.id.trim() ? `id:${item.id.trim()}` : '';
-    const title = extractItemTitleText(item);
-    let semanticKey = '';
 
-    if (slotNumber === 1) {
-      const scope = inferNitnemScopeForEntry(item);
-      const looseTitle = normalizeNitnemTitleLoose(title);
-      if (typeof item.compositeKey === 'string' && item.compositeKey.trim()) {
-        semanticKey = `nitnem:${item.compositeKey.trim().toLowerCase()}`;
-      } else if (looseTitle) {
-        semanticKey = `nitnem:${getNitnemCompositeKey(scope, looseTitle).toLowerCase()}`;
-      }
-    } else if (slotNumber === 8) {
-      const ch = Number(item.chapterNum || 1);
-      const ang = Number(item.ang || 0);
-      const normTitle = normalizeLooseText(title);
-      if (normTitle) {
-        semanticKey = `sggs:${ch}:${ang}:${normTitle}`;
-      }
-    } else {
-      const sec = typeof item.sectionId === 'string' ? item.sectionId.trim().toLowerCase() : '';
-      const normTitle = normalizeLooseText(title);
-      const firstLine = normalizeLooseText(extractItemFirstLine(item));
-      if (normTitle && !/^खंड\s+\d+$/.test(normTitle) && !/^प्रविष्टि\s+\d+$/.test(normTitle)) {
-        semanticKey = `slot${slotNumber}:${sec}:${normTitle}:${firstLine.slice(0, 60)}`;
-      }
-    }
-
-    return { idKey, semanticKey };
-  };
-
-  const upsert = (rawItem: Record<string, unknown>, preferIncoming: boolean) => {
-    const item = { ...rawItem };
-    const { idKey, semanticKey } = computeKeys(item);
-
-    let matchIdx: number | undefined = undefined;
-    if (idKey && idIndexMap.has(idKey)) {
-      matchIdx = idIndexMap.get(idKey);
-    } else if (semanticKey && semanticIndexMap.has(semanticKey)) {
-      matchIdx = semanticIndexMap.get(semanticKey);
-    }
-
-    if (matchIdx !== undefined) {
-      if (preferIncoming) {
-        const prev = combined[matchIdx];
-        combined[matchIdx] = {
-          ...prev,
-          ...item,
-          id: item.id || prev.id,
-        };
-      }
-      // Register both keys on the matched index
-      const updated = combined[matchIdx];
-      const nextKeys = computeKeys(updated);
-      if (nextKeys.idKey) idIndexMap.set(nextKeys.idKey, matchIdx);
-      if (nextKeys.semanticKey) semanticIndexMap.set(nextKeys.semanticKey, matchIdx);
-    } else {
-      const nextIdx = combined.length;
-      combined.push(item);
-      if (idKey) idIndexMap.set(idKey, nextIdx);
-      if (semanticKey) semanticIndexMap.set(semanticKey, nextIdx);
-    }
-  };
-
-  for (const item of existingItems) {
-    if (item && typeof item === 'object') upsert(item, false);
-  }
-  for (const item of incomingItems) {
-    if (item && typeof item === 'object') upsert(item, true);
-  }
-
-  return sortItemsAscending(combined);
-}
 
 async function readLegacyGranthSlotsStore(): Promise<Record<string, { rawJson: string; updatedAt: number; itemCount: number }>> {
   const result: Record<string, { rawJson: string; updatedAt: number; itemCount: number }> = {};
@@ -408,11 +330,15 @@ export async function getBackupPreviewCounts(): Promise<BackupStatsSummary> {
   const slot1 = getSlotRecord(1);
   const nitnemChaptersCount = slot1?.rawJson ? extractRawItemsFromJson(slot1.rawJson).length : 0;
   const galleryItems = await readAllGalleryImagesFromStorage();
+  const bundledGallery = Array.isArray(bundledSahebWorldBackup.images?.divyaGallery)
+    ? (bundledSahebWorldBackup.images.divyaGallery as GalleryBackupItem[])
+    : [];
+  const mergedGallery = deduplicateGalleryItems([...galleryItems, ...bundledGallery]);
   const darshanPortrait = getCustomDarshanState();
   const hasWallpaper = Boolean(typeof window !== 'undefined' && localStorage.getItem(WALLPAPER_PHOTO_LS_KEY));
   const sacredMediaImgs = getSacredMediaCache().filter((m) => m.mediaType === 'image');
   const imagesCount =
-    galleryItems.length +
+    mergedGallery.length +
     (darshanPortrait?.imageData ? 1 : 0) +
     (hasWallpaper ? 1 : 0) +
     sacredMediaImgs.length;
@@ -524,7 +450,11 @@ export async function buildFullSahebWorldBackup(): Promise<{
       ? memPortrait
       : null;
 
-  const divyaGallery = await readAllGalleryImagesFromStorage();
+  const localGallery = await readAllGalleryImagesFromStorage();
+  const bundledGallery = Array.isArray(bundledSahebWorldBackup.images?.divyaGallery)
+    ? (bundledSahebWorldBackup.images.divyaGallery as GalleryBackupItem[])
+    : [];
+  const divyaGallery = deduplicateGalleryItems([...localGallery, ...bundledGallery]);
   const customWallpaperPhoto =
     typeof window !== 'undefined' ? localStorage.getItem(WALLPAPER_PHOTO_LS_KEY) : null;
   const sacredMediaImages = getSacredMediaCache().filter((item) => item.mediaType === 'image');
@@ -1050,3 +980,15 @@ export async function restoreFullSahebWorldBackup(
     messageEn,
   };
 }
+
+export async function resetToBundledBackup(): Promise<RestoreBackupResult> {
+  await purgeAllSlotsData();
+  const res = await restoreFullSahebWorldBackup(JSON.stringify(bundledSahebWorldBackup));
+  return {
+    ...res,
+    messageHi: `✓ स्थानीय ड्राफ्ट साफ़ कर बंडल किए गए बैकअप पर सफलतापूर्वक लौट आए! (${res.summary.slotsRestored} स्लॉट्स, ${res.summary.nitnemChaptersRestored} नितनेम अध्याय, ${res.summary.imagesRestored} चित्र)`,
+    messagePb: `✓ ਸਥਾਨਕ ਡਰਾਫਟ ਸਾਫ਼ ਕਰਕੇ ਬੰਡਲ ਕੀਤੇ ਬੈਕਅੱਪ ਤੇ ਵਾਪਸ ਆ ਗਏ! (${res.summary.slotsRestored} ਸਲੋਟ, ${res.summary.nitnemChaptersRestored} ਨਿਤਨੇਮ ਅਧਿਆਏ, ${res.summary.imagesRestored} ਤਸਵੀਰਾਂ)`,
+    messageEn: `✓ Local drafts cleared and reset cleanly to bundled backup! (${res.summary.slotsRestored} slots, ${res.summary.nitnemChaptersRestored} Nitnem chapters, ${res.summary.imagesRestored} images)`,
+  };
+}
+

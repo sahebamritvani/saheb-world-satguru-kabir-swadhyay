@@ -8,6 +8,7 @@ import {
   sanitizeSacredText,
   stripSmartPasteTags,
 } from './textSanitizer';
+import bundledSahebWorldBackup from '../data/saheb-world-backup.json';
 
 export const SAHEB_MASTER_DB_NAME = 'SahebWorldMasterDB';
 export const SAHEB_MASTER_DB_VERSION = 1;
@@ -184,15 +185,379 @@ const slotStoreMemory = new Map<number, SlotStorageRecord>();
 const builtinCatalogMemory = new Map<number, SahebSlotItem[]>();
 const builtinLoadPromises = new Map<number, Promise<SahebSlotItem[]>>();
 
-const INDIC_DIGIT_MAP: Record<string, string> = {
+export const INDIC_DIGIT_MAP: Record<string, string> = {
   '०': '0', '१': '1', '२': '2', '३': '3', '४': '4',
   '५': '5', '६': '6', '७': '7', '८': '8', '९': '9',
   '੦': '0', '੧': '1', '੨': '2', '੩': '3', '੪': '4',
   '੫': '5', '੬': '6', '੭': '7', '੮': '8', '੯': '9',
 };
 
-function toAsciiDigitsLocal(text: string): string {
+export function toAsciiDigits(text: string): string {
   return String(text || '').replace(/[०-९੦-੯]/g, (ch) => INDIC_DIGIT_MAP[ch] ?? ch);
+}
+
+function toAsciiDigitsLocal(text: string): string {
+  return toAsciiDigits(text);
+}
+
+export function getBundledBackupData() {
+  return bundledSahebWorldBackup;
+}
+
+// Pre-populate memory store synchronously from bundled saheb-world-backup.json as baseline
+try {
+  const bundledSlots = (bundledSahebWorldBackup as { slots?: Record<string, unknown> })?.slots || {};
+  for (const [sKey, recRaw] of Object.entries(bundledSlots)) {
+    if (!recRaw || typeof recRaw !== 'object') continue;
+    const rec = recRaw as Partial<SlotStorageRecord>;
+    const slotNum = resolveSlotNumber(rec.slotNumber ?? rec.slotId ?? sKey);
+    if (!slotNum) continue;
+    const slotId = SLOT_NUMBER_TO_ID.get(slotNum) || `slot-${slotNum}`;
+    slotStoreMemory.set(slotNum, {
+      slotNumber: slotNum,
+      slotId,
+      rawJson: typeof rec.rawJson === 'string' ? rec.rawJson : '',
+      overrides: rec.overrides && typeof rec.overrides === 'object' ? (rec.overrides as Record<string, Record<string, unknown>>) : {},
+      deletedIds: Array.isArray(rec.deletedIds) ? rec.deletedIds.map(String) : [],
+      itemCount: typeof rec.itemCount === 'number' ? rec.itemCount : 1,
+      updatedAt: typeof rec.updatedAt === 'number' ? rec.updatedAt : 1700000000000,
+    });
+  }
+} catch (e) {
+  console.warn('Initial bundled backup memory load note:', e);
+}
+
+export function extractChapterAndShabadNumbers(
+  item: Record<string, unknown>,
+  slotNumber = 1,
+  fallbackIndex = 0
+): { chapterNumber: number; shabadNumber: number } {
+  const toNum = (val: unknown): number | null => {
+    if (typeof val === 'number' && Number.isFinite(val)) return Math.floor(val);
+    if (!val) return null;
+    const ascii = toAsciiDigits(String(val)).trim();
+    const match = ascii.match(/\d+/);
+    if (match) {
+      const n = parseInt(match[0], 10);
+      return Number.isFinite(n) ? n : null;
+    }
+    return null;
+  };
+
+  // 1. Chapter / Ang determination
+  let chapterNum =
+    toNum(item.chapterNumber) ??
+    toNum(item.chapterNum) ??
+    toNum(item.chapter) ??
+    toNum(item.ang) ??
+    toNum(item.sectionNumber);
+
+  if (chapterNum === null) {
+    const idStr = toAsciiDigits(String(item.id || item.sectionId || ''));
+    const chMatch = idStr.match(/(?:ch|ang|chapter|sec|section)[-_]?(\d+)/i);
+    if (chMatch) {
+      chapterNum = parseInt(chMatch[1], 10);
+    }
+  }
+
+  if (chapterNum === null) {
+    const rawTitle = item.title ?? item.name ?? item.heading ?? '';
+    const titleStr = toAsciiDigits(
+      typeof rawTitle === 'string'
+        ? rawTitle
+        : typeof rawTitle === 'object' && rawTitle
+        ? String(
+            (rawTitle as Record<string, unknown>).hi ??
+              (rawTitle as Record<string, unknown>).pb ??
+              (rawTitle as Record<string, unknown>).en ??
+              ''
+          )
+        : ''
+    );
+    const titleMatch = titleStr.match(/(?:अध्याय|अंग|भाग|chapter|ch|section)\s*#?\s*(\d+)/i);
+    if (titleMatch) {
+      chapterNum = parseInt(titleMatch[1], 10);
+    }
+  }
+
+  if (chapterNum === null || !Number.isFinite(chapterNum) || chapterNum <= 0) {
+    chapterNum = 1;
+  }
+
+  // 2. Shabad / Verse determination
+  let shabadNum =
+    toNum(item.shabadNumber) ??
+    toNum(item.shabadNum) ??
+    toNum(item.verseNumber) ??
+    toNum(item.verseNum) ??
+    toNum(item.padNumber) ??
+    toNum(item.number) ??
+    toNum(item.order);
+
+  if (shabadNum === null) {
+    const idStr = toAsciiDigits(String(item.id || ''));
+    const shMatch = idStr.match(/(?:shabad|verse|pad|item|v)[-_]?(\d+)/i) || idStr.match(/[-_](\d+)$/);
+    if (shMatch) {
+      shabadNum = parseInt(shMatch[1], 10);
+    }
+  }
+
+  if (shabadNum === null) {
+    const rawTitle = item.title ?? item.name ?? item.heading ?? '';
+    const titleStr = toAsciiDigits(
+      typeof rawTitle === 'string'
+        ? rawTitle
+        : typeof rawTitle === 'object' && rawTitle
+        ? String(
+            (rawTitle as Record<string, unknown>).hi ??
+              (rawTitle as Record<string, unknown>).pb ??
+              (rawTitle as Record<string, unknown>).en ??
+              ''
+          )
+        : ''
+    );
+    const titleMatch = titleStr.match(/(?:शब्द|पद|साखी|दोहा|verse|shabad|salok)\s*#?\s*(\d+)/i) || titleStr.match(/(\d+)/);
+    if (titleMatch) {
+      shabadNum = parseInt(titleMatch[1], 10);
+    }
+  }
+
+  if (shabadNum === null || !Number.isFinite(shabadNum) || shabadNum <= 0) {
+    shabadNum = fallbackIndex + 1;
+  }
+
+  return { chapterNumber: chapterNum, shabadNumber: shabadNum };
+}
+
+export function sortSlotShabadsNumerically(
+  items: Record<string, unknown>[],
+  slotNumber = 1
+): Record<string, unknown>[] {
+  return items
+    .map((item, originalIndex) => {
+      const { chapterNumber, shabadNumber } = extractChapterAndShabadNumbers(item, slotNumber, originalIndex);
+      return {
+        item: {
+          ...item,
+          chapterNumber: item.chapterNumber ?? chapterNumber,
+          shabadNumber: item.shabadNumber ?? shabadNumber,
+        },
+        chapterNumber,
+        shabadNumber,
+        originalIndex,
+      };
+    })
+    .sort((a, b) => {
+      const chA = Number.isFinite(Number(a.chapterNumber)) ? Number(a.chapterNumber) : 999999;
+      const chB = Number.isFinite(Number(b.chapterNumber)) ? Number(b.chapterNumber) : 999999;
+      const shA = Number.isFinite(Number(a.shabadNumber)) ? Number(a.shabadNumber) : 999999;
+      const shB = Number.isFinite(Number(b.shabadNumber)) ? Number(b.shabadNumber) : 999999;
+      return chA - chB || shA - shB || a.originalIndex - b.originalIndex;
+    })
+    .map((x) => x.item);
+}
+
+export function extractItemTitleText(item: Record<string, unknown>): string {
+  const raw = item.title ?? item.question ?? item.name ?? item.heading ?? '';
+  if (typeof raw === 'string') return stripSmartPasteTags(raw).trim();
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    const o = raw as Record<string, unknown>;
+    return stripSmartPasteTags(String(o.hi ?? o.hindi ?? o.pb ?? o.en ?? '')).trim();
+  }
+  return '';
+}
+
+export function extractItemFirstLine(item: Record<string, unknown>): string {
+  if (Array.isArray(item.lines) && item.lines.length > 0) {
+    return stripSmartPasteTags(String(item.lines[0] ?? '')).trim();
+  }
+  if (item.lines && typeof item.lines === 'object' && !Array.isArray(item.lines)) {
+    const hi = (item.lines as Record<string, unknown>).hi;
+    if (Array.isArray(hi) && hi.length > 0) return stripSmartPasteTags(String(hi[0] ?? '')).trim();
+  }
+  if (Array.isArray(item.moolDevanagari) && item.moolDevanagari.length > 0) {
+    return stripSmartPasteTags(String(item.moolDevanagari[0] ?? '')).trim();
+  }
+  if (typeof item.content === 'string') {
+    return stripSmartPasteTags(item.content.split('\n')[0]?.trim() || '');
+  }
+  return '';
+}
+
+export function normalizeLooseText(val: string): string {
+  return String(val || '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ');
+}
+
+export function deduplicateSlotRawItems(
+  slotNumber: number,
+  existingItems: Record<string, unknown>[],
+  incomingItems: Record<string, unknown>[],
+  preferIncoming = true
+): Record<string, unknown>[] {
+  const combined: Record<string, unknown>[] = [];
+  const idIndexMap = new Map<string, number>();
+  const shabadKeyIndexMap = new Map<string, number>();
+  const semanticIndexMap = new Map<string, number>();
+
+  const NITNEM_SCOPE_TOKENS = new Set([
+    'prabhat', 'prabhat-path', 'sandhya', 'sandhya-path',
+    'gayatri', 'poono', 'poonam', 'poonam-mahatmya',
+    'chalisa', 'barahmasi', 'teesa', 'teesa-yantra', 'other',
+  ]);
+
+  const computeKeys = (item: Record<string, unknown>, fallbackIdx: number) => {
+    const idKey =
+      typeof item.id === 'string' && item.id.trim() ? `id:${item.id.trim().toLowerCase()}` : '';
+    const title = extractItemTitleText(item);
+    let semanticKey = '';
+
+    const { chapterNumber, shabadNumber } = extractChapterAndShabadNumbers(item, slotNumber, fallbackIdx);
+    const hasExplicitNums =
+      item.chapterNumber !== undefined ||
+      item.chapterNum !== undefined ||
+      item.shabadNumber !== undefined ||
+      item.shabadNum !== undefined;
+    const shabadCompositeKey =
+      slotNumber === 1
+        ? ''
+        : hasExplicitNums || !idKey
+        ? `${slotNumber}_${chapterNumber}_${shabadNumber}`
+        : '';
+
+    if (slotNumber === 1) {
+      const compKey = typeof item.compositeKey === 'string' ? item.compositeKey.trim().toLowerCase() : '';
+      const subId = typeof item.subId === 'string' ? item.subId.trim().toLowerCase() : '';
+      const rawSec = typeof item.sectionId === 'string' ? item.sectionId.trim().toLowerCase() : '';
+      const stableSec = rawSec && !NITNEM_SCOPE_TOKENS.has(rawSec) && rawSec !== String(item.majorCategoryId || '').toLowerCase() ? rawSec : '';
+      const normTitle = normalizeLooseText(title);
+      if (compKey) {
+        semanticKey = `nitnem:${compKey}`;
+      } else if (subId) {
+        semanticKey = `nitnem_sub:${subId}`;
+      } else if (stableSec) {
+        semanticKey = `nitnem_sec:${stableSec}`;
+      } else if (normTitle) {
+        semanticKey = `nitnem_title:${rawSec || 'all'}:${normTitle}`;
+      }
+    } else if (slotNumber === 8) {
+      const ch = Number(item.chapterNum || item.chapterNumber || chapterNumber);
+      const ang = Number(item.ang || 0);
+      const normTitle = normalizeLooseText(title);
+      if (normTitle) {
+        semanticKey = `sggs:${ch}:${ang}:${normTitle}`;
+      }
+    } else {
+      const sec = typeof item.sectionId === 'string' ? item.sectionId.trim().toLowerCase() : '';
+      const normTitle = normalizeLooseText(title);
+      const firstLine = normalizeLooseText(extractItemFirstLine(item));
+      if (normTitle && !/^खंड\s+\d+$/.test(normTitle) && !/^प्रविष्टि\s+\d+$/.test(normTitle)) {
+        semanticKey = `slot${slotNumber}:${sec}:${normTitle}:${firstLine.slice(0, 60)}`;
+      }
+    }
+
+    return { idKey, shabadCompositeKey, semanticKey, chapterNumber, shabadNumber };
+  };
+
+  const upsert = (rawItem: Record<string, unknown>, isIncoming: boolean, idx: number) => {
+    const item = { ...rawItem };
+    const { idKey, shabadCompositeKey, semanticKey, chapterNumber, shabadNumber } = computeKeys(item, idx);
+
+    let matchIdx: number | undefined = undefined;
+    if (idKey && idIndexMap.has(idKey)) {
+      matchIdx = idIndexMap.get(idKey);
+    } else if (shabadCompositeKey && shabadKeyIndexMap.has(shabadCompositeKey)) {
+      matchIdx = shabadKeyIndexMap.get(shabadCompositeKey);
+    } else if (semanticKey && semanticIndexMap.has(semanticKey)) {
+      matchIdx = semanticIndexMap.get(semanticKey);
+    }
+
+    if (matchIdx !== undefined) {
+      const shouldOverwrite = isIncoming ? preferIncoming : !preferIncoming;
+      if (shouldOverwrite) {
+        const prev = combined[matchIdx];
+        combined[matchIdx] = {
+          ...prev,
+          ...item,
+          id: item.id || prev.id,
+          chapterNumber: item.chapterNumber ?? prev.chapterNumber ?? chapterNumber,
+          shabadNumber: item.shabadNumber ?? prev.shabadNumber ?? shabadNumber,
+        };
+      }
+      const updated = combined[matchIdx];
+      const nextKeys = computeKeys(updated, matchIdx);
+      if (nextKeys.idKey) idIndexMap.set(nextKeys.idKey, matchIdx);
+      if (nextKeys.shabadCompositeKey) shabadKeyIndexMap.set(nextKeys.shabadCompositeKey, matchIdx);
+      if (nextKeys.semanticKey) semanticIndexMap.set(nextKeys.semanticKey, matchIdx);
+    } else {
+      const nextIdx = combined.length;
+      combined.push({
+        ...item,
+        chapterNumber: item.chapterNumber ?? chapterNumber,
+        shabadNumber: item.shabadNumber ?? shabadNumber,
+      });
+      if (idKey) idIndexMap.set(idKey, nextIdx);
+      if (shabadCompositeKey) shabadKeyIndexMap.set(shabadCompositeKey, nextIdx);
+      if (semanticKey) semanticIndexMap.set(semanticKey, nextIdx);
+    }
+  };
+
+  existingItems.forEach((it, i) => {
+    if (it && typeof it === 'object') upsert(it, false, i);
+  });
+  incomingItems.forEach((it, i) => {
+    if (it && typeof it === 'object') upsert(it, true, i);
+  });
+
+  return sortSlotShabadsNumerically(combined, slotNumber);
+}
+
+export function mergeSlotRecordNonDestructive(
+  baseRecord: SlotStorageRecord,
+  incomingRecord: Partial<SlotStorageRecord>
+): SlotStorageRecord {
+  const slotNum = baseRecord.slotNumber;
+  const baseItems = baseRecord.rawJson ? extractRawItemsFromJson(baseRecord.rawJson) : [];
+  const incomingRaw = typeof incomingRecord.rawJson === 'string' ? incomingRecord.rawJson : '';
+  const incomingItems = incomingRaw ? extractRawItemsFromJson(incomingRaw) : [];
+
+  let finalRawJson = baseRecord.rawJson;
+  let finalCount = baseRecord.itemCount;
+
+  if (incomingItems.length > 0) {
+    if (baseItems.length > 0) {
+      const mergedItems = deduplicateSlotRawItems(slotNum, baseItems, incomingItems, true);
+      finalRawJson = JSON.stringify(mergedItems, null, 2);
+      finalCount = mergedItems.length;
+    } else {
+      finalRawJson = incomingRaw;
+      finalCount = incomingItems.length;
+    }
+  }
+
+  const mergedOverrides = {
+    ...(baseRecord.overrides || {}),
+    ...((incomingRecord.overrides as Record<string, Record<string, unknown>>) || {}),
+  };
+
+  const mergedDeletedIds = Array.from(
+    new Set([
+      ...(baseRecord.deletedIds || []),
+      ...(Array.isArray(incomingRecord.deletedIds) ? incomingRecord.deletedIds.map(String) : []),
+    ])
+  );
+
+  return {
+    slotNumber: slotNum,
+    slotId: baseRecord.slotId,
+    rawJson: finalRawJson,
+    overrides: mergedOverrides,
+    deletedIds: mergedDeletedIds,
+    itemCount: finalCount,
+    updatedAt: Math.max(baseRecord.updatedAt || 0, incomingRecord.updatedAt || Date.now()),
+  };
 }
 
 export function cleanTextValue(val: unknown): string {
@@ -691,16 +1056,21 @@ function hydrateSyncFromLocalStorage(): void {
           const vObj = val as Partial<SlotStorageRecord>;
           const slotNum = resolveSlotNumber(vObj.slotNumber ?? vObj.slotId ?? k);
           if (!slotNum) continue;
-          const slotId = SLOT_NUMBER_TO_ID.get(slotNum)!;
-          slotStoreMemory.set(slotNum, {
-            slotNumber: slotNum,
-            slotId,
-            rawJson: typeof vObj.rawJson === 'string' ? vObj.rawJson : '',
-            overrides: vObj.overrides && typeof vObj.overrides === 'object' ? vObj.overrides : {},
-            deletedIds: Array.isArray(vObj.deletedIds) ? vObj.deletedIds.map(String) : [],
-            itemCount: typeof vObj.itemCount === 'number' ? vObj.itemCount : 0,
-            updatedAt: typeof vObj.updatedAt === 'number' ? vObj.updatedAt : Date.now(),
-          });
+          const existing = slotStoreMemory.get(slotNum);
+          if (existing) {
+            slotStoreMemory.set(slotNum, mergeSlotRecordNonDestructive(existing, vObj));
+          } else {
+            const slotId = SLOT_NUMBER_TO_ID.get(slotNum)!;
+            slotStoreMemory.set(slotNum, {
+              slotNumber: slotNum,
+              slotId,
+              rawJson: typeof vObj.rawJson === 'string' ? vObj.rawJson : '',
+              overrides: vObj.overrides && typeof vObj.overrides === 'object' ? vObj.overrides : {},
+              deletedIds: Array.isArray(vObj.deletedIds) ? vObj.deletedIds.map(String) : [],
+              itemCount: typeof vObj.itemCount === 'number' ? vObj.itemCount : 0,
+              updatedAt: typeof vObj.updatedAt === 'number' ? vObj.updatedAt : Date.now(),
+            });
+          }
         }
       }
     }
@@ -730,14 +1100,23 @@ function hydrateSyncFromLocalStorage(): void {
         const slotNum = resolveSlotNumber(rawSlotId);
         if (!slotNum) continue;
         const existing = slotStoreMemory.get(slotNum);
-        if (!existing || (!existing.rawJson && rawJson) || existing.updatedAt < updatedAt) {
+        if (existing) {
+          slotStoreMemory.set(
+            slotNum,
+            mergeSlotRecordNonDestructive(existing, {
+              rawJson,
+              updatedAt,
+              itemCount: typeof env?.itemCount === 'number' ? env.itemCount : extractRawItemsFromJson(rawJson).length,
+            })
+          );
+        } else {
           const slotId = SLOT_NUMBER_TO_ID.get(slotNum)!;
           slotStoreMemory.set(slotNum, {
             slotNumber: slotNum,
             slotId,
             rawJson,
-            overrides: existing?.overrides || {},
-            deletedIds: existing?.deletedIds || [],
+            overrides: {},
+            deletedIds: [],
             itemCount: typeof env?.itemCount === 'number' ? env.itemCount : extractRawItemsFromJson(rawJson).length,
             updatedAt,
           });
@@ -1650,7 +2029,10 @@ export async function hydrateSahebMasterStore(): Promise<void> {
             const val = cursor.value as SlotStorageRecord | undefined;
             if (val && typeof val.slotNumber === 'number') {
               const existing = slotStoreMemory.get(val.slotNumber);
-              if (!existing || existing.updatedAt < val.updatedAt || (!existing.rawJson && val.rawJson)) {
+              if (existing) {
+                slotStoreMemory.set(val.slotNumber, mergeSlotRecordNonDestructive(existing, val));
+                changed = true;
+              } else {
                 slotStoreMemory.set(val.slotNumber, val);
                 changed = true;
               }
@@ -1731,6 +2113,11 @@ export async function hydrateSahebMasterStore(): Promise<void> {
     } finally {
       legacyDb.close();
     }
+  }
+
+  // Ensure all baseline records are securely cached in master IndexedDB for offline reading
+  for (const rec of slotStoreMemory.values()) {
+    idbPutMasterRecord(rec).catch(() => {});
   }
 
   if (changed) {

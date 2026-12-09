@@ -18,10 +18,10 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
 
   const label =
     language === 'pb'
-      ? 'ਐਪ ਇੰਸਟਾਲ ਕਰੋ (Install App)'
+      ? 'ਐਪ ਇੰਸਟਾਲ ਕਰੋ'
       : language === 'en'
       ? 'Install App'
-      : 'ऐप इंस्टॉल करें (Install App)';
+      : 'ऐप इंस्टॉल करें';
 
   const handleClick = async () => {
     if (onFallbackOpenModal) {

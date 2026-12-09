@@ -1885,7 +1885,14 @@ export const Layout: React.FC<LayoutProps> = ({
                 onClick={handleHeaderBrandTap}
               >
                 <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full overflow-hidden shrink-0 shadow-2xs border border-amber-600/35 bg-[#FFFDF8]">
-                  <img src="/assets/aistudio/image_d117eedc_87c3cb27.jpg" alt="Saheb World" className="w-full h-full object-contain" />
+                  <img
+                    src="/pwa-maskable-192x192.png"
+                    onError={(e) => {
+                      e.currentTarget.src = '/Saheb_World_icon.jpg';
+                    }}
+                    alt={t.appName}
+                    className="w-full h-full object-contain"
+                  />
                 </div>
                 <span
                   style={{ color: theme.sacredMaroon }}
@@ -2290,7 +2297,14 @@ export const Layout: React.FC<LayoutProps> = ({
                         className="w-10 h-10 rounded-full border-2 shrink-0 group-hover:scale-105 transition shadow-sm overflow-hidden flex items-center justify-center bg-[#FFFDF8]" 
                         style={{ borderColor: theme.accentGold }}
                       >
-                        <img src="/assets/aistudio/image_d117eedc_87c3cb27.jpg" alt="Saheb World" className="w-full h-full object-contain" />
+                        <img
+                          src="/pwa-maskable-192x192.png"
+                          onError={(e) => {
+                            e.currentTarget.src = '/Saheb_World_icon.jpg';
+                          }}
+                          alt={t.appName}
+                          className="w-full h-full object-contain"
+                        />
                       </div>
                     <div className="flex flex-col">
                       <span className="font-black font-serif text-base leading-tight tracking-tight" style={{ color: theme.sacredMaroon }}>
@@ -3211,10 +3225,10 @@ export const Layout: React.FC<LayoutProps> = ({
                     style={{ color: theme.buttonPrimaryText }}
                   >
                     {language === 'pb'
-                      ? '📲 ਐਪ ਇੰਸਟਾਲ ਕਰੋ — Saheb World'
+                      ? '📲 ਐਪ ਇੰਸਟਾਲ ਕਰੋ — ਸਾਹੇਬ ਵਰਲਡ'
                       : language === 'en'
                       ? '📲 Install App — Saheb World'
-                      : '📲 ऐप इंस्टॉल करें — Saheb World'}
+                      : '📲 ऐप इंस्टॉल करें — साहेब वर्ल्ड'}
                   </h3>
                 </div>
                 <button
@@ -3240,6 +3254,32 @@ export const Layout: React.FC<LayoutProps> = ({
                   </motion.div>
                 )}
 
+                {/* Quick Trilingual Switcher inside Install Popup */}
+                <div className="flex items-center justify-center gap-1.5">
+                  {(['hi', 'pb', 'en'] as Language[]).map((langOption) => {
+                    const active = language === langOption;
+                    const label = langOption === 'hi' ? 'हिन्दी' : langOption === 'pb' ? 'ਪੰਜਾਬੀ' : 'English';
+                    return (
+                      <button
+                        key={langOption}
+                        type="button"
+                        onClick={() => {
+                          sacredHaptics.lightTap();
+                          onSelectLanguage(langOption);
+                        }}
+                        style={{
+                          backgroundColor: active ? theme.buttonPrimaryBg : theme.bgSecondary,
+                          color: active ? theme.buttonPrimaryText : theme.textPrimary,
+                          borderColor: active ? theme.accentGold : theme.cardBorder,
+                        }}
+                        className="px-3 py-1.5 rounded-lg border text-xs font-bold font-serif transition cursor-pointer shadow-2xs"
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+
                 {/* Authentic Golden Saheb World App Card */}
                 <div
                   style={{
@@ -3254,7 +3294,7 @@ export const Layout: React.FC<LayoutProps> = ({
                       <img
                         src="/pwa-maskable-512x512.png"
                         onError={(e) => {
-                          e.currentTarget.src = '/assets/aistudio/image_d117eedc_87c3cb27.jpg';
+                          e.currentTarget.src = '/Saheb_World_icon.jpg';
                         }}
                         alt="Saheb World App Icon"
                         className="w-full h-full object-contain"
@@ -3266,14 +3306,14 @@ export const Layout: React.FC<LayoutProps> = ({
                         style={{ color: theme.mode === 'mystic_dark' ? '#FFFDF7' : theme.sacredMaroon }}
                       >
                         {language === 'pb'
-                          ? 'Saheb World — ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਵਾਧਿਆਇ'
+                          ? 'ਸਾਹੇਬ ਵਰਲਡ — ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਵਾਧਿਆਇ'
                           : language === 'en'
                           ? 'Saheb World — Satguru Kabir Swadhyay'
-                          : 'Saheb World — सतगुरु कबीर स्वाध्याय'}
+                          : 'साहेब वर्ल्ड — सतगुरु कबीर स्वाध्याय'}
                       </h4>
                       <p className="text-xs sm:text-[13px] font-serif font-semibold text-amber-800 dark:text-amber-300 leading-relaxed">
                         {language === 'pb'
-                          ? '100% ਔਫਲਾਈਨ • ਆਧਿਆਤਮਿਕ ਸਵਾਧਿਆਇ'
+                          ? '100% ਆਫਲਾਈਨ • ਅਧਿਆਤਮਕ ਸਵਾਧਿਆਇ'
                           : language === 'en'
                           ? '100% Offline • Spiritual Swadhyay'
                           : '100% ऑफ़लाइन • आध्यात्मिक स्वाध्याय'}
@@ -3281,27 +3321,51 @@ export const Layout: React.FC<LayoutProps> = ({
                     </div>
                   </div>
 
-                    <div className="pt-1 space-y-2">
-                      <button
-                        type="button"
-                        id="modal-instant-install-btn"
-                        onClick={handleModalInstantInstall}
-                        style={{
-                          backgroundColor: theme.buttonPrimaryBg,
-                          color: theme.buttonPrimaryText,
-                        }}
-                        className="w-full min-h-[48px] py-3.5 px-4 rounded-xl font-black font-serif text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg hover:brightness-105 active:scale-[0.98] transition cursor-pointer"
-                      >
-                        <Download className="w-4 h-4 shrink-0" />
-                        <span>
-                          {language === 'pb'
-                            ? '📲 ਐਪ ਇੰਸਟਾਲ ਕਰੋ (Install App)'
-                            : language === 'en'
-                            ? '📲 Install App'
-                            : '📲 ऐप इंस्टॉल करें (Install App)'}
-                        </span>
-                      </button>
-                    </div>
+                  <div className="pt-1 space-y-2.5">
+                    <button
+                      type="button"
+                      id="modal-instant-install-btn"
+                      onClick={handleModalInstantInstall}
+                      style={{
+                        backgroundColor: theme.buttonPrimaryBg,
+                        color: theme.buttonPrimaryText,
+                      }}
+                      className="w-full min-h-[48px] py-3.5 px-4 rounded-xl font-black font-serif text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg hover:brightness-105 active:scale-[0.98] transition cursor-pointer"
+                    >
+                      <Download className="w-4 h-4 shrink-0" />
+                      <span>
+                        {language === 'pb'
+                          ? '📲 ਐਪ ਇੰਸਟਾਲ ਕਰੋ'
+                          : language === 'en'
+                          ? '📲 Install App'
+                          : '📲 ऐप इंस्टॉल करें'}
+                      </span>
+                    </button>
+
+                    <a
+                      id="modal-apk-download-btn"
+                      href={directApkUrl}
+                      download="Saheb-World.apk"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => sacredHaptics.lightTap()}
+                      style={{
+                        backgroundColor: theme.mode === 'mystic_dark' ? 'rgba(245, 158, 11, 0.14)' : '#FFFBEB',
+                        borderColor: theme.accentGold,
+                        color: theme.mode === 'mystic_dark' ? '#FDE68A' : theme.sacredMaroon,
+                      }}
+                      className="w-full min-h-[44px] py-2.5 px-4 rounded-xl border-2 font-bold font-serif text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs hover:brightness-95 active:scale-[0.98] transition cursor-pointer"
+                    >
+                      <Smartphone className="w-4 h-4 shrink-0 text-amber-600" />
+                      <span>
+                        {language === 'pb'
+                          ? '📥 ਸਾਹੇਬ ਵਰਲਡ (Saheb World.apk) ਡਾਊਨਲੋਡ ਕਰੋ'
+                          : language === 'en'
+                          ? '📥 Download Saheb World.apk'
+                          : '📥 साहेब वर्ल्ड ऐप (Saheb World.apk) डाउनलोड करें'}
+                      </span>
+                    </a>
+                  </div>
                 </div>
               </div>
 
