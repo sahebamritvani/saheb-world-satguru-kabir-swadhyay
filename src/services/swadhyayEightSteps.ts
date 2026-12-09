@@ -1,9 +1,13 @@
 import { Sakhi, Language, WordMeaning, QuizQuestion } from '../types';
 import type { SwadhyayAiResponsePayload } from './swadhyayElevenSteps';
 import {
+  buildStep1RecitationGuide,
+  buildStep2RichContext,
   buildStep4SatsangContent,
   buildStep6EsotericContent,
   getAngSpiritualProfile,
+  areTextsOverlapping,
+  getStep1ConciseMeaning,
 } from './swadhyayContentEngine';
 import { SANDHUKKARI_GLOSSARY } from './sandhukkariGlossary';
 import { buildFiveDimensionQuiz } from './quizGenerator';
@@ -27,6 +31,8 @@ export interface EightStepSwadhyayData {
     transliteration: string;
     categoryTitle: string;
     dhunAudioTitle: string;
+    recitationGuide: string;
+    conciseMeaning?: string;
   };
   step2_context: {
     title: string;
@@ -117,44 +123,31 @@ export function getEightStepSwadhyayData(sakhi: Sakhi, language: Language): Eigh
   const originalAction = sakhi.practicalApplication
     ? enforceCollectivePronouns(sakhi.practicalApplication[language] || sakhi.practicalApplication.hi, language)
     : '';
-  const originalContext = sakhi.contextNote
-    ? enforceCollectivePronouns(sakhi.contextNote[language] || sakhi.contextNote.hi, language)
-    : '';
+  const step1ConciseMeaning = getStep1ConciseMeaning(sakhi, language);
 
-  // 1. STEP 1: मूल पावन वाणी (Original Sacred Text)
+  // 1. STEP 1: मूल पावन वाणी (Original Sacred Text + Recitation & Pause Guide)
   const step1Original = {
     title: isHi ? '१. मूल पावन वाणी' : isPb ? '੧. ਮੂਲ ਪਾਵਨ ਬਾਣੀ' : '1. Sacred Original Text (Mool Vani)',
-    subtitle: isHi ? 'सतगुरु साहेब की अमृतवाणी का शुद्ध एवं प्रामाणिक पाठ' : isPb ? 'ਸਤਿਗੁਰੂ ਸਾਹੇਬ ਜੀ ਦੀ ਅੰਮ੍ਰਿਤ ਬਾਣੀ ਦਾ ਸ਼ੁੱਧ ਪਾਠ' : 'Authentic Couplet Recitation & Sacred Vibration',
+    subtitle: isHi ? 'सतगुरु साहेब की अमृतवाणी का शुद्ध उच्चारण एवं सरल अनुवाद' : isPb ? 'ਸਤਿਗੁਰੂ ਸਾਹੇਬ ਜੀ ਦੀ ਅੰਮ੍ਰਿਤ ਬਾਣੀ ਦਾ ਸ਼ੁੱਧ ਉਚਾਰਨ ਤੇ ਸਰਲ ਅਰਥ' : 'Authentic Couplet Recitation, Pause Guide & Clear Translation',
     sakhiNumber: sakhi.number,
     text: originalCouplet,
     transliteration: sakhi.transliteration || '',
     categoryTitle,
     dhunAudioTitle: isHi ? '🎵 धुन: साहेब की अमृतवाणी' : isPb ? '🎵 ਧੁਨ: ਸਾਹੇਬ ਦੀ ਅੰਮ੍ਰਿਤ ਬਾਣੀ' : '🎵 Sound: Saheb Divine Melody',
+    recitationGuide: buildStep1RecitationGuide(sakhi, language),
+    conciseMeaning: step1ConciseMeaning,
   };
 
   const angProfile = getAngSpiritualProfile(sakhi, language);
 
-  // 2. STEP 2: विषय संदर्भ एवं आध्यात्मिक पृष्ठभूमि
-  const dynamicRelevance = originalContext || (
-    isHi
-      ? `यह साखी सतगुरु कबीर साहेब के '${categoryTitle}' (साखी #${sakhi.number}) के अंतर्गत अंतःकरण को जाग्रत करने वाली विशिष्ट वाणी है। इसका केंद्रीय उद्देश्य है — ${angProfile.angFocus}।`
-      : isPb
-      ? `ਇਹ ਸਾਖੀ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਜੀ ਦੇ '${categoryTitle}' (ਸਾਖੀ #${sakhi.number}) ਤਹਿਤ ਰੂਹਾਨੀ ਚੇਤਨਾ ਨੂੰ ਪ੍ਰਕਾਸ਼ਮਾਨ ਕਰਨ ਵਾਲੀ ਅਨਮੋਲ ਬਾਣੀ ਹੈ, ਜਿਸਦਾ ਮੂਲ ਉਦੇਸ਼ ਹੈ — ${angProfile.angFocus}।`
-      : `This sacred sakhi from '${categoryTitle}' (Sakhi #${sakhi.number}) centers on ${angProfile.angFocus}.`
-  );
-
-  const primaryWordHint = (sakhi.wordMeanings[language] || sakhi.wordMeanings.hi || [])[0];
-  const dynamicSignificance = isHi
-    ? `सतगुरु कबीर साहेब फरमाते हैं कि '${categoryTitle}'${primaryWordHint ? ` एवं "${primaryWordHint.word}" (${primaryWordHint.meaning})` : ''} के मर्म द्वारा साधक का लक्ष्य ${angProfile.angFocus} है। इसका स्वाध्याय साधक को बाह्य प्रपंचों से मुक्त कर आंतरिक चेतना से जोड़ता है।`
-    : isPb
-    ? `ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਫ਼ਰਮਾਉਂਦੇ ਹਨ ਕਿ '${categoryTitle}'${primaryWordHint ? ` ਅਤੇ "${primaryWordHint.word}" (${primaryWordHint.meaning})` : ''} ਰਾਹੀਂ ਜੀਵ ਦਾ ਮੁੱਖ ਮਾਰਗ ${angProfile.angFocus} ਹੈ।`
-    : `Satguru Kabir Saheb proclaims through '${categoryTitle}'${primaryWordHint ? ` and "${primaryWordHint.word}" (${primaryWordHint.meaning})` : ''} the vital path of ${angProfile.angFocus}.`;
+  // 2. STEP 2: विषय संदर्भ एवं आध्यात्मिक पृष्ठभूमि (Deep Context & Tradition Perspective)
+  const richStep2 = buildStep2RichContext(sakhi, language);
 
   const step2Context = {
     title: isHi ? '२. विषय संदर्भ एवं आध्यात्मिक पृष्ठभूमि' : isPb ? '੨. ਵਿਸ਼ਾ ਸੰਦਰਭ ਤੇ ਰੂਹਾਨੀ ਪਿੱਠਭੂਮੀ' : '2. Context & Spiritual Significance',
-    subtitle: isHi ? 'सत्यनाम के पावन पथ पर इस साखी की प्रासंगिकता' : isPb ? 'ਸਤਯਨਾਮ ਦੇ ਪਾਵਨ ਮਾਰਗ ਤੇ ਇਸ ਸਾਖੀ ਦੀ ਸਾਰਥਕਤਾ' : 'Relevance on the Sacred Path of Satyanaam',
-    relevanceText: dynamicRelevance,
-    spiritualSignificance: dynamicSignificance,
+    subtitle: isHi ? 'सत्यनाम के पावन पथ पर इस साखी का ऐतिहासिक एवं आंतरिक सन्दर्भ' : isPb ? 'ਸਤਯਨਾਮ ਦੇ ਪਾਵਨ ਮਾਰਗ ਤੇ ਇਸ ਸਾਖੀ ਦਾ ਸੰਦਰਭ ਤੇ ਉਦੇਸ਼' : 'Historical & Inner Spiritual Backdrop of This Verse',
+    relevanceText: richStep2.relevanceText,
+    spiritualSignificance: richStep2.spiritualSignificance,
     foundationNote: isHi
       ? `ग्रन्थ: ${sakhi.grantha} | अंग: ${categoryTitle} | साखी #${sakhi.number}`
       : isPb
@@ -162,17 +155,31 @@ export function getEightStepSwadhyayData(sakhi: Sakhi, language: Language): Eigh
       : `Scripture: ${sakhi.grantha} | Section: ${categoryTitle} | Sakhi #${sakhi.number}`,
   };
 
-  // 3. STEP 3: शब्दार्थ (Vocabulary)
-  let wordsList = sakhi.wordMeanings[language] || sakhi.wordMeanings.hi || [];
-  if (wordsList.length < 2) {
+  // 3. STEP 3: शब्दार्थ (Vocabulary — deduplicated and enriched up to 4-6 Sandhukkari terms)
+  const rawWordsList = sakhi.wordMeanings[language] || sakhi.wordMeanings.hi || [];
+  const wordsList: WordMeaning[] = [];
+  const seenWordKeys = new Set<string>();
+  const addUniqueWord = (w: WordMeaning) => {
+    const cleanW = (w?.word || '').trim();
+    const cleanM = (w?.meaning || '').trim();
+    const normKey = cleanW.toLowerCase().replace(/[।॥,.;:'"?!()\s]/g, '');
+    if (!cleanW || !cleanM || !normKey || seenWordKeys.has(normKey)) return;
+    seenWordKeys.add(normKey);
+    wordsList.push({ word: cleanW, meaning: cleanM });
+  };
+
+  rawWordsList.forEach(addUniqueWord);
+
+  if (wordsList.length < 4) {
     const glossaryTerms = Object.values(SANDHUKKARI_GLOSSARY);
     const tokens = originalCouplet
       .replace(/[।॥,.;:'"?!\n\r]/g, ' ')
       .split(/\s+/)
-      .filter((t) => t.length >= 2)
-      .slice(0, 6);
-    const derivedWords: WordMeaning[] = [];
+      .filter((t) => t.length >= 2);
+
+    const langKey: Language = isPb ? 'pb' : isHi ? 'hi' : 'en';
     for (const tok of tokens) {
+      if (wordsList.length >= 5) break;
       const cleanTok = tok.trim();
       const matchedTerm = glossaryTerms.find(
         (term) =>
@@ -183,30 +190,31 @@ export function getEightStepSwadhyayData(sakhi: Sakhi, language: Language): Eigh
           cleanTok.includes(term.punjabi)
       );
       if (matchedTerm) {
-        const langKey: Language = isPb ? 'pb' : isHi ? 'hi' : 'en';
-        derivedWords.push({
+        addUniqueWord({
           word: tok,
-          meaning: matchedTerm.literalMeaning[langKey] || matchedTerm.esotericMeaning[langKey],
+          meaning: matchedTerm.literalMeaning[langKey] || matchedTerm.literalMeaning.hi,
         });
       }
-      if (derivedWords.length >= 5) break;
     }
-    if (derivedWords.length >= 2) {
-      wordsList = derivedWords;
-    } else {
-      wordsList = tokens.slice(0, 5).map((tok) => ({
-        word: tok,
-        meaning: isHi
-          ? `'${categoryTitle}' के अंतर्गत (${angProfile.angFocus}) से जुड़ा पावन पद`
-          : isPb
-          ? `'${categoryTitle}' ਤਹਿਤ (${angProfile.angFocus}) ਨਾਲ ਜੁੜਿਆ ਪਾਵਨ ਸ਼ਬਦ`
-          : `Sacred term within '${categoryTitle}' reflecting ${angProfile.angFocus}`,
-      }));
+
+    if (wordsList.length < 2) {
+      for (const tok of tokens) {
+        if (wordsList.length >= 4) break;
+        addUniqueWord({
+          word: tok,
+          meaning: isHi
+            ? `संधुक्कड़ी / संत-वाणी पद (अंग '${categoryTitle}' में प्रयुक्त प्रमुख शब्द)`
+            : isPb
+            ? `ਸੰਧੁੱਕੜੀ / ਸੰਤ-ਬਾਣੀ ਸ਼ਬਦ ('${categoryTitle}' ਵਿੱਚ ਵਰਤਿਆ ਪ੍ਰਮੁੱਖ ਪਦ)`
+            : `Sandhukkari / Sant-Vani poetic term used in '${categoryTitle}'`,
+        });
+      }
     }
   }
+
   const step3Vocab = {
     title: isHi ? '३. शब्दार्थ' : isPb ? '੩. ਸ਼ਬਦਾਰਥ' : '3. Word Meanings & Glossary',
-    subtitle: isHi ? 'साखी के कठिन शब्दों का सरल एवं आध्यात्मिक अर्थ' : isPb ? 'ਸਾਖੀ ਦੇ ਗੂੜ੍ਹ ਸ਼ਬਦਾਂ ਦਾ ਸਰਲ ਅਧਿਆਤਮਿਕ ਅਰਥ' : 'Accurate Literal and Spiritual Meanings',
+    subtitle: isHi ? 'संधुक्कड़ी व संत-भाषा के प्रमुख शब्दों का स्पष्ट, सरल शब्दार्थ' : isPb ? 'ਸੰਧੁੱਕੜੀ ਤੇ ਸੰਤ-ਭਾਸ਼ਾ ਦੇ ਗੂੜ੍ਹ ਸ਼ਬਦਾਂ ਦਾ ਸਰਲ ਅਰਥ' : 'Accurate Dictionary & Poetic Meanings of Sandhukkari Terms',
     words: wordsList,
     toggleLabelShow: isHi ? 'शब्दार्थ दिखाएं' : isPb ? 'ਸ਼ਬਦਾਰਥ ਦਿਖਾਓ' : 'Show Vocabulary',
     toggleLabelHide: isHi ? 'शब्दार्थ छिपाएं' : isPb ? 'ਸ਼ਬਦਾਰਥ ਛੁਪਾਓ' : 'Hide Vocabulary',
@@ -429,21 +437,58 @@ export function mergeAiIntoEightStepData(
         }
       : null;
 
-  const activeWords = multilingualWords?.[language] || base.step3_vocabulary.words;
+  const activeWordsRaw = multilingualWords?.[language] || base.step3_vocabulary.words;
+  const dedupedWords: WordMeaning[] = [];
+  const seenW = new Set<string>();
+  for (const w of activeWordsRaw) {
+    const k = (w?.word || '').trim().toLowerCase();
+    if (k && !seenW.has(k) && (w?.meaning || '').trim()) {
+      seenW.add(k);
+      dedupedWords.push(w);
+    }
+  }
+  const activeWords = dedupedWords.length > 0 ? dedupedWords : base.step3_vocabulary.words;
+
+  const aiRel = enforceCollectivePronouns(ai.step2_context?.relevanceText || '', language);
+  const aiSig = enforceCollectivePronouns(ai.step2_context?.spiritualSignificance || '', language);
+  const step1MeaningRef = base.step1_originalText.conciseMeaning || '';
+  const nextRel =
+    aiRel &&
+    !areTextsOverlapping(aiRel, base.step1_originalText.text) &&
+    (!step1MeaningRef || !areTextsOverlapping(aiRel, step1MeaningRef))
+      ? aiRel
+      : base.step2_context.relevanceText;
+  const nextSig =
+    aiSig && !areTextsOverlapping(aiSig, nextRel)
+      ? aiSig
+      : base.step2_context.spiritualSignificance;
+
+  const aiBhavarth = enforceCollectivePronouns(ai.step4_bhavarth?.bhavarth || '', language);
+  const aiDeep = enforceCollectivePronouns(ai.step4_bhavarth?.deepSatsangGyan || '', language);
+  const aiMind = enforceCollectivePronouns(ai.step4_bhavarth?.mindMayaAnalysis || '', language);
+
+  const nextBhavarth =
+    aiBhavarth &&
+    !areTextsOverlapping(aiBhavarth, nextRel) &&
+    (!step1MeaningRef || !areTextsOverlapping(aiBhavarth, step1MeaningRef))
+      ? aiBhavarth
+      : base.step4_bhavarthSatsang.bhavarth;
+  const nextDeep =
+    aiDeep && !areTextsOverlapping(aiDeep, nextBhavarth)
+      ? aiDeep
+      : base.step4_bhavarthSatsang.deepSatsangGyan;
+  const nextMind =
+    aiMind && !areTextsOverlapping(aiMind, nextDeep) && !areTextsOverlapping(aiMind, nextBhavarth)
+      ? aiMind
+      : base.step4_bhavarthSatsang.mindMayaAnalysis;
 
   return {
     data: {
       ...base,
       step2_context: {
         ...base.step2_context,
-        relevanceText: enforceCollectivePronouns(
-          ai.step2_context?.relevanceText || base.step2_context.relevanceText,
-          language
-        ),
-        spiritualSignificance: enforceCollectivePronouns(
-          ai.step2_context?.spiritualSignificance || base.step2_context.spiritualSignificance,
-          language
-        ),
+        relevanceText: nextRel,
+        spiritualSignificance: nextSig,
       },
       step3_vocabulary: {
         ...base.step3_vocabulary,
@@ -451,18 +496,9 @@ export function mergeAiIntoEightStepData(
       },
       step4_bhavarthSatsang: {
         ...base.step4_bhavarthSatsang,
-        bhavarth: enforceCollectivePronouns(
-          ai.step4_bhavarth?.bhavarth || base.step4_bhavarthSatsang.bhavarth,
-          language
-        ),
-        deepSatsangGyan: enforceCollectivePronouns(
-          ai.step4_bhavarth?.deepSatsangGyan || base.step4_bhavarthSatsang.deepSatsangGyan,
-          language
-        ),
-        mindMayaAnalysis: enforceCollectivePronouns(
-          ai.step4_bhavarth?.mindMayaAnalysis || base.step4_bhavarthSatsang.mindMayaAnalysis,
-          language
-        ),
+        bhavarth: nextBhavarth,
+        deepSatsangGyan: nextDeep,
+        mindMayaAnalysis: nextMind,
       },
     },
     multilingualWords,

@@ -340,13 +340,17 @@ Please return a valid JSON object ONLY (without markdown enclosing codeblocks or
 
 CRITICAL STRICTNESS RULES (MUST FOLLOW):
 
-1. ZERO REPETITION ACROSS STEPS (Step 1 vs Step 4 vs Step 6):
-   - NEVER use boilerplate wrappers like "इस विशिष्ट साखी का अंतर्मन विश्लेषण..." and NEVER repeat the literal translation across Step 4 or Step 6.
+1. ZERO REPETITION & DEEP, THOROUGH EXPLANATION ACROSS ALL 11 STEPS:
+   - NEVER repeat the same explanation, literal translation, or phrasing across Steps 1, 2, 4, 6, 7, 9, 10, or 11. Every step MUST teach a distinct dimension in 2 to 4 clear, deeply insightful sentences so seekers of every age understand thoroughly without redundancy:
+   - Step 2 (relevanceText & spiritualSignificance):
+     * 'relevanceText': Explain in 2-3 clear sentences the historical/spiritual backdrop of this Ang and why this teaching transforms our outer and inner worldview (distinct from Step 1 literal meaning and Step 4 story).
+     * 'spiritualSignificance': Explain in 2 sentences the core Kabir Panth spiritual shift from outward illusion to Satyanaam realization.
    - Step 4 (bhavarth / deepSatsangGyan / mindMayaAnalysis):
-     * 'bhavarth': Explain WHY Satguru Kabir Saheb gave this teaching (psychological/spiritual root).
-     * 'deepSatsangGyan': Provide a relatable everyday life example (दैनिक जीवन का दृष्टांत) illustrating the teaching in modern daily conduct.
-     * 'mindMayaAnalysis': Analyze how ego/mind/Maya operates in this specific couplet.
-   - Step 6 (mysticalCoding): Decode the inner esoteric/yogic symbolism of the exact words and metaphors in THIS Sakhi (e.g., 'प्रीतम' = inner Satpurush/Satguru in the Ghat; 'दुसमन' = inner ego/mind/Kaal; 'शीतल शब्द' = Sar-Shabd calming the 5 Vikars).
+     * 'bhavarth': Explain in 2-3 thorough sentences WHY Satguru Kabir Saheb gave this teaching—its psychological and spiritual root (NEVER copy Step 1's literal translation).
+     * 'deepSatsangGyan': Give a vivid, relatable modern daily-life example (दैनिक जीवन का दृष्टांत — family, work, speech, or digital habits) in 2-3 sentences showing this Sakhi in action.
+     * 'mindMayaAnalysis': Analyze in 2-3 sentences how subtle ego, attachment, or Maya tricks our mind in this specific couplet, and how discerning awareness dissolves it.
+   - Step 6 (mysticalCoding):
+     * Decode 2 to 3 inner yogic/Ghat-Mandir symbols from THIS Sakhi in 3-4 clear sentences (e.g., inner Satguru light, Surat-Shabd, Kaal/Maya trap, fifth element/Nij-Dham)—NEVER repeat dictionary word meanings from Step 3 or Step 4's story.
 
 2. AUTHENTIC 2-GRANTH CROSS-REFERENCES (Step 8):
    - Provide EXACTLY 2 (NEVER 4) parallel authentic Sakhis/Vanis that tightly match THIS Sakhi's exact core subject and moral (drawn from Sri Guru Granth Sahib Ji Salok Bhagat Kabir Ji, Kabir Bijak, Kabir Granthavali, or Kabir Sagar).
@@ -357,7 +361,7 @@ CRITICAL STRICTNESS RULES (MUST FOLLOW):
    - Do NOT repeat or duplicate the main Sakhi itself as a cross-reference.
 
 3. COMPLETE WORD MEANINGS (Step 3):
-   - Extract 4 to 6 key archaic/difficult words directly from the given Sakhi.
+   - Extract 4 to 6 key archaic/difficult words directly from the given Sakhi (unique words only, no duplicates).
    - Provide accurate meanings in Hindi, Punjabi (Gurmukhi), and English. The English (EN) field MUST contain the real English translation (e.g., "Forest / Trees"), NOT just Roman transliteration.
 
 4. SAKHI-SPECIFIC 5-QUESTION QUIZ (Step 5):
@@ -369,11 +373,12 @@ CRITICAL STRICTNESS RULES (MUST FOLLOW):
      5. Chapter (Ang) & Tattva Gyan Connection of this Sakhi
    - Each question MUST have 4 realistic, grammatically parallel, unique options (NEVER generic filler or identical options across Sakhis), plus a concise 1-line 'explanation'.
 
-5. KEY LEARNINGS, CONTEMPLATION & YOGA (Steps 7, 9, 10, 11):
-   - Connect EVERY step directly to the Sakhi's specific Ang / Chapter (provided in the Sakhi input as Ang / Category) and core spiritual theme (e.g., for 'शब्द को अंग', emphasize anchoring consciousness/Surat in the eternal 'Satyanaam' Shabd rather than generic statements).
-   - Step 7 (Key Learnings): Provide exactly 4 practical daily-life takeaways derived strictly from the current Sakhi and its Ang (without repeating the literal translation verbatim).
-   - Step 9 (Contemplation): Frame exactly 3 self-reflection questions based directly on the moral and Ang of the current Sakhi.
-   - Step 10 (Meditation/Yoga) & Step 11 (Blessing): Make Step 10 deeply bespoke and unique for EVERY Sakhi (ZERO reusable static stage titles or generic instructions). Reference exact phrases, archaic words, and imagery from THIS Mool Sakhi across 3 progressive stages (1: Anchoring in Line 1 & self-observation of the key image/term; 2: Breathing in Satyanaam rhythm while holding Line 2's core turning point; 3: Silent inner stillness & humble Satguru surrender tied directly to today's moral).
+5. KEY LEARNINGS, CONTEMPLATION, YOGA & BLESSING (Steps 7, 9, 10, 11):
+   - Connect EVERY step directly to the Sakhi's specific Ang / Chapter (provided in the Sakhi input as Ang / Category) and core spiritual theme without copying text from other steps.
+   - Step 7 (Key Learnings): Provide exactly 4 rich, non-overlapping daily-life takeaways (1. Personal Habit Shift, 2. Speech & Relational Grace, 3. Mental Discernment Guardrail, 4. Daily Sadhana Rhythm) — 1 to 2 detailed sentences each.
+   - Step 9 (Contemplation): Frame exactly 3 non-overlapping self-inquiry questions covering (1) Inner Honesty, (2) Ego/Habit under pressure, and (3) Concrete Action Today, always using humble collective pronouns ("क्या हम...", "ਕੀ ਅਸੀਂ...", "Are we...").
+   - Step 10 (Meditation/Yoga): Make Step 10 deeply bespoke and unique for EVERY Sakhi (ZERO reusable static stage titles or generic 1-liners). Reference exact phrases, archaic words, and imagery from THIS Mool Sakhi across 3 rich progressive stages (each 'instruction' 2-3 clear sentences on posture, Satyanaam breath rhythm, and inner Surat-Shabd stillness).
+   - Step 11 (Blessing): Write a warm, distinct 2-sentence 'guruVachan' honoring Satguru's grace for this Ang, a non-overlapping collective 'samarpanSankalp', and a distinct uplifting 'oneLineBlessing'.
 
 6. COMPLETION CERTIFICATE DATA & FORMATTING (Upon Step 11 Completion):
    - Top Centre Header MUST strictly be: "🌹।।सत्यनाम।।🌹"
@@ -393,26 +398,32 @@ TONE, COLLECTIVE PRONOUNS & STRICT RESPECTFUL TERMINOLOGY RULES:
   * English: "Satguru", "Satyanaam", "Saheb".
   (Exception: canonical Sikh scripture titles like "Sri Guru Granth Sahib Ji" / "श्री गुरु ग्रंथ साहिब जी" / "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ").`;
 
-  function generateFallback11StepSwadhyay(verse: string, categoryTitle: string, language: string, seekerName: string, bhavarth: string, wordMeanings: any[], contemplation: string[]) {
+  function generateFallback11StepSwadhyay(verse: string, categoryTitle: string, language: string, seekerName: string, _bhavarth: string, wordMeanings: any[], contemplation: string[]) {
     const isPb = language === 'pb';
     const isEn = language === 'en';
 
-    const defaultBhavarth = bhavarth || verse;
     const defaultTitle = categoryTitle || (isPb ? 'ਸਾਖੀ ਸੰਗ੍ਰਹਿ' : isEn ? 'Sakhi Sangrah' : 'साखी संग्रह');
+    const cleanLines = verse
+      .split(/\n+/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+    const line1 = cleanLines[0] || verse.trim();
+    const line2 = cleanLines[1] || line1;
+    const seedQuestion = Array.isArray(contemplation) && contemplation[0] ? String(contemplation[0]).trim() : '';
 
     return {
       data: {
         step2_context: {
-          relevanceText: isPb 
-            ? `ਇਹ ਪਾਵਨ ਬਚਨ "${defaultTitle}" ਦੇ ਅੰਤਰਗਤ ਸਾਧਕਾਂ ਨੂੰ ਜੀਵਨ ਦੀ ਅਸਲੀਅਤ ਅਤੇ ਸਤਯਨਾਮ ਦੀ ਮਹਿਮਾ ਸਮਝਾਉਣ ਲਈ ਹੈ।`
-            : isEn 
-            ? `This sacred verse under "${defaultTitle}" guides seekers on the true nature of reality and the supreme glory of Satyanaam.`
-            : `यह पावन वचन "${defaultTitle}" के अंतर्गत साधकों को जीवन की सच्चाई तथा सत्यनाम की महिमा से अवगत कराता है।`,
-          spiritualSignificance: isPb
-            ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਫ਼ਰਮਾਉਂਦੇ ਹਨ ਕਿ ਮਨ ਅਤੇ ਮਾਇਆ ਦੇ ਬੰਧਨਾਂ ਤੋਂ ਮੁਕਤ ਹੋ ਕੇ ਹੀ ਅਮਰ ਲੋਕ ਦੀ ਪ੍ਰਾਪਤੀ ਸੰਭਵ ਹੈ।'
+          relevanceText: isPb
+            ? `ਇਹ ਪਾਵਨ ਬਚਨ "${defaultTitle}" ਪ੍ਰਕਰਣ ਦੇ ਅੰਤਰਗਤ ਸਾਨੂੰ ਬਾਹਰੀ ਭਟਕਣ ਅਤੇ ਦੇਹ-ਅਭਿਮਾਨ ਤੋਂ ਕੱਢ ਕੇ ਆਤਮ-ਬੋਧ ਵੱਲ ਮੋੜਦਾ ਹੈ। ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਫ਼ਰਮਾਉਂਦੇ ਹਨ ਕਿ ਸੱਚਾ ਧਰਮ ਕੇਵਲ ਰਸਮਾਂ ਵਿੱਚ ਨਹੀਂ, ਸਗੋਂ ਸਾਡੀ ਸੁਰਤ ਦੀ ਸ਼ੁੱਧਤਾ, ਵਿਵੇਕ ਅਤੇ ਸਤਯਨਾਮ ਦੇ ਨਿੱਤ ਅਭਿਆਸ ਵਿੱਚ ਵੱਸਦਾ ਹੈ।`
             : isEn
-            ? 'Satguru Kabir Saheb proclaims that transcendence from mind and Maya leads to eternal Amar Lok.'
-            : 'सतगुरु कबीर साहेब फरमाते हैं कि मन और माया के बंधनों से मुक्त होकर ही अमर लोक की प्राप्ति संभव है।'
+            ? `Placed within the sacred section "${defaultTitle}", this verse shifts our gaze from outward busyness and superficial habit toward inner awakening. Satguru Kabir Saheb proclaims that spiritual truth matures not through empty ritual, but through clear awareness, humility, and steady remembrance of Satyanaam.`
+            : `यह पावन वचन "${defaultTitle}" प्रकरण के अंतर्गत हमें बाहरी भटकाव और दिखावे की आदत से निकालकर अंतर्मुखी आत्म-बोध की ओर मोड़ता है। सतगुरु कबीर साहेब फरमाते हैं कि सच्चा अध्यात्म केवल बाहरी कर्मकांड में नहीं, बल्कि हमारी सूरत की शुद्धता, विवेक और सत्यनाम की निरंतर जाग्रति में बसता है।`,
+          spiritualSignificance: isPb
+            ? 'ਇਸ ਸਾਖੀ ਦਾ ਰੂਹਾਨੀ ਉਦੇਸ਼ ਸਾਡੀ ਭਟਕੀ ਹੋਈ ਬਿਰਤੀ ਨੂੰ ਸੰਸਾਰਕ ਆਕਰਸ਼ਣਾਂ ਤੋਂ ਸਮੇਟ ਕੇ ਅੰਦਰੂਨੀ ਸ਼ਾਂਤੀ ਅਤੇ ਸਤਗੁਰੂ ਦੀ ਸ਼ਰਣ ਵਿੱਚ ਸਥਿਰ ਕਰਨਾ ਹੈ, ਤਾਂ ਜੋ ਅਸੀਂ ਜੀਵਨ-ਮੁਕਤ ਅਵਸਥਾ ਵੱਲ ਵਧ ਸਕੀਏ।'
+            : isEn
+            ? 'Its deeper spiritual purpose is to gather our scattered attention out of worldly illusion and anchor it peacefully in Satguru wisdom and Satyanaam awareness.'
+            : 'इस साखी का केंद्रीय आध्यात्मिक उद्देश्य हमारी भटकी हुई वृत्ति को संसार के क्षणिक आकर्षणों से समेटकर आंतरिक शांति और सतगुरु की शरण में स्थिर करना है, ताकि हम जीवन-मुक्त अवस्था की ओर बढ़ सकें।'
         },
         step3_wordMeanings: Array.isArray(wordMeanings) && wordMeanings.length > 0 ? wordMeanings.map((w: any) => ({
           wordHi: w.wordHi || w.word || 'शब्द',
@@ -422,91 +433,95 @@ TONE, COLLECTIVE PRONOUNS & STRICT RESPECTFUL TERMINOLOGY RULES:
           wordEn: w.wordEn || w.word || 'Word',
           meaningEn: w.meaningEn || w.meaning || 'Meaning'
         })) : [
-          { wordHi: 'सत्य', meaningHi: 'सनातन ब्रह्म', wordPb: 'ਸਤ્ય', meaningPb: 'ਸਨਾਤਨ ਬ੍ਰਹਮ', wordEn: 'Satya', meaningEn: 'Eternal Truth' },
-          { wordHi: 'शब्द', meaningHi: 'नाम ध्वनि', wordPb: 'ਸ਼ਬਦ', meaningPb: 'ਨਾਮ ਧੁਨੀ', wordEn: 'Shabd', meaningEn: 'Divine Sound' }
+          { wordHi: 'सत्य', meaningHi: 'सनातन अविनाशी तत्व', wordPb: 'ਸਤਯ', meaningPb: 'ਸਨਾਤਨ ਅਵਿਨਾਸ਼ੀ ਤੱਤ', wordEn: 'Satya', meaningEn: 'Eternal Imperishable Truth' },
+          { wordHi: 'शब्द', meaningHi: 'अंतरंग नाम ध्वनि', wordPb: 'ਸ਼ਬਦ', meaningPb: 'ਅੰਤਰੰਗ ਨਾਮ ਧੁਨੀ', wordEn: 'Shabd', meaningEn: 'Inner Divine Sound Current' }
         ],
         step4_bhavarth: {
-          bhavarth: defaultBhavarth,
+          bhavarth: isPb
+            ? `ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ "${defaultTitle}" ਵਿੱਚ ਇਹ ਉਪਦੇਸ਼ ਇਸ ਲਈ ਦਿੰਦੇ ਹਨ ਕਿਉਂਕਿ ਮਨੁੱਖ ਸਾਰੀਆਂ ਬਾਹਰੀ ਵਸਤੂਆਂ ਵਿੱਚ ਸੁੱਖ ਲੱਭਦਾ ਹੋਇਆ ਆਪਣੇ ਅੰਦਰਲੇ ਸੱਚੇ ਸਹਾਰੇ ਨੂੰ ਭੁੱਲ ਜਾਂਦਾ ਹੈ। ਜਦੋਂ ਤੱਕ ਸਾਡੇ ਸੋਚਣ ਦੇ ਢੰਗ ਅਤੇ ਅੰਦਰੂਨੀ ਨੀਅਤ ਵਿੱਚ ਬਦਲਾਅ ਨਹੀਂ ਆਉਂਦਾ, ਤਦ ਤੱਕ ਅਸਲੀ ਤ੍ਰਿਪਤੀ ਨਹੀਂ ਮਿਲਦੀ।`
+            : isEn
+            ? `Satguru Kabir Saheb reveals this teaching in "${defaultTitle}" because humanity repeatedly searches outside for peace while overlooking the living truth within. Unless our inner attitude and discernment transform, outer accomplishments cannot bring lasting stillness.`
+            : `सतगुरु कबीर साहेब "${defaultTitle}" में यह उपदेश इसलिए देते हैं क्योंकि मनुष्य बाहरी वस्तुओं और प्रशंसा में स्थायी सुख खोजते हुए अपने भीतर बसे वास्तविक सहारे को भूल जाता है। जब तक हमारी आंतरिक दृष्टि और जीवन के प्रति दृष्टिकोण नहीं बदलता, तब तक भीतर की अतृप्ति समाप्त नहीं होती।`,
           deepSatsangGyan: isPb
-            ? 'ਰੋਜ਼ਾਨਾ ਜੀਵਨ ਵਿੱਚ ਅਹੰਕਾਰ ਦਾ ਤਿਆਗ ਕਰਕੇ ਸਤਯਨਾਮ ਦਾ ਸਿਮਰਨ ਕਰਨਾ ਹੀ ਅਸਲੀ ਮਨੁੱਖਾ ਜਨਮ ਦੀ ਸਫਲਤਾ ਹੈ।'
+            ? 'ਰੋਜ਼ਾਨਾ ਜੀਵਨ ਦੀ ਉਦਾਹਰਣ ਵੇਖੀਏ: ਜਿਵੇਂ ਪਰਿਵਾਰ, ਕੰਮਕਾਜ ਜਾਂ ਸਮਾਜ ਵਿੱਚ ਛੋਟੀ ਜਿਹੀ ਗੱਲ \'ਤੇ ਮਨ ਭਾਰੀ ਹੋ ਜਾਂਦਾ ਹੈ, ਤਿਵੇਂ ਹੀ ਜਦੋਂ ਅਸੀਂ ਤੁਰੰਤ ਪ੍ਰਤੀਕਿਰਿਆ ਦੇਣ ਦੀ ਬਜਾਏ ਪਲ ਭਰ ਰੁਕ ਕੇ ਸਤਯਨਾਮ ਦਾ ਧਿਆਨ ਕਰਦੇ ਹਾਂ, ਤਾਂ ਕਲੇਸ਼ ਦਇਆ ਅਤੇ ਸਹਿਜਤਾ ਵਿੱਚ ਬਦਲ ਜਾਂਦਾ ਹੈ।'
             : isEn
-            ? 'Renouncing ego in daily life and practicing Satyanaam Simran is the true fulfillment of human birth.'
-            : 'दैनिक जीवन में अहंकार का त्याग करके सत्यनाम का सुमिरन करना ही असली मनुष्य जन्म की सफलता है।',
+            ? 'Consider everyday life at home, school, or work: when frustration rises over a harsh remark or delay, pausing to remember Satyanaam before reacting turns potential conflict into calm dignity and clear judgment.'
+            : 'दैनिक जीवन का दृष्टांत लें: घर, परिवार, पढ़ाई या कार्यक्षेत्र में किसी कटु बात या अनचाही परिस्थिति पर मन तुरंत उत्तेजित हो जाता है। यदि हम प्रतिक्रिया देने से पहले एक क्षण ठहरकर इस साखी के मर्म और सत्यनाम का स्मरण कर लें, तो वही विवाद शांत विवेक और विनम्र संवाद में बदल जाता है।',
           mindMayaAnalysis: isPb
-            ? 'ਮਨ ਦੀਆਂ ਵਿਕਾਰਾਂ ਅਤੇ ਮਾਇਆ ਦੇ ਪ੍ਰਭਾਵ ਕਾਰਨ ਆਤਮਾ ਭਟਕਦੀ ਹੈ, ਜਿਸਨੂੰ ਕੇਵਲ ਸਤਗੁਰੂ ਦਾ ਗਿਆਨ ਹੀ ਸ਼ੁੱਧ ਕਰਦਾ ਹੈ।'
+            ? 'ਮਨ ਅਤੇ ਮਾਇਆ ਹਮੇਸ਼ਾ "ਮੈਂ ਵੱਡਾ ਹਾਂ" ਜਾਂ "ਕੱਲ੍ਹ ਕਰ ਲਵਾਂਗੇ" ਵਰਗੇ ਬਹਾਨਿਆਂ ਨਾਲ ਸਾਨੂੰ ਸੱਚੇ ਅਭਿਆਸ ਤੋਂ ਟਾਲਦੇ ਹਨ। ਸਾਖੀ ਭਾਵ ਨਾਲ ਆਪਣੇ ਵਿਚਾਰਾਂ ਨੂੰ ਵੇਖਦੇ ਹੀ ਇਹ ਮਾਨਸਿਕ ਜਾਲ ਢਿੱਲਾ ਪੈਣ ਲੱਗਦਾ ਹੈ।'
             : isEn
-            ? 'The soul wanders due to mental vikaars and Maya influence, purified only by Satguru’s wisdom.'
-            : 'मन के विकारों और माया के प्रभाव के कारण आत्मा भटकती है, जिसे केवल सतगुरु का ज्ञान ही शुद्ध करता है।'
+            ? 'Mind and Maya quietly distract us through pride, comparison, or postponement ("we will practice later"). Observing our thoughts as a calm witness immediately weakens this subtle mental trap.'
+            : 'मन और माया सूक्ष्म रूप से "हम श्रेष्ठ हैं", "बाद में देखेंगे" या तुलना के भाव से हमें आत्म-जागरण से भटकाते हैं। जैसे ही हम साक्षी भाव से अपने विचारों की इस चाल को पहचान लेते हैं, माया की पकड़ स्वतः ढीली पड़ने लगती है।'
         },
         step5_quiz: shuffleQuizQuestionsAndOptions([
           {
-            question: isPb ? 'ਇਸ ਪਾਵਨ ਬਚਨ ਦਾ ਮੁੱਖ ਆਧਾਰ ਕੀ ਹੈ?' : isEn ? 'What is the core theme of this sacred verse?' : 'इस पावन वचन का मुख्य आध्यात्मिक संदेश क्या है?',
+            question: isPb ? `"${defaultTitle}" ਪ੍ਰਕਰਣ ਦੀ ਇਸ ਸਾਖੀ ਦਾ ਮੁੱਖ ਸੰਦੇਸ਼ ਕੀ ਹੈ?` : isEn ? `What is the central spiritual message of this verse in "${defaultTitle}"?` : `"${defaultTitle}" प्रकरण की इस साखी का मुख्य आध्यात्मिक संदेश क्या है?`,
             options: [
-              isPb ? 'ਸਤਯਨਾਮ ਦੀ ਮਹਿਮਾ' : isEn ? 'Glory of Satyanaam' : 'सत्यनाम की महिमा एवं सुमिरन',
-              isPb ? 'ਸੰਸਾਰਕ ਮੋਹ' : isEn ? 'Worldly Attachment' : 'संसारिक मोह-माया',
-              isPb ? 'ਸਰੀਰਕ ਭਰम' : isEn ? 'Physical Illusion' : 'केवल शारीरिक कर्म',
-              isPb ? 'ਹਉਮੈ ਦਾ ਤਿਆਗ' : isEn ? 'None of the above' : 'इनमें से कोई नहीं'
+              isPb ? 'ਸਤਯਨਾਮ ਦੀ ਮਹਿਮਾ ਤੇ ਆਤਮ-ਜਾਗਰਣ' : isEn ? 'Glory of Satyanaam and inner awakening' : 'सत्यनाम की महिमा व अंतरंग आत्म-जागरण',
+              isPb ? 'ਸੰਸਾਰਕ ਮੋਹ ਤੇ ਅਭਿਮਾਨ ਵਧਾਉਣਾ' : isEn ? 'Increasing worldly attachment and pride' : 'संसारिक मोह-माया व अहंकार बढ़ाना',
+              isPb ? 'ਕੇਵਲ ਬਾਹਰੀ ਦਿਖਾਵੇ\'ਤੇ ਨਿਰਭਰ ਰਹਿਣਾ' : isEn ? 'Relying solely on outward display' : 'केवल बाहरी दिखावे पर निर्भर रहना',
+              isPb ? 'ਸੱਚ ਤੋਂ ਬੇਮੁਖ ਹੋਣਾ' : isEn ? 'Turning away from truth' : 'सत्संग से विमुख रहना'
             ],
             correctIndex: 0,
-            explanation: isPb ? 'ਸਤਯਨਾਮ ਦਾ ਸਿਮਰਨ ਹੀ ਮੁਕਤੀ ਦਾ ਮਾਰਗ ਹੈ।' : isEn ? 'Satyanaam Simran is the path to liberation.' : 'सत्यनाम का सुमिरन ही जीव का उद्धार करता है।'
+            explanation: isPb ? 'ਸਤਯਨਾਮ ਦਾ ਸਿਮਰਨ ਤੇ ਅੰਦਰੂਨੀ ਜਾਗਰਣ ਹੀ ਮੁਕਤੀ ਦਾ ਮਾਰਗ ਹੈ।' : isEn ? 'Satyanaam Simran and inner awakening are the path to liberation.' : 'सत्यनाम का सुमिरन व अंतरंग जागृति ही जीव का कल्याण करती है।'
           },
           {
-            question: isPb ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਕਿਸ ਗੱਲ \'ਤੇ ਜ਼ੋਰ ਦਿੰਦੇ ਹਨ?' : isEn ? 'What does Satguru Kabir Saheb emphasize?' : 'सतगुरु कबीर साहेब किस पर बल देते हैं?',
+            question: isPb ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਕਿਸ ਅਭਿਆਸ\'ਤੇ ਵਿਸ਼ੇਸ਼ ਜ਼ੋਰ ਦਿੰਦੇ ਹਨ?' : isEn ? 'Which practice does Satguru Kabir Saheb emphasize?' : 'सतगुरु कबीर साहेब किस साधना पर विशेष बल देते हैं?',
             options: [
-              isPb ? 'ਅੰਦਰੂਨੀ ਸਿਮਰਨ' : isEn ? 'Inner Remembrance' : 'अंदरूनी सुमिरन व जागृति',
-              isPb ? 'ਬਾਹਰੀ ਦਿਖਾਵਾ' : isEn ? 'Outer Display' : 'बाहरी दिखावा',
-              isPb ? 'ਕੇਵਲ ਵਾਦ-ਵਿਵਾਦ' : isEn ? 'Argument' : 'केवल वाद-विवाद',
-              isPb ? 'ਅਗਿਆਨਤਾ' : isEn ? 'Ignorance' : 'अज्ञानता'
+              isPb ? 'ਅੰਦਰੂਨੀ ਸਿਮਰਨ ਤੇ ਨਿਰਮਲ ਵਿਹਾਰ' : isEn ? 'Inner remembrance and pure conduct' : 'अंतरंग सुमिरन व निर्मल आचरण',
+              isPb ? 'ਬਾਹਰੀ ਕਰਮਕਾਂਡ ਤੇ ਦਿਖਾਵਾ' : isEn ? 'Outer display and ritualism' : 'बाहरी दिखावा व प्रदर्शन',
+              isPb ? 'ਕੇਵਲ ਵਾਦ-ਵਿਵਾਦ' : isEn ? 'Mere intellectual debate' : 'केवल वाद-विवाद',
+              isPb ? 'ਅਗਿਆਨਤਾ ਤੇ ਆਲਸ' : isEn ? 'Ignorance and laziness' : 'अज्ञानता व आलस्य'
             ],
             correctIndex: 0,
-            explanation: isPb ? 'ਅੰਦਰੂਨੀ ਸਿਮਰਨ ਮਨ ਨੂੰ ਸ਼ੁੱਧ ਕਰਦਾ ਹੈ।' : isEn ? 'Inner remembrance purifies the mind.' : 'अंदरूनी सुमिरन मन को शांत व शुद्ध करता है।'
+            explanation: isPb ? 'ਅੰਦਰੂਨੀ ਸਿਮਰਨ ਤੇ ਸ਼ੁੱਧ ਵਿਹਾਰ ਮਨ ਨੂੰ ਨਿਰਮਲ ਬਣਾਉਂਦੇ ਹਨ।' : isEn ? 'Inner remembrance and pure conduct purify the mind.' : 'अंतरंग सुमिरन व शुद्ध आचरण मन को निर्मल व शांत करते हैं।'
           },
           {
-            question: isPb ? 'ਮਨ ਦੀ ਸ਼ਾਂਤੀ ਕਿਵੇਂ ਪ੍ਰਾਪਤ ਹੁੰਦੀ ਹੈ?' : isEn ? 'How is mental peace attained?' : 'परम शांति की प्राप्ति कैसे होती है?',
+            question: isPb ? 'ਮਨ ਦੀ ਸਥਿਰ ਸ਼ਾਂਤੀ ਕਿਵੇਂ ਪ੍ਰਾਪਤ ਹੁੰਦੀ ਹੈ?' : isEn ? 'How is lasting mental peace attained?' : 'मन की स्थिर शांति की प्राप्ति कैसे होती है?',
             options: [
-              isPb ? 'ਗੁਰੂ ਗਿਆਨ ਨਾਲ' : isEn ? 'Through Guru Wisdom' : 'सतगुरु के पावन ज्ञान व नाम से',
-              isPb ? 'ਧਨ-ਦੌਲਤ ਨਾਲ' : isEn ? 'Through Wealth' : 'धन-दौलत से',
-              isPb ? 'ਹਉਮੈ ਨਾਲ' : isEn ? 'Through Ego' : 'अहंकार से',
-              isPb ? 'ਭਟਕਣਾ ਨਾਲ' : isEn ? 'Through Wandering' : 'भटकने से'
+              isPb ? 'ਸਤਗੁਰੂ ਦੇ ਗਿਆਨ ਅਤੇ ਸਤਯਨਾਮ ਨਾਲ' : isEn ? 'Through Satguru wisdom and Satyanaam' : 'सतगुरु के पावन ज्ञान व सत्यनाम से',
+              isPb ? 'ਧਨ-ਦੌਲਤ ਦੇ ਅਭਿਮਾਨ ਨਾਲ' : isEn ? 'Through pride of wealth' : 'धन-दौलत के अहंकार से',
+              isPb ? 'ਦੂਜਿਆਂ ਦੀ ਨਿੰਦਿਆ ਨਾਲ' : isEn ? 'Through criticizing others' : 'दूसरों की निंदा से',
+              isPb ? 'ਬੇਚੈਨ ਭਟਕਣ ਨਾਲ' : isEn ? 'Through restless wandering' : 'अशांत भटकन से'
             ],
             correctIndex: 0,
-            explanation: isPb ? 'ਗੁਰੂ ਗਿਆਨ ਨਾਲ ਮਨ ਸਥਿਰ ਹੁੰਦਾ ਹੈ।' : isEn ? 'Guru wisdom stabilizes the mind.' : 'सतगुरु के ज्ञान से मन स्थिर होता है।'
+            explanation: isPb ? 'ਸਤਗੁਰੂ ਦੇ ਗਿਆਨ ਨਾਲ ਮਨ ਸਥਿਰ ਹੁੰਦਾ ਹੈ।' : isEn ? 'Satguru wisdom stabilizes the mind.' : 'सतगुरु के ज्ञान से चंचल मन स्थिर होता है।'
           },
           {
-            question: isPb ? 'ਜੀਵ ਦਾ ਅਸਲੀ ਘਰ ਕਿਹੜਾ ਹੈ?' : isEn ? 'What is the true home of the soul?' : 'आत्मा का वास्तविक निजधाम कौन सा है?',
+            question: isPb ? 'ਹੰਸ ਆਤਮਾ ਦਾ ਅਸਲੀ ਨਿਜਧਾਮ ਕਿਹੜਾ ਹੈ?' : isEn ? 'What is the true eternal abode of the soul?' : 'हंस आत्मा का वास्तविक निजधाम कौन सा है?',
             options: [
-              isPb ? 'ਅਮਰ ਲੋਕ' : isEn ? 'Amar Lok' : 'अमर लोक (सत्यलोक)',
-              isPb ? 'ਮ੍ਰਿਤਯੁ ਲੋਕ' : isEn ? 'Mortal World' : 'मृत्यु लोक',
-              isPb ? 'ਸੁਪਨਾ ਲੋਕ' : isEn ? 'Dream Realm' : 'स्वप्न लोक',
-              isPb ? 'ਮਾਇਆ ਲੋਕ' : isEn ? 'Maya Realm' : 'माया लोक'
+              isPb ? 'ਅਮਰ ਲੋਕ (ਸਤਯਲੋਕ)' : isEn ? 'Amar Lok (Satya Lok)' : 'अमर लोक (सत्यलोक)',
+              isPb ? 'ਨਾਸ਼ਵਾਨ ਸੰਸਾਰ' : isEn ? 'Perishable mortal world' : 'नाशवान मृत्यु लोक',
+              isPb ? 'ਸੁਪਨਾ ਸੰਸਾਰ' : isEn ? 'Passing dream realm' : 'क्षणभंगुर स्वप्न लोक',
+              isPb ? 'ਮਾਇਆ ਦਾ ਜਾਲ' : isEn ? 'Trap of Maya' : 'माया का बंधन'
             ],
             correctIndex: 0,
-            explanation: isPb ? 'ਅਮਰ ਲੋਕ ਸਭ ਦਾ ਨਿਜਧਾਮ ਹੈ।' : isEn ? 'Amar Lok is the eternal abode.' : 'अमर लोक ही हंस आत्माओं का मूल निजधाम है।'
+            explanation: isPb ? 'ਅਮਰ ਲੋਕ ਹੀ ਹੰਸ ਆਤਮਾ ਦਾ ਸਦੀਵੀ ਘਰ ਹੈ।' : isEn ? 'Amar Lok is the eternal home of the soul.' : 'अमर लोक ही हंस आत्माओं का मूल अविनाशी निजधाम है।'
           },
           {
-            question: isPb ? 'ਸਾਧਕ ਨੂੰ ਨਿੱਤ ਕੀ ਕਰਨਾ ਚਾਹੀਦਾ ਹੈ?' : isEn ? 'What should a seeker do daily?' : 'साधक को प्रतिदिन क्या करना चाहिए?',
+            question: isPb ? 'ਸਾਧਕ ਨੂੰ ਨਿੱਤ ਕੀ ਅਪਣਾਉਣਾ ਚਾਹੀਦਾ ਹੈ?' : isEn ? 'What should a seeker cultivate daily?' : 'साधक को प्रतिदिन क्या अपनाना चाहिए?',
             options: [
-              isPb ? 'ਸਤਯਨਾਮ ਸਿਮਰਨ' : isEn ? 'Satyanaam Simran' : 'सत्यनाम सुमिरन व स्वाध्याय',
-              isPb ? 'ਨਿੰਦਿਆ' : isEn ? 'Slander' : 'दूसरों की निंदा',
-              isPb ? 'ਅਲਸੀ' : isEn ? 'Laziness' : 'आलस्य',
-              isPb ? 'ਚਿੰਤਾ' : isEn ? 'Worry' : 'व्यर्थ चिंता'
+              isPb ? 'ਸਤਯਨਾਮ ਸਿਮਰਨ, ਵਿਵੇਕ ਤੇ ਸਤਿਸੰਗ' : isEn ? 'Satyanaam Simran, discernment, and Satsang' : 'सत्यनाम सुमिरन, विवेक व स्वाध्याय',
+              isPb ? 'ਨਿੰਦਿਆ ਅਤੇ ਗੁੱਸਾ' : isEn ? 'Slander and anger' : 'दूसरों की निंदा व क्रोध',
+              isPb ? 'ਆਲਸ ਅਤੇ ਲਾਪਰਵਾਹੀ' : isEn ? 'Laziness and negligence' : 'आलस्य व प्रमाद',
+              isPb ? 'ਵਿਅਰਥ ਚਿੰਤਾ' : isEn ? 'Needless worry' : 'व्यर्थ चिंता'
             ],
             correctIndex: 0,
-            explanation: isPb ? 'ਨਿੱਤ ਸਿਮਰਨ ਜੀਵਨ ਨੂੰ ਤਾਰਦਾ ਹੈ।' : isEn ? 'Daily Simran elevates the soul.' : 'नियमित सुमिरन जीवन को उन्नत करता है।'
+            explanation: isPb ? 'ਨਿੱਤ ਸਿਮਰਨ ਅਤੇ ਸਵਾਧਿਆਇ ਜੀਵਨ ਨੂੰ ਉੱਚਾ ਚੁੱਕਦੇ ਹਨ।' : isEn ? 'Daily Simran and study elevate life.' : 'नियमित सुमिरन व स्वाध्याय जीवन को आलोकित करते हैं।'
           }
         ]),
         step6_spiritualInsight: {
           mysticalCoding: isPb
-            ? 'ਇਸ ਸਾਖੀ ਵਿੱਚ ਅੰਦਰੂਨੀ ਸੂਰਤ ਅਤੇ ਸ਼ਬਦ ਦੇ ਮੇਲ ਦਾ ਗੂੜ੍ਹ ਰਹੱਸ ਸਮਾਇਆ ਹੈ।'
+            ? `ਇਸ ਸਾਖੀ ਦੀਆਂ ਸਤਰਾਂ ("${line1}") ਸਾਨੂੰ ਸਾਡੇ ਆਪਣੇ ਘਟ-ਮੰਦਿਰ ਦੇ ਅੰਦਰਲੇ ਅਨੁਭਵ ਵੱਲ ਸੰਕੇਤ ਕਰਦੀਆਂ ਹਨ। ਅਧਿਆਤਮਿਕ ਦ੍ਰਿਸ਼ਟੀ ਨਾਲ ਇੱਥੇ ਅਸਲ ਅਰਥ ਸੁਰਤ (ਧਿਆਨ) ਨੂੰ ਸੰਸਾਰ ਦੇ ਸ਼ੋਰ ਤੋਂ ਖਿੱਚ ਕੇ ਅੰਦਰੂਨੀ ਸ਼ਬਦ-ਧੁਨੀ ਅਤੇ ਸਤਗੁਰੂ ਦੇ ਨੂਰ ਨਾਲ ਜੋੜਨ ਦਾ ਗੂੜ੍ਹ ਭੇਦ ਹੈ।`
             : isEn
-            ? 'This Sakhi encodes the profound inner union of Surat (attention) and Shabd (sound).'
-            : 'इस साखी में अंतरंग सूरत और शब्द के पावन मिलन का आध्यात्मिक रहस्य निहित है।'
+            ? `Viewed mystically, the imagery in "${line1}" points straight into the inner sanctuary (Ghat-Mandir) of the body. In Kabir Panth esoteric yoga, the verse invites us to withdraw Surat (conscious attention) from outer scatter and unite it silently with the unstruck Shabd and Satguru’s inner light.`
+            : `तत्वदर्शी दृष्टि से "${line1}" की पावन पंक्ति हमारे अपने घट-मंदिर के भीतर घटने वाले योगिक रहस्य की ओर संकेत करती है। यहाँ गूढ़ संदेश यह है कि जब साधक अपनी सूरत (चेतना) को बाहरी कोलाहल से समेटकर अंतरंग अनहद शब्द और सतगुरु के सहज प्रकाश में टिकाता है, तभी अखंड अमृत का अनुभव होता है।`
         },
         step7_keyLearning: [
-          isPb ? '੧. ਹਉਮੈ ਦਾ ਤਿਆਗ ਕਰਕੇ ਨਿਮਰਤਾ ਅਪਣਾਓ।' : isEn ? '1. Abandon ego and embrace true humility.' : '१. अहंकार का त्याग करके सहज स्वभाव अपनाएं।',
-          isPb ? '੨. ਨਿੱਤ ਪ੍ਰਤੀ ਸਤਯਨਾਮ ਦਾ ਸਿਮਰਨ ਕਰੋ।' : isEn ? '2. Practice Satyanaam Simran daily.' : '२. प्रतिदिन नियम से सत्यनाम का सुमिरन करें।',
-          isPb ? '੩. ਸੰਸਾਰਕ ਮੋਹ ਵਿੱਚ ਨਾ ਫਸੋ।' : isEn ? '3. Do not get entangled in worldly illusion.' : '३. संसार की असारता को समझकर मोह से बचें।',
-          isPb ? '੪. ਸਤਗੁਰੂ ਦੇ ਬਚਨਾਂ ਉੱਤੇ ਦ੍ਰਿੜ੍ਹ ਰਹੋ।' : isEn ? '4. Remain firm on Satguru teachings.' : '४. सतगुरु के वचनों पर पूर्ण श्रद्धा व विश्वास रखें।'
+          isPb ? '੧. ਨਿੱਜੀ ਸੁਭਾਅ ਵਿੱਚ ਬਦਲਾਅ: ਕਾਹਲੀ ਜਾਂ ਤਿੱਖੇ ਬੋਲ ਤੋਂ ਪਹਿਲਾਂ ਪਲ ਭਰ ਰੁਕ ਕੇ ਨਿਮਰਤਾ ਅਪਣਾਓ।' : isEn ? '1. Personal Habit Shift: Pause before reacting sharply and anchor your response in calm humility.' : '१. व्यक्तिगत स्वभाव में बदलाव: क्रोध या जल्दबाज़ी में बोलने से पहले एक क्षण ठहरकर सहज विनम्रता अपनाएं।',
+          isPb ? '੨. ਪਰਿਵਾਰ ਤੇ ਸਮਾਜ ਵਿੱਚ ਵਿਹਾਰ: ਸਭ ਨਾਲ ਸਤਿਕਾਰ, ਸਹਿਣਸ਼ੀਲਤਾ ਅਤੇ ਮਿੱਠੀ ਬਾਣੀ ਨਾਲ ਪੇਸ਼ ਆਓ।' : isEn ? '2. Relational Grace: Practice respectful listening, patience, and gentle speech with family and colleagues.' : '२. संबंधों व वाणी की शुद्धि: परिवार और समाज में सभी के साथ धैर्य, सम्मान और मधुर वाणी का व्यवहार रखें।',
+          isPb ? '੩. ਮਾਨਸਿਕ ਸਾਵਧਾਨੀ: ਜਦੋਂ ਮਨ ਤੁਲਨਾ, ਅਭਿਮਾਨ ਜਾਂ ਡਰ ਵਿੱਚ ਉਲਝੇ, ਤੁਰੰਤ ਸਾਖੀ ਦਾ ਵਿਵੇਕ ਯਾਦ ਕਰੋ।' : isEn ? '3. Mental Guardrail: Notice pride, comparison, or worry early and step back as a quiet witness.' : '३. मानसिक सजगता: जैसे ही मन में तुलना, अभिमान या व्यर्थ चिंता उठे, साक्षी भाव से उसे पहचानकर दूर करें।',
+          isPb ? '੪. ਰੋਜ਼ਾਨਾ ਸਾਧਨਾ ਨਿਯਮ: ਸਵੇਰੇ ਅਤੇ ਰਾਤ ਸੌਣ ਤੋਂ ਪਹਿਲਾਂ ਸਤਯਨਾਮ ਦਾ ਸਹਿਜ ਸਿਮਰਨ ਤੇ ਸਵਾਧਿਆਇ ਕਰੋ।' : isEn ? '4. Daily Sadhana Rhythm: Dedicate quiet morning and evening minutes to Satyanaam Simran and reflection.' : '४. दैनिक साधना नियम: प्रातः व रात्रि विश्राम से पूर्व कुछ मिनट मौन होकर सत्यनाम का सुमिरन व चिंतन अवश्य करें।'
         ],
         step8_crossReferences: [
           {
@@ -514,52 +529,76 @@ TONE, COLLECTIVE PRONOUNS & STRICT RESPECTFUL TERMINOLOGY RULES:
             verse: 'कबीर सुमिरन सार है, और सकल जंजाल।\nआदि अंत की साखी, निकस गया काल॥',
             context: 'नाम सुमिरन की सर्वोच्च महिमा',
             connection: isPb
-              ? 'ਇਹ ਬਚਨ ਵੀ ਸਤਯਨਾਮ ਸਿਮਰਨ ਦੀ ਪ੍ਰਮੁੱਖਤਾ ਨੂੰ ਦਰਸਾਉਂਦਾ ਹੈ।'
+              ? 'ਇਹ ਬਚਨ ਦੱਸਦਾ ਹੈ ਕਿ ਬਾਕੀ ਸਭ ਵਿਅਰਥ ਝਮੇਲੇ ਹਨ, ਕੇਵਲ ਸਤਯਨਾਮ ਦਾ ਸਿਮਰਨ ਹੀ ਸੱਚਾ ਸਹਾਰਾ ਹੈ।'
               : isEn
-              ? 'This verse reinforces the supreme importance of Satyanaam remembrance.'
-              : 'यह पावन साखी भी सत्यनाम सुमिरन की अपरिहार्यता और महिमा को प्रमाणित करती है।'
+              ? 'This verse underlines how outer tangles fade while sincere Satyanaam remembrance remains our true anchor.'
+              : 'इस साखी में सतगुरु ने सुमिरन को सार और शेष भ्रमों को जंजाल बताकर आज की साखी के मुख्य मर्म को स्पष्ट किया है।'
           },
           {
             source: 'कबीर ग्रंथावली',
             verse: 'साधु ऐसा चाहिए, जैसा सूप सुभाय।\nसार-सार को गहि रहै, थोथा देइ उड़ाय॥',
             context: 'विवेक और सार-असार विचार',
             connection: isPb
-              ? 'ਸਾਧਕ ਨੂੰ ਵਿਵੇਕ ਦੁਆਰਾ ਸਾਰ ਗ੍ਰਹਿਣ ਕਰਨਾ ਚਾਹੀਦਾ ਹੈ।'
+              ? 'ਜਿਵੇਂ ਛੱਜ ਕਚਰੇ ਨੂੰ ਉਡਾ ਕੇ ਦਾਣੇ ਸਾਂਭਦਾ ਹੈ, ਤਿਵੇਂ ਸਾਧਕ ਵਿਵੇਕ ਨਾਲ ਸੱਚ ਨੂੰ ਧਾਰਨ ਕਰਦਾ ਹੈ।'
               : isEn
-              ? 'A seeker must discern and assimilate the essence of wisdom.'
-              : 'साधक को विवेक द्वारा सार तत्व को ही जीवन में धारण करना चाहिए।'
+              ? 'Just as a winnowing fan retains pure grain and lets chaff blow away, discernment helps us hold only spiritual truth.'
+              : 'जैसे सूप थोथे को उड़ाकर सार को रख लेता है, वैसे ही विवेकी साधक इस वाणी के सार तत्व को जीवन में धारण करता है।'
           }
         ],
         step9_contemplation: [
-          isPb ? 'ਕੀ ਮੈਂ ਆਪਣੇ ਜੀਵਨ ਵਿੱਚ ਹਉਮੈ ਨੂੰ ਛੱਡ ਰਿਹਾ ਹਾਂ?' : isEn ? 'Am I actively releasing ego in my daily life?' : 'क्या मैं अपने दैनिक जीवन में अहंकार का विसर्जन कर रहा हूँ?',
-          isPb ? 'ਕੀ ਮੇਰਾ ਸਿਮਰਨ ਨਿਯਮਿਤ ਰੂਪ ਵਿੱਚ ਚੱਲ ਰਿਹਾ ਹੈ?' : isEn ? 'Is my Simran practice consistent?' : 'क्या मेरा नाम सुमिरन नियमित रूप से चल रहा है?',
-          isPb ? 'ਕੀ ਮੇਰਾ ਮਨ ਸਤਗੁਰੂ ਦੇ ਚਰਨਾਂ ਵਿੱਚ ਜੁੜਿਆ ਹੈ?' : isEn ? 'Is my mind anchored at Satguru feet?' : 'क्या मेरा मन सतगुरु के पावन चरणों में संलग्न है?'
+          seedQuestion || (isPb ? 'ਅੱਜ ਅਸੀਂ ਆਪਣੇ ਵਿਹਾਰ ਵਿੱਚ ਹਉਮੈ ਜਾਂ ਕਾਹਲੀ ਦੀ ਥਾਂ ਨਿਮਰਤਾ ਕਿੱਥੇ ਦਿਖਾ ਸਕਦੇ ਹਾਂ?' : isEn ? 'Where in our daily conduct can we replace pride or impatience with genuine humility today?' : 'आज हम अपने दैनिक व्यवहार में अहंकार या जल्दबाज़ी के स्थान पर सच्ची विनम्रता कहाँ दिखा सकते हैं?'),
+          isPb ? 'ਜਦੋਂ ਕੋਈ ਸਾਡੀ ਗੱਲ ਨਾਲ ਅਸਹਿਮਤ ਹੁੰਦਾ ਹੈ, ਤਾਂ ਕੀ ਅਸੀਂ ਗੁੱਸੇ ਹੁੰਦੇ ਹਾਂ ਜਾਂ ਸ਼ਾਂਤ ਵਿਵੇਕ ਨਾਲ ਸਮਝਦੇ ਹਾਂ?' : isEn ? 'When someone disagrees with us or work feels stressful, do we react impulsively or pause with inner steadiness?' : 'जब कोई हमारी बात से असहमत होता है या परिस्थिति कठिन होती है, तो क्या हम आवेश में आते हैं या शांत विवेक बनाए रखते हैं?',
+          isPb ? `"${line2}" ਦੇ ਪਾਵਨ ਸੰਦੇਸ਼ ਨੂੰ ਅਸੀਂ ਅੱਜ ਸ਼ਾਮ ਤੱਕ ਕਿਹੜੇ ਇੱਕ ਨਿੱਜੀ ਕਦਮ ਵਿੱਚ ਲਾਗੂ ਕਰਾਂਗੇ?` : isEn ? `What single concrete action will we take before tonight to live the message of "${line2}"?` : `"${line2}" के इस पावन संकेत को आज रात्रि से पहले हम किस एक ठोस व्यवहारिक कदम में उतारेंगे?`
         ],
         step10_audioIntegration: {
-          sadhanaMethodName: isPb ? 'ਸਤਯਨਾਮ ਸਿਮਰਨ ਧਿਆਨ ਸਾਧਨਾ' : isEn ? 'Satyanaam Remembrance Meditation' : 'सत्यनाम श्वास सुमिरन ध्यान साधना',
+          sadhanaMethodName: isPb ? 'ਸਤਯਨਾਮ ਸੁਰਤ-ਸ਼ਬਦ ਧਿਆਨ ਸਾਧਨਾ' : isEn ? 'Satyanaam Surat-Shabd Meditation' : 'सत्यनाम सूरत-शब्द ध्यान साधना',
           stages: [
             {
               stageNumber: 1,
-              title: isPb ? 'ਪਹਿਲਾ ਪੜਾਅ: ਸ਼ਾਸਤ੍ਰੀ ਸ਼ਾਂਤੀ' : isEn ? 'Stage 1: Breath Stabilization' : 'प्रथम चरण: श्वास स्थिरता व विश्राम',
-              instruction: isPb ? 'ਸੁੱਖ ਆਸਣ ਵਿੱਚ ਬੈਠ ਕੇ ਲੰਬੇ ਸਾਹ ਲਓ ਅਤੇ ਮਨ ਨੂੰ ਸ਼ਾਂਤ ਕਰੋ।' : isEn ? 'Sit comfortably, take deep mindful breaths, and calm the mind.' : 'सुखासन में बैठकर अपने श्वासों को सहज करें और मन को शांत करें।'
+              title: isPb ? 'ਪਹਿਲਾ ਪੜਾਅ: ਆਸਣ ਤੇ ਪਹਿਲੀ ਸਤਰ ਵਿੱਚ ਟਿਕਾਅ' : isEn ? 'Stage 1: Grounding & Anchoring Verse 1' : 'प्रथम चरण: सुखासन एवं प्रथम पंक्ति का स्मरण',
+              instruction: isPb
+                ? `ਸਿੱਧੇ ਤੇ ਸੁੱਖ ਆਸਣ ਵਿੱਚ ਬੈਠ ਕੇ ਅੱਖਾਂ ਬੰਦ ਕਰੋ ਅਤੇ ਤਿੰਨ ਹੌਲੀ ਡੂੰਘੇ ਸਾਹ ਲਓ। ਮਨ ਵਿੱਚ ਸਾਖੀ ਦੀ ਪਹਿਲੀ ਸਤਰ ("${line1}") ਨੂੰ ਸ਼ਾਂਤ ਭਾਵ ਨਾਲ ਦੋਹਰਾਓ ਅਤੇ ਆਪਣੇ ਖਿਆਲਾਂ ਨੂੰ ਬਿਨਾਂ ਕਿਸੇ ਦਬਾਅ ਦੇ ਸ਼ਾਂਤ ਹੋਣ ਦਿਓ।`
+                : isEn
+                ? `Sit upright in a comfortable posture, gently close the eyes, and take three slow, steady breaths. Hold the opening line ("${line1}") quietly in your heart so scattered thoughts naturally settle into calm presence.`
+                : `रीढ़ सीधी रखकर सुखासन में बैठें, नेत्र कोमलता से बंद करें और तीन धीमे, गहरे श्वास लें। मन ही मन साखी की प्रथम पंक्ति ("${line1}") का शांत भाव से स्मरण करते हुए बाहर के विचारों को सहज विश्राम दें।`
             },
             {
               stageNumber: 2,
-              title: isPb ? 'ਦੂਜਾ ਪੜਾਅ: ਸਿਮਰਨ ਪ੍ਰਵਾਹ' : isEn ? 'Stage 2: Satyanaam Rhythm' : 'द्वितीय चरण: सत्यनाम लय प्रवाह',
-              instruction: isPb ? 'ਸਾਹ ਲੈਂਦਿਆਂ ਅਤੇ ਛੱਡਦਿਆਂ ਅੰਦਰੋਂ \'ਸਤਯਨਾਮ\' ਦਾ ਅਖੰਡ ਸਿਮਰਨ ਕਰੋ।' : isEn ? 'Silently chant "Satyanaam" with every inhalation and exhalation.' : 'प्रत्येक श्वास के भीतर आंतरिक रूप से "सत्यनाम" का पावन सुमिरन करें।'
+              title: isPb ? 'ਦੂਜਾ ਪੜਾਅ: ਸਤਯਨਾਮ ਸ਼੍ਵਾਸ ਪ੍ਰਵਾਹ' : isEn ? 'Stage 2: Satyanaam Breath Alignment' : 'द्वितीय चरण: सत्यनाम श्वास लय एवं आत्म-बोध',
+              instruction: isPb
+                ? `ਸਾਹ ਅੰਦਰ ਲੈਂਦਿਆਂ ਮਨ ਵਿੱਚ "ਸਤਿ" ਅਤੇ ਸਾਹ ਛੱਡਦਿਆਂ "ਨਾਮ" ਦਾ ਅਜਪਾ ਸਿਮਰਨ ਕਰੋ। ਇਸ ਦੌਰਾਨ ਦੂਜੀ ਸਤਰ ("${line2}") ਦੇ ਭਾਵ ਨੂੰ ਹਿਰਦੇ ਵਿੱਚ ਵਸਾਓ, ਤਾਂ ਜੋ ਸੁਰਤ ਤੇ ਸ਼੍ਵਾਸ ਇੱਕ ਲਯ ਵਿੱਚ ਜੁੜ ਜਾਣ।`
+                : isEn
+                ? `Inhale softly with the inner vibration of "Sat" and exhale gently with "Naam" in an effortless rhythm. While breathing steadily, let the resolving message of "${line2}" sink deeply into your awareness.`
+                : `श्वास भीतर लेते समय मन में "सत्य" और बाहर छोड़ते समय "नाम" का सहज अजपा जप चलाएँ। श्वासों की इस शांत लय के साथ साखी की दूसरी पंक्ति ("${line2}") के मर्म को हृदय की गहराई में उतरने दें।`
             },
             {
               stageNumber: 3,
-              title: isPb ? 'ਤੀਜਾ ਪੜਾਅ: ਸ਼ੂਨਯ ਸਮਰਪਣ' : isEn ? 'Stage 3: Silent Surrender' : 'तृतीय चरण: शून्य समर्पण व शांति',
-              instruction: isPb ? 'ਸਾਰੇ ਵਿਚਾਰਾਂ ਨੂੰ ਤਿਆਗ ਕੇ ਕੇਵਲ ਅੰਦਰੂਨੀ ਪ੍ਰਕਾਸ਼ ਅਤੇ ਸ਼ਾਂਤੀ ਵਿੱਚ ਲੀਨ ਹੋ ਜਾਓ।' : isEn ? 'Release all thoughts and dissolve into inner stillness and divine light.' : 'सारे विचारों को शांत कर सतगुरु के चरणों में पूर्ण समर्पण का भाव रखें।'
+              title: isPb ? 'ਤੀਜਾ ਪੜਾਅ: ਅਨਹਦ ਸ਼ਾਂਤੀ ਤੇ ਗੁਰੂ-ਸ਼ਰਣ' : isEn ? 'Stage 3: Inner Stillness & Surrender' : 'तृतीय चरण: मौन विश्राम एवं सतगुरु समर्पण',
+              instruction: isPb
+                ? 'ਹੁਣ ਬੋਲਾਂ ਨੂੰ ਛੱਡ ਕੇ ਕੇਵਲ ਅੰਦਰੂਨੀ ਖਾਮੋਸ਼ੀ ਅਤੇ ਭਰੂ-ਮੱਧ (ਤੀਜੇ ਨੇਤਰ) ਦੀ ਸਹਿਜ ਸ਼ਾਂਤੀ ਵਿੱਚ ਟਿਕੇ ਰਹੋ। ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਚਰਨਾਂ ਵਿੱਚ ਸਭ ਚਿੰਤਾਵਾਂ ਅਰਪਿਤ ਕਰਕੇ ਹੌਲੀ ਜਿਹੀ ਮੁਸਕਰਾਹਟ ਨਾਲ ਅੱਖਾਂ ਖੋਲ੍ਹੋ।'
+                : isEn
+                ? 'Gradually release all mental words and rest quietly in silent inner spaciousness at the brow center. Offer every burden gracefully at Satguru Kabir Saheb’s feet before gently opening your eyes.'
+                : 'अब मानसिक शब्दों को भी विराम देकर भृकुटि के मध्य अखंड आंतरिक मौन और शांति में कुछ क्षण स्थिर रहें। अपनी समस्त चिंताएँ सतगुरु कबीर साहेब के चरणों में समर्पित कर शांत मुस्कान के साथ नेत्र खोलें।'
             }
           ]
         },
         step11_blessingCertificate: {
           blessingVerse: verse,
-          guruVachan: isPb ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਫ਼ਰਮਾਉਂਦੇ ਹਨ ਕਿ ਸਿਮਰਨ ਹੀ ਜੀਵ ਦਾ ਅਸਲੀ ਧਨ ਹੈ।' : isEn ? 'Satguru Kabir Saheb proclaims that remembrance is the true wealth.' : 'सतगुरु कबीर साहेब फरमाते हैं कि नाम सुमिरन ही हंस जीव की सच्ची पूंजी है।',
-          samarpanSankalp: isPb ? 'ਅਸੀਂ ਅੱਜ ਤੋਂ ਨਿੱਤ ਸਤਯਨਾਮ ਦਾ ਸਿਮਰਨ ਕਰਨ ਦਾ ਸੰਕਲਪ ਲੈਂਦੇ ਹਾਂ।' : isEn ? 'We resolve to practice daily Satyanaam remembrance.' : 'हम आज से नियमित रूप से सत्यनाम सुमिरन और स्वाध्याय करने का संकल्प लेते हैं।',
-          oneLineBlessing: isPb ? 'ਸਤਗੁਰੂ ਜੀ ਤੁਹਾਡੀ ਆਤਮਿਕ ਉੱਨਤੀ ਕਰਨ।' : isEn ? 'May Satguru bless your spiritual awakening eternally.' : 'सतगुरु कबीर साहेब आपकी आध्यात्मिक चेतना को सदा आलोकित रखें।'
+          guruVachan: isPb
+            ? `ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਫ਼ਰਮਾਉਂਦੇ ਹਨ ਕਿ "${defaultTitle}" ਦਾ ਇਹ ਸਵਾਧਿਆਇ ਸਾਡੀ ਬੁੱਧੀ ਨੂੰ ਸਾਫ਼ ਕਰਕੇ ਹਿਰਦੇ ਵਿੱਚ ਸੱਚਾ ਪ੍ਰੇਮ ਅਤੇ ਭਰੋਸਾ ਜਗਾਉਂਦਾ ਹੈ। ਸੱਚੇ ਮਨ ਨਾਲ ਕੀਤਾ ਇੱਕ ਪਲ ਦਾ ਸਿਮਰਨ ਵੀ ਸਾਨੂੰ ਭਟਕਣ ਤੋਂ ਬਚਾ ਕੇ ਅਮਰ ਲੋਕ ਦੇ ਮਾਰਗ\'ਤੇ ਅੱਗੇ ਤੋਰਦਾ ਹੈ।`
+            : isEn
+            ? `Satguru Kabir Saheb proclaims that heartfelt study of "${defaultTitle}" clears inner confusion and awakens steady faith and compassion. Even a sincere moment of mindful remembrance gently protects our soul and leads us toward Amar Lok.`
+            : `सतगुरु कबीर साहेब फरमाते हैं कि "${defaultTitle}" का यह पावन स्वाध्याय हमारी बुद्धि के भ्रम को धोकर हृदय में करुणा, धैर्य और सच्चा विश्वास जगाता है। निर्मल भाव से किया गया सत्यनाम का स्मरण हमें भव-भटकाव से बचाकर सदा अमर लोक की ओर अग्रसर करता है।`,
+          samarpanSankalp: isPb
+            ? `ਅਸੀਂ ਇਹ ਸਾਂਝਾ ਸੰਕਲਪ ਲੈਂਦੇ ਹਾਂ ਕਿ "${defaultTitle}" ਦੀ ਇਸ ਸਿੱਖਿਆ ਨੂੰ ਕੇਵਲ ਪੜ੍ਹਨ ਤੱਕ ਸੀਮਿਤ ਨਾ ਰੱਖ ਕੇ ਅੱਜ ਆਪਣੇ ਘਰ, ਬੋਲੀ ਅਤੇ ਨਿੱਤ ਦੇ ਕਰਮ ਵਿੱਚ ਜ਼ਰੂਰ ਉਤਾਰਾਂਗੇ।`
+            : isEn
+            ? `We pledge together not to leave this wisdom of "${defaultTitle}" on the page, but to embody it today through gentle speech, honest effort, and selfless kindness.`
+            : `हम सब मिलकर यह पावन संकल्प लेते हैं कि "${defaultTitle}" के इस उपदेश को केवल पढ़ने तक सीमित न रखकर आज अपनी वाणी, व्यवहार और सेवा में अवश्य उतारेंगे।`,
+          oneLineBlessing: isPb
+            ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਕ੍ਰਿਪਾ ਨਾਲ ਸਾਡੇ ਸਭ ਦੇ ਹਿਰਦੇ ਵਿੱਚ ਸਦਾ ਸਤਯਨਾਮ ਦਾ ਉਜਾਲਾ ਬਣਿਆ ਰਹੇ।'
+            : isEn
+            ? 'May Satguru Kabir Saheb’s grace keep the gentle radiance of Satyanaam shining within our hearts forever.'
+            : 'सतगुरु कबीर साहेब की असीम कृपा से हम सभी के जीवन में सदा सत्यनाम और सद्भाव का प्रकाश बना रहे।'
         },
         certificateData: {
           topHeader: '🌹।।सत्यनाम।।🌹',
@@ -569,7 +608,7 @@ TONE, COLLECTIVE PRONOUNS & STRICT RESPECTFUL TERMINOLOGY RULES:
             ? `This is to certify that ${seekerName || 'Seeker'} has successfully studied this sacred Sakhi.`
             : `यह प्रमाणित किया जाता है कि ${seekerName || 'श्रद्धालु साधक'} ने पावन साखी का सफलतापूर्वक स्वाध्याय पूर्ण किया है।`,
           highlightMoolSakhi: verse,
-          oneLineBlessing: isPb ? 'ਅਮਰ ਲੋਕ ਦੀ ਪ੍ਰਾਪਤੀ ਹੋਵੇ।' : isEn ? 'May you attain Amar Lok eternally.' : 'आपकी सुरत अमर लोक की ओर सदा अग्रसर हो।',
+          oneLineBlessing: isPb ? 'ਅਮਰ ਲੋਕ ਦੇ ਪਾਵਨ ਮਾਰਗ\'ਤੇ ਸਦੀਵੀ ਚੜ੍ਹਦੀ ਕਲਾ ਪ੍ਰਾਪਤ ਹੋਵੇ।' : isEn ? 'May you walk steadily on the sacred path of Amar Lok.' : 'आपकी सुरत निरंतर सतगुरु चरणों और अमर लोक की ओर अग्रसर रहे।',
           footerBrand: 'साहेब वर्ल्ड • पावन स्वाध्याय मंच',
           bottomFooter: '।।साहेब बंदगी साहेब।।🙏'
         }
@@ -612,11 +651,11 @@ TONE, COLLECTIVE PRONOUNS & STRICT RESPECTFUL TERMINOLOGY RULES:
         : 'Hindi (Devanagari script)';
 
     const userPrompt = `Generate the complete dynamic 11-step Swadhyay and Certificate metadata for the following Sakhi in ${langLabel}.
-Notice Rule 1: Make Step 4 (Why Satguru Kabir Saheb gave this teaching + everyday Drishtant example + mind insight) and Step 6 (inner yogic symbolism of exact verse terms) completely distinct from Step 1's literal meaning, and anchor them specifically in the Ang/Category "${categoryTitle || 'Sakhi Sangrah'}".
-Notice Rule 3: For step3_wordMeanings, ALWAYS provide accurate hi (Hindi), pb (Punjabi Gurmukhi), and en (real English translation, NOT transliteration) for EVERY extracted word regardless of the active display language.
+Notice Rule 1: Make every step richly explained (2-4 clear sentences per deep explanation field) and 100% distinct with ZERO duplication across Steps 1, 2, 4, 6, 7, 9, 10, and 11. Step 4 (Why Satguru Kabir Saheb gave this teaching + vivid modern Drishtant example + mind/Maya analysis) and Step 6 (inner yogic Ghat-Mandir symbolism of exact verse terms) must NEVER repeat Step 1's literal meaning, and must be anchored specifically in "${categoryTitle || 'Sakhi Sangrah'}".
+Notice Rule 3: For step3_wordMeanings, ALWAYS provide accurate hi (Hindi), pb (Punjabi Gurmukhi), and en (real English translation, NOT transliteration) for 4-6 unique words regardless of the active display language.
 Notice Rule 2: Provide EXACTLY 2 (not 4) tightly-matched authentic parallel Sakhis/Vanis in step8_crossReferences whose direct theme matches THIS Sakhi precisely (no generic Guru-praise filler or repetitive boilerplate connection wording).
 Notice Rule 4: Generate 5 crisp, deeply Sakhi-specific MCQs in step5_quiz anchored directly in THIS Sakhi's verses, archaic words, Ang theme, and practical meaning, with 4 realistic unique options each and a concise 1-line explanation.
-Notice Rule 5: Connect Steps 2, 7, 9, 10, and 11 directly to "${categoryTitle || 'Sakhi Sangrah'}", make step10_audioIntegration quote/weave exact terms & imagery of THIS Sakhi across its 3 unique stages, and use ONLY respectful Sant Mat attribution ("सतगुरु कबीर साहेब फरमाते हैं" / "ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਫ਼ਰਮਾਉਂਦੇ ਹਨ" / "Satguru Kabir Saheb proclaims") with exact spellings ("सत्यनाम", "साहेब", "सतगुरु" / "ਸਤਯਨਾਮ", "ਸਾਹੇਬ", "ਸਤਗੁਰੂ").
+Notice Rule 5: Connect Steps 2, 7, 9, 10, and 11 directly to "${categoryTitle || 'Sakhi Sangrah'}". Provide 4 distinct daily takeaways in Step 7, 3 non-overlapping collective-pronoun inquiry questions in Step 9 ("क्या हम...", "ਕੀ ਅਸੀਂ...", "Are we..."), make step10_audioIntegration quote/weave exact terms & imagery of THIS Sakhi across its 3 unique multi-sentence stages, and keep Step 11 fields non-overlapping. Use ONLY respectful Sant Mat attribution ("सतगुरु कबीर साहेब फरमाते हैं" / "ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਫ਼ਰਮਾਉਂਦੇ ਹਨ" / "Satguru Kabir Saheb proclaims") with exact spellings ("सत्यनाम", "साहेब", "सतगुरु" / "ਸਤਯਨਾਮ", "ਸਾਹੇਬ", "ਸਤਗੁਰੂ") and collective pronouns ("हम/हमें/हमारा", "ਅਸੀਂ/ਸਾਨੂੰ/ਸਾਡਾ", "we/us/our").
 Notice Rule 6: Populate certificateData strictly per formatting rules with topHeader="🌹।।सत्यनाम।।🌹", bottomFooter="।।साहेब बंदगी साहेब।।🙏", footerBrand="साहेब वर्ल्ड • पावन स्वाध्याय मंच", highlightMoolSakhi="${verse.replace(/"/g, '\\"')}", seekerName="${String(seekerName || 'श्रद्धालु साधक').replace(/"/g, '\\"')}", and a concise 1-line theme-based blessing in the active language.
 
 SAKHI INPUT:

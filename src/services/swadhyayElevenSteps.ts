@@ -11,9 +11,11 @@ import {
 } from '../data/step8CrossReferenceVault';
 import { buildFiveDimensionQuiz, shuffleGeneratedQuiz, generateDistractorFeedback } from './quizGenerator';
 import {
+  buildStep4SatsangContent,
   buildStep6EsotericContent,
   getAngSpiritualProfile,
   buildStep10DynamicMeditation,
+  areTextsOverlapping,
 } from './swadhyayContentEngine';
 import { formatCoupletString, enforceCollectivePronouns } from '../utils/textSanitizer';
 
@@ -539,71 +541,97 @@ export function getElevenStepSwadhyayData(sakhi: Sakhi, language: Language): Ele
   const step6MysticalText = buildStep6EsotericContent(sakhi, language);
   const angProfile = getAngSpiritualProfile(sakhi, language);
 
-  // Step 7: 4 practical daily-life takeaways grounded in THIS Sakhi's Ang & wisdom
-  const keyPoint1 = practical || angProfile.practiceDirective;
+  // Step 7: 4 richly articulated, non-overlapping practical daily-life takeaways
+  const coreActionText = practical || angProfile.practiceDirective;
+  const w0 = words[0];
+  const w1 = words[1] || words[2];
 
-  const formatWordTakeaway = (
-    w: { word: string; meaning: string },
-    isSecondary: boolean
-  ): string => {
-    const isCautionary = /बिगोय|नष्ट|काल|भटकाव|अज्ञान|दोष|पाखंड|शत्रु|दुसमन|अहं|क्रोध|लोभ|विकार|मोह|झूठ|ruin|waste|perish|enemy|delusion|ignorance|pride/.test(
+  const isCautionaryWord = (w: { word: string; meaning: string }) =>
+    /बिगोय|नष्ट|काल|भटकाव|अज्ञान|दोष|पाखंड|शत्रु|दुसमन|अहं|क्रोध|लोभ|विकार|मोह|झूठ|अंध|कूप|ruin|waste|perish|enemy|delusion|ignorance|pride/.test(
       `${w.word} ${w.meaning}`.toLowerCase()
     );
 
-    if (isCautionary) {
+  const keyPoint1 =
+    language === 'pb'
+      ? `ਆਚਰਨ ਵਿੱਚ ਬਦਲਾਅ: ${coreActionText} ਇਸਨੂੰ ਕੇਵਲ ਪੜ੍ਹਨ ਤੱਕ ਸੀਮਿਤ ਨਾ ਰੱਖੀਏ, ਸਗੋਂ ਅਗਲੀ ਗੱਲਬਾਤ ਜਾਂ ਫ਼ੈਸਲੇ ਸਮੇਂ ਤੁਰੰਤ ਲਾਗੂ ਕਰੀਏ।`
+      : language === 'en'
+      ? `Daily Conduct Shift: ${coreActionText} Practice this deliberately in your very next conversation or decision today rather than keeping it merely theoretical.`
+      : `दैनिक आचरण में परिवर्तन: ${coreActionText} इसे केवल पढ़ने तक सीमित न रखकर अपने अगले संवाद और व्यवहार में तत्काल प्रत्यक्ष रूप से उतारें।`;
+
+  const keyPoint2 = (() => {
+    if (w0) {
       if (language === 'pb') {
-        return `"${w.word}" (${w.meaning}) ਦੀ ਚੇਤਾਵਨੀ ਨੂੰ ਸਮਝ ਕੇ '${categoryTitle}' ਦੇ ਰਾਹ ਵਿੱਚ ਵਿਅਰਥ ਭਟਕਣ ਤੋਂ ਬਚੋ।`;
+        return `ਪਰਿਵਾਰ ਤੇ ਸੰਬੰਧਾਂ ਵਿੱਚ ਸੂਝ ("${w0.word}" — ${w0.meaning}): ਘਰ ਵਿੱਚ ਬੱਚਿਆਂ ਤੋਂ ਲੈ ਕੇ ਬਜ਼ੁਰਗਾਂ ਤੱਕ, ਹਰ ਕਿਸੇ ਨਾਲ ਬੋਲਦੇ ਸਮੇਂ "${w0.word}" ਦੇ ਮਰਮ ਨੂੰ ਯਾਦ ਰੱਖੀਏ ਤਾਂ ਜੋ ਆਪਸੀ ਪ੍ਰੇਮ ਅਤੇ ਸਤਿਕਾਰ ਬਣਿਆ ਰਹੇ।`;
       }
       if (language === 'en') {
-        return `Heed the warning of "${w.word}" (${w.meaning}) within '${categoryTitle}' to guard against spiritual delusion.`;
+        return `Relational Wisdom ("${w0.word}" — ${w0.meaning}): Apply the living insight of "${w0.word}" across family, school, and workplace relationships so patience and respect stay intact under pressure.`;
       }
-      return `"${w.word}" (${w.meaning}) की चेतावनी को ध्यान में रखकर '${categoryTitle}' के पथ से भटकने से स्वयं को बचाएं।`;
+      return `पारिवारिक व सामाजिक व्यवहार ("${w0.word}" — ${w0.meaning}): घर, विद्यालय और कार्यक्षेत्र में संवाद करते समय "${w0.word}" के मर्म को याद रखें, जिससे आपसी स्नेह, धैर्य और सम्मान सदैव सुरक्षित रहे।`;
     }
+    return language === 'pb'
+      ? `ਪਰਿਵਾਰ ਤੇ ਸਮਾਜ ਵਿੱਚ ਸਤਿਕਾਰ: '${categoryTitle}' ਦੀ ਭਾਵਨਾ ਨੂੰ ਘਰ ਦੇ ਹਰ ਛੋਟੇ-ਵੱਡੇ ਮੈਂਬਰ ਨਾਲ ਸਾਂਝਾ ਕਰਦੇ ਹੋਏ ਨਿਮਰਤਾ ਤੇ ਧੀਰਜ ਬਣਾਈ ਰੱਖੀਏ।`
+      : language === 'en'
+      ? `Harmony Across Generations: Bring the spirit of '${categoryTitle}' into everyday family and community interactions through steady listening and courtesy.`
+      : `पारिवारिक व सामाजिक समरसता: '${categoryTitle}' के इस पावन भाव को छोटे-बड़े सभी जनों के साथ धैर्य, सम्मान और मधुर संवाद में प्रकट करें।`;
+  })();
 
-    if (language === 'pb') {
-      return isSecondary
-        ? `"${w.word}" (${w.meaning}) ਦੇ ਮਰਮ ਰਾਹੀਂ ${angProfile.angFocus} ਨੂੰ ਜੀਵਨ ਵਿੱਚ ਦ੍ਰਿੜ੍ਹ ਕਰੋ।`
-        : `ਪਾਵਨ ਸੰਕੇਤ "${w.word}" (${w.meaning}) ਨੂੰ ਅਪਣਾ ਕੇ ${angProfile.angFocus} ਵੱਲ ਕਦਮ ਵਧਾਓ।`;
+  const keyPoint3 = (() => {
+    if (w1) {
+      if (isCautionaryWord(w1)) {
+        if (language === 'pb') {
+          return `ਮਨ ਦੀ ਚੇਤਾਵਨੀ ("${w1.word}" — ${w1.meaning}): ਜਦੋਂ ਵੀ ਅੰਦਰ ਬੇਚੈਨੀ, ਕਾਹਲੀ ਜਾਂ "${w1.word}" ਵਰਗੀ ਭਟਕਣਾ ਉੱਭਰੇ, ੩ ਡੂੰਘੇ ਸੁਆਸ ਰੁਕ ਕੇ ਸੁਰਤ ਨੂੰ ਸਾਖੀ-ਭਾਵ ਵਿੱਚ ਵਾਪਸ ਲਿਆਓ।`;
+        }
+        if (language === 'en') {
+          return `Inner Guardrail ("${w1.word}" — ${w1.meaning}): Whenever impatience or the trap of "${w1.word}" stirs inside, pause for three calm breaths before speaking or reacting.`;
+        }
+        return `मानसिक सावधानी ("${w1.word}" — ${w1.meaning}): जैसे ही भीतर आवेग, तुलना या "${w1.word}" जैसी भ्रम-वृत्ति उठे, तुरंत तीन शांत श्वास रुककर मन के आवेश को थाम लें।`;
+      }
+      if (language === 'pb') {
+        return `ਵਿਵੇਕ ਦੀ ਕਸੌਟੀ ("${w1.word}" — ${w1.meaning}): ਕਿਸੇ ਵੀ ਮੁਸ਼ਕਲ ਹਾਲਾਤ ਵਿੱਚ "${w1.word}" ਦੇ ਸਿਧਾਂਤ ਅਨੁਸਾਰ ਸਹੀ ਤੇ ਗ਼ਲਤ ਦੀ ਪਰਖ ਕਰਕੇ ਹੀ ਕਦਮ ਅੱਗੇ ਵਧਾਓ।`;
+      }
+      if (language === 'en') {
+        return `Discernment Check ("${w1.word}" — ${w1.meaning}): Use "${w1.word}" as a quiet inner compass whenever external pressure tempts us into careless choices.`;
+      }
+      return `विवेक की कसौटी ("${w1.word}" — ${w1.meaning}): किसी भी दुविधा या दबाव में निर्णय लेने से पहले "${w1.word}" के प्रकाश में उचित-अनुचित की परख अवश्य करें।`;
     }
-    if (language === 'en') {
-      return isSecondary
-        ? `Recognize "${w.word}" (${w.meaning}) as a direct call toward ${angProfile.angFocus}.`
-        : `Embody "${w.word}" (${w.meaning}) to stay anchored in ${angProfile.angFocus}.`;
-    }
-    return isSecondary
-      ? `साखी के प्रमुख संकेत "${w.word}" (${w.meaning}) को आचरण में उतारकर ${angProfile.angFocus} को पुष्ट करें।`
-      : `साखी के पावन सूत्र "${w.word}" (${w.meaning}) द्वारा ${angProfile.angFocus} में अपने चित्त को स्थिर करें।`;
-  };
-
-  const keyPoint2 = words[0]
-    ? formatWordTakeaway(words[0], false)
-    : angProfile.practiceDirective;
-
-  const keyPoint3 = words[1]
-    ? formatWordTakeaway(words[1], true)
-    : words[2]
-    ? formatWordTakeaway(words[2], true)
-    : contextNote ||
-      (language === 'pb'
-        ? `'${categoryTitle}' ਦਾ ਕੇਂਦਰੀ ਸਿਧਾਂਤ: ${angProfile.angFocus}।`
-        : language === 'en'
-        ? `Core Ang focus ('${categoryTitle}'): ${angProfile.angFocus}.`
-        : `'${categoryTitle}' का केंद्रीय सूत्र: ${angProfile.angFocus}।`);
+    return language === 'pb'
+      ? `ਮਨ ਦੇ ਵਿਕਾਰਾਂ ਤੋਂ ਬਚਾਅ: ਗੁੱਸੇ, ਈਰਖਾ ਤੇ ਬੇਲੋੜੇ ਦਿਖਾਵੇ ਤੋਂ ਦੂਰ ਰਹਿ ਕੇ ਹਿਰਦੇ ਦੀ ਨਿਰਮਲਤਾ ਬਚਾ ਕੇ ਰੱਖੋ।`
+      : language === 'en'
+      ? `Guarding Mental Peace: Spot rising irritation, comparison, or boastfulness early before they cloud your judgment.`
+      : `मानसिक संतुलन की रक्षा: व्यर्थ की तुलना, क्रोध और उतावलेपन को आरंभ में ही पहचानकर अंतःकरण की शांति सुरक्षित रखें।`;
+  })();
 
   const keyPoint4 =
-    contemplationPrompt ||
-    (language === 'pb'
-      ? `ਨਿੱਤ ਅਭਿਆਸ (${categoryTitle}): ${angProfile.practiceDirective}`
+    language === 'pb'
+      ? `ਨਿੱਤ ਅਧਿਆਤਮਿਕ ਨੇਮ ('${categoryTitle}'): ਸਵੇਰੇ ਜਾਂ ਸੌਣ ਤੋਂ ਪਹਿਲਾਂ ੫ ਮਿੰਟ ਸ਼ਾਂਤ ਬੈਠ ਕੇ "${firstLine}" ਦਾ ਮਨਨ ਕਰਦਿਆਂ ${angProfile.angFocus} ਨੂੰ ਆਪਣੇ ਜੀਵਨ ਵਿੱਚ ਦ੍ਰਿੜ੍ਹ ਕਰੋ।`
       : language === 'en'
-      ? `Daily Ang Commitment (${categoryTitle}): ${angProfile.practiceDirective}`
-      : `दैनिक साधना सूत्र ('${categoryTitle}'): ${angProfile.practiceDirective}`);
+      ? `Daily Sadhana Rhythm ('${categoryTitle}'): Spend five quiet minutes each morning or evening reflecting on "${firstLine}" to nurture ${angProfile.angFocus.toLowerCase()}.`
+      : `नित्य साधना नियम ('${categoryTitle}'): प्रातः या रात्रि ५ मिनट मौन बैठकर "${firstLine}" का मनन करते हुए ${angProfile.angFocus} को जीवन में निरंतर सुदृढ़ करें।`;
+
+  const rawPoints = [keyPoint1, keyPoint2, keyPoint3, keyPoint4];
+  const uniquePoints: string[] = [];
+  for (const pt of rawPoints) {
+    if (!uniquePoints.some((existing) => areTextsOverlapping(existing, pt))) {
+      uniquePoints.push(pt);
+    }
+  }
+  while (uniquePoints.length < 4) {
+    const idxFill = uniquePoints.length;
+    const extraPt =
+      language === 'pb'
+        ? `ਸਾਖੀ #${sakhi.number} ਦਾ ਸਾਰ-ਅਭਿਆਸ (${idxFill + 1}): ਹਰ ਕੰਮ ਸਤਯਨਾਮ ਦੀ ਯਾਦ ਤੇ ਨਿਮਰਤਾ ਨਾਲ ਪੂਰਾ ਕਰੀਏ।`
+        : language === 'en'
+        ? `Mindful Closing Habit (${idxFill + 1}): Anchor every routine duty in calm Satyanaam awareness and quiet gratitude.`
+        : `सजग अभ्यास सूत्र (${idxFill + 1}): प्रत्येक दैनिक कर्तव्य को सत्यनाम स्मरण और शांत समर्पण भाव के साथ पूर्ण करें।`;
+    uniquePoints.push(extraPt);
+  }
 
   const bulletPoints =
     language === 'pb'
-      ? [`੧. ${keyPoint1}`, `੨. ${keyPoint2}`, `੩. ${keyPoint3}`, `੪. ${keyPoint4}`]
+      ? uniquePoints.map((pt, i) => `${['੧.', '੨.', '੩.', '੪.'][i] || `${i + 1}.`} ${pt}`)
       : language === 'en'
-      ? [`1. ${keyPoint1}`, `2. ${keyPoint2}`, `3. ${keyPoint3}`, `4. ${keyPoint4}`]
-      : [`१. ${keyPoint1}`, `२. ${keyPoint2}`, `३. ${keyPoint3}`, `४. ${keyPoint4}`];
+      ? uniquePoints.map((pt, i) => `${i + 1}. ${pt}`)
+      : uniquePoints.map((pt, i) => `${['१.', '२.', '३.', '४.'][i] || `${i + 1}.`} ${pt}`);
 
   // Step 8: 2 Authentic, Tightly Matched Scriptural Cross-References
   const crossRefs = resolveScripturalCrossReferences(sakhi, language);
@@ -611,31 +639,58 @@ export function getElevenStepSwadhyayData(sakhi: Sakhi, language: Language): Ele
   // Step 10: Dynamic, Non-Repetitive Meditation Anchored in THIS Sakhi's Couplet & Imagery
   const step10Meditation = buildStep10DynamicMeditation(sakhi, language);
 
-  // Step 9: 3 Self-Reflection questions based directly on THIS Sakhi's Ang & moral
-  const reflectionQuestions =
+  // Step 9: 3 distinct, thoughtful Self-Inquiry Questions across 3 separate life mirrors
+  const step4MindRef = buildStep4SatsangContent(sakhi, language).mindMayaAnalysis || '';
+  const q1Candidate =
+    contemplationPrompt &&
+    !areTextsOverlapping(contemplationPrompt, keyPoint1) &&
+    (!step4MindRef || !areTextsOverlapping(contemplationPrompt, step4MindRef))
+      ? contemplationPrompt
+      : angProfile.reflectionLens;
+
+  const q2Candidate =
     language === 'pb'
-      ? [
-          contemplationPrompt || angProfile.reflectionLens,
-          angProfile.reflectionLens !== contemplationPrompt
-            ? angProfile.reflectionLens
-            : `'${categoryTitle}' (ਸਾਖੀ #${sakhi.number}) ਦੇ ਸਿਧਾਂਤ — ${angProfile.angFocus} — ਵਿੱਚ ਸਾਡੇ ਮਨ ਦੀ ਸਭ ਤੋਂ ਵੱਡੀ ਰੁਕਾਵਟ ਕੀ ਹੈ?`,
-          `ਅਸੀਂ ਅੱਜ "${practical || angProfile.practiceDirective}" ਨੂੰ ਆਪਣੇ ਵਿਹਾਰ ਵਿੱਚ ਕਿਸ ਸਮੇਂ ਲਾਗੂ ਕਰਾਂਗੇ?`,
-        ]
+      ? `ਜਦੋਂ ਅੱਜ ਕਿਸੇ ਸਥਿਤੀ ਵਿੱਚ ਸਾਡਾ ਹੰਕਾਰ ਜਾਂ ਜਲਦਬਾਜ਼ੀ ਜਾਗੇ, ਤਾਂ '${categoryTitle}' (ਸਾਖੀ #${sakhi.number}${
+          w0 ? `, "${w0.word}"` : ''
+        }) ਦੀ ਕਿਹੜੀ ਸਿੱਖਿਆ ਸਾਡੀ ਸਭ ਤੋਂ ਪਹਿਲੀ ਮਦਦ ਕਰ ਸਕਦੀ ਹੈ?`
       : language === 'en'
-      ? [
-          contemplationPrompt || angProfile.reflectionLens,
-          angProfile.reflectionLens !== contemplationPrompt
-            ? angProfile.reflectionLens
-            : `What inner habit resists '${categoryTitle}' (Sakhi #${sakhi.number}): ${angProfile.angFocus}?`,
-          `When will we directly practice "${practical || angProfile.practiceDirective}" in our next real-life interaction?`,
-        ]
-      : [
-          contemplationPrompt || angProfile.reflectionLens,
-          angProfile.reflectionLens !== contemplationPrompt
-            ? angProfile.reflectionLens
-            : `'${categoryTitle}' (साखी #${sakhi.number}) के मूल लक्ष्य — ${angProfile.angFocus} — के मार्ग में हमारे मन की कौन-सी वृत्ति सबसे बड़ी बाधा बनती है?`,
-          `आज हम "${practical || angProfile.practiceDirective}" — इस सूत्र को अपने जीवन की किस परिस्थिति में तत्काल लागू करेंगे?`,
-        ];
+      ? `When pressure or wounded pride tests us today, which subtle habit inside us clashes most with '${categoryTitle}' (Sakhi #${sakhi.number}${
+          w0 ? `, "${w0.word}"` : ''
+        })?`
+      : `दबाव, मतभेद या अहंकार के क्षण में हमारे भीतर कौन-सी पुरानी आदत '${categoryTitle}' (साखी #${sakhi.number}${
+          w0 ? `, "${w0.word}"` : ''
+        }) की पावन शिक्षा के विरुद्ध खड़ी हो जाती है?`;
+
+  const q3Candidate =
+    language === 'pb'
+      ? `ਅੱਜ ਪਰਿਵਾਰ, ਪੜ੍ਹਾਈ ਜਾਂ ਕੰਮਕਾਜ ਦੇ ਕਿਹੜੇ ਖ਼ਾਸ ਪਲ ਵਿੱਚ ਅਸੀਂ "${firstLine}" ਦੀ ਸੱਚਾਈ ਨੂੰ ਬੋਲਾਂ ਅਤੇ ਕਰਮਾਂ ਰਾਹੀਂ ਜਿਉਂਦਾ ਕਰਕੇ ਦਿਖਾਵਾਂਗੇ?`
+      : language === 'en'
+      ? `In which specific conversation, study hour, or family responsibility today will we actively turn "${firstLine}" from words on a screen into living action?`
+      : `आज घर, अध्ययन या कार्यक्षेत्र की किस वास्तविक परिस्थिति में हम "${firstLine}" के भाव को केवल पढ़कर छोड़ने के बजाय प्रत्यक्ष आचरण में सिद्ध करेंगे?`;
+
+  const qCandidates = [q1Candidate, q2Candidate, q3Candidate, angProfile.reflectionLens];
+  const reflectionQuestions: string[] = [];
+  for (const qc of qCandidates) {
+    if (
+      qc &&
+      !reflectionQuestions.some((existing) => areTextsOverlapping(existing, qc)) &&
+      !uniquePoints.some((bp) => areTextsOverlapping(bp, qc)) &&
+      (!step4MindRef || !areTextsOverlapping(step4MindRef, qc))
+    ) {
+      reflectionQuestions.push(qc);
+    }
+    if (reflectionQuestions.length >= 3) break;
+  }
+  while (reflectionQuestions.length < 3) {
+    const idxQ = reflectionQuestions.length + 1;
+    reflectionQuestions.push(
+      language === 'pb'
+        ? `ਚਿੰਤਨ #${idxQ}: ਅਸੀਂ ਅੱਜ ਸਾਖੀ #${sakhi.number} ਦੇ ਕਿਹੜੇ ਸਦਗੁਣ ਨੂੰ ਆਪਣੇ ਸੁਭਾਅ ਵਿੱਚ ਪੱਕਾ ਕਰ ਰਹੇ ਹਾਂ?`
+        : language === 'en'
+        ? `Inquiry #${idxQ}: Which single virtue from Sakhi #${sakhi.number} needs our most honest attention right now?`
+        : `आत्म-निरीक्षण #${idxQ}: साखी #${sakhi.number} का कौन-सा सद्गुण हमारे आज के व्यवहार में सबसे अधिक अभ्यास चाहता है?`
+    );
+  }
 
   const oneLineBlessing = buildThemeOneLineBlessing(sakhi, language);
   const questions = buildSakhiSpecificQuiz(sakhi, language);
@@ -754,19 +809,38 @@ export function getElevenStepSwadhyayData(sakhi: Sakhi, language: Language): Ele
         )
         .join('\n')
         .replace(/\s*\/\/+\s*/g, ' ॥ '),
-      guruVachan: samarpanPrayer || oneLineBlessing,
-      samarpanSankalp:
-        practical
-          ? language === 'pb'
-            ? `ਸੰਕਲਪ: ${practical}`
+      guruVachan: (() => {
+        const cleanPrayer = (samarpanPrayer || '').trim();
+        const fallbackGuru =
+          language === 'pb'
+            ? `ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਜੀ ਫ਼ਰਮਾਉਂਦੇ ਹਨ ਕਿ '${categoryTitle}' (ਸਾਖੀ #${sakhi.number}) ਦੇ ਇਸ ੧੧-ਚਰਣੀ ਸਵਾਧਿਆਇ ਦਾ ਫਲ ਉਦੋਂ ਹੀ ਪੂਰਨ ਹੁੰਦਾ ਹੈ ਜਦੋਂ ਸਾਡਾ ਮਨ ਬਾਹਰੀ ਭਟਕਣਾ ਛੱਡ ਕੇ ਸਤਯਨਾਮ ਤੇ ਨਿਮਰ ਸੇਵਾ ਵਿੱਚ ਟਿਕ ਜਾਵੇ। ਸਤਗੁਰੂ ਜੀ ਦੀ ਰਹਿਮਤ ਸਦਾ ਸਾਡੀ ਸੁਰਤ ਨੂੰ ਚਾਨਣ ਬਖਸ਼ੇ।`
             : language === 'en'
-            ? `Sacred Commitment: ${practical}`
-            : `पावन संकल्प: ${practical}`
+            ? `Satguru Kabir Saheb affirms that completing all 11 steps of Sakhi #${sakhi.number} ('${categoryTitle}') bears real fruit when calm awareness, sincere humility, and Satyanaam remembrance illuminate our next word and deed.`
+            : `सतगुरु कबीर साहेब फरमाते हैं कि '${categoryTitle}' (साखी #${sakhi.number}) के इस ११-चरणीय स्वाध्याय की सच्ची पूर्णता तभी सार्थक होती है जब हमारी वाणी में मधुरता, विचार में विवेक और हृदय में सत्यनाम की अखंड ज्योति प्रज्वलित रहे।`;
+        if (
+          cleanPrayer &&
+          !areTextsOverlapping(cleanPrayer, oneLineBlessing) &&
+          !areTextsOverlapping(cleanPrayer, keyPoint1)
+        ) {
+          return cleanPrayer.length >= 60 ? cleanPrayer : `${cleanPrayer} ${fallbackGuru}`;
+        }
+        return fallbackGuru;
+      })(),
+      samarpanSankalp: (() => {
+        const pledgeBase =
+          language === 'pb'
+            ? `ਸਾਂਝਾ ਸਮਰਪਣ ਸੰਕਲਪ: ਅੱਜ ਅਸੀਂ ਸਾਖੀ #${sakhi.number} ('${categoryTitle}') ਨੂੰ ਜੀਵਨ ਵਿੱਚ ਉਤਾਰਦਿਆਂ ਨਿੱਤ ਸਤਯਨਾਮ ਸਿਮਰਨ, ਸਹਿਜ ਧੀਰਜ ਅਤੇ ਸਭ ਪ੍ਰਤੀ ਸਤਿਕਾਰ ਨਿਭਾਉਣ ਦਾ ਦ੍ਰਿੜ੍ਹ ਪ੍ਰਣ ਲੈਂਦੇ ਹਾਂ।`
+            : language === 'en'
+            ? `Shared Sacred Vow: Carrying Sakhi #${sakhi.number} ('${categoryTitle}') beyond reading, we commit today to daily Satyanaam mindfulness, patient speech, and wholehearted sincerity in our duties.`
+            : `सामूहिक समर्पण संकल्प: आज हम साखी #${sakhi.number} ('${categoryTitle}') के उपदेश को जीवन में धारण कर प्रतिदिन सत्यनाम स्मरण, धैर्यपूर्ण संवाद और निस्वार्थ सेवा का दृढ़ संकल्प लेते हैं।`;
+        return !areTextsOverlapping(pledgeBase, keyPoint1)
+          ? pledgeBase
           : language === 'pb'
-          ? `ਸੰਕਲਪ (${categoryTitle}): ${angProfile.practiceDirective}`
+          ? `ਸਮਰਪਣ ਪ੍ਰਣ: ਸਤਗੁਰੂ ਸਾਹੇਬ ਦੀ ਰਜ਼ਾ ਵਿੱਚ ਰਹਿੰਦੇ ਹੋਏ ਅਸੀਂ ਹਰ ਪਲ ਸਤਯਨਾਮ ਤੇ ਸੇਵਾ-ਭਾਵ ਨਾਲ ਜੀਵਾਂਗੇ।`
           : language === 'en'
-          ? `Sacred Commitment (${categoryTitle}): ${angProfile.practiceDirective}`
-          : `पावन संकल्प ('${categoryTitle}'): ${angProfile.practiceDirective}`,
+          ? `Shared Sacred Vow: Walking in Satguru’s grace, we dedicate today’s actions to Satyanaam clarity and humble service.`
+          : `पावन संकल्प: सतगुरु साहेब की कृपा में रहकर हम आज का प्रत्येक कर्म विवेक, नम्रता और सत्यनाम स्मरण के साथ अर्पित करेंगे।`;
+      })(),
       oneLineBlessing,
       certificateActionLabel:
         language === 'pb'
@@ -961,19 +1035,44 @@ export function mergeAiIntoElevenStepData(
     questionPool.length > 0 ? questionPool.slice(0, 5) : base.step5_quiz.questions.slice(0, 5)
   );
 
-  const validBullets =
+  const validBulletsRaw =
     Array.isArray(ai.step7_keyLearning) && ai.step7_keyLearning.length >= 4
-      ? ai.step7_keyLearning.slice(0, 4).map((pt, i) => {
-          const clean = enforceCollectivePronouns(pt.replace(/^\s*[\d१२३४੧੨੩੪]+[.)]?\s*/, ''), language);
+      ? ai.step7_keyLearning.slice(0, 4).map((pt) =>
+          enforceCollectivePronouns(pt.replace(/^\s*[\d१२३४੧੨੩੪]+[.)]?\s*/, ''), language)
+        )
+      : [];
+
+  const dedupedAiBullets: string[] = [];
+  for (const pt of validBulletsRaw) {
+    if (pt && !dedupedAiBullets.some((e) => areTextsOverlapping(e, pt))) {
+      dedupedAiBullets.push(pt);
+    }
+  }
+  const validBullets =
+    dedupedAiBullets.length >= 4
+      ? dedupedAiBullets.map((clean, i) => {
           const prefix = language === 'pb' ? ['੧.', '੨.', '੩.', '੪.'][i] : language === 'en' ? `${i + 1}.` : ['१.', '२.', '३.', '४.'][i];
           return `${prefix} ${clean}`;
         })
       : base.step7_keyLearning.bulletPoints;
 
-  const validContemplation =
+  const validContemplationRaw =
     Array.isArray(ai.step9_contemplation) && ai.step9_contemplation.length >= 3
       ? ai.step9_contemplation.slice(0, 3).map((q) => enforceCollectivePronouns(q, language))
-      : base.step9_contemplation.questions;
+      : [];
+
+  const dedupedContemplation: string[] = [];
+  for (const q of validContemplationRaw) {
+    if (
+      q &&
+      !dedupedContemplation.some((e) => areTextsOverlapping(e, q)) &&
+      !validBullets.some((b) => areTextsOverlapping(b, q))
+    ) {
+      dedupedContemplation.push(q);
+    }
+  }
+  const validContemplation =
+    dedupedContemplation.length >= 3 ? dedupedContemplation : base.step9_contemplation.questions;
 
   const validStages =
     Array.isArray(ai.step10_audioIntegration?.stages) && ai.step10_audioIntegration.stages.length >= 3
@@ -983,6 +1082,16 @@ export function mergeAiIntoElevenStepData(
           instruction: enforceCollectivePronouns(s.instruction || '', language),
         }))
       : base.step10_audioIntegration.stages;
+
+  const rawAiGuruVachan = enforceCollectivePronouns(ai.step11_blessingCertificate?.guruVachan || '', language);
+  const rawAiSankalp = enforceCollectivePronouns(ai.step11_blessingCertificate?.samarpanSankalp || '', language);
+  const resolvedGuruVachan = rawAiGuruVachan || base.step11_blessingCertificate.guruVachan;
+  const resolvedSankalp =
+    rawAiSankalp &&
+    !areTextsOverlapping(rawAiSankalp, resolvedGuruVachan) &&
+    !validBullets.some((b) => areTextsOverlapping(b, rawAiSankalp))
+      ? rawAiSankalp
+      : base.step11_blessingCertificate.samarpanSankalp;
 
   return {
     ...base,
@@ -1023,14 +1132,8 @@ export function mergeAiIntoElevenStepData(
     step11_blessingCertificate: {
       ...base.step11_blessingCertificate,
       blessingVerse: ai.step11_blessingCertificate?.blessingVerse || base.step11_blessingCertificate.blessingVerse,
-      guruVachan: enforceCollectivePronouns(
-        ai.step11_blessingCertificate?.guruVachan || base.step11_blessingCertificate.guruVachan,
-        language
-      ),
-      samarpanSankalp: enforceCollectivePronouns(
-        ai.step11_blessingCertificate?.samarpanSankalp || base.step11_blessingCertificate.samarpanSankalp,
-        language
-      ),
+      guruVachan: resolvedGuruVachan,
+      samarpanSankalp: resolvedSankalp,
       oneLineBlessing: enforceCollectivePronouns(
         ai.step11_blessingCertificate?.oneLineBlessing ||
           ai.certificateData?.oneLineBlessing ||

@@ -669,6 +669,137 @@ function matchSandhukkariTokens(sakhi: Sakhi, lang: Language): Array<{ term: str
 }
 
 /**
+ * Checks whether two Swadhyay step strings are identical or heavily overlapping (>60% shared word stems)
+ * so no two steps repeat the same phrasing.
+ */
+export function areTextsOverlapping(textA: string, textB: string): boolean {
+  const norm = (s: string) =>
+    (s || '')
+      .toLowerCase()
+      .replace(/[।॥|,.;:'"?!()\n\r•\-–—\d१२३४५६७८९०੧੨੩੪੫੬੭੮੯੦]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  const a = norm(textA);
+  const b = norm(textB);
+  if (!a || !b) return false;
+  if (a === b || a.includes(b) || b.includes(a)) return true;
+
+  const stemsA = Array.from(new Set(a.split(' ').filter((w) => w.length >= 3).map((w) => w.slice(0, 4))));
+  const stemsB = new Set(b.split(' ').filter((w) => w.length >= 3).map((w) => w.slice(0, 4)));
+  if (stemsA.length < 4 || stemsB.size < 4) return false;
+
+  let hits = 0;
+  for (const s of stemsA) {
+    if (stemsB.has(s)) hits++;
+  }
+  const minRatio = hits / Math.min(stemsA.length, stemsB.size);
+  const maxRatio = hits / Math.max(stemsA.length, stemsB.size);
+  return minRatio >= 0.68 && (maxRatio >= 0.25 || Math.min(stemsA.length, stemsB.size) >= 12);
+}
+
+/**
+ * Step 1 Recitation & Couplet Structure Guidance (strictly focuses on pronunciation, pauses & meter).
+ */
+export function buildStep1RecitationGuide(sakhi: Sakhi, language: Language): string {
+  const [line1, line2] = getCoupletLines(sakhi, language);
+  const categoryTitle = sakhi.categoryTitle?.[language] || sakhi.categoryTitle?.hi || '';
+  const hasComma = (sakhi.text?.[language] || sakhi.text?.hi || '').includes(',');
+
+  if (language === 'pb') {
+    const pauseNote = hasComma
+      ? 'ਹਰ ਤੁਕ ਦੇ ਅਲਪਵਿਰਾਮ (,) ਉੱਤੇ ਇੱਕ ਸ਼ਾਂਤ ਸਾਹ ਦਾ ਵਿਸ਼ਰਾਮ (ਯਤਿ) ਲੈਂਦੇ ਹੋਏ ਸਪੱਸ਼ਟ ਉਚਾਰਨ ਕਰੋ।'
+      : 'ਪਹਿਲੀ ਅਤੇ ਦੂਜੀ ਤੁਕ ਦੇ ਵਿਚਕਾਰ ਅੱਧਾ ਸਾਹ ਠਹਿਰਾ ਕੇ ਸੰਤੁਲਿਤ ਲੈਅ ਵਿੱਚ ਪਾਠ ਕਰੋ।';
+    return enforceCollectivePronouns(
+      ensureSatguruKabirSaheb(
+        line1 && line2
+          ? `'${categoryTitle}' ਦਾ ਇਹ ਦੋਹਾ ਦੋ ਚਰਨਾਂ ਵਿੱਚ ਬੱਝਾ ਹੈ: ਪਹਿਲੇ ਚਰਨ ("${line1}") ਵਿੱਚ ਮੁੱਖ ਵਿਚਾਰ ਦੀ ਨੀਂਹ ਰੱਖੀ ਗਈ ਹੈ, ਅਤੇ ਦੂਜੇ ਚਰਨ ("${line2}") ਵਿੱਚ ਸਤਗੁਰੂ ਸਾਹੇਬ ਅੰਤਿਮ ਨਿਰਣਾ ਪ੍ਰਗਟ ਕਰਦੇ ਹਨ। ${pauseNote}`
+          : `'${categoryTitle}' ਦੀ ਇਸ ਪਾਵਨ ਤੁਕ ਦਾ ਸਪੱਸ਼ਟ, ਧੀਮੀ ਗਤੀ ਅਤੇ ਸ਼ਰਧਾ ਭਰੀ ਲੈਅ ਵਿੱਚ ਪਾਠ ਕਰੀਏ। ${pauseNote}`
+      ),
+      language
+    );
+  }
+
+  if (language === 'en') {
+    const pauseNote = hasComma
+      ? 'Observe a gentle half-breath pause at the comma (Visraam) inside each line before completing the couplet cadence.'
+      : 'Pause steadily for one calm breath between the first and second lines so every Sandhukkari syllable resonates clearly.';
+    return enforceCollectivePronouns(
+      ensureSatguruKabirSaheb(
+        line1 && line2
+          ? `This Doha in '${categoryTitle}' unfolds across two rhythmic halves: the opening line ("${line1}") poses the core situation, while the closing line ("${line2}") seals Satguru Saheb’s decisive truth. ${pauseNote}`
+          : `Recite this verse from '${categoryTitle}' slowly and evenly with quiet focus. ${pauseNote}`
+      ),
+      language
+    );
+  }
+
+  const pauseNote = hasComma
+    ? 'प्रत्येक पंक्ति के अल्पविराम (,) पर १ सेकंड का विश्राम लेते हुए दोनों चरणों का शुद्ध, शांत लय में उच्चारण करें।'
+    : 'प्रथम और द्वितीय पंक्ति के मध्य सहज श्वास का विश्राम रखते हुए संधुक्कड़ी शब्दों का स्पष्ट उच्चारण करें।';
+  return enforceCollectivePronouns(
+    ensureSatguruKabirSaheb(
+      line1 && line2
+        ? `'${categoryTitle}' का यह दोहा दो संतुलित चरणों में रचित है—प्रथम पंक्ति ("${line1}") विषय का आधार प्रस्तुत करती है और द्वितीय पंक्ति ("${line2}") में सतगुरु कबीर साहेब उसका निर्णायक सत्य उद्घोषित करते हैं। ${pauseNote}`
+        : `'${categoryTitle}' की इस पावन वाणी का शांत, स्पष्ट और एकाग्र स्वर में पाठ करें। ${pauseNote}`
+    ),
+    language
+  );
+}
+
+/**
+ * Step 2 Rich Context & Spiritual Background (distinct from Step 1 literal meaning and Step 4 everyday stories).
+ */
+export function buildStep2RichContext(
+  sakhi: Sakhi,
+  language: Language
+): { relevanceText: string; spiritualSignificance: string } {
+  const categoryTitle = sakhi.categoryTitle?.[language] || sakhi.categoryTitle?.hi || '';
+  const angProfile = getAngSpiritualProfile(sakhi, language);
+  const words = (sakhi.wordMeanings?.[language] || sakhi.wordMeanings?.hi || []).filter((w) => w?.word);
+  const w0 = words[0];
+  const step1Meaning = getStep1ConciseMeaning(sakhi, language);
+  const rawContextNote = enforceCollectivePronouns(
+    ensureSatguruKabirSaheb((sakhi.contextNote?.[language] || sakhi.contextNote?.hi || '').trim()),
+    language
+  );
+  const safeContextNote =
+    rawContextNote && !areTextsOverlapping(rawContextNote, step1Meaning) ? rawContextNote : '';
+
+  const backgroundIntro =
+    language === 'pb'
+      ? `ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਜੀ ਨੇ '${categoryTitle}' (ਸਾਖੀ #${sakhi.number}, ${sakhi.grantha}) ਦੀ ਰਚਨਾ ਉਸ ਵੇਲੇ ਕੀਤੀ ਜਦੋਂ ਸਮਾਜ ਬਾਹਰੀ ਰੀਤਾਂ, ਸ਼ਬਦ-ਜਾਲ ਅਤੇ ਅਹੰਕਾਰ ਵਿੱਚ ਉਲਝ ਕੇ ਅਸਲੀ ਆਤਮਿਕ ਮਾਰਗ ਤੋਂ ਭਟਕ ਰਿਹਾ ਸੀ।`
+      : language === 'en'
+      ? `Within '${categoryTitle}' (Sakhi #${sakhi.number}, ${sakhi.grantha}), Satguru Kabir Saheb addresses seekers caught between outward conventions, restless intellect, and real inner awakening.`
+      : `सतगुरु कबीर साहेब ने '${categoryTitle}' (साखी #${sakhi.number}, ${sakhi.grantha}) के अंतर्गत यह प्रसंग ऐसे साधकों के लिए रचा जो बाहरी आडंबरों, तर्क-वितर्क या मानसिक द्वंद्व में उलझकर सत्य मार्ग से दूर हो रहे थे।`;
+
+  const traditionBridge =
+    language === 'pb'
+      ? `${safeContextNote ? `${safeContextNote} ` : ''}ਇਸ ਅੰਗ ਦੀ ਪਿੱਠਭੂਮੀ ਸਾਨੂੰ ਦਰਸਾਉਂਦੀ ਹੈ ਕਿ ਅਸਲੀ ਧਰਮ ਕੇਵਲ ਕਿਤਾਬੀ ਪੜ੍ਹਾਈ ਨਹੀਂ, ਸਗੋਂ ${angProfile.angFocus} ਨੂੰ ਜੀਵਨ ਦੀ ਨੀਂਹ ਬਣਾਉਣਾ ਹੈ।`
+      : language === 'en'
+      ? `${safeContextNote ? `${safeContextNote} ` : ''}The historical and spiritual backdrop of this section shifts religion from dry debate into ${angProfile.angFocus.toLowerCase()}.`
+      : `${safeContextNote ? `${safeContextNote} ` : ''}इस अंग की ऐतिहासिक एवं आध्यात्मिक पृष्ठभूमि हमें बाहरी मान्यताओं से निकालकर सीधे ${angProfile.angFocus} की नींव पर प्रतिष्ठित करती है।`;
+
+  const perspectiveShift =
+    language === 'pb'
+      ? `ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਫ਼ਰਮਾਉਂਦੇ ਹਨ ਕਿ '${categoryTitle}' ਦਾ ਅਧਿਐਨ ਕਰਨ ਵਾਲਾ ਸਾਧਕ ਜਦੋਂ ${
+          w0 ? `"${w0.word}" (${w0.meaning}) ਦੇ ਸੰਦਰਭ ਨੂੰ` : 'ਇਸ ਪ੍ਰਸੰਗ ਦੇ ਮਰਮ ਨੂੰ'
+        } ਸਮਝ ਲੈਂਦਾ ਹੈ, ਤਾਂ ਉਸਦੀ ਦ੍ਰਿਸ਼ਟੀ ਬਾਹਰਲੇ ਦੋਸ਼ ਲੱਭਣ ਦੀ ਬਜਾਏ ਅੰਦਰਲੇ ਸੁਧਾਰ ਵੱਲ ਮੁੜ ਜਾਂਦੀ ਹੈ। ਇਹੀ ਦ੍ਰਿਸ਼ਟੀ-ਪਰਿਵਰਤਨ ਅਗਲੀ ਗਹਿਰੀ ਵਿਆਖਿਆ ਦਾ ਆਧਾਰ ਬਣਦਾ ਹੈ।`
+      : language === 'en'
+      ? `Satguru Kabir Saheb reveals here that once we understand the context behind '${categoryTitle}'${
+          w0 ? ` and its pivotal term "${w0.word}" (${w0.meaning})` : ''
+        }, our attention pivots cleanly from outer distraction toward inner discernment. This shift in perspective prepares us for the practical Satsang reflection ahead.`
+      : `सतगुरु कबीर साहेब फरमाते हैं कि जब साधक '${categoryTitle}' के इस प्रसंग${
+          w0 ? ` एवं प्रमुख पद "${w0.word}" (${w0.meaning})` : ''
+        } की गहराई समझ लेता है, तब उसकी दृष्टि बाहरी वस्तुओं और दूसरों पर दोष मढ़ने से हटकर आत्म-जागृति की ओर मुड़ जाती है। यही दृष्टि-परिवर्तन आगे की गहन व्याख्या की आधारशिला बनता है।`;
+
+  return {
+    relevanceText: enforceCollectivePronouns(ensureSatguruKabirSaheb(`${backgroundIntro} ${traditionBridge}`.trim()), language),
+    spiritualSignificance: enforceCollectivePronouns(ensureSatguruKabirSaheb(perspectiveShift), language),
+  };
+}
+
+/**
  * Generates crisp 2-3 sentence literal translation for Step 1 (सरल अर्थ)
  * cleanly separated from Step 4 Satsang and Step 6 Esoteric Symbolism.
  */
@@ -708,7 +839,7 @@ export interface Step4DistinctContent {
 
 /**
  * Generates Step 4 (गहरा सत्संग एवं व्यवहारिक व्याख्या) strictly from THIS Sakhi's
- * couplet halves, words, imagery, context, and practical application — ZERO repetitive templates.
+ * couplet halves, words, imagery, and real-world illustrations — ZERO reuse of Step 1/2/7/9/11 lines.
  */
 export function buildStep4SatsangContent(sakhi: Sakhi, language: Language): Step4DistinctContent {
   const sakhiTextHi = sakhi.text?.hi || '';
@@ -718,14 +849,6 @@ export function buildStep4SatsangContent(sakhi: Sakhi, language: Language): Step
       ? CURATED_SAKHI_DEPTH[sakhi.number]
       : null;
 
-  const practical = enforceCollectivePronouns(
-    ensureSatguruKabirSaheb((sakhi.practicalApplication?.[language] || sakhi.practicalApplication?.hi || '').trim()),
-    language
-  );
-  const contextNote = enforceCollectivePronouns(
-    ensureSatguruKabirSaheb((sakhi.contextNote?.[language] || sakhi.contextNote?.hi || '').trim()),
-    language
-  );
   const contemplation = enforceCollectivePronouns(
     ensureSatguruKabirSaheb((sakhi.contemplation?.[language] || sakhi.contemplation?.hi || '').trim()),
     language
@@ -736,17 +859,9 @@ export function buildStep4SatsangContent(sakhi: Sakhi, language: Language): Step
     const drishtant = curated.step4Drishtant[language] || curated.step4Drishtant.hi;
     const mind = curated.step4MindAnalysis[language] || curated.step4MindAnalysis.hi;
 
-    const actionFooter = practical
-      ? language === 'pb'
-        ? `\n\n• ਅੱਜ ਦਾ ਠੋਸ ਕਦਮ: ${practical}`
-        : language === 'en'
-        ? `\n\n• Concrete Step Today: ${practical}`
-        : `\n\n• आज का ठोस संकल्प: ${practical}`
-      : '';
-
     return {
       whyTaught: enforceCollectivePronouns(ensureSatguruKabirSaheb(why), language),
-      satsangWithDrishtant: enforceCollectivePronouns(ensureSatguruKabirSaheb(`${drishtant}${actionFooter}`), language),
+      satsangWithDrishtant: enforceCollectivePronouns(ensureSatguruKabirSaheb(drishtant), language),
       mindMayaAnalysis: enforceCollectivePronouns(ensureSatguruKabirSaheb(mind), language),
     };
   }
@@ -767,29 +882,29 @@ export function buildStep4SatsangContent(sakhi: Sakhi, language: Language): Step
   const secondaryInsight = matchedInsights[1];
   const sandhukkariMatches = matchSandhukkariTokens(sakhi, language);
 
-  // BLOCK 1: 💎 वास्तविक एवं गूढ़ भावार्थ (True & Deep Essence derived directly from THIS couplet)
+  // BLOCK 1: 💎 वास्तविक एवं गूढ़ भावार्थ (Psychological & Spiritual Reason + Verse Contrast)
   const vocabularySpotlight = (() => {
     if (w0 && w1) {
       return language === 'pb'
-        ? `ਇਸ ਬਾਣੀ ਦੇ ਦੋ ਮੁੱਖ ਥੰਮ੍ਹ "${w0.word}" (${w0.meaning}) ਅਤੇ "${w1.word}" (${w1.meaning})${w2 ? ` ਦੇ ਨਾਲ "${w2.word}" (${w2.meaning})` : ''} ਹਨ, ਜੋ ਮਿਲ ਕੇ ਜੀਵਨ ਦੀ ਸੱਚਾਈ ਸਪੱਸ਼ਟ ਕਰਦੇ ਹਨ।`
+        ? `ਇਸ ਬਾਣੀ ਦੇ ਦੋ ਮੁੱਖ ਥੰਮ੍ਹ "${w0.word}" (${w0.meaning}) ਅਤੇ "${w1.word}" (${w1.meaning})${w2 ? ` ਦੇ ਨਾਲ "${w2.word}" (${w2.meaning})` : ''} ਹਨ, ਜੋ ਮਿਲ ਕੇ ਮਨੁੱਖੀ ਸੋਚ ਤੇ ਆਚਰਨ ਦੀ ਜੜ੍ਹ ਸਪੱਸ਼ਟ ਕਰਦੇ ਹਨ।`
         : language === 'en'
-        ? `The core pillars of this couplet are "${w0.word}" (${w0.meaning}) and "${w1.word}" (${w1.meaning})${w2 ? ` alongside "${w2.word}" (${w2.meaning})` : ''}, showing us directly how inner clarity transforms outer life.`
-        : `इस साखी के दो केंद्रीय स्तंभ "${w0.word}" (${w0.meaning}) तथा "${w1.word}" (${w1.meaning})${w2 ? ` और "${w2.word}" (${w2.meaning})` : ''} हैं, जो मिलकर यह स्पष्ट करते हैं कि बाहरी उलझन से बाहर निकलने का सीधा मार्ग भीतर का विवेक है।`;
+        ? `Notice how "${w0.word}" (${w0.meaning}) interacts directly with "${w1.word}" (${w1.meaning})${w2 ? ` and "${w2.word}" (${w2.meaning})` : ''}: together they show how inner discernment reshapes everyday conduct.`
+        : `इस साखी के दो केंद्रीय भाव-स्तंभ "${w0.word}" (${w0.meaning}) तथा "${w1.word}" (${w1.meaning})${w2 ? ` व "${w2.word}" (${w2.meaning})` : ''} आपस में गहराई से जुड़े हैं—ये स्पष्ट करते हैं कि बाहरी उलझनों का स्थायी समाधान भीतर के विवेक से ही निकलता है।`;
     }
     if (w0) {
       return language === 'pb'
-        ? `ਇੱਥੇ "${w0.word}" (${w0.meaning}) ਦਾ ਸੰਕੇਤ ਹੀ ਪੂਰੇ ਦੋਹੇ ਦਾ ਕੇਂਦਰ-ਬਿੰਦੂ ਹੈ।`
+        ? `ਇੱਥੇ "${w0.word}" (${w0.meaning}) ਦਾ ਸੰਕੇਤ ਹੀ ਪੂਰੇ ਦੋਹੇ ਦੀ ਦਾਰਸ਼ਨਿਕ ਦਿਸ਼ਾ ਤੈਅ ਕਰਦਾ ਹੈ।`
         : language === 'en'
-        ? `Here the image of "${w0.word}" (${w0.meaning}) serves as the turning point of the entire couplet.`
-        : `यहाँ "${w0.word}" (${w0.meaning}) का संकेत ही पूरे दोहे की दिशा तय करता है।`;
+        ? `Here "${w0.word}" (${w0.meaning}) acts as the philosophical hinge turning the whole couplet inward.`
+        : `यहाँ "${w0.word}" (${w0.meaning}) का मार्मिक संकेत ही पूरे दोहे की आध्यात्मिक दिशा निश्चित करता है।`;
     }
     if (sandhukkariMatches[0]) {
       const m = sandhukkariMatches[0];
       return language === 'pb'
         ? `ਇਸ ਤੁਕ ਵਿੱਚ "${m.term}" (${m.literal}) ਦਾ ਮਰਮ ਸਾਡੀ ਚੇਤਨਾ ਨੂੰ ਜਗਾਉਂਦਾ ਹੈ।`
         : language === 'en'
-        ? `The key term "${m.term}" (${m.literal}) awakens the core teaching of this verse.`
-        : `इस पंक्ति में "${m.term}" (${m.literal}) का मर्म ही साधना की वास्तविक कुंजी खोलता है।`;
+        ? `The key term "${m.term}" (${m.literal}) unlocks the psychological clarity inside this verse.`
+        : `इस पंक्ति में प्रयुक्त "${m.term}" (${m.literal}) पद साधक की सुप्त बुद्धि को झकझोरकर जगाता है।`;
     }
     return '';
   })();
@@ -797,79 +912,82 @@ export function buildStep4SatsangContent(sakhi: Sakhi, language: Language): Step
   const verseContrastPart =
     line1 && line2
       ? language === 'pb'
-        ? `ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ '${categoryTitle}' ਦੀ ਸਾਖੀ #${sakhi.number} ਦੀ ਪਹਿਲੀ ਤੁਕ ("${line1}") ਵਿੱਚ ਮਨੁੱਖੀ ਹਕੀਕਤ ਦਾ ਆਧਾਰ ਰੱਖਦੇ ਹਨ ਅਤੇ ਦੂਜੀ ਤੁਕ ("${line2}") ਵਿੱਚ ਉਸਦਾ ਸਪੱਸ਼ਟ ਨਤੀਜਾ ਦਿਖਾਉਂਦੇ ਹਨ।`
+        ? `ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ '${categoryTitle}' ਦੀ ਸਾਖੀ #${sakhi.number} ਵਿੱਚ ਪਹਿਲੀ ਤੁਕ ("${line1}") ਰਾਹੀਂ ਮਨੁੱਖ ਦੇ ਆਮ ਸੁਭਾਅ ਨੂੰ ਸਾਹਮਣੇ ਰੱਖਦੇ ਹਨ ਅਤੇ ਦੂਜੀ ਤੁਕ ("${line2}") ਵਿੱਚ ਉਸਦਾ ਅਟੱਲ ਅਧਿਆਤਮਿਕ ਨਤੀਜਾ ਸਪੱਸ਼ਟ ਕਰਦੇ ਹਨ।`
         : language === 'en'
-        ? `In '${categoryTitle}' (Sakhi #${sakhi.number}), Satguru Kabir Saheb presents the turning point of life in the first line ("${line1}") and unveils its decisive consequence in the second line ("${line2}").`
-        : `'${categoryTitle}' की साखी #${sakhi.number} की प्रथम पंक्ति ("${line1}") में सतगुरु कबीर साहेब जीवन की वास्तविक स्थिति सामने रखते हैं और दूसरी पंक्ति ("${line2}") में उसका अटल परिणाम स्पष्ट करते हैं।`
+        ? `In Sakhi #${sakhi.number} ('${categoryTitle}'), Satguru Kabir Saheb diagnoses everyday human habit in the opening line ("${line1}") and reveals its unerring spiritual consequence in the closing line ("${line2}").`
+        : `'${categoryTitle}' की साखी #${sakhi.number} में सतगुरु कबीर साहेब प्रथम पंक्ति ("${line1}") द्वारा मनुष्य की स्वाभाविक वृत्ति का चित्रण करते हैं और दूसरी पंक्ति ("${line2}") में उसका अटल आध्यात्मिक परिणाम दिखाते हैं।`
       : line1
       ? language === 'pb'
-        ? `ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ '${categoryTitle}' (ਸਾਖੀ #${sakhi.number}) ਵਿੱਚ "${line1}" ਰਾਹੀਂ ਸਾਡਾ ਮਾਰਗਦਰਸ਼ਨ ਕਰਦੇ ਹਨ।`
+        ? `ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ '${categoryTitle}' (ਸਾਖੀ #${sakhi.number}) ਵਿੱਚ "${line1}" ਰਾਹੀਂ ਸਾਡੀ ਸੋਚ ਨੂੰ ਗਹਿਰਾਈ ਦਿੰਦੇ ਹਨ।`
         : language === 'en'
-        ? `Through "${line1}" in '${categoryTitle}' (Sakhi #${sakhi.number}), Satguru Kabir Saheb speaks directly to our daily awareness.`
-        : `'${categoryTitle}' की साखी #${sakhi.number} में "${line1}" के माध्यम से सतगुरु कबीर साहेब हमारा सीधा मार्गदर्शन करते हैं।`
+        ? `Through "${line1}" in '${categoryTitle}' (Sakhi #${sakhi.number}), Satguru Kabir Saheb illuminates the deeper truth beneath daily appearances.`
+        : `'${categoryTitle}' की साखी #${sakhi.number} में "${line1}" के द्वारा सतगुरु कबीर साहेब जीवन के सूक्ष्म सत्य को उद्घाटित करते हैं।`
       : '';
 
   const imageryEssence = primaryInsight
     ? getEssenceSentenceByLang(primaryInsight, language)
     : language === 'pb'
-    ? `ਇਸ ਬਾਣੀ ਦਾ ਕੇਂਦਰੀ ਭਾਵ ਸਾਨੂੰ ${angProfile.angFocus} ਨਾਲ ਜੋੜਦਾ ਹੈ।`
+    ? `ਇਸ ਬਾਣੀ ਦਾ ਕੇਂਦਰੀ ਮਰਮ ਸਾਨੂੰ ਦੱਸਦਾ ਹੈ ਕਿ ਅਸਲੀ ਸ਼ਾਂਤੀ ਬਾਹਰਲੇ ਦਿਖਾਵੇ ਨਾਲ ਨਹੀਂ ਸਗੋਂ ਆਚਰਨ ਦੀ ਪਵਿੱਤਰਤਾ ਨਾਲ ਮਿਲਦੀ ਹੈ।`
     : language === 'en'
-    ? `This verse guides us directly toward ${angProfile.angFocus.toLowerCase()}.`
-    : `इस साखी का मर्म हमें ${angProfile.angFocus} की जीवंत साधना से जोड़ता है।`;
+    ? `At its root, this verse reveals that lasting serenity grows from inner sincerity rather than outward display.`
+    : `इस वाणी का गूढ़ तात्पर्य यही है कि स्थायी आनंद किसी बाहरी दिखावे से नहीं, बल्कि अंतःकरण की शुद्धता और विवेक से जन्म लेता है।`;
 
-  const secondaryNuance = secondaryInsight
-    ? ` ${getEssenceSentenceByLang(secondaryInsight, language)}`
-    : contextNote
-    ? `\n\n${contextNote}`
-    : '';
+  const secondaryNuance = secondaryInsight ? ` ${getEssenceSentenceByLang(secondaryInsight, language)}` : '';
 
   const whyTaught = `${verseContrastPart} ${imageryEssence}${vocabularySpotlight ? `\n\n${vocabularySpotlight}` : ''}${secondaryNuance}`.trim();
 
-  // BLOCK 2: 🔥 जीवन में उतारने योग्य प्रेरणा (Actionable Life Motivation for children, youth & elders)
-  const verseActionAnchor = practical || angProfile.practiceDirective;
+  // BLOCK 2: 🔥 दैनिक जीवन दृष्टांत व प्रेरणा (Concrete Everyday Life Example for Household / Study / Work)
   const wordActionBridge = w0
     ? language === 'pb'
-      ? `ਜਦੋਂ ਵੀ ਅਸੀਂ "${w0.word}" (${w0.meaning}) ਨੂੰ ਯਾਦ ਰੱਖਾਂਗੇ, ਸਾਨੂੰ ਤੁਰੰਤ ਸਹੀ ਫ਼ੈਸਲਾ ਲੈਣ ਦਾ ਬਲ ਮਿਲੇਗਾ।`
+      ? `ਘਰ, ਵਿੱਦਿਆਲਯ ਜਾਂ ਕਾਰਜ-ਸਥਾਨ ਵਿੱਚ ਜਦੋਂ ਕਾਹਲੀ ਜਾਂ ਤਣਾਅ ਆਵੇ, ਤਦ "${w0.word}" (${w0.meaning}) ਦੀ ਇਹ ਸਿੱਖਿਆ ਯਾਦ ਰੱਖਣ ਨਾਲ ਗ਼ਲਤ ਪ੍ਰਤੀਕਿਰਿਆ ਰੁਕ ਜਾਂਦੀ ਹੈ ਅਤੇ ਸੰਬੰਧਾਂ ਵਿੱਚ ਸਹਿਜਤਾ ਬਣੀ ਰਹਿੰਦੀ ਹੈ।`
       : language === 'en'
-      ? `Remembering "${w0.word}" (${w0.meaning}) in daily interactions helps us respond with clarity instead of habit.`
-      : `जब हम अपने व्यवहार में "${w0.word}" (${w0.meaning}) के भाव को याद रखते हैं, तो कठिन घड़ी में भी हमें तुरंत सही राह दिखाई देने लगती है।`
-    : '';
+      ? `At home, in study, or at work, pausing during stressful moments to recall "${w0.word}" (${w0.meaning}) stops impulsive reactions and preserves harmony.`
+      : `परिवार, विद्यालय या कार्यस्थल में जब मतभेद अथवा आवेश उत्पन्न हो, तब क्षणभर रुककर "${w0.word}" (${w0.meaning}) के मर्म को याद कर लेने से व्यर्थ का तनाव थम जाता है और आपसी प्रेम सुरक्षित रहता है।`
+    : language === 'pb'
+    ? `ਛੋਟੇ ਬੱਚਿਆਂ ਤੋਂ ਲੈ ਕੇ ਬਜ਼ੁਰਗਾਂ ਤੱਕ—ਹਰ ਉਮਰ ਦੇ ਮੈਂਬਰ ਜਦੋਂ ਇਸ ਦ੍ਰਿਸ਼ਟਾਂਤ ਨੂੰ ਰੋਜ਼ਾਨਾ ਬੋਲਚਾਲ ਤੇ ਫ਼ੈਸਲਿਆਂ ਵਿੱਚ ਲਾਗੂ ਕਰਦੇ ਹਨ, ਤਾਂ ਘਰ ਵਿੱਚ ਸਹਿਜ ਸ਼ਾਂਤੀ ਵਸਦੀ ਹੈ।`
+    : language === 'en'
+    ? `From students building steady habits to elders guiding families, putting this illustration into everyday choices transforms ordinary moments into quiet strength.`
+    : `विद्यार्थी हों, गृहस्थ हों या वरिष्ठ साधक—हर आयु वर्ग के व्यक्ति जब अपने प्रतिदिन के संवाद और निर्णयों में इस दृष्टांत को उतारते हैं, तब जीवन में अद्भुत हल्कापन व आत्मविश्वास प्रकट होता है।`;
 
   const lifeMotivationNarrative = primaryInsight
-    ? `${getLifeSentenceByLang(primaryInsight, language)}${wordActionBridge ? ` ${wordActionBridge}` : ''}`
+    ? `${getLifeSentenceByLang(primaryInsight, language)} ${wordActionBridge}`
     : language === 'pb'
-    ? `ਭਾਵੇਂ ਅਸੀਂ ਵਿਦਿਆਰਥੀ ਹੋਈਏ ਜਾਂ ਪਰਿਵਾਰ ਦੇ ਮੁਖੀ—ਸਾਖੀ #${sakhi.number} (${categoryTitle}) ਸਾਨੂੰ ਸਿਖਾਉਂਦੀ ਹੈ ਕਿ ਹਰ ਛੋਟੇ-ਵੱਡੇ ਕੰਮ ਵਿੱਚ "${w0 ? w0.word : categoryTitle}" ਦੀ ਸੂਝ ਅਪਣਾ ਕੇ ਹੀ ਸੱਚਾ ਸੁੱਖ ਮਿਲਦਾ ਹੈ।`
+    ? `ਅੱਜ ਦੇ ਦੌੜ-ਭੱਜ ਭਰੇ ਜੀਵਨ ਵਿੱਚ ਮਨੁੱਖ ਬਾਹਰ ਦੀਆਂ ਸਹੂਲਤਾਂ ਤਾਂ ਇਕੱਠੀਆਂ ਕਰ ਲੈਂਦਾ ਹੈ ਪਰ ਮਨ ਦੀ ਸਥਿਰਤਾ ਗੁਆ ਬੈਠਦਾ ਹੈ। ਸਾਖੀ #${sakhi.number} (${categoryTitle}) ਸਾਨੂੰ ਇਹੀ ਵਿਹਾਰਕ ਦ੍ਰਿਸ਼ਟਾਂਤ ਦਿੰਦੀ ਹੈ ਕਿ ਰੋਜ਼ਾਨਾ ਦੇ ਛੋਟੇ ਵਿਹਾਰ ਵਿੱਚ ਧੀਰਜ, ਸੱਚਾਈ ਅਤੇ ਨਿਮਰਤਾ ਲਿਆ ਕੇ ਹੀ ਅਸਲੀ ਸੁੱਖ ਮਿਲਦਾ ਹੈ। ${wordActionBridge}`
     : language === 'en'
-    ? `Whether we are students learning discipline, busy householders, or elders seeking peace, Sakhi #${sakhi.number} turns "${w0 ? w0.word : categoryTitle}" into an everyday anchor of calm strength.`
-    : `चाहे हम विद्यार्थी हों, गृहस्थ हों या वरिष्ठ साधक—साखी #${sakhi.number} ('${categoryTitle}') हमें यही प्रेरणा देती है कि अपने छोटे-छोटे दैनिक आचरण में "${w0 ? w0.word : categoryTitle}" की समझ उतारकर ही हम निर्भय और आनंदित रह सकते हैं।`;
+    ? `In modern fast-paced routines, people gather outer conveniences while losing inner poise. Sakhi #${sakhi.number} (${categoryTitle}) paints a clear everyday truth: bringing patience, honesty, and mindfulness into ordinary interactions builds enduring calm. ${wordActionBridge}`
+    : `आधुनिक भागदौड़ में मनुष्य बाहरी सुविधाएँ तो जुटा लेता है, किंतु छोटी-सी प्रतिकूलता आते ही धैर्य खो बैठता है। साखी #${sakhi.number} ('${categoryTitle}') का यह सजीव दृष्टांत स्पष्ट करता है कि यदि हम प्रतिदिन के सामान्य व्यवहार में ही सजगता और विनम्रता का अभ्यास करें, तो मानसिक अशांति की जड़ स्वतः समाप्त हो जाती है। ${wordActionBridge}`;
 
-  const satsangWithDrishtant =
-    language === 'pb'
-      ? `${lifeMotivationNarrative}\n\n• ਅੱਜ ਦਾ ਵਿਵਹਾਰਕ ਅਮਲ: ${verseActionAnchor}`
-      : language === 'en'
-      ? `${lifeMotivationNarrative}\n\n• Actionable Step Today: ${verseActionAnchor}`
-      : `${lifeMotivationNarrative}\n\n• जीवन में उतारने योग्य संकल्प: ${verseActionAnchor}`;
+  const satsangWithDrishtant = lifeMotivationNarrative.trim();
 
-  // BLOCK 3: 🧭 आत्म-मंथन (Deep Self-Reflection tailored specifically to this couplet's words)
-  const mirrorText = primaryInsight
-    ? getMirrorSentenceByLang(primaryInsight, language)
-    : angProfile.reflectionLens;
-  const inquiryQuestion = contemplation || mirrorText;
+  // BLOCK 3: 🧭 मन-माया विश्लेषण (Psychological diagnosis of Mind / Ego / Maya — distinct from Step 9 inquiry questions)
   const focusWord = w1?.word || w0?.word;
+  const focusMeaning = (w1 || w0)?.meaning;
 
-  const innerDiagnosis = focusWord
+  const mindDiagnosisPrefix = focusWord
     ? language === 'pb'
-      ? `"${focusWord}" (${(w1 || w0)?.meaning}) ਦੇ ਸੰਦਰਭ ਵਿੱਚ ਸਾਡਾ ਮਨ ਅਕਸਰ ਸੁਵਿਧਾ ਤੇ ਹੰਕਾਰ ਚੁਣਦਾ ਹੈ, ਜਦਕਿ ਸਤਿਗੁਰੂ ਸਾਨੂੰ ਜਾਗ੍ਰਿਤ ਵਿਵੇਕ ਦਾ ਰਾਹ ਦਿਖਾਉਂਦੇ ਹਨ।`
+      ? `ਮਨ ਤੇ ਮਾਇਆ ਦਾ ਜਾਲ: "${focusWord}" (${focusMeaning}) ਦੇ ਪ੍ਰਸੰਗ ਵਿੱਚ ਸਾਡਾ ਮਨ ਅਕਸਰ ਸੱਚ ਦੀ ਥਾਂ ਸਹੂਲਤ, ਹੰਕਾਰ ਤੇ ਆਦਤ ਨੂੰ ਚੁਣਦਾ ਹੈ।`
       : language === 'en'
-      ? `Looking through "${focusWord}" (${(w1 || w0)?.meaning}), notice how easily habit pulls us toward convenience over awareness—while this verse calls us gently back to clarity.`
-      : `"${focusWord}" (${(w1 || w0)?.meaning}) की कसौटी पर देखें तो हमारा मन प्रायः सत्य की बजाय अपनी सुविधा और अभिमान को बचाने लगता है, जबकि यह दोहा हमें सजग विवेक की ओर बुलाता है।`
-    : angProfile.reflectionLens;
+      ? `Mind & Ego Mechanism: Around "${focusWord}" (${focusMeaning}), the unguarded mind prefers habit, convenience, and self-importance over quiet awareness.`
+      : `मन व माया का सूक्ष्म तंत्र: "${focusWord}" (${focusMeaning}) के संदर्भ में हमारा अज्ञानी मन प्रायः सत्य व संयम की अपेक्षा अपनी सुविधा, आलस्य और अभिमान को बचाने लगता है।`
+    : language === 'pb'
+    ? `ਮਨ ਤੇ ਮਾਇਆ ਦਾ ਜਾਲ: ਸਾਡਾ ਚੰਚਲ ਮਨ ਬਾਹਰਲੇ ਬਹਾਨੇ ਲੱਭ ਕੇ ਅੰਦਰਲੇ ਵਿਕਾਰਾਂ ਉੱਤੇ ਪਰਦਾ ਪਾਉਂਦਾ ਰਹਿੰਦਾ ਹੈ।`
+    : language === 'en'
+    ? `Mind & Ego Mechanism: Left unobserved, the restless mind keeps inventing external excuses to protect subtle pride.`
+    : `मन व माया का सूक्ष्म तंत्र: बिना साक्षी-दृष्टि के हमारा मन बाहरी परिस्थितियों को दोष देकर भीतर छिपे क्रोध, मोह और अहंकार का संरक्षण करता रहता है।`;
 
-  const reflectionPromptLabel =
-    language === 'pb' ? 'ਸਾਂਝਾ ਆਤਮ-ਮੰਥਨ' : language === 'en' ? 'Shared Self-Reflection' : 'आत्म-मंथन प्रश्न';
-  const mindMayaAnalysis = `${innerDiagnosis}${
-    inquiryQuestion !== innerDiagnosis ? `\n\n• ${reflectionPromptLabel}: ${inquiryQuestion}` : ''
-  }`;
+  const insightMindDetail = primaryInsight
+    ? getMirrorSentenceByLang(primaryInsight, language)
+    : language === 'pb'
+    ? `ਜਦੋਂ ਅਸੀਂ ਆਵੇਗ ਵਿੱਚ ਆਏ ਬਿਨਾਂ ਆਪਣੀ ਬਿਰਤੀ ਨੂੰ ਵੇਖਦੇ ਹਾਂ, ਤਦ ਮਾਇਆ ਦੀ ਪਕੜ ਢਿੱਲੀ ਪੈ ਜਾਂदी ਹੈ।`
+    : language === 'en'
+    ? `The moment we observe an emotional impulse instead of blindly obeying it, Maya’s grip loosens immediately.`
+    : `जिस क्षण हम प्रतिक्रिया करने से पहले अपनी उठती हुई वृत्ति को साक्षी बनकर पहचान लेते हैं, उसी क्षण माया और अहंकार की पकड़ ढीली पड़ जाती है।`;
+
+  const mindMayaAnalysis = `${mindDiagnosisPrefix} ${
+    contemplation && !areTextsOverlapping(contemplation, mindDiagnosisPrefix)
+      ? `${insightMindDetail}`
+      : insightMindDetail
+  }`.trim();
 
   return {
     whyTaught: enforceCollectivePronouns(ensureSatguruKabirSaheb(whyTaught), language),
@@ -880,7 +998,7 @@ export function buildStep4SatsangContent(sakhi: Sakhi, language: Language): Step
 
 /**
  * Generates Step 6 (आध्यात्मिक रहस्य एवं तत्व ज्ञान) strictly from THIS Sakhi's
- * specific glossary terms, Sandhukkari vocabulary, and couplet imagery — ZERO canned lines.
+ * inner yogic symbolism, Sandhukkari vocabulary roots, and Tattva-Gyan synthesis — ZERO dictionary/Step-4 overlap.
  */
 export function buildStep6EsotericContent(sakhi: Sakhi, language: Language): string {
   const sakhiTextHi = sakhi.text?.hi || '';
@@ -895,10 +1013,10 @@ export function buildStep6EsotericContent(sakhi: Sakhi, language: Language): str
     const tattva = curated.step6TattvaGyan[language] || curated.step6TattvaGyan.hi;
     const header =
       language === 'pb'
-        ? `🔑 ਅੰਦਰੂਨੀ ਪ੍ਰਤੀਕਾਂ ਦਾ ਗੂੜ੍ਹ ਭੇਦ (ਸਾਖੀ #${sakhi.number}):`
+        ? `🔑 ਅੰਦਰੂਨੀ ਪ੍ਰਤੀਕਾਂ ਤੇ ਸੁਰਤ-ਸ਼ਬਦ ਯੋਗ ਦਾ ਗੂੜ੍ਹ ਭੇਦ (ਸਾਖੀ #${sakhi.number}):`
         : language === 'en'
-        ? `🔑 Inner Esoteric Symbolism (Sakhi #${sakhi.number}):`
-        : `🔑 प्रतीकों का सूक्ष्म एवं योगिक रहस्य (साखी #${sakhi.number}):`;
+        ? `🔑 Inner Esoteric & Yogic Symbolism (Sakhi #${sakhi.number}):`
+        : `🔑 अंतरंग प्रतीकों एवं योगिक रहस्य का विस्तृत मर्म (साखी #${sakhi.number}):`;
     return enforceCollectivePronouns(ensureSatguruKabirSaheb(`${header}\n\n${syms}\n\n✨ ${tattva}`), language);
   }
 
@@ -906,84 +1024,86 @@ export function buildStep6EsotericContent(sakhi: Sakhi, language: Language): str
   const angProfile = getAngSpiritualProfile(sakhi, language);
   const [line1, line2] = getCoupletLines(sakhi, language);
   const sandhukkariMatches = matchSandhukkariTokens(sakhi, language);
-  const words = (sakhi.wordMeanings?.[language] || sakhi.wordMeanings?.hi || []).slice(0, 4);
+  const words = (sakhi.wordMeanings?.[language] || sakhi.wordMeanings?.hi || []).slice(0, 5);
 
   const symbolLines: string[] = [];
-  const usedLabels = new Set<string>();
 
   // 1. Add rich matched imagery decoders first (unique per couplet imagery)
-  matchedInsights.slice(0, 2).forEach((ins) => {
-    symbolLines.push(getEsotericSentenceByLang(ins, language));
-    usedLabels.add(ins.id);
-  });
-
-  // 2. Add exact Sandhukkari glossary deep spiritual meanings for words in THIS Sakhi
-  sandhukkariMatches.forEach((m) => {
-    const line =
-      language === 'pb'
-        ? `• "${m.term}" (${m.literal}): ${m.esoteric}`
-        : language === 'en'
-        ? `• "${m.term}" (${m.literal}): ${m.esoteric}`
-        : `• "${m.term}" (${m.literal}): ${m.esoteric}`;
-    if (!symbolLines.includes(line)) {
+  matchedInsights.slice(0, 3).forEach((ins) => {
+    const line = getEsotericSentenceByLang(ins, language);
+    if (line && !symbolLines.some((s) => areTextsOverlapping(s, line))) {
       symbolLines.push(line);
     }
   });
 
-  // 3. Weave any remaining Sakhi wordMeanings into their functional role in Line 1 vs Line 2
+  // 2. Add exact Sandhukkari glossary deep spiritual/yogic meanings (esoteric field, NOT literal dictionary)
+  sandhukkariMatches.forEach((m) => {
+    const line =
+      language === 'pb'
+        ? `• "${m.term}" (ਯੋਗਿਕ ਪ੍ਰਤੀਕ): ${m.esoteric}`
+        : language === 'en'
+        ? `• "${m.term}" (Yogic Symbol): ${m.esoteric}`
+        : `• "${m.term}" (गूढ़ योगिक संकेत): ${m.esoteric}`;
+    if (!symbolLines.some((s) => areTextsOverlapping(s, line))) {
+      symbolLines.push(line);
+    }
+  });
+
+  // 3. Decode remaining unique Sakhi keywords in relation to Surat, mind-vikars, and Ghat-Mandir
   words.forEach((w, idx) => {
     if (symbolLines.length >= 4) return;
-    const alreadyCovered = symbolLines.some((s) => s.includes(w.word.split(' ')[0]));
+    const firstToken = w.word.split(/[\s(]/)[0];
+    const alreadyCovered = firstToken && symbolLines.some((s) => s.includes(firstToken));
     if (alreadyCovered) return;
 
-    const appearsInLine2 = line2 && line2.includes(w.word.split(' ')[0]);
+    const appearsInLine2 = line2 && firstToken && line2.includes(firstToken);
     if (language === 'pb') {
       symbolLines.push(
         appearsInLine2
-          ? `• "${w.word}" (${w.meaning}): ਦੂਜੀ ਤੁਕ ਵਿੱਚ ਇਹ ਸ਼ਬਦ ਸਾਧਨਾ ਦੇ ਅੰਤਿਮ ਨਤੀਜੇ ਨੂੰ ਪ੍ਰਗਟ ਕਰਦਾ ਹੈ।`
-          : `• "${w.word}" (${w.meaning}): ਪਹਿਲੀ ਤੁਕ ਵਿੱਚ ਇਹ ਸ਼ਬਦ ਸਾਡੀ ਮਾਨਸਿਕ ਅਵਸਥਾ (${idx === 0 ? 'ਮੂਲ ਆਧਾਰ' : 'ਵਿਵੇਕ-ਕਸੌਟੀ'}) ਨੂੰ ਦਰਸਾਉਂਦਾ ਹੈ।`
+          ? `• "${w.word}" (${w.meaning}): ਸੁਰਤ-ਸ਼ਬਦ ਯੋਗ ਦੀ ਦ੍ਰਿਸ਼ਟੀ ਤੋਂ ਦੂਜੀ ਤੁਕ ਵਿੱਚ ਇਹ ਸ਼ਬਦ ਅੰਦਰੂਨੀ ਸ਼ੁੱਧੀ ਅਤੇ ਕਾਲ-ਜਾਲ ਤੋਂ ਮੁਕਤੀ ਦਾ ਪਰਿਣਾਮ ਦਰਸਾਉਂਦਾ ਹੈ।`
+          : `• "${w.word}" (${w.meaning}): ਪਹਿਲੀ ਤੁਕ ਵਿੱਚ ਇਹ ਪ੍ਰਤੀਕ ਸਾਡੇ ਅੰਤਹਕਰਣ ਦੀ ${idx === 0 ? 'ਮੂਲ ਅਵਸਥਾ (ਘਟ-ਸਥਿਤੀ)' : 'ਸੂਖਮ ਬਿਰਤੀ'} ਦਾ ਭੇਦ ਖੋਲ੍ਹਦਾ ਹੈ।`
       );
     } else if (language === 'en') {
       symbolLines.push(
         appearsInLine2
-          ? `• "${w.word}" (${w.meaning}): In the second line, this term reveals the decisive spiritual outcome.`
-          : `• "${w.word}" (${w.meaning}): In the opening line, this term pinpoints the exact inner attitude under scrutiny.`
+          ? `• "${w.word}" (${w.meaning}): Esoterically in the second line, this term signifies the awakening of Surat beyond mind-maya turbulence.`
+          : `• "${w.word}" (${w.meaning}): In the opening line, this metaphor unveils the ${idx === 0 ? 'core state of inner consciousness (Ghat)' : 'subtle inner tendency'} being refined.`
       );
     } else {
       symbolLines.push(
         appearsInLine2
-          ? `• "${w.word}" (${w.meaning}): दूसरी पंक्ति में यह पद साधना के निर्णायक परिणाम और सत्य-निष्ठा को उजागर करता है।`
-          : `• "${w.word}" (${w.meaning}): प्रथम पंक्ति में यह शब्द अंतःकरण की वास्तविक स्थिति और विवेक-बिंदु को स्पष्ट करता है।`
+          ? `• "${w.word}" (${w.meaning}): तत्वज्ञान की दृष्टि से दूसरी पंक्ति में यह पद मन-माया के आवरण हटने और सुरति के शुद्ध होने का परिचायक है।`
+          : `• "${w.word}" (${w.meaning}): प्रथम पंक्ति में यह प्रतीक हमारे घट-मंदिर की ${idx === 0 ? 'अंतर्निहित अवस्था' : 'सूक्ष्म मनोवृत्ति'} का आध्यात्मिक संकेत प्रस्तुत करता है।`
       );
     }
   });
 
   const header =
     language === 'pb'
-      ? `🔑 ਸਾਖੀ #${sakhi.number} ਦੇ ਪ੍ਰਤੀਕਾਂ ਦਾ ਗੂੜ੍ਹ ਭੇਦ:`
+      ? `🔑 ਸਾਖੀ #${sakhi.number} ਦੇ ਪ੍ਰਤੀਕਾਂ ਦਾ ਗੂੜ੍ਹ ਭੇਦ ਤੇ ਤੱਤ-ਗਿਆਨ:`
       : language === 'en'
-      ? `🔑 Inner Symbolism & Tattva Gyan (Sakhi #${sakhi.number}):`
-      : `🔑 प्रतीकों का सूक्ष्म एवं योगिक रहस्य (साखी #${sakhi.number}):`;
+      ? `🔑 Inner Symbolism & Yogic Tattva Gyan (Sakhi #${sakhi.number}):`
+      : `🔑 प्रतीकों का सूक्ष्म, योगिक एवं आध्यात्मिक रहस्य (साखी #${sakhi.number}):`;
 
   const bridgeOverview =
     line1 && line2
       ? language === 'pb'
-        ? `ਇਸ ਬਾਣੀ ਵਿੱਚ "${line1}" ਬਾਹਰੀ ਤੇ ਮਾਨਸਿਕ ਪੱਧਰ ਦਾ ਦ੍ਰਿਸ਼ ਹੈ, ਜਦਕਿ "${line2}" ਸਾਡੀ ਸੁਰਤ ਨੂੰ '${angProfile.angFocus}' ਦੇ ਅਨੁਭਵ ਵੱਲ ਮੋੜਦੀ ਹੈ।`
+        ? `ਅੰਤਰੰਗ ਘਟ-ਰੂਪਕ: ਬਾਹਰੀ ਸ਼ਬਦਾਂ ਤੋਂ ਪਾਰ, "${line1}" ਜੀਵਾਤਮਾ ਦੀ ਮਾਨਸਿਕ ਉਲਝਣ ਜਾਂ ਸਾਧਨਾ ਦੇ ਪ੍ਰਾਰੰਭ ਨੂੰ ਦਰਸਾਉਂਦਾ ਹੈ, ਜਦਕਿ "${line2}" ਸਾਡੀ ਸੁਰਤ ਨੂੰ ਦਸਵੇਂ ਦੁਆਰ ਅਤੇ ਸਾਰ-ਸ਼ਬਦ ਦੇ ਸੱਚੇ ਅਨੁਭਵ ਵੱਲ ਮੋੜਦਾ ਹੈ।`
         : language === 'en'
-        ? `Here "${line1}" frames the visible human tension, while "${line2}" pivots awareness directly toward ${angProfile.angFocus.toLowerCase()}.`
-        : `इस वाणी में "${line1}" चित्त की स्थिति को सामने रखता है, और "${line2}" हमारी सुरति को सीधे '${angProfile.angFocus}' के गहन अनुभव की ओर मोड़ता है।`
-      : angProfile.angFocus;
+        ? `Inner Ghat-Mandir Allegory: Beneath surface imagery, "${line1}" portrays the soul’s starting tension in the mind-world, while "${line2}" turns Surat inward toward Tenth-Door clarity and living Truth.`
+        : `अंतरंग घट-मंदिर रूपक: इस दोहे का बाह्य शब्द-चित्र भीतर की गहरी साधना को दर्शाता है—"${line1}" जहाँ मन-माया की परिस्थिति को दिखाता है, वहीं "${line2}" हमारी सुरति को दसवें द्वार एवं अनादि सार-शब्द के साक्षात्कार की ओर मोड़ता है।`
+      : angProfile.meditationAnchor;
 
   const tattvaLabel =
-    language === 'pb' ? '✨ ਤੱਤ-ਸਾਰ:' : language === 'en' ? '✨ Core Tattva Gyan:' : '✨ तत्व-ज्ञान सार:';
+    language === 'pb' ? '✨ ਕਬੀਰ ਪੰਥ ਤੱਤ-ਸਾਰ:' : language === 'en' ? '✨ Kabir Panth Tattva Gyan:' : '✨ कबीर तत्व-ज्ञान निष्कर्ष:';
 
   const tattvaSynthesis =
     words[0] && line2
       ? language === 'pb'
-        ? `ਜਦੋਂ ਅਸੀਂ "${words[0].word}" (${words[0].meaning}) ਦੇ ਮਰਮ ਨੂੰ ਸਮਝ ਕੇ "${line2}" ਅਨੁਸਾਰ ਜੀਵਨ ਢਾਲਦੇ ਹਾਂ, ਤਦ ਸਾਡਾ ਹਿਰਦਾ ਸਹਿਜੇ ਹੀ ਸਤਯਨਾਮ ਦੇ ਪ੍ਰਕਾਸ਼ ਨਾਲ ਭਰ ਜਾਂਦਾ ਹੈ।`
+        ? `ਜਦੋਂ ਸਾਧਕ "${words[0].word}" ਦੇ ਪ੍ਰਤੀਕਾਤਮਕ ਭੇਦ ਨੂੰ ਅਮਲੀ ਤੌਰ 'ਤੇ ਸਮਝ ਕੇ ਪੰਜ ਵਿਕਾਰਾਂ ਤੋਂ ਸੁਰਤ ਨੂੰ ਸਮੇਟਦਾ ਹੈ, ਤਦ "${line2}" ਦੀ ਸੱਚਾਈ ਕੇਵਲ ਪੜ੍ਹੀ ਹੋਈ ਗੱਲ ਨਹੀਂ ਰਹਿੰਦੀ, ਸਗੋਂ ਅੰਦਰਲਾ ਜੀਵੰਤ ਅਨੁਭਵ ਬਣ ਜਾਂਦੀ ਹੈ।`
         : language === 'en'
-        ? `When we grasp the essence of "${words[0].word}" (${words[0].meaning}) and align life with "${line2}", inner awareness rests naturally in Satyanaam.`
-        : `जब हम "${words[0].word}" (${words[0].meaning}) के गूढ़ अर्थ को आत्मसात कर "${line2}" के अनुरूप आचरण करते हैं, तब हमारा अंतःकरण सहज ही सत्यनाम के प्रकाश में स्थिर हो जाता है।`
+        ? `When awareness decodes "${words[0].word}" inwardly and withdraws attention from sensory distraction, "${line2}" ceases to be mere poetry and unfolds as living realization inside.`
+        : `जब साधक "${words[0].word}" के गुप्त आध्यात्मिक संकेत को समझकर पंचेन्द्रियों के भटकाव से अपनी सुरति समेट लेता है, तब "${line2}" केवल शाब्दिक कथन न रहकर घट के भीतर जीवंत अनुभूति बन जाता है।`
       : angProfile.blessingPhrase;
 
   const symbolBlock = symbolLines.length > 0 ? `\n\n${symbolLines.join('\n')}` : '';
@@ -1386,7 +1506,6 @@ export function buildStep10DynamicMeditation(
   const w0 = words[0];
   const w1 = words[1] || words[0];
   const angTitle = sakhi.categoryTitle?.[langKey] || sakhi.categoryTitle?.hi || '';
-  const { primaryTheme, matchedInsights } = detectThemeAndImagery(sakhi);
   const angProfile = getAngSpiritualProfile(sakhi, langKey);
 
   const isNigura =
@@ -1398,15 +1517,10 @@ export function buildStep10DynamicMeditation(
   const term0 = cleanTerm(w0?.word);
   const term1 = cleanTerm(w1?.word);
 
-  const practicalRaw = (sakhi.practicalApplication?.[langKey] || sakhi.practicalApplication?.hi || '').trim();
-  const practicalCore = practicalRaw.split(/[।.!?]/)[0]?.trim() || angProfile.practiceDirective;
-  const bhavarthRaw = (sakhi.bhavarth?.[langKey] || sakhi.bhavarth?.hi || '').trim();
-  const bhavarthCore = bhavarthRaw.split(/[।.!?]/)[0]?.trim() || '';
   const prayerRaw = (sakhi.samarpanPrayer?.[langKey] || sakhi.samarpanPrayer?.hi || '')
     .replace(/साहेब बंदगी साहेब!?|ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ!?|Saheb Bandagi Saheb!?/gi, '')
     .trim();
   const prayerCore = prayerRaw.split(/[।.!?]/)[0]?.trim() || '';
-  const insightLife = matchedInsights[0] ? getLifeSentenceByLang(matchedInsights[0], langKey) : '';
 
   const seed = (Number(sakhi.number) || 1) + cleanLineSnippet(line1).length;
 
@@ -1461,20 +1575,22 @@ export function buildStep10DynamicMeditation(
 
   const stage1Instruction =
     langKey === 'pb'
-      ? `ਸੁਖਾਵਨ ਆਸਨ ਵਿੱਚ ਬੈਠ ਕੇ ੩ ਡੂੰਘੇ ਤੇ ਸ਼ਾਂਤ ਸੁਆਸ ਲਓ। ਮਨ ਹੀ ਮਨ ਅੱਜ ਦੀ ਪਹਿਲੀ ਤੁਕ "${line1}" ਨੂੰ ਹੌਲੀ-ਹੌਲੀ ਦੁਹਰਾਓ${
-          w0 ? ` ਅਤੇ ਵੇਖੋ ਕਿ ਸਾਡੇ ਆਪਣੇ ਜੀਵਨ ਵਿੱਚ "${w0.word}" (${w0.meaning}) ਵਾਲੀ ਬਿਰਤੀ ਕਿੱਥੇ ਉੱਭਰਦੀ ਹੈ।` : ' ਅਤੇ ਬਾਹਰਲੀ ਭਟਕਣਾ ਤੋਂ ਸੁਰਤ ਨੂੰ ਅੰਦਰ ਸਮੇਟੋ।'
-        }`
+      ? `ਰੀੜ੍ਹ ਦੀ ਹੱਡੀ ਸਿੱਧੀ ਰੱਖ ਕੇ ਸੁਖਾਵਨ ਆਸਣ ਵਿੱਚ ਬੈਠੋ ਅਤੇ ੩ ਲੰਬੇ, ਸ਼ਾਂਤ ਸੁਆਸ ਲਓ। ਅੱਖਾਂ ਬੰਦ ਕਰਕੇ ਪਹਿਲੀ ਤੁਕ "${line1}" ਨੂੰ ਮਨ ਹੀ ਮਨ ਧੀਮੀ ਗਤੀ ਨਾਲ ਦੁਹਰਾਓ${
+          w0
+            ? ` ਅਤੇ ਬਿਨਾਂ ਕਿਸੇ ਪੱਖਪਾਤ ਦੇ ਵੇਖੋ ਕਿ ਸਾਡੇ ਸੁਭਾਅ ਵਿੱਚ "${w0.word}" (${w0.meaning}) ਦੀ ਅਵਸਥਾ ਕਿੱਥੇ ਦਿਖਾਈ ਦਿੰਦੀ ਹੈ।`
+            : ' ਅਤੇ ਬਾਹਰਲੀ ਭਟਕਣਾ ਤੋਂ ਆਪਣੀ ਸੁਰਤ ਨੂੰ ਅੰਦਰ ਹਿਰਦੇ ਵਿੱਚ ਇਕੱਠਾ ਕਰੋ।'
+        } ਮੋਢਿਆਂ ਅਤੇ ਮੱਥੇ ਦਾ ਤਣਾਅ ਢਿੱਲਾ ਛੱਡ ਕੇ ਕੇਵਲ ਇਸ ਪਲ ਦੇ ਸਾਖੀ ਬਣੋ।`
       : langKey === 'en'
-      ? `Sit upright with closed eyes and take 3 unhurried breaths. Silently repeat the opening line "${line1}"${
+      ? `Sit upright with a relaxed spine, soften your shoulders, and take three slow, unhurried breaths. Silently repeat the opening line "${line1}"${
           w0
-            ? `, noticing gently where "${w0.word}" (${w0.meaning}) shows up in our daily habits without judgment.`
-            : `, gathering scattered thoughts quietly into the present moment.`
-        }`
-      : `सुखासन में नेत्र मूंदकर ३ गहरे, शांत श्वास लें। मन में धीरे-धीरे पहली पंक्ति "${line1}" का उच्चारण करें${
+            ? `, observing calmly where "${w0.word}" (${w0.meaning}) appears in our daily habits without self-criticism.`
+            : `, gathering scattered attention gently into the quiet present moment.`
+        } Let outer errands wait while awareness settles steadily inward.`
+      : `सुखासन में मेरुदंड सीधा रखकर कंधों को ढीला छोड़ें और नेत्र मूंदकर ३ गहरे, शांत श्वास लें। मन ही मन पहली पंक्ति "${line1}" का धीमी लय में स्मरण करें${
           w0
-            ? ` और बिना किसी आत्म-दोष के यह देखें कि हमारे अपने व्यवहार में "${w0.word}" (${w0.meaning}) किस रूप में प्रकट होता है।`
-            : ` तथा बाहरी चंचलता को समेटकर अपनी सुरति को शांत करें।`
-        }`;
+            ? ` तथा बिना किसी आत्म-ग्लानि के साक्षी भाव से देखें कि हमारे अपने आचरण में "${w0.word}" (${w0.meaning}) का प्रसंग कहाँ उत्पन्न होता है।`
+            : ` और दसों दिशाओं में भटकते चित्त को समेटकर हृदय-केंद्र में ले आएं।`
+        } बाहरी विचारों को आते-जाते देखकर केवल इस पावन क्षण में विश्राम करें।`;
 
   // Stage 2: Line 2 pivot + Breath Satyanaam + Practical/Insight weave
   const stage2TitleVariants =
@@ -1485,54 +1601,49 @@ export function buildStep10DynamicMeditation(
         ]
       : langKey === 'en'
       ? [
-          term1 && term1 !== term0 ? `Breath Integration & "${term1}"` : `Breathing Into the Second Line`,
-          `Satyanaam Rhythm & Inner Turning`,
+          term1 && term1 !== term0 ? `Stage 2: Breath Rhythm & "${term1}"` : `Stage 2: Breathing Into the Second Line`,
+          `Stage 2: Satyanaam Cadence & Inner Turning`,
         ]
       : [
-          term1 && term1 !== term0 ? `द्वितीय चरण: "${term1}" और श्वास-सत्यनाम लय` : `द्वितीय चरण: दूसरी पंक्ति का भाव-धारण`,
+          term1 && term1 !== term0 ? `द्वितीय चरण: "${term1}" एवं श्वास-सत्यनाम लय` : `द्वितीय चरण: दूसरी पंक्ति का अंतरंग धारण`,
           `द्वितीय चरण: अजपा श्वास एवं विवेक-जागरण`,
         ];
 
-  const midBridge =
-    insightLife && primaryTheme !== 'guru' && !isNigura
-      ? insightLife.split(/[।.!?]/)[0]?.trim() || practicalCore
-      : bhavarthCore || practicalCore;
-
   const stage2Instruction =
     langKey === 'pb'
-      ? `ਹੁਣ ਦੂਜੀ ਤੁਕ "${line2 || line1}" ਦੇ ਭਾਵ ਨੂੰ ਹਿਰਦੇ ਵਿੱਚ ਵਸਾਉਂਦਿਆਂ ਹਰ ਸੁਆਸ ਦੇ ਅੰਦਰ ਆਉਣ 'ਤੇ "ਸਤਯ" ਅਤੇ ਬਾਹਰ ਜਾਣ 'ਤੇ "ਨਾਮ" ਦਾ ਮਾਨਸਿਕ ਸਿਮਰਨ ਕਰੋ। ਇਸ ਦੌਰਾਨ ਸੰਕਲਪ ਲਓ: "${practicalCore}"।`
+      ? `ਹੁਣ ਦੂਜੀ ਤੁਕ "${line2 || line1}" ਦੇ ਅਟੱਲ ਭਾਵ ਨੂੰ ਹਿਰਦੇ ਵਿੱਚ ਵਸਾਉਂਦਿਆਂ ਸੁਆਸ ਦੀ ਗਤੀ ਨਾਲ ਜੁੜੋ: ਹਰ ਸੁਆਸ ਅੰਦਰ ਲੈਂਦਿਆਂ ਮਨ ਵਿੱਚ "ਸਤਯ" ਅਤੇ ਸੁਆਸ ਛੱਡਦਿਆਂ "ਨਾਮ" ਦਾ ਮਾਨਸਿਕ ਸਿਮਰਨ ਕਰੋ। ਜਿਵੇਂ ਹੀ ਕੋਈ ਭਟਕਦਾ ਵਿਚਾਰ ਆਵੇ, ਮੁਸਕਰਾ ਕੇ ਸੁਰਤ ਨੂੰ ਮੁੜ '${angTitle}' ਦੇ ਕੇਂਦਰੀ ਧਿਆਨ-ਬਿੰਦੂ (${angProfile.meditationAnchor}) 'ਤੇ ਲੈ ਆਓ।`
       : langKey === 'en'
-      ? `Now let the second line—"${line2 || line1}"—echo softly inside. On each calm inhale silently feel "Satya", and on each exhale release tension with "Naam", anchoring the resolve: "${practicalCore}".`
-      : `अब दूसरी पंक्ति "${line2 || line1}" के मर्म को हृदय में धारण करते हुए प्रत्येक श्वास के भीतर आने पर "सत्य" और बाहर जाने पर "नाम" का अखंड मानसिक सिमरन करें। इसी लय में आज का सूत्र पक्का करें: "${practicalCore}"।`;
+      ? `Now breathe the turning point of the second line—"${line2 || line1}"—deep into awareness. On each gentle inhale mentally resonate "Satya", and on each exhale release tension with "Naam". Whenever a wandering thought pulls attention away, notice it lightly and return Surat to today’s focus: ${angProfile.meditationAnchor}.`
+      : `अब दूसरी पंक्ति "${line2 || line1}" के निर्णायक मर्म को अंतःकरण में बसाते हुए श्वास की सहज लय से जुड़ें। प्रत्येक श्वास भीतर लेते समय मन में "सत्य" और बाहर छोड़ते समय "नाम" का अजपा सुमिरन करें। यदि बीच में कोई सांसारिक विचार उठे, तो बिना झुंझलाए अपनी सुरति को पुनः '${angTitle}' के ध्यान-केंद्र (${angProfile.meditationAnchor}) पर स्थिर कर लें।`;
 
   // Stage 3: Theme-specific Silent Witness & Satguru Samarpan
   const stage3Title =
     langKey === 'pb'
       ? isNigura
         ? `ਤੀਜਾ ਪੜਾਅ: ਹੱਠ-ਤਿਆਗ ਤੇ ਸਤਗੁਰੂ-ਸ਼ਰਣ`
-        : `ਤੀਜਾ ਪੜਾਅ: ਮੌਨ ਸਾਖੀ-ਭਾਵ ਤੇ ਸਮਰਪਣ`
+        : `ਤੀਜਾ ਪੜਾਅ: ਮੌਨ ਸਾਖੀ-ਭਾਵ ਤੇ ਦਸਮ-ਦੁਆਰ ਸ਼ਾਂਤੀ`
       : langKey === 'en'
       ? isNigura
-        ? `Releasing Obstinacy & Silent Receptivity`
-        : `Silent Witness & Satguru Surrender`
+        ? `Stage 3: Releasing Obstinacy & Quiet Receptivity`
+        : `Stage 3: Silent Witness & Inner Surrender`
       : isNigura
       ? `तृतीय चरण: हठ-त्याग एवं सतगुरु-शरणागति`
-      : `तृतीय चरण: मौन साक्षी-भाव व पावन समर्पण`;
+      : `तृतीय चरण: मौन घट-दर्शन व अखंड शांति`;
 
   const stage3Closing =
     prayerCore ||
     (langKey === 'pb'
-      ? `ਅਸੀਂ ਆਪਣੇ ਹੰਕਾਰ ਤੇ ਮਨਮੁਖੀ ਹੱਠ ਨੂੰ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਚਰਨਾਂ ਵਿੱਚ ਸਮਰਪਿਤ ਕਰਕੇ ਨਿਰਮਲ ਸ਼ਾਂਤੀ ਵਿੱਚ ਟਿਕੀਏ`
+      ? `ਅਸੀਂ ਆਪਣੇ ਹੰਕਾਰ ਤੇ ਚੰਚਲਤਾ ਨੂੰ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਚਰਨਾਂ ਵਿੱਚ ਸਮਰਪਿਤ ਕਰਕੇ ਨਿਰਮਲ ਆਨੰਦ ਵਿੱਚ ਟਿਕੀਏ`
       : langKey === 'en'
-      ? `We surrender stubborn resistance at the lotus feet of Satguru Kabir Saheb and rest in quiet stillness`
-      : `हम अपनी सारी हठ और चंचलता सतगुरु कबीर साहेब के चरणों में अर्पित कर निर्मल आनंद में विश्राम करें`);
+      ? `We release restless pride at the lotus feet of Satguru Kabir Saheb and dwell in calm equanimity`
+      : `हम अपनी सारी व्याकुलता और अभिमान सतगुरु कबीर साहेब के पावन चरणों में अर्पित कर अखंड शांति में स्थित हों`);
 
   const stage3Instruction =
     langKey === 'pb'
-      ? `${midBridge ? `ਮਨ ਵਿੱਚ ਸਮਝੋ—${midBridge}। ` : ''}ਅੰਤਿਮ ਪਲ ਪੂਰਨ ਮੌਨ ਵਿੱਚ ਰਹਿ ਕੇ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਅੱਗੇ ਇਹੀ ਅਰਦਾਸ ਦ੍ਰਿੜ੍ਹ ਕਰੋ: "${stage3Closing}"।`
+      ? `ਅੰਤਿਮ ੧ ਮਿੰਟ ਵਿੱਚ ਮਾਨਸਿਕ ਬੋਲਾਂ ਨੂੰ ਵੀ ਵਿਰਾਮ ਦੇ ਕੇ ਭਰੂ-ਮੱਧ ਵਿੱਚ ਅਖੰਡ ਮੌਨ ਅਤੇ ਖਾਮੋਸ਼ੀ ਦਾ ਅਨੁਭਵ ਕਰੋ। ਸਾਹ ਸਹਿਜ ਚੱਲਣ ਦਿਓ ਤੇ ਹੁਣ ਪੂਰਨ ਨਿਮਰਤਾ ਨਾਲ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਅੱਗੇ ਇਹ ਸਮਰਪਣ ਭਾਵ ਰੱਖਦਿਆਂ ਅੱਖਾਂ ਖੋਲ੍ਹੋ: "${stage3Closing}"।`
       : langKey === 'en'
-      ? `${midBridge ? `Hold gently in awareness: ${midBridge}. ` : ''}Rest the final minute in pure silence, offering this quiet prayer: "${stage3Closing}".`
-      : `${midBridge ? `अंतःकरण में यह बोध सजीव रखें—${midBridge}। ` : ''}अंतिम क्षण पूर्ण मौन में रहकर सतगुरु कबीर साहेब के समक्ष हृदय से यही समर्पण करें: "${stage3Closing}"।`;
+      ? `During the final minute, let even mental words dissolve into silent spaciousness at the brow center while natural breath flows effortlessly. Carry this stillness gently back into daily speech and work with this quiet intention: "${stage3Closing}".`
+      : `अंतिम क्षणों में मानसिक जप को भी विराम देकर भृकुटि-मध्य में पूर्ण निःशब्द मौन का अनुभव करें और श्वास को स्वतः प्रवाहित होने दें। सतगुरु कबीर साहेब के समक्ष हृदय से यह भाव धारण कर शांत मुस्कान सहित नेत्र खोलें: "${stage3Closing}"।`;
 
   return {
     subtitle: enforceCollectivePronouns(ensureSatguruKabirSaheb(subtitle), langKey),

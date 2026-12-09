@@ -569,15 +569,47 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
   };
 
   const handleCopyPathUrl = async () => {
-    const text = `${sakhi.text[language] || sakhi.text.hi}\n\n🌹 ।। सत्यनाम ।। 🌹 — Saheb World (सतगुरु कबीर स्वाध्याय)\n।। साहेब बंदगी साहेब ।। 🙏`;
-    try {
-      await navigator.clipboard.writeText(text);
+    const coupletText = (sakhi.text[language] || sakhi.text.hi || '').trim();
+    const footerBrand =
+      language === 'pb'
+        ? '🌹 ।। ਸਤਯਨਾਮ ।। 🌹 — ਸਾਹੇਬ ਵਰਲਡ (ਸਤਗੁਰੂ ਕਬੀਰ ਸਵਾਧਿਆਇ)\n।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।। 🙏'
+        : language === 'en'
+        ? '🌹 || Satyanaam || 🌹 — Saheb World (Satguru Kabir Swadhyay)\n|| Saheb Bandagi Saheb || 🙏'
+        : '🌹 ।। सत्यनाम ।। 🌹 — साहेब वर्ल्ड (सतगुरु कबीर स्वाध्याय)\n।। साहेब बंदगी साहेब ।। 🙏';
+    const text = `${coupletText}\n\n${footerBrand}`;
+
+    let copied = false;
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } catch {
+        copied = false;
+      }
+    }
+
+    if (!copied && typeof document !== 'undefined') {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        textarea.style.pointerEvents = 'none';
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, text.length);
+        copied = document.execCommand('copy');
+        document.body.removeChild(textarea);
+      } catch {
+        copied = false;
+      }
+    }
+
+    if (copied) {
       setIsPathCopied(true);
       setTimeout(() => setIsPathCopied(false), 2500);
       sacredHaptics.lightTap();
-    } catch {
-      setIsPathCopied(true);
-      setTimeout(() => setIsPathCopied(false), 2500);
     }
   };
 
@@ -2681,10 +2713,10 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
               color: isPathCopied ? '#166534' : rc.textSecondary,
             }}
             className="px-2 py-1 rounded-lg border font-bold text-[0.6875rem] flex items-center gap-1 cursor-pointer transition hover:bg-black/5 whitespace-nowrap"
-            title={language === 'hi' ? 'सीधा शेयर लिंक कॉपी करें' : language === 'pb' ? 'ਸਿੱਧਾ ਲਿੰਕ ਕਾਪੀ ਕਰੋ' : 'Copy Direct Link'}
+            title={language === 'hi' ? 'साखी / वाणी कॉपी करें' : language === 'pb' ? 'ਸਾਖੀ / ਬਾਣੀ ਕਾਪੀ ਕਰੋ' : 'Copy Sakhi / Vani'}
           >
             {isPathCopied ? <Check className="w-3 h-3 text-green-600" /> : <Copy className="w-3 h-3 text-amber-600" />}
-            <span>{isPathCopied ? (language === 'hi' ? 'कॉपी हुआ' : language === 'pb' ? 'ਕਾਪੀ' : 'Copied') : (language === 'hi' ? 'लिंक' : language === 'pb' ? 'ਲਿੰਕ' : 'Link')}</span>
+            <span>{isPathCopied ? (language === 'hi' ? 'कॉपी हुआ' : language === 'pb' ? 'ਕਾਪੀ ਹੋਇਆ' : 'Copied') : (language === 'hi' ? 'कॉपी' : language === 'pb' ? 'ਕਾਪੀ' : 'Copy')}</span>
           </button>
 
           <button
@@ -3144,13 +3176,21 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
                     </div>
                   </div>
 
-                  <div className="py-2.5 px-3 border-l-3 border-emerald-600/60 space-y-1.5">
+                  <div className="py-2.5 px-3 border-l-3 border-emerald-600/60 space-y-2">
                     <p style={activeFontStyle} className={`text-sm sm:text-base ${getLineHeightClass(lineHeight)} sacred-meaning-typography ${activeFontClass} text-stone-800 dark:text-stone-100 font-medium select-text`}>
                       <span className="font-bold text-emerald-800 dark:text-emerald-300 block mb-1">
                         {language === 'pb' ? 'ਸਰਲ ਅਰਥ:' : language === 'en' ? 'Simple Translation:' : 'सरल अर्थ:'}
                       </span>
                       {getStep1ConciseMeaning(sakhi, language)}
                     </p>
+                    {eightStepData.step1_originalText.recitationGuide && (
+                      <p style={activeFontStyle} className={`text-xs sm:text-sm ${getLineHeightClass(lineHeight)} ${activeFontClass} text-amber-900/85 dark:text-amber-200/90 bg-amber-500/8 px-3 py-2 rounded-xl border border-amber-500/20 select-text`}>
+                        <span className="font-bold block mb-0.5 text-amber-800 dark:text-amber-300">
+                          {language === 'pb' ? '📿 ਉਚਾਰਨ ਤੇ ਪਾਠ-ਵਿਧੀ:' : language === 'en' ? '📿 Recitation & Pause Guide:' : '📿 पाठ-विधि एवं विश्राम संकेत:'}
+                        </span>
+                        {eightStepData.step1_originalText.recitationGuide}
+                      </p>
+                    )}
                   </div>
                 </div>
               )}
@@ -3398,6 +3438,10 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
                     </button>
                   </div>
                 </div>
+
+                <p style={{ color: rc.textSecondary }} className="text-xs italic">
+                  {eightStepData.step3_vocabulary.subtitle}
+                </p>
 
                 {showEightStepVocab && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 animate-fadeIn">

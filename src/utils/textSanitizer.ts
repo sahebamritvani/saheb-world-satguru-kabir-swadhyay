@@ -144,16 +144,18 @@ export function ensureSatguruKabirSaheb(text: string): string {
     .replace(/(?<!सतगुरु\s+|सद्गुरु\s+|बंदीछोड़\s+)कबीरदास/g, 'सतगुरु कबीर साहेब')
     .replace(/(?<!सतगुरु\s+|सद्गुरु\s+|बंदीछोड़\s+)कबीर दास/g, 'सतगुरु कबीर साहेब')
     .replace(/(?<!सतगुरु\s+|सद्गुरु\s+|बंदीछोड़\s+)संत कबीर/g, 'सतगुरु कबीर साहेब')
+    .replace(/(सतगुरु\s+){2,}/g, 'सतगुरु ')
     .replace(/(सतगुरु कबीर साहेब|कबीर साहेब|सतगुरु साहेब)\s*(?:कहते हैं|कथन करते हैं)/g, '$1 फरमाते हैं');
 
-  // Punjabi: Ensure "ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ" & "ਫ਼ਰਮਾਉਂਦੇ ਹਨ"
+  // Punjabi: Ensure "ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ" / "ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ" & "ਫ਼ਰਮਾਉਂਦੇ ਹਨ"
   res = res
-    .replace(/ਸਦਗੁਰੂ\s+ਕਬੀਰ\s+ਸਾਹੇਬ/g, 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ')
-    .replace(/ਸਦਗੁਰੂ/g, 'ਸਤਿਗੁਰੂ')
-    .replace(/(?:(?:ਸਤਿਗੁਰੂ|ਸਦਗੁਰੂ)\s+)?(?<!ਭਗਤ\s+|ਗੋਂਡ\s+|ਸਲੋਕ\s+)ਕਬੀਰ\s*ਜੀ(?![\u0A00-\u0A7F])/g, 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ')
-    .replace(/(?<!ਸਤਿਗੁਰੂ\s+|ਬੰਦੀਛੋੜ\s+|ਸਤਿਗੁਰ\s+)ਕਬੀਰ ਸਾਹੇਬ/g, 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ')
-    .replace(/(?<!ਸਤਿਗੁਰੂ\s+|ਬੰਦੀਛੋੜ\s+|ਸਤਿਗੁਰ\s+)ਸੰਤ ਕਬੀਰ/g, 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ')
-    .replace(/(ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ|ਕਬੀਰ ਸਾਹੇਬ|ਸਤਿਗੁਰੂ ਸਾਹੇਬ)(?:\s+ਜੀ)?\s*(?:ਕਹਿੰਦੇ ਹਨ|ਆਖਦੇ ਹਨ|ਫਰਮਾਉਂਦੇ ਹਨ)/g, '$1 ਫ਼ਰਮਾਉਂਦੇ ਹਨ');
+    .replace(/ਸਦਗੁਰੂ\s+ਕਬੀਰ\s+ਸਾਹੇਬ/g, 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ')
+    .replace(/ਸਦਗੁਰੂ/g, 'ਸਤਗੁਰੂ')
+    .replace(/(?:(?:ਸਤਗੁਰੂ|ਸਤਿਗੁਰੂ|ਸਦਗੁਰੂ)\s+)?(?<!ਭਗਤ\s+|ਗੋਂਡ\s+|ਸਲੋਕ\s+)ਕਬੀਰ\s*ਜੀ(?![\u0A00-\u0A7F])/g, 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ')
+    .replace(/(?<!ਸਤਗੁਰੂ\s+|ਸਤਿਗੁਰੂ\s+|ਬੰਦੀਛੋੜ\s+|ਸਤਿਗੁਰ\s+|ਸਤਗੁਰ\s+)ਕਬੀਰ ਸਾਹੇਬ/g, 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ')
+    .replace(/(?<!ਸਤਗੁਰੂ\s+|ਸਤਿਗੁਰੂ\s+|ਬੰਦੀਛੋੜ\s+|ਸਤਿਗੁਰ\s+|ਸਤਗੁਰ\s+)ਸੰਤ ਕਬੀਰ/g, 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ')
+    .replace(/(?:ਸਤਗੁਰੂ|ਸਤਿਗੁਰੂ)(?:\s+(?:ਸਤਗੁਰੂ|ਸਤਿਗੁਰੂ))+/g, 'ਸਤਗੁਰੂ')
+    .replace(/(ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ|ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ|ਕਬੀਰ ਸਾਹੇਬ|ਸਤਗੁਰੂ ਸਾਹੇਬ|ਸਤਿਗੁਰੂ ਸਾਹੇਬ)(?:\s+ਜੀ)?\s*(?:ਕਹਿੰਦੇ ਹਨ|ਆਖਦੇ ਹਨ|ਫਰਮਾਉਂਦੇ ਹਨ)/g, '$1 ਫ਼ਰਮਾਉਂਦੇ ਹਨ');
 
   // English: Ensure "Satguru Kabir Saheb" & "proclaims"
   res = res
@@ -163,6 +165,7 @@ export function ensureSatguruKabirSaheb(text: string): string {
     .replace(/(?<!Satguru\s+|Bandichhor\s+|Sadguru\s+|Saint\s+)Kabir Saheb/gi, 'Satguru Kabir Saheb')
     .replace(/(?<!Satguru\s+|Bandichhor\s+|Sadguru\s+|Saint\s+)Kabir Sahib/gi, 'Satguru Kabir Saheb')
     .replace(/(?<!Satguru\s+|Bandichhor\s+|Sadguru\s+|Saint\s+)Sant Kabir/gi, 'Satguru Kabir Saheb')
+    .replace(/\b(Satguru\s+){2,}/gi, 'Satguru ')
     .replace(/(Satguru Kabir Saheb|Kabir Saheb)\s+(?:says|states)\b/gi, 'Satguru Kabir Saheb proclaims');
 
   return res;
