@@ -773,9 +773,79 @@ export const Layout: React.FC<LayoutProps> = ({
     return false;
   };
 
-  const handleInstallClick = () => {
+  const handleInstallClick = async () => {
     sacredHaptics.lightTap();
-    setShowInstallModal(true);
+
+    if (isAppInstalled || pwaStandalone) {
+      setInstallFeedbackToast(
+        language === 'pb'
+          ? '✓ ਸਾਹੇਬ ਵਰਲਡ ਐਪ ਪਹਿਲਾਂ ਤੋਂ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਵਿੱਚ ਇੰਸਟਾਲ ਹੈ!'
+          : language === 'en'
+          ? '✓ Saheb World is already installed on your device!'
+          : '✓ साहेब वर्ल्ड ऐप पहले से आपके डिवाइस में इंस्टॉल है!'
+      );
+      setTimeout(() => setInstallFeedbackToast(null), 3500);
+      return;
+    }
+
+    const promptEvent =
+      deferredPrompt ||
+      (typeof window !== 'undefined'
+        ? (window as any).__deferredInstallPrompt || (window as any).__saheb_pwa_prompt
+        : null);
+
+    if (promptEvent && typeof promptEvent.prompt === 'function') {
+      try {
+        await promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice?.outcome === 'accepted') {
+          setIsAppInstalled(true);
+          setDeferredPrompt(null);
+          if (typeof window !== 'undefined') {
+            (window as any).__deferredInstallPrompt = null;
+            (window as any).__saheb_pwa_prompt = null;
+          }
+          setInstallFeedbackToast(
+            language === 'pb'
+              ? '✓ ਐਪ ਤੁਹਾਡੇ ਫੋਨ ਵਿੱਚ ਇੰਸਟਾਲ ਹੋ ਰਹੀ ਹੈ...'
+              : language === 'en'
+              ? '✓ Installing Saheb World...'
+              : '✓ ऐप आपके फोन में इंस्टॉल हो रही है...'
+          );
+          setTimeout(() => setInstallFeedbackToast(null), 2500);
+          return;
+        }
+      } catch (e) {
+        console.warn('Native prompt error:', e);
+      }
+    }
+
+    if (isInstallable) {
+      const accepted = await triggerPWAInstall();
+      if (accepted) {
+        setIsAppInstalled(true);
+        setInstallFeedbackToast(
+          language === 'pb'
+            ? '✓ ਐਪ ਤੁਹਾਡੇ ਫੋਨ ਵਿੱਚ ਇੰਸਟਾਲ ਹੋ ਰਹੀ ਹੈ...'
+            : language === 'en'
+            ? '✓ Installing Saheb World...'
+            : '✓ ऐप आपके फोन में इंस्टॉल हो रही है...'
+        );
+        setTimeout(() => setInstallFeedbackToast(null), 2500);
+        return;
+      }
+    }
+
+    // Fallback: 2-line concise message toast
+    const msg =
+      language === 'pb'
+        ? 'ਮੀਨੂ (⋮) ਖੋਲ੍ਹੋ\n-> Install app ਜਾਂ Add to Home screen ਚੁਣੋ'
+        : language === 'en'
+        ? 'Open menu (⋮)\n-> Choose Install app or Add to Home screen'
+        : 'मेन्यू (⋮) खोलें\n-> Install app या Add to Home screen चुनें';
+
+    setInstallFeedbackToast(msg);
+    setTimeout(() => setInstallFeedbackToast(null), 5000);
   };
 
   const getApkUnavailableMessage = (status?: string) => {
@@ -1857,7 +1927,7 @@ export const Layout: React.FC<LayoutProps> = ({
           }}
           className="fixed top-0 inset-x-0 z-50 h-[36px] border-b flex items-center justify-center px-3 select-none print:hidden shadow-xs"
         >
-          <span className="font-serif font-black text-sm sm:text-base tracking-wide whitespace-nowrap">
+          <span className="font-serif font-black text-xs sm:text-sm md:text-base tracking-wide whitespace-nowrap shrink-0">
             {exactTop}
           </span>
         </div>
@@ -1877,7 +1947,7 @@ export const Layout: React.FC<LayoutProps> = ({
           <span aria-hidden="true" className="hidden sm:inline" />
           <span
             style={{ color: theme.sacredMaroon }}
-            className="text-sm sm:text-base font-black font-serif tracking-wide whitespace-nowrap text-center"
+            className="text-xs sm:text-sm md:text-base font-black font-serif tracking-wide whitespace-nowrap text-center truncate px-1 shrink-0"
           >
             {exactTop}
           </span>
@@ -2368,7 +2438,7 @@ export const Layout: React.FC<LayoutProps> = ({
                 <div className="text-center w-full">
                   <span 
                     style={{ color: theme.sacredMaroon }}
-                    className="text-sm sm:text-base font-black font-serif tracking-wide block drop-shadow-xs whitespace-nowrap"
+                    className="text-xs sm:text-sm font-black font-serif tracking-wide block drop-shadow-xs whitespace-nowrap truncate"
                   >
                     {exactTop}
                   </span>
@@ -3946,6 +4016,21 @@ export const Layout: React.FC<LayoutProps> = ({
         language={language}
       />
       </div>
+
+      {/* Global Install Feedback Toast Overlay */}
+      <AnimatePresence>
+        {installFeedbackToast && (
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.95 }}
+            className="fixed bottom-12 left-1/2 -translate-x-1/2 z-[250] max-w-sm w-[90%] p-3.5 rounded-2xl bg-amber-950/95 dark:bg-amber-900/95 border-2 border-amber-500 text-amber-100 text-xs sm:text-sm font-bold font-serif text-center shadow-2xl backdrop-blur-md flex items-center justify-center gap-2.5 whitespace-pre-line"
+          >
+            <Smartphone className="w-5 h-5 text-amber-400 shrink-0" />
+            <span>{installFeedbackToast}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Universal Frozen Bottom Sticky Bar (36px height, z-50, Cream #FDF8EE, Gold top border) */}
       {!isFullscreen && (
