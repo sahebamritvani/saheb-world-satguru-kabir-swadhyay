@@ -171,12 +171,135 @@ export interface SahebSlotItem {
   raw?: Record<string, unknown>;
 }
 
+export type SlotRecordType =
+  | 'rehatnama'
+  | 'sakhi'
+  | 'shabad'
+  | 'acharya_parampara'
+  | 'vani'
+  | 'quiz_or_guide'
+  | 'media_or_gallery'
+  | 'utility_readonly';
+
+export const SLOT_REGISTRY: Record<SlotRecordType, number[]> = {
+  rehatnama: [58],
+  sakhi: [2, 13, 15, 35, 36],
+  shabad: [8],
+  acharya_parampara: [40],
+  vani: [1, 3, 4, 5, 6, 7, 9, 10, 11, 12, 14, 16, 17, 18, 19, 20, 22, 23, 29, 37, 38, 39, 44, 45, 59],
+  quiz_or_guide: [33, 34, 41, 42, 51, 52, 53, 54, 57],
+  media_or_gallery: [21, 31, 32, 60],
+  utility_readonly: [24, 25, 26, 27, 28, 30, 43, 46, 47, 48, 49, 50, 55, 56],
+};
+
+export function getRecordTypeForSlot(slotNumber: number): SlotRecordType {
+  for (const [type, slots] of Object.entries(SLOT_REGISTRY) as Array<[SlotRecordType, number[]]>) {
+    if (slots.includes(slotNumber)) return type;
+  }
+  return 'vani';
+}
+
+export function computeDeterministicKey(
+  slotNumber: number,
+  recordType?: SlotRecordType,
+  chapterNumber?: number | null,
+  itemNumber?: number | null
+): string {
+  const rType = recordType || getRecordTypeForSlot(slotNumber);
+  const ch = Number(chapterNumber ?? 0) || 0;
+  const it = Number(itemNumber ?? 0) || 1;
+  return `${slotNumber}_${rType}_${ch}_${it}`;
+}
+
+export function strictNumericalCompare(a: any, b: any): number {
+  const chA = Number(a.chapterNumber ?? a.chapterNum ?? 0) || 0;
+  const chB = Number(b.chapterNumber ?? b.chapterNum ?? 0) || 0;
+  if (chA !== chB) return chA - chB;
+
+  const getOrd = (x: any) => {
+    const val =
+      x.orderNumber ??
+      x.ruleNumber ??
+      x.vanshNumber ??
+      x.shabadNumber ??
+      x.sakhiNumber ??
+      x.sectionIndex ??
+      x.order ??
+      x.index ??
+      999999;
+    const n = Number(val);
+    return Number.isFinite(n) ? n : 999999;
+  };
+
+  const ordA = getOrd(a);
+  const ordB = getOrd(b);
+  if (ordA !== ordB) return ordA - ordB;
+  return 0;
+}
+
+export function purifyCommentaryText(text: string, lang: 'hi' | 'pb' | 'en' = 'hi'): string {
+  if (!text || typeof text !== 'string') return '';
+  let s = text;
+  if (lang === 'hi') {
+    s = s
+      .replace(/सद्गुरु/g, 'सतगुरु')
+      .replace(/सतगुरू/g, 'सतगुरु')
+      .replace(/सत्य\s*नाम/g, 'सत्यनाम')
+      .replace(/साहिब/g, 'साहेब')
+      .replace(/साहब/g, 'साहेब');
+  } else if (lang === 'pb') {
+    s = s
+      .replace(/ਸਤਿਗੁਰੂ/g, 'ਸਤਗੁਰੂ')
+      .replace(/ਸਤਿਗੁਰ/g, 'ਸਤਗੁਰੂ')
+      .replace(/ਸਤਨਾਮ/g, 'ਸਤਯਨਾਮ')
+      .replace(/ਸਤ੍ਯਨਾਮ/g, 'ਸਤਯਨਾਮ')
+      .replace(/ਸਾਹਿਬ/g, 'ਸਾਹੇਬ')
+      .replace(/ਸਾਹਬ/g, 'ਸਾਹੇਬ');
+  } else if (lang === 'en') {
+    s = s
+      .replace(/\bSadguru\b/gi, 'Satguru')
+      .replace(/\bSatnam\b/gi, 'Satyanaam')
+      .replace(/\bSatya[\s-]*naam\b/gi, 'Satyanaam')
+      .replace(/\bSahib\b/gi, 'Saheb');
+  }
+  return s;
+}
+
+export function getSlotDeletedKeys(slotOrId: number | string): string[] {
+  const rec = getSlotRecord(slotOrId);
+  return Array.from(new Set([...(rec?.deletedKeys || []), ...(rec?.deletedIds || [])]));
+}
+
+export async function restoreDeletedKey(
+  slotNumber: number,
+  keyOrId: string
+): Promise<{ ok: boolean; errorHi?: string }> {
+  const slotNum = resolveSlotNumber(slotNumber);
+  const slotId = resolveCanonicalSlotId(slotNumber);
+  if (!slotNum || !slotId) return { ok: false, errorHi: 'अमान्य स्लॉट संख्या' };
+  const existing = slotStoreMemory.get(slotNum);
+  if (!existing) return { ok: true };
+
+  const currentDeleted = Array.from(new Set([...(existing.deletedKeys || []), ...(existing.deletedIds || [])]));
+  const nextDeleted = currentDeleted.filter((k) => k !== keyOrId);
+
+  const nextRecord: SlotStorageRecord = {
+    ...existing,
+    deletedIds: nextDeleted,
+    deletedKeys: nextDeleted,
+    updatedAt: Date.now(),
+  };
+  await persistRecordEverywhere(nextRecord, 'update');
+  return { ok: true };
+}
+
 export interface SlotStorageRecord {
   slotNumber: number;
   slotId: string;
   rawJson: string;
   overrides: Record<string, Record<string, unknown>>;
   deletedIds: string[];
+  deletedKeys?: string[];
   itemCount: number;
   updatedAt: number;
 }

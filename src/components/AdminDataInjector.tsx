@@ -76,6 +76,14 @@ import {
 import {
   SAHEB_SLOT_UPDATED_EVENT,
   SahebSlotItem,
+  SLOT_REGISTRY,
+  SlotRecordType,
+  computeDeterministicKey,
+  getRecordTypeForSlot,
+  getSlotDeletedKeys,
+  restoreDeletedKey,
+  strictNumericalCompare,
+  purifyCommentaryText,
   ensureSlotBuiltinsLoaded,
   getSlotBuiltinOverrides,
   getSlotDeletedIds,
@@ -676,6 +684,12 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
   const [unifiedSlotItems, setUnifiedSlotItems] = useState<SahebSlotItem[]>([]);
   const [slotOverrides, setSlotOverrides] = useState<Record<string, Record<string, unknown>>>({});
   const [slotDeletedIds, setSlotDeletedIds] = useState<string[]>([]);
+  const [slotDeletedKeys, setSlotDeletedKeys] = useState<string[]>([]);
+  const [sourceFilter, setSourceFilter] = useState<'all' | 'Bundled' | 'Edited' | 'Local'>('all');
+  const [slotRecordTypeFilter, setSlotRecordTypeFilter] = useState<'all' | SlotRecordType>('all');
+  const [showDeletedDrawer, setShowDeletedDrawer] = useState<boolean>(false);
+  const [editingOriginalKey, setEditingOriginalKey] = useState<string | null>(null);
+  const [editingOriginalSlot, setEditingOriginalSlot] = useState<number | null>(null);
   const [itemSearchQuery, setItemSearchQuery] = useState<string>('');
   const [visibleUnifiedCount, setVisibleUnifiedCount] = useState<number>(40);
 
@@ -851,7 +865,9 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
   const refreshUnifiedSlotState = useCallback((slotNum: number) => {
     setUnifiedSlotItems(getSlotItems(slotNum));
     setSlotOverrides(getSlotBuiltinOverrides(slotNum));
-    setSlotDeletedIds(getSlotDeletedIds(slotNum));
+    const delKeys = getSlotDeletedKeys(slotNum);
+    setSlotDeletedIds(delKeys);
+    setSlotDeletedKeys(delKeys);
   }, []);
 
   // Sync slot data & optional built-in preloaded items when slot changes
@@ -1074,6 +1090,10 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     const q = searchQuery.trim().toLowerCase();
     return ADMIN_GRANTH_SLOTS.filter((slot) => {
       if (selectedCategory !== 'all' && slot.category !== selectedCategory) return false;
+      if (slotRecordTypeFilter !== 'all') {
+        const allowed = SLOT_REGISTRY[slotRecordTypeFilter] || [];
+        if (!allowed.includes(slot.slotNumber)) return false;
+      }
       const isLoaded = Boolean(slotStatuses[slot.id]?.loaded);
       if (statusFilter === 'loaded' && !isLoaded) return false;
       if (statusFilter === 'empty' && isLoaded) return false;
@@ -1094,7 +1114,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
 
       return haystack.includes(q);
     });
-  }, [searchQuery, selectedCategory, statusFilter, slotStatuses]);
+  }, [searchQuery, selectedCategory, slotRecordTypeFilter, statusFilter, slotStatuses]);
 
   const displayedItemsList = useMemo(() => {
     const q = itemSearchQuery.trim().toLowerCase();
