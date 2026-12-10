@@ -2590,7 +2590,7 @@ export const Layout: React.FC<LayoutProps> = ({
                         className="text-xs font-black font-serif leading-tight"
                         style={{ color: theme.mode === 'mystic_dark' ? '#FFFDF7' : theme.textPrimary }}
                       >
-                        {language === 'pb' ? 'ਸਾਹੇਬ ਵਰਲਡ ਔਫਲਾਈਨ ਐਪ (PWA / APK)' : language === 'en' ? 'Saheb World Offline App (PWA / APK)' : 'साहेब वर्ल्ड ऑफ़लाइन ऐप (PWA / APK)'}
+                        {language === 'pb' ? 'ਸਾਹੇਬ ਵਰਲਡ ਔਫਲਾਈਨ ਐਪ' : language === 'en' ? 'Saheb World Offline App' : 'साहेब वर्ल्ड ऑफ़लाइन ऐप'}
                       </span>
                       <span
                         className="text-[0.6875rem] font-medium font-serif mt-0.5"

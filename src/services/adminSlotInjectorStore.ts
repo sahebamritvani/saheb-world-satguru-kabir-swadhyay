@@ -40,6 +40,82 @@ export const SAHEB_DATA_UPDATED_EVENT = 'saheb-data-updated';
 export const CONSOLIDATED_INJECTED_STORAGE_KEY = SAHEB_LOCAL_STORAGE_KEY;
 export const OPEN_ADMIN_INJECTOR_EVENT = 'sahebworld:open-admin-injector';
 
+export type SlotRecordType =
+  | 'rehatnama'
+  | 'sakhi'
+  | 'shabad'
+  | 'acharya_parampara'
+  | 'vani'
+  | 'quiz_or_guide'
+  | 'media_or_gallery'
+  | 'utility_readonly';
+
+export const SLOT_REGISTRY: Record<SlotRecordType, number[]> = {
+  rehatnama: [58],
+  sakhi: [2, 13, 15, 35, 36],
+  shabad: [8],
+  acharya_parampara: [40],
+  vani: [1, 3, 4, 5, 6, 7, 9, 10, 11, 12, 14, 16, 17, 18, 19, 20, 22, 23, 29, 37, 38, 39, 44, 45, 59],
+  quiz_or_guide: [33, 34, 41, 42, 51, 52, 53, 54, 57],
+  media_or_gallery: [21, 31, 32, 60],
+  utility_readonly: [24, 25, 26, 27, 28, 30, 43, 46, 47, 48, 49, 50, 55, 56],
+};
+
+export function getRecordTypeForSlot(slotNumber: number): SlotRecordType {
+  for (const [type, slots] of Object.entries(SLOT_REGISTRY) as Array<[SlotRecordType, number[]]>) {
+    if (slots.includes(slotNumber)) return type;
+  }
+  return 'vani';
+}
+
+export function computeDeterministicKey(
+  slotNumber: number,
+  recordType?: SlotRecordType,
+  chapterNumber?: number | null,
+  itemNumber?: number | null
+): string {
+  const rType = recordType || getRecordTypeForSlot(slotNumber);
+  const ch = Number(chapterNumber ?? 0) || 0;
+  const it = Number(itemNumber ?? 0) || 1;
+  return `${slotNumber}_${rType}_${ch}_${it}`;
+}
+
+export function numericalSortScore(a: any, b: any): number {
+  const chA = Number(a.chapterNumber ?? a.chapterNum ?? 0) || 0;
+  const chB = Number(b.chapterNumber ?? b.chapterNum ?? 0) || 0;
+  if (chA !== chB) return chA - chB;
+
+  const getOrd = (x: any) => {
+    const val =
+      x.orderNumber ??
+      x.ruleNumber ??
+      x.vanshNumber ??
+      x.shabadNumber ??
+      x.sakhiNumber ??
+      x.sectionIndex ??
+      x.order ??
+      x.index ??
+      999999;
+    const n = Number(val);
+    return Number.isFinite(n) ? n : 999999;
+  };
+
+  return getOrd(a) - getOrd(b);
+}
+
+export function purifyCommentaryText(text: string, lang: 'hi' | 'pb' | 'en' = 'hi'): string {
+  if (!text || typeof text !== 'string') return '';
+  let s = text;
+  if (lang === 'hi') {
+    s = s.replace(/सद्गुरु/g, 'सतगुरु').replace(/सत्यनाम/g, 'सत्यनाम').replace(/साहिब/g, 'साहेब');
+  } else if (lang === 'pb') {
+    s = s.replace(/ਸਤਿਗੁਰੂ/g, 'ਸਤਗੁਰੂ').replace(/ਸਤਯਨਾਮ/g, 'ਸਤਯਨਾਮ').replace(/ਸਾਹਿਬ/g, 'ਸਾਹੇਬ');
+  } else if (lang === 'en') {
+    s = s.replace(/Satguru/gi, 'Satguru').replace(/Satyanaam/gi, 'Satyanaam').replace(/Saheb/gi, 'Saheb');
+  }
+  return s;
+}
+
 export type NitnemSectionScopeId =
   | 'prabhat'
   | 'sandhya'
