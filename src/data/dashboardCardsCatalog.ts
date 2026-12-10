@@ -315,7 +315,7 @@ const RAW_DASHBOARD_CARDS: DashboardFeatureCard[] = [
     slotNumber: 8,
     categoryId: 1,
     kicker: { hi: 'पावन वाणी', pb: 'ਪਾਵਨ ਬਾਣੀ', en: 'SGGS Bani' },
-    title: { hi: 'श्री गुरु ग्रंथ साहिब कबीर वाणी', pb: 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਕਬੀਰ ਬਾਣੀ', en: 'Sri Guru Granth Sahib Kabir Bani' },
+    title: { hi: 'श्री गुरु ग्रंथ साहिब एवं सतगुरु कबीर साहेब वाणी', pb: 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਤੇ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਬਾਣੀ', en: 'Sri Guru Granth Sahib & Satguru Kabir Saheb Bani' },
     description: {
       hi: 'विविध रागों में शब्द, सलोक एवं बावन अखरी का दिव्य ज्ञान-इंजन।',
       pb: 'ਵੱਖ-ਵੱਖ ਰਾਗਾਂ ਵਿੱਚ ਸ਼ਬਦ, ਸਲੋਕ ਤੇ ਬਾਵਨ ਅੱਖਰੀ ਦਾ ਪਾਵਨ ਇੰਜਣ।',

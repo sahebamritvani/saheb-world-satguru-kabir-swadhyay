@@ -867,7 +867,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
         rehatnama: getSlotItems(58).length,
       };
     } catch {
-      return { vansh: 16, rehatnama: 50 };
+      return { vansh: 16, rehatnama: 0 };
     }
   });
 

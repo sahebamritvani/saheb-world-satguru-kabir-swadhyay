@@ -42,6 +42,7 @@ const UI_TEXT: Record<
     markDone: string;
     doneLabel: string;
     emptyMsg: string;
+    unpopulatedMsg: string;
     rulePrefix: string;
     closing: string;
   }
@@ -56,6 +57,7 @@ const UI_TEXT: Record<
     markDone: 'संकल्प लें',
     doneLabel: 'संकल्पित',
     emptyMsg: 'खोज के अनुरूप कोई रहतनामा नियम नहीं मिला।',
+    unpopulatedMsg: 'रहतनामा (स्लॉट #58) में अभी कोई नियम दर्ज नहीं है। एडमिन इंजेक्टर से अपने 50 नियम जोड़ें।',
     rulePrefix: 'नियम',
     closing: '।। साहेब बंदगी साहेब ।।',
   },
@@ -69,6 +71,7 @@ const UI_TEXT: Record<
     markDone: 'ਸੰਕਲਪ ਲਓ',
     doneLabel: 'ਸੰਕਲਪਿਤ',
     emptyMsg: 'ਖੋਜ ਅਨੁਸਾਰ ਕੋਈ ਰਹਿਤਨਾਮਾ ਨਿਯਮ ਨਹੀਂ ਮਿਲਿਆ।',
+    unpopulatedMsg: 'ਰਹਿਤਨਾਮਾ (ਸਲੋਟ #58) ਵਿੱਚ ਅਜੇ ਕੋਈ ਨਿਯਮ ਦਰਜ ਨਹੀਂ ਹੈ। ਐਡਮਿਨ ਇੰਜੈਕਟਰ ਰਾਹੀਂ ਆਪਣੇ ੫੦ ਨਿਯਮ ਸ਼ਾਮਲ ਕਰੋ।',
     rulePrefix: 'ਨਿਯਮ',
     closing: '।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।।',
   },
@@ -82,6 +85,7 @@ const UI_TEXT: Record<
     markDone: 'Commit',
     doneLabel: 'Practicing',
     emptyMsg: 'No Rehatnama rule matched your search.',
+    unpopulatedMsg: 'No rules are currently saved in Rehatnama (Slot #58). Add your 50 rules via the Admin Injector.',
     rulePrefix: 'Rule',
     closing: '|| Saheb Bandagi Saheb ||',
   },
@@ -116,10 +120,7 @@ export const RehatnamaView: React.FC<RehatnamaViewProps> = ({ language }) => {
     let active = true;
     const syncSlot58 = () => {
       if (!active) return;
-      const items = getSlotItems(58);
-      if (items.length > 0) {
-        setSlotItems(items);
-      }
+      setSlotItems(getSlotItems(58));
     };
     ensureSlotBuiltinsLoaded(58)
       .then(() => syncSlot58())
@@ -340,9 +341,9 @@ export const RehatnamaView: React.FC<RehatnamaViewProps> = ({ language }) => {
             backgroundColor: isDarkMode ? '#1C1612' : '#FFFFFF',
             borderColor: theme.cardBorder,
           }}
-          className="rounded-2xl border p-8 text-center font-serif text-sm opacity-75"
+          className="rounded-2xl border p-8 text-center font-serif text-sm opacity-80"
         >
-          {ui.emptyMsg}
+          {rules.length === 0 ? ui.unpopulatedMsg : ui.emptyMsg}
         </div>
       ) : (
         <div className="space-y-3.5">

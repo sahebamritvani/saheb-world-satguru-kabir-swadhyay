@@ -429,10 +429,10 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
               <span>☬</span>
               <span>
                 {language === 'pb'
-                  ? 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਤੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਬਾਣੀ ਸੰਗਮ'
+                  ? 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਤੇ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਬਾਣੀ'
                   : language === 'en'
-                  ? 'Sri Guru Granth Sahib Ji & Satguru Kabir Saheb Bani Concordance'
-                  : 'श्री गुरु ग्रंथ साहिब जी एवं सतगुरु कबीर वाणी संगम'}
+                  ? 'Sri Guru Granth Sahib & Satguru Kabir Saheb Bani'
+                  : 'श्री गुरु ग्रंथ साहिब एवं सतगुरु कबीर साहेब वाणी'}
               </span>
             </div>
           </div>
@@ -440,7 +440,7 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
           <div>
             <h1 className="text-2xl sm:text-4xl font-black font-serif tracking-wide leading-tight">
               {language === 'pb'
-                ? 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਵਿੱਚ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਪਾਵਨ ਬਾਣੀ'
+                ? 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ ਵਿੱਚ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਪਾਵਨ ਬਾਣੀ'
                 : language === 'en'
                 ? 'Sacred Bani of Satguru Kabir Saheb in Sri Guru Granth Sahib Ji'
                 : 'श्री गुरु ग्रंथ साहिब जी में सतगुरु कबीर साहेब की पावन वाणी'}

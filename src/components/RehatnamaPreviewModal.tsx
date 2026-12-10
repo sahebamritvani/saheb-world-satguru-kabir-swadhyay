@@ -33,8 +33,7 @@ export const RehatnamaPreviewModal: React.FC<RehatnamaPreviewModalProps> = ({
     ensureSlotBuiltinsLoaded(58)
       .then(() => {
         if (!active) return;
-        const items = getSlotItems(58);
-        if (items.length > 0) setSlotItems(items);
+        setSlotItems(getSlotItems(58));
       })
       .catch(() => {});
     return () => {
@@ -121,25 +120,35 @@ export const RehatnamaPreviewModal: React.FC<RehatnamaPreviewModalProps> = ({
             </div>
 
             <div className="space-y-2.5">
-              {previewRules.map((rule) => (
-                <div
-                  key={rule.id}
-                  className="p-3.5 rounded-2xl bg-white dark:bg-zinc-900 border border-amber-200 dark:border-zinc-800 shadow-xs space-y-1.5"
-                >
-                  <div className="flex items-start gap-2.5">
-                    <span className="px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-900 dark:text-amber-300 text-xs font-serif font-black shrink-0 whitespace-nowrap">
-                      #{rule.num}
-                    </span>
-                    <h4 className="font-serif font-bold text-xs sm:text-sm text-amber-950 dark:text-amber-100 line-clamp-2">
-                      {rule.title}
-                    </h4>
-                  </div>
-                  <p className="text-xs font-serif text-neutral-700 dark:text-neutral-300 leading-relaxed flex items-start gap-1.5">
-                    <ShieldCheck className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
-                    <span>{rule.ruleText}</span>
-                  </p>
+              {previewRules.length === 0 ? (
+                <div className="p-5 rounded-2xl bg-white dark:bg-zinc-900 border border-amber-200 dark:border-zinc-800 text-center text-xs sm:text-sm font-serif text-neutral-600 dark:text-neutral-300">
+                  {langKey === 'pb'
+                    ? 'ਰਹਿਤਨਾਮਾ (ਸਲੋਟ #58) ਵਿੱਚ ਅਜੇ ਕੋਈ ਨਿਯਮ ਦਰਜ ਨਹੀਂ ਹੈ।'
+                    : langKey === 'en'
+                    ? 'No rules are currently saved in Rehatnama (Slot #58).'
+                    : 'रहतनामा (स्लॉट #58) में अभी कोई नियम दर्ज नहीं है।'}
                 </div>
-              ))}
+              ) : (
+                previewRules.map((rule) => (
+                  <div
+                    key={rule.id}
+                    className="p-3.5 rounded-2xl bg-white dark:bg-zinc-900 border border-amber-200 dark:border-zinc-800 shadow-xs space-y-1.5"
+                  >
+                    <div className="flex items-start gap-2.5">
+                      <span className="px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-900 dark:text-amber-300 text-xs font-serif font-black shrink-0 whitespace-nowrap">
+                        #{rule.num}
+                      </span>
+                      <h4 className="font-serif font-bold text-xs sm:text-sm text-amber-950 dark:text-amber-100 line-clamp-2">
+                        {rule.title}
+                      </h4>
+                    </div>
+                    <p className="text-xs font-serif text-neutral-700 dark:text-neutral-300 leading-relaxed flex items-start gap-1.5">
+                      <ShieldCheck className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                      <span>{rule.ruleText}</span>
+                    </p>
+                  </div>
+                ))
+              )}
             </div>
           </div>
 

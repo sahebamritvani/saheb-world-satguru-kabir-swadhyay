@@ -47,7 +47,6 @@ import {
   Lock,
   TrendingUp,
   ShieldAlert,
-  AlertCircle,
   SpellCheck,
   QrCode,
   Copy,
@@ -89,14 +88,6 @@ import {
 
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { isCapacitorAndroid, registerAndroidBackHandler } from '../services/capacitorBridge';
-import {
-  GitHubApkReleaseInfo,
-  fetchLatestGitHubApkRelease,
-  formatApkSizeMb,
-  getConfiguredGitHubRepo,
-  getGitHubActionsPageUrl,
-  getGitHubReleasesPageUrl,
-} from '../services/githubApkRelease';
 import { getAndroidChromeIntentUrl, getInstallHandoffUrl } from '../utils/url';
 
 interface LayoutProps {
@@ -409,52 +400,7 @@ export const Layout: React.FC<LayoutProps> = ({
   const [showRateModal, setShowRateModal] = useState(false);
   const [ratingGiven, setRatingGiven] = useState(false);
   const [installFeedbackToast, setInstallFeedbackToast] = useState<string | null>(null);
-  const resolveCustomApkUrl = (): string | null => {
-    const raw = (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_ANDROID_APK_DOWNLOAD_URL?.trim();
-    if (!raw) return null;
-    const match = raw.match(/https?:\/\/\S+/i);
-    if (!match) return null;
-    try {
-      const parsed = new URL(match[0]);
-      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
-      const host = parsed.hostname.toLowerCase();
-      if (
-        (host === 'vercel.app' || host === 'www.vercel.app' || host === 'vercel.com' || host === 'www.vercel.com') &&
-        (parsed.pathname === '/' || parsed.pathname === '')
-      ) {
-        return null;
-      }
-      if (parsed.href.includes('YOUR_GOOGLE_DRIVE_APK_LINK_HERE')) return null;
-      return parsed.href;
-    } catch {
-      return null;
-    }
-  };
-  const customApkUrl = resolveCustomApkUrl();
-  const [apkReleaseInfo, setApkReleaseInfo] = useState<GitHubApkReleaseInfo | null>(null);
-  const [isCheckingApk, setIsCheckingApk] = useState<boolean>(false);
-  const [apkStatusMessage, setApkStatusMessage] = useState<string | null>(null);
   const [installGuideMessage, setInstallGuideMessage] = useState<string | null>(null);
-
-  const checkApkReleaseStatus = async (): Promise<GitHubApkReleaseInfo | null> => {
-    if (customApkUrl) return null;
-    setIsCheckingApk(true);
-    try {
-      const info = await fetchLatestGitHubApkRelease();
-      setApkReleaseInfo(info);
-      return info;
-    } catch {
-      return null;
-    } finally {
-      setIsCheckingApk(false);
-    }
-  };
-
-  const verifiedApkUrl =
-    customApkUrl ||
-    (apkReleaseInfo?.status === 'ready' && apkReleaseInfo.apkDownloadUrl
-      ? apkReleaseInfo.apkDownloadUrl
-      : undefined);
   const [dismissedBottomInstallBar, setDismissedBottomInstallBar] = useState<boolean>(() => {
     try {
       return sessionStorage.getItem('sahebworld_dismiss_install_bar') === '1';
@@ -643,27 +589,8 @@ export const Layout: React.FC<LayoutProps> = ({
 
   useEffect(() => {
     if (!showInstallModal) return;
-    setApkStatusMessage(null);
     setInstallGuideMessage(null);
-    if (customApkUrl) return;
-    let cancelled = false;
-    setIsCheckingApk(true);
-    fetchLatestGitHubApkRelease()
-      .then((info) => {
-        if (!cancelled) {
-          setApkReleaseInfo(info);
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (!cancelled) {
-          setIsCheckingApk(false);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [showInstallModal, customApkUrl]);
+  }, [showInstallModal]);
 
   // Android Capacitor hardware back button support
   useEffect(() => {
@@ -847,42 +774,8 @@ export const Layout: React.FC<LayoutProps> = ({
     setTimeout(() => setInstallFeedbackToast(null), 5000);
   };
 
-  const getApkUnavailableMessage = (status?: string) => {
-    if (status === 'offline') {
-      return language === 'pb'
-        ? 'ਇਸ ਵੇਲੇ ਇੰਟਰਨੈੱਟ ਬੰਦ ਹੈ — APK ਡਾਊਨਲੋਡ ਲਈ ਇੰਟਰਨੈੱਟ ਚਾਲੂ ਕਰੋ ਜਾਂ ਉੱਪਰ "📲 ਐਪ ਇੰਸਟਾਲ ਕਰੋ" ਵਰਤੋ।'
-        : language === 'en'
-        ? 'You are offline right now — connect to the internet to check for the APK or use "📲 Install App" above.'
-        : 'फ़िलहाल इंटरनेट बंद है — APK डाउनलोड करने के लिए ऑनलाइन आएं या ऊपर "📲 ऐप इंस्टॉल करें" बटन का उपयोग करें।';
-    }
-    if (status === 'rate-limited') {
-      return language === 'pb'
-        ? 'GitHub ਤੋਂ APK ਜਾਣਕਾਰੀ ਮਿਲਣ ਵਿੱਚ ਸਮਾਂ ਲੱਗ ਰਿਹਾ ਹੈ — ਕਿਰਪਾ ਕਰਕੇ ਕੁਝ ਸਕਿੰਟਾਂ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ Releases ਪੰਨਾ ਖੋਲ੍ਹੋ।'
-        : language === 'en'
-        ? 'GitHub rate limit reached temporarily — please recheck shortly or open the Releases page below.'
-        : 'GitHub से APK जांचने की सीमा अस्थायी रूप से पूरी हो गई है — कुछ देर बाद पुनः जांचें या नीचे Releases पेज खोलें।';
-    }
-    return language === 'pb'
-      ? 'Saheb-World.apk ਅਜੇ GitHub Releases ਉੱਤੇ ਪ੍ਰਕਾਸ਼ਿਤ ਨਹੀਂ ਹੋਈ ਹੈ। ਬਿਨਾਂ ਕਿਸੇ ਉਡੀਕ ਦੇ 100% ਆਫ਼ਲਾਈਨ ਐਪ ਲਈ ਉੱਪਰ "📲 ਐਪ ਇੰਸਟਾਲ ਕਰੋ" ਬਟਨ ਦਬਾਓ।'
-      : language === 'en'
-      ? 'Saheb-World.apk is not published on GitHub Releases yet. Use "📲 Install App" above for immediate 100% offline installation on your device.'
-      : 'Saheb-World.apk अभी GitHub Releases पर प्रकाशित नहीं हुई है (बिल्ड लंबित है)। तुरंत 100% ऑफ़लाइन ऐप चलाने के लिए ऊपर "📲 ऐप इंस्टॉल करें" बटन का उपयोग करें।';
-  };
-
-  const handleApkUnavailableClick = async () => {
-    sacredHaptics.lightTap();
-    setInstallGuideMessage(null);
-    const latest = await checkApkReleaseStatus();
-    if (latest?.status === 'ready' && latest.apkDownloadUrl) {
-      setApkStatusMessage(null);
-      return;
-    }
-    setApkStatusMessage(getApkUnavailableMessage(latest?.status || apkReleaseInfo?.status));
-  };
-
   const handleModalInstantInstall = async () => {
     sacredHaptics.lightTap();
-    setApkStatusMessage(null);
 
     if (isAppInstalled || pwaStandalone) {
       setInstallGuideMessage(null);
@@ -900,7 +793,9 @@ export const Layout: React.FC<LayoutProps> = ({
     }
 
     const globalPrompt =
-      typeof window !== 'undefined' ? (window as any).__deferredInstallPrompt : null;
+      typeof window !== 'undefined'
+        ? (window as any).__deferredInstallPrompt || (window as any).__saheb_pwa_prompt
+        : null;
     if (globalPrompt && typeof globalPrompt.prompt === 'function') {
       try {
         await globalPrompt.prompt();
@@ -929,27 +824,21 @@ export const Layout: React.FC<LayoutProps> = ({
     }
     const ok = await tryNativePWAInstall();
     if (!ok) {
-      if (isRunningInIframe) {
+      if (isIOSDevice) {
         setInstallGuideMessage(
           language === 'pb'
-            ? 'ਪ੍ਰੀਵਿਊ ਫਰੇਮ ਵਿੱਚ ਬ੍ਰਾਊਜ਼ਰ ਸਿੱਧਾ ਇੰਸਟਾਲ ਬਲਾਕ ਕਰਦਾ ਹੈ — ਹੇਠਾਂ "ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਖੋਲ੍ਹ ਕੇ ਇੰਸਟਾਲ ਕਰੋ" ਦਬਾਓ।'
+            ? 'iPhone / iPad ਵਿੱਚ ਇੰਸਟਾਲ ਕਰਨ ਲਈ Safari ਦੇ Share (↑) ਬਟਨ → "Add to Home Screen" ਚੁਣੋ।'
             : language === 'en'
-            ? 'Browsers block direct app installation inside embedded previews — tap "Open in Browser to Install" below.'
-            : 'प्रीव्यू विंडो के अंदर ब्राउज़र सीधे इंस्टॉल की अनुमति नहीं देता — कृपया नीचे "ब्राउज़र में खोलकर इंस्टॉल करें" पर टैप करें।'
+            ? 'To install on iPhone / iPad: tap Safari Share (↑) → "Add to Home Screen".'
+            : 'iPhone / iPad पर इंस्टॉल करने के लिए Safari के Share (↑) बटन → "Add to Home Screen" चुनें।'
         );
       } else {
         setInstallGuideMessage(
-          isIOSDevice
-            ? language === 'pb'
-              ? 'iPhone / iPad ਵਿੱਚ ਇੰਸਟਾਲ ਕਰਨ ਲਈ Safari ਦੇ Share (↑) ਬਟਨ → "Add to Home Screen" ਦਬਾਓ।'
-              : language === 'en'
-              ? 'To install on iPhone / iPad: tap Safari Share (↑) → "Add to Home Screen".'
-              : 'iPhone / iPad पर इंस्टॉल करने के लिए Safari के Share (↑) बटन → "Add to Home Screen" चुनें।'
-            : language === 'pb'
-            ? 'ਇੰਸਟਾਲ ਕਰਨ ਲਈ Chrome / ਬ੍ਰਾਊਜ਼ਰ ਦੇ ਉੱਪਰ ਸੱਜੇ ਮੀਨੂ (⋮) → "Install app / Add to Home screen" ਦਬਾਓ।'
+          language === 'pb'
+            ? 'ਇੰਸਟਾਲ ਕਰਨ ਲਈ ਆਪਣੇ ਬ੍ਰਾਊਜ਼ਰ ਦੇ ਉੱਪਰ ਸੱਜੇ ਮੀਨੂ (⋮) ਨੂੰ ਖੋਲ੍ਹੋ → "Install app" ਜਾਂ "Add to Home screen" ਚੁਣੋ।'
             : language === 'en'
-            ? 'To install: open your browser menu (⋮) → "Install app / Add to Home screen".'
-            : 'इंस्टॉल करने के लिए अपने ब्राउज़र के ऊपर दाएं मेनू (⋮) → "Install app / Add to Home screen" चुनें।'
+            ? 'To install: open your browser menu (⋮) → choose "Install app" or "Add to Home screen".'
+            : 'इंस्टॉल करने के लिए ब्राउज़र के ऊपर दाएं मेन्यू (⋮) को खोलें → "Install app" या "Add to Home screen" चुनें।'
         );
       }
     }
@@ -1110,6 +999,7 @@ export const Layout: React.FC<LayoutProps> = ({
   };
 
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
+  const [sidebarViewMode, setSidebarViewMode] = useState<'serial' | 'grouped'>('serial');
 
   const allSidebarSectionIds = [
     'section-granths-nitnem',
@@ -1141,10 +1031,11 @@ export const Layout: React.FC<LayoutProps> = ({
 
   interface SidebarSectionItem {
     keyId: string;
-    slotNumber?: number;
+    slotNumber: number;
     view: AppView;
     granthSlug?: string;
     modalEvent?: 'sahebworld_open_saheb_assistant';
+    aboutSection?: AboutDisclaimerSection;
     label: {
       hi: string;
       pb: string;
@@ -1788,6 +1679,68 @@ export const Layout: React.FC<LayoutProps> = ({
       ],
     },
 
+    // ५. मार्गदर्शिका व नीतियाँ (4 Slots: 51..54)
+    {
+      id: 'section-guide-about-policies',
+      numberPrefix: { hi: '५.', pb: '੫.', en: '5.' },
+      title: {
+        hi: 'मार्गदर्शिका व नीतियाँ',
+        pb: 'ਮਾਰਗਦਰਸ਼ਿਕਾ ਤੇ ਨੀਤੀਆਂ',
+        en: 'Guides & Policies',
+      },
+      icon: Info,
+      items: [
+        {
+          keyId: 'sidebar-user-guide-btn',
+          slotNumber: 51,
+          view: 'daily',
+          aboutSection: 'guide',
+          label: {
+            hi: 'उपयोगकर्ता मार्गदर्शिका',
+            pb: 'ਉਪਭੋਗਤਾ ਮਾਰਗਦਰਸ਼ਿਕਾ',
+            en: 'User Guide',
+          },
+          icon: BookOpen,
+        },
+        {
+          keyId: 'sidebar-about-us-btn',
+          slotNumber: 52,
+          view: 'daily',
+          aboutSection: 'about',
+          label: {
+            hi: 'हमारे बारे में',
+            pb: 'ਸਾਡੇ ਬਾਰੇ',
+            en: 'About Us',
+          },
+          icon: Info,
+        },
+        {
+          keyId: 'sidebar-disclaimer-btn',
+          slotNumber: 53,
+          view: 'daily',
+          aboutSection: 'disclaimer',
+          label: {
+            hi: 'अस्वीकरण',
+            pb: 'ਅਸਵੀਕਾਰਤਾ',
+            en: 'Disclaimer',
+          },
+          icon: ShieldCheck,
+        },
+        {
+          keyId: 'sidebar-privacy-policy-btn',
+          slotNumber: 54,
+          view: 'daily',
+          aboutSection: 'privacy',
+          label: {
+            hi: 'गोपनीयता नीति',
+            pb: 'ਗੋਪਨੀਯਤਾ ਨੀਤੀ',
+            en: 'Privacy Policy',
+          },
+          icon: Lock,
+        },
+      ],
+    },
+
     // ६. स्टूडियो व संकल्प (6 Slots: 21, 35, 48, 55, 56, 60)
     {
       id: 'section-special-studios-sankalp',
@@ -1869,13 +1822,26 @@ export const Layout: React.FC<LayoutProps> = ({
     },
   ];
 
-  const allNavItems = sidebarSections.flatMap((sec) =>
-    sec.items.map((item) => ({
-      view: item.view,
-      label: item.label[language] || item.label.hi,
-      icon: item.icon,
-    }))
-  );
+  // Canonical flat slot list sorted strictly numerically 1..60
+  const allSidebarSlotItems: SidebarSectionItem[] = [...sidebarSections]
+    .flatMap((sec) => sec.items)
+    .sort((a, b) => Number(a.slotNumber) - Number(b.slotNumber));
+
+  const displayedFlatSlotItems = isSahajMode
+    ? allSidebarSlotItems.filter(
+        (item) =>
+          SAHAJ_CORE_VIEWS.includes(item.view) &&
+          !item.granthSlug &&
+          !item.modalEvent &&
+          !item.aboutSection
+      )
+    : allSidebarSlotItems;
+
+  const allNavItems = allSidebarSlotItems.map((item) => ({
+    view: item.view,
+    label: item.label[language] || item.label.hi,
+    icon: item.icon,
+  }));
 
   // In Sahaj Mode, filter down strictly to the 7 Core Daily Sadhana Essentials
   const navItems = isSahajMode
@@ -1887,7 +1853,11 @@ export const Layout: React.FC<LayoutProps> = ({
         .map((sec) => ({
           ...sec,
           items: sec.items.filter(
-            (item) => SAHAJ_CORE_VIEWS.includes(item.view) && !item.granthSlug && !item.modalEvent
+            (item) =>
+              SAHAJ_CORE_VIEWS.includes(item.view) &&
+              !item.granthSlug &&
+              !item.modalEvent &&
+              !item.aboutSection
           ),
         }))
         .filter((sec) => sec.items.length > 0)
@@ -2051,8 +2021,32 @@ export const Layout: React.FC<LayoutProps> = ({
             </div>
 
             {/* Right: Install App, Seeker Profile, Settings & Fullscreen Buttons */}
-            <div className="z-10 shrink-0 flex items-center gap-1.5 justify-end justify-self-end">
-
+            <div className="z-10 shrink-0 flex items-center gap-1 sm:gap-1.5 justify-end justify-self-end">
+            {/* Install App Button — Hidden only in standalone display mode */}
+            {!(pwaStandalone || isAppInstalled) && (
+              <button
+                type="button"
+                id="header-install-app-btn"
+                onClick={() => {
+                  sacredHaptics.lightTap();
+                  setInstallGuideMessage(null);
+                  setShowInstallModal(true);
+                }}
+                style={{
+                  backgroundColor: theme.buttonPrimaryBg,
+                  color: theme.buttonPrimaryText,
+                  borderColor: theme.accentGold,
+                }}
+                className="h-7 sm:h-7.5 px-1.5 sm:px-2.5 rounded-lg border flex items-center gap-1 transition cursor-pointer hover:brightness-105 active:scale-95 shadow-2xs shrink-0"
+                title={language === 'pb' ? 'ਐਪ ਇੰਸਟਾਲ ਕਰੋ' : language === 'en' ? 'Install App' : 'ऐप इंस्टॉल करें'}
+                aria-label={language === 'pb' ? 'ਐਪ ਇੰਸਟਾਲ ਕਰੋ' : language === 'en' ? 'Install App' : 'ऐप इंस्टॉल करें'}
+              >
+                <Download className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                <span className="text-[10px] sm:text-[0.6875rem] font-bold font-serif whitespace-nowrap">
+                  {language === 'pb' ? 'ਐਪ ਇੰਸਟਾਲ ਕਰੋ' : language === 'en' ? 'Install App' : 'ऐप इंस्टॉल करें'}
+                </span>
+              </button>
+            )}
 
             {/* Seeker Profile Button */}
             <button
@@ -2568,38 +2562,81 @@ export const Layout: React.FC<LayoutProps> = ({
                   </span>
                 </button>
 
-                {/* Expand / Collapse All 6 Sidebar Drawers (Synced with Home Screen) */}
+                {/* Expand / Collapse All 6 Sidebar Drawers (Only in Grouped View) */}
                 {!isSahajMode && (
-                  <button
-                    type="button"
-                    id="sidebar-toggle-all-drawers-btn"
-                    onClick={toggleAllSidebarSections}
-                    style={{
-                      backgroundColor: theme.bgSecondary,
-                      borderColor: theme.cardBorder,
-                      color: theme.sacredMaroon,
-                    }}
-                    className="w-full px-3.5 py-2 rounded-2xl border flex items-center justify-between gap-2 mb-2.5 shadow-2xs transition cursor-pointer hover:brightness-95"
-                  >
-                    <span className="text-xs font-serif font-bold">
-                      {areAllSidebarSectionsCollapsed
-                        ? language === 'pb'
-                          ? 'ਸਾਰੇ ੬ ਭਾਗ ਖੋਲ੍ਹੋ'
-                          : language === 'en'
-                          ? 'Expand All 6 Sections'
-                          : 'सभी ६ श्रेणियाँ खोलें'
-                        : language === 'pb'
-                        ? 'ਸਾਰੇ ੬ ਭਾਗ ਸਮੇਟੋ'
-                        : language === 'en'
-                        ? 'Collapse All 6 Sections'
-                        : 'सभी ६ श्रेणियाँ समेटें'}
-                    </span>
-                    {areAllSidebarSectionsCollapsed ? (
-                      <ChevronDown className="w-4 h-4 shrink-0" />
-                    ) : (
-                      <ChevronUp className="w-4 h-4 shrink-0" />
+                  <div className="space-y-2 mb-2.5">
+                    <div
+                      className="grid grid-cols-2 gap-1 p-0.5 rounded-xl border"
+                      style={{
+                        borderColor: theme.accentGold,
+                        backgroundColor: theme.cardBg,
+                      }}
+                    >
+                      <button
+                        type="button"
+                        id="sidebar-mode-serial-btn"
+                        onClick={() => {
+                          sacredHaptics.lightTap();
+                          setSidebarViewMode('serial');
+                        }}
+                        style={{
+                          backgroundColor: sidebarViewMode === 'serial' ? theme.buttonPrimaryBg : 'transparent',
+                          color: sidebarViewMode === 'serial' ? theme.buttonPrimaryText : theme.textPrimary,
+                        }}
+                        className="py-1.5 px-2 rounded-lg text-[11px] font-serif font-bold transition cursor-pointer"
+                      >
+                        {language === 'pb' ? 'ਕ੍ਰਮ ੧–੬੦' : language === 'en' ? 'Order 1–60' : 'क्रम १–६०'}
+                      </button>
+                      <button
+                        type="button"
+                        id="sidebar-mode-grouped-btn"
+                        onClick={() => {
+                          sacredHaptics.lightTap();
+                          setSidebarViewMode('grouped');
+                        }}
+                        style={{
+                          backgroundColor: sidebarViewMode === 'grouped' ? theme.buttonPrimaryBg : 'transparent',
+                          color: sidebarViewMode === 'grouped' ? theme.buttonPrimaryText : theme.textPrimary,
+                        }}
+                        className="py-1.5 px-2 rounded-lg text-[11px] font-serif font-bold transition cursor-pointer"
+                      >
+                        {language === 'pb' ? '੬ ਸ਼੍ਰੇਣੀਆਂ' : language === 'en' ? '6 Categories' : '६ श्रेणियाँ'}
+                      </button>
+                    </div>
+
+                    {sidebarViewMode === 'grouped' && (
+                      <button
+                        type="button"
+                        id="sidebar-toggle-all-drawers-btn"
+                        onClick={toggleAllSidebarSections}
+                        style={{
+                          backgroundColor: theme.bgSecondary,
+                          borderColor: theme.cardBorder,
+                          color: theme.sacredMaroon,
+                        }}
+                        className="w-full px-3.5 py-2 rounded-2xl border flex items-center justify-between gap-2 shadow-2xs transition cursor-pointer hover:brightness-95"
+                      >
+                        <span className="text-xs font-serif font-bold">
+                          {areAllSidebarSectionsCollapsed
+                            ? language === 'pb'
+                              ? 'ਸਾਰੇ ੬ ਭਾਗ ਖੋਲ੍ਹੋ'
+                              : language === 'en'
+                              ? 'Expand All 6 Sections'
+                              : 'सभी ६ श्रेणियाँ खोलें'
+                            : language === 'pb'
+                            ? 'ਸਾਰੇ ੬ ਭਾਗ ਸਮੇਟੋ'
+                            : language === 'en'
+                            ? 'Collapse All 6 Sections'
+                            : 'सभी ६ श्रेणियाँ समेटें'}
+                        </span>
+                        {areAllSidebarSectionsCollapsed ? (
+                          <ChevronDown className="w-4 h-4 shrink-0" />
+                        ) : (
+                          <ChevronUp className="w-4 h-4 shrink-0" />
+                        )}
+                      </button>
                     )}
-                  </button>
+                  </div>
                 )}
 
                 {/* Pinned Core Foundation outside Slots 1..60 */}
@@ -2635,16 +2672,90 @@ export const Layout: React.FC<LayoutProps> = ({
                   <ChevronRight className="w-4 h-4 text-amber-700 shrink-0" />
                 </button>
 
-                {/* ================= ORDERED & HARMONIZED 6 SECTIONS ================= */}
-                <div className="space-y-4 pt-1">
-                  {displayedSidebarSections
-                    .filter((sec) => sec.id !== 'section-special-studios-sankalp')
-                    .map((section) => {
+                {/* ================= SERIAL 1..60 SIDE MENU (DEFAULT) OR 6 GROUPED CATEGORIES ================= */}
+                {sidebarViewMode === 'serial' || isSahajMode ? (
+                  <div className="space-y-1 pt-1" id="sidebar-serial-1-60-list">
+                    {displayedFlatSlotItems.map((item) => {
+                      const isActive =
+                        !item.aboutSection &&
+                        currentView === item.view &&
+                        !item.granthSlug &&
+                        !item.modalEvent &&
+                        item.keyId !== 'slot-42-prashnottari';
+                      const Icon = item.icon;
+
+                      const activateSidebarItem = () => {
+                        sacredHaptics.lightTap();
+                        if (item.aboutSection) {
+                          setIsSidebarOpen(false);
+                          setAboutModalSection(item.aboutSection);
+                          return;
+                        }
+                        if (item.modalEvent) {
+                          setIsSidebarOpen(false);
+                          window.dispatchEvent(new CustomEvent(item.modalEvent));
+                          return;
+                        }
+                        if (item.granthSlug) {
+                          setIsSidebarOpen(false);
+                          window.dispatchEvent(
+                            new CustomEvent('sahebworld_open_granth', {
+                              detail: { granthSlug: item.granthSlug },
+                            })
+                          );
+                          return;
+                        }
+                        handleNavClick(item.view);
+                      };
+
+                      return (
+                        <button
+                          key={item.keyId}
+                          id={item.aboutSection ? item.keyId : undefined}
+                          type="button"
+                          onClick={activateSidebarItem}
+                          style={{
+                            backgroundColor: isActive ? theme.stepActiveBg : 'transparent',
+                            borderColor: isActive ? theme.accentGold : 'transparent',
+                            color: isActive ? theme.sacredMaroon : theme.textPrimary,
+                          }}
+                          className={`w-full px-3 py-2 rounded-xl flex items-center gap-2 transition-all border text-left cursor-pointer group ${
+                            isActive ? 'font-bold shadow-2xs' : 'border-transparent hover:bg-black/5 dark:hover:bg-white/5'
+                          }`}
+                        >
+                          <div
+                            className={`p-1.5 rounded-lg shrink-0 transition-transform group-hover:scale-105 ${
+                              isActive ? 'bg-white/80 dark:bg-zinc-800 shadow-inner' : 'bg-black/5 dark:bg-white/5'
+                            }`}
+                          >
+                            <Icon className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
+                          </div>
+                          <span className="text-xs sm:text-[12.5px] font-serif leading-snug py-0.5 flex-1 break-words line-clamp-2">
+                            {item.label[language] || item.label.hi}
+                          </span>
+                          <span
+                            className="text-[0.5625rem] font-mono font-bold px-1.5 py-0.5 rounded-md border shrink-0 tabular-nums whitespace-nowrap"
+                            style={{
+                              backgroundColor: isActive ? 'rgba(217, 119, 6, 0.16)' : 'rgba(180, 83, 9, 0.08)',
+                              borderColor: 'rgba(217, 119, 6, 0.28)',
+                              color: theme.sacredMaroon,
+                            }}
+                          >
+                            Slot #{item.slotNumber}
+                          </span>
+                          {isActive && <div className="ml-0.5 w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="space-y-4 pt-1">
+                    {displayedSidebarSections.map((section) => {
                       const isCollapsed = collapsedSections[section.id];
 
                       return (
-                        <div 
-                          key={section.id} 
+                        <div
+                          key={section.id}
                           className="rounded-2xl border p-2 shadow-2xs transition-all space-y-1.5"
                           style={{
                             backgroundColor: 'rgba(0,0,0,0.015)',
@@ -2687,6 +2798,7 @@ export const Layout: React.FC<LayoutProps> = ({
                             <div className="space-y-1 pt-1">
                               {section.items.map((item) => {
                                 const isActive =
+                                  !item.aboutSection &&
                                   currentView === item.view &&
                                   !item.granthSlug &&
                                   !item.modalEvent &&
@@ -2695,6 +2807,11 @@ export const Layout: React.FC<LayoutProps> = ({
 
                                 const activateSidebarItem = () => {
                                   sacredHaptics.lightTap();
+                                  if (item.aboutSection) {
+                                    setIsSidebarOpen(false);
+                                    setAboutModalSection(item.aboutSection);
+                                    return;
+                                  }
                                   if (item.modalEvent) {
                                     setIsSidebarOpen(false);
                                     window.dispatchEvent(new CustomEvent(item.modalEvent));
@@ -2715,250 +2832,9 @@ export const Layout: React.FC<LayoutProps> = ({
                                 return (
                                   <button
                                     key={item.keyId}
+                                    id={item.aboutSection ? item.keyId : undefined}
                                     type="button"
                                     onClick={activateSidebarItem}
-                                    style={{
-                                      backgroundColor: isActive ? theme.stepActiveBg : 'transparent',
-                                      borderColor: isActive ? theme.accentGold : 'transparent',
-                                      color: isActive ? theme.sacredMaroon : theme.textPrimary
-                                    }}
-                                    className={`w-full px-3 py-2 rounded-xl flex items-center gap-2 transition-all border text-left cursor-pointer group ${
-                                      isActive ? 'font-bold shadow-2xs' : 'border-transparent hover:bg-black/5 dark:hover:bg-white/5'
-                                    }`}
-                                  >
-                                    <div className={`p-1.5 rounded-lg shrink-0 transition-transform group-hover:scale-105 ${isActive ? 'bg-white/80 dark:bg-zinc-800 shadow-inner' : 'bg-black/5 dark:bg-white/5'}`}>
-                                      <Icon className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
-                                    </div>
-                                    <span className="text-xs sm:text-[12.5px] font-serif leading-snug py-0.5 flex-1 break-words">
-                                      {item.label[language] || item.label.hi}
-                                    </span>
-                                    {item.slotNumber && (
-                                      <span
-                                        className="text-[0.5625rem] font-mono font-bold px-1.5 py-0.5 rounded-md border shrink-0 tabular-nums"
-                                        style={{
-                                          backgroundColor: isActive ? 'rgba(217, 119, 6, 0.16)' : 'rgba(180, 83, 9, 0.08)',
-                                          borderColor: 'rgba(217, 119, 6, 0.28)',
-                                          color: theme.sacredMaroon,
-                                        }}
-                                      >
-                                        Slot #{item.slotNumber}
-                                      </span>
-                                    )}
-                                    {!item.slotNumber && item.badge && (
-                                      <span className="text-[0.5625rem] px-1.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-900 dark:text-amber-200 font-bold shrink-0">
-                                        {item.badge[language] || item.badge.hi}
-                                      </span>
-                                    )}
-                                    {isActive && <div className="ml-0.5 w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-
-                  {/* ५. मार्गदर्शिका, परिचय एवं नीतियां (Collapsible Drawer Category: Slot #51 – #54) */}
-                  {!isSahajMode && (() => {
-                    const infoSectionId = 'section-guide-about-policies';
-                    const isInfoCollapsed = collapsedSections[infoSectionId];
-                    const infoItems: Array<{
-                      id: string;
-                      slotNumber: number;
-                      section: AboutDisclaimerSection;
-                      icon: React.ComponentType<{ className?: string }>;
-                      label: { hi: string; pb: string; en: string };
-                    }> = [
-                      {
-                        id: 'sidebar-user-guide-btn',
-                        slotNumber: 51,
-                        section: 'guide',
-                        icon: BookOpen,
-                        label: {
-                          hi: 'उपयोगकर्ता मार्गदर्शिका',
-                          pb: 'ਉਪਭੋਗਤਾ ਮਾਰਗਦਰਸ਼ਿਕਾ',
-                          en: 'User Guide',
-                        },
-                      },
-                      {
-                        id: 'sidebar-about-us-btn',
-                        slotNumber: 52,
-                        section: 'about',
-                        icon: Info,
-                        label: {
-                          hi: 'हमारे बारे में',
-                          pb: 'ਸਾਡੇ ਬਾਰੇ',
-                          en: 'About Us',
-                        },
-                      },
-                      {
-                        id: 'sidebar-disclaimer-btn',
-                        slotNumber: 53,
-                        section: 'disclaimer',
-                        icon: ShieldCheck,
-                        label: {
-                          hi: 'अस्वीकरण',
-                          pb: 'ਅਸਵੀਕਾਰਤਾ',
-                          en: 'Disclaimer',
-                        },
-                      },
-                      {
-                        id: 'sidebar-privacy-policy-btn',
-                        slotNumber: 54,
-                        section: 'privacy',
-                        icon: Lock,
-                        label: {
-                          hi: 'गोपनीयता नीति',
-                          pb: 'ਗੋਪਨੀਯਤਾ ਨੀਤੀ',
-                          en: 'Privacy Policy',
-                        },
-                      },
-                    ];
-
-                    return (
-                      <div
-                        className="rounded-2xl border p-2 shadow-2xs transition-all space-y-1.5"
-                        style={{
-                          backgroundColor: 'rgba(0,0,0,0.015)',
-                          borderColor: theme.cardBorder,
-                        }}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => {
-                            sacredHaptics.lightTap();
-                            toggleSectionCollapse(infoSectionId);
-                          }}
-                          style={{
-                            backgroundColor: theme.stepActiveBg,
-                            borderColor: theme.accentGold,
-                            color: theme.sacredMaroon,
-                          }}
-                          className="w-full px-3 py-2 rounded-xl border flex items-center justify-between gap-2 shadow-2xs cursor-pointer select-none transition-all hover:brightness-95 group"
-                        >
-                          <div className="flex items-center gap-2 text-left min-w-0">
-                            <span className="font-serif font-black text-amber-800 dark:text-amber-300 text-xs shrink-0 leading-relaxed">
-                              {language === 'pb' ? '੫.' : language === 'en' ? '5.' : '५.'}
-                            </span>
-                            <span className="font-serif font-black text-xs sm:text-[0.8125rem] leading-relaxed py-0.5 break-words">
-                              {language === 'pb'
-                                ? 'ਮਾਰਗਦਰਸ਼ਿਕਾ ਤੇ ਨੀਤੀਆਂ'
-                                : language === 'en'
-                                ? 'Guides & Policies'
-                                : 'मार्गदर्शिका व नीतियाँ'}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <span className="text-[0.625rem] px-1.5 py-0.5 rounded-md font-bold bg-amber-500/15 border border-amber-500/30 text-amber-900 dark:text-amber-200 tabular-nums">
-                              {infoItems.length}
-                            </span>
-                            {isInfoCollapsed ? (
-                              <ChevronDown className="w-3.5 h-3.5 text-amber-700 transition-transform group-hover:scale-110" />
-                            ) : (
-                              <ChevronUp className="w-3.5 h-3.5 text-amber-700 transition-transform group-hover:scale-110" />
-                            )}
-                          </div>
-                        </button>
-
-                        {!isInfoCollapsed && (
-                          <div className="space-y-1 pt-1">
-                            {infoItems.map((item) => {
-                              const Icon = item.icon;
-                              return (
-                                <button
-                                  key={item.id}
-                                  id={item.id}
-                                  type="button"
-                                  onClick={() => {
-                                    sacredHaptics.lightTap();
-                                    setIsSidebarOpen(false);
-                                    setAboutModalSection(item.section);
-                                  }}
-                                  style={{ color: theme.textPrimary }}
-                                  className="w-full px-3 py-2 rounded-xl flex items-center gap-2 transition-all border border-transparent text-left cursor-pointer group hover:bg-black/5 dark:hover:bg-white/5"
-                                >
-                                  <div className="p-1.5 rounded-lg shrink-0 transition-transform group-hover:scale-105 bg-black/5 dark:bg-white/5">
-                                    <Icon className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
-                                  </div>
-                                  <span className="text-xs sm:text-[12.5px] font-serif leading-snug py-0.5 flex-1 break-words">
-                                    {item.label[language] || item.label.hi}
-                                  </span>
-                                  <span
-                                    className="text-[0.5625rem] font-mono font-bold px-1.5 py-0.5 rounded-md border shrink-0 tabular-nums"
-                                    style={{
-                                      backgroundColor: 'rgba(180, 83, 9, 0.08)',
-                                      borderColor: 'rgba(217, 119, 6, 0.28)',
-                                      color: theme.sacredMaroon,
-                                    }}
-                                  >
-                                    Slot #{item.slotNumber}
-                                  </span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })()}
-
-                  {/* ६. विशेष स्टूडियो, संकल्प एवं ज्ञान उत्सव (Slot #55 – #59) */}
-                  {displayedSidebarSections
-                    .filter((sec) => sec.id === 'section-special-studios-sankalp')
-                    .map((section) => {
-                      const isCollapsed = collapsedSections[section.id];
-                      return (
-                        <div
-                          key={section.id}
-                          className="rounded-2xl border p-2 shadow-2xs transition-all space-y-1.5"
-                          style={{
-                            backgroundColor: 'rgba(0,0,0,0.015)',
-                            borderColor: theme.cardBorder,
-                          }}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => toggleSectionCollapse(section.id)}
-                            style={{
-                              backgroundColor: theme.stepActiveBg,
-                              borderColor: theme.accentGold,
-                              color: theme.sacredMaroon,
-                            }}
-                            className="w-full px-3 py-2 rounded-xl border flex items-center justify-between gap-2 shadow-2xs cursor-pointer select-none transition-all hover:brightness-95 group"
-                          >
-                            <div className="flex items-center gap-2 text-left min-w-0">
-                              <span className="font-serif font-black text-amber-800 dark:text-amber-300 text-xs shrink-0 leading-relaxed">
-                                {section.numberPrefix[language] || section.numberPrefix.hi}
-                              </span>
-                              <span className="font-serif font-black text-xs sm:text-[0.8125rem] leading-relaxed py-0.5 break-words">
-                                {section.title[language] || section.title.hi}
-                              </span>
-                            </div>
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              <span className="text-[0.625rem] px-1.5 py-0.5 rounded-md font-bold bg-amber-500/15 border border-amber-500/30 text-amber-900 dark:text-amber-200 tabular-nums">
-                                {section.items.length}
-                              </span>
-                              {isCollapsed ? (
-                                <ChevronDown className="w-3.5 h-3.5 text-amber-700 transition-transform group-hover:scale-110" />
-                              ) : (
-                                <ChevronUp className="w-3.5 h-3.5 text-amber-700 transition-transform group-hover:scale-110" />
-                              )}
-                            </div>
-                          </button>
-                          {!isCollapsed && (
-                            <div className="space-y-1 pt-1">
-                              {section.items.map((item) => {
-                                const isActive = currentView === item.view && !item.granthSlug && !item.modalEvent;
-                                const Icon = item.icon;
-                                return (
-                                  <button
-                                    key={item.keyId}
-                                    type="button"
-                                    onClick={() => {
-                                      sacredHaptics.lightTap();
-                                      handleNavClick(item.view);
-                                    }}
                                     style={{
                                       backgroundColor: isActive ? theme.stepActiveBg : 'transparent',
                                       borderColor: isActive ? theme.accentGold : 'transparent',
@@ -2968,24 +2844,26 @@ export const Layout: React.FC<LayoutProps> = ({
                                       isActive ? 'font-bold shadow-2xs' : 'border-transparent hover:bg-black/5 dark:hover:bg-white/5'
                                     }`}
                                   >
-                                    <div className={`p-1.5 rounded-lg shrink-0 transition-transform group-hover:scale-105 ${isActive ? 'bg-white/80 dark:bg-zinc-800 shadow-inner' : 'bg-black/5 dark:bg-white/5'}`}>
+                                    <div
+                                      className={`p-1.5 rounded-lg shrink-0 transition-transform group-hover:scale-105 ${
+                                        isActive ? 'bg-white/80 dark:bg-zinc-800 shadow-inner' : 'bg-black/5 dark:bg-white/5'
+                                      }`}
+                                    >
                                       <Icon className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
                                     </div>
-                                    <span className="text-xs sm:text-[12.5px] font-serif leading-snug py-0.5 flex-1 break-words">
+                                    <span className="text-xs sm:text-[12.5px] font-serif leading-snug py-0.5 flex-1 break-words line-clamp-2">
                                       {item.label[language] || item.label.hi}
                                     </span>
-                                    {item.slotNumber && (
-                                      <span
-                                        className="text-[0.5625rem] font-mono font-bold px-1.5 py-0.5 rounded-md border shrink-0 tabular-nums"
-                                        style={{
-                                          backgroundColor: isActive ? 'rgba(217, 119, 6, 0.16)' : 'rgba(180, 83, 9, 0.08)',
-                                          borderColor: 'rgba(217, 119, 6, 0.28)',
-                                          color: theme.sacredMaroon,
-                                        }}
-                                      >
-                                        Slot #{item.slotNumber}
-                                      </span>
-                                    )}
+                                    <span
+                                      className="text-[0.5625rem] font-mono font-bold px-1.5 py-0.5 rounded-md border shrink-0 tabular-nums whitespace-nowrap"
+                                      style={{
+                                        backgroundColor: isActive ? 'rgba(217, 119, 6, 0.16)' : 'rgba(180, 83, 9, 0.08)',
+                                        borderColor: 'rgba(217, 119, 6, 0.28)',
+                                        color: theme.sacredMaroon,
+                                      }}
+                                    >
+                                      Slot #{item.slotNumber}
+                                    </span>
                                     {isActive && <div className="ml-0.5 w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />}
                                   </button>
                                 );
@@ -2995,7 +2873,8 @@ export const Layout: React.FC<LayoutProps> = ({
                         </div>
                       );
                     })}
-                </div>
+                  </div>
+                )}
 
                 {/* Sahaj Mode Indicator in Sidebar */}
                 {isSahajMode && (
@@ -3343,10 +3222,10 @@ export const Layout: React.FC<LayoutProps> = ({
                     style={{ color: theme.buttonPrimaryText }}
                   >
                     {language === 'pb'
-                      ? '📲 ਐਪ ਇੰਸਟਾਲ ਕਰੋ — ਸਾਹੇਬ ਵਰਲਡ'
+                      ? 'ਐਪ ਇੰਸਟਾਲ ਕਰੋ — ਸਾਹੇਬ ਵਰਲਡ'
                       : language === 'en'
-                      ? '📲 Install App — Saheb World'
-                      : '📲 ऐप इंस्टॉल करें — साहेब वर्ल्ड'}
+                      ? 'Install App — Saheb World'
+                      : 'ऐप इंस्टॉल करें — साहेब वर्ल्ड'}
                   </h3>
                 </div>
                 <button
@@ -3368,35 +3247,9 @@ export const Layout: React.FC<LayoutProps> = ({
                     className="p-3 rounded-2xl bg-emerald-500/15 border-2 border-emerald-500/40 text-emerald-950 dark:text-emerald-200 text-xs font-bold text-center flex items-center justify-center gap-2 shadow-sm"
                   >
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>{installFeedbackToast}</span>
+                    <span className="whitespace-pre-line">{installFeedbackToast}</span>
                   </motion.div>
                 )}
-
-                {/* Quick Trilingual Switcher inside Install Popup */}
-                <div className="flex items-center justify-center gap-1.5">
-                  {(['hi', 'pb', 'en'] as Language[]).map((langOption) => {
-                    const active = language === langOption;
-                    const label = langOption === 'hi' ? 'हिन्दी' : langOption === 'pb' ? 'ਪੰਜਾਬੀ' : 'English';
-                    return (
-                      <button
-                        key={langOption}
-                        type="button"
-                        onClick={() => {
-                          sacredHaptics.lightTap();
-                          onSelectLanguage(langOption);
-                        }}
-                        style={{
-                          backgroundColor: active ? theme.buttonPrimaryBg : theme.bgSecondary,
-                          color: active ? theme.buttonPrimaryText : theme.textPrimary,
-                          borderColor: active ? theme.accentGold : theme.cardBorder,
-                        }}
-                        className="px-3 py-1.5 rounded-lg border text-xs font-bold font-serif transition cursor-pointer shadow-2xs"
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
-                </div>
 
                 {/* Authentic Golden Saheb World App Card */}
                 <div
@@ -3453,17 +3306,17 @@ export const Layout: React.FC<LayoutProps> = ({
                       <Download className="w-4 h-4 shrink-0" />
                       <span>
                         {language === 'pb'
-                          ? '📲 ਐਪ ਇੰਸਟਾਲ ਕਰੋ'
+                          ? 'ਐਪ ਇੰਸਟਾਲ ਕਰੋ'
                           : language === 'en'
-                          ? '📲 Install App'
-                          : '📲 ऐप इंस्टॉल करें'}
+                          ? 'Install App'
+                          : 'ऐप इंस्टॉल करें'}
                       </span>
                     </button>
 
                     {installGuideMessage && (
                       <div className="p-3 rounded-xl border border-amber-500/40 bg-amber-500/10 text-left space-y-2">
                         <p
-                          className="text-xs font-serif font-semibold leading-relaxed"
+                          className="text-xs font-serif font-semibold leading-relaxed whitespace-pre-line"
                           style={{ color: theme.mode === 'mystic_dark' ? '#FDE68A' : theme.sacredMaroon }}
                         >
                           {installGuideMessage}
@@ -3491,119 +3344,6 @@ export const Layout: React.FC<LayoutProps> = ({
                         )}
                       </div>
                     )}
-
-                    {verifiedApkUrl ? (
-                      <a
-                        id="modal-apk-download-btn"
-                        href={verifiedApkUrl}
-                        download={apkReleaseInfo?.apkFileName || 'Saheb-World.apk'}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => sacredHaptics.lightTap()}
-                        style={{
-                          backgroundColor: theme.mode === 'mystic_dark' ? 'rgba(245, 158, 11, 0.14)' : '#FFFBEB',
-                          borderColor: theme.accentGold,
-                          color: theme.mode === 'mystic_dark' ? '#FDE68A' : theme.sacredMaroon,
-                        }}
-                        className="w-full min-h-[44px] py-2.5 px-4 rounded-xl border-2 font-bold font-serif text-xs sm:text-sm flex flex-col items-center justify-center gap-0.5 shadow-xs hover:brightness-95 active:scale-[0.98] transition cursor-pointer no-underline"
-                      >
-                        <span className="flex items-center justify-center gap-2">
-                          <Smartphone className="w-4 h-4 shrink-0 text-amber-600" />
-                          <span>
-                            {language === 'pb'
-                              ? '📥 ਸਾਹੇਬ ਵਰਲਡ (Saheb World.apk) ਡਾਊਨਲੋਡ ਕਰੋ'
-                              : language === 'en'
-                              ? '📥 Download Saheb World.apk'
-                              : '📥 साहेब वर्ल्ड ऐप (Saheb World.apk) डाउनलोड करें'}
-                          </span>
-                        </span>
-                        {(apkReleaseInfo?.tagName || apkReleaseInfo?.apkSizeBytes) && (
-                          <span className="text-[11px] font-normal opacity-80">
-                            {[apkReleaseInfo?.tagName, formatApkSizeMb(apkReleaseInfo?.apkSizeBytes)]
-                              .filter(Boolean)
-                              .join(' · ')}
-                          </span>
-                        )}
-                      </a>
-                    ) : (
-                      <button
-                        type="button"
-                        id="modal-apk-download-btn"
-                        onClick={handleApkUnavailableClick}
-                        disabled={isCheckingApk}
-                        style={{
-                          backgroundColor: theme.mode === 'mystic_dark' ? 'rgba(245, 158, 11, 0.14)' : '#FFFBEB',
-                          borderColor: theme.accentGold,
-                          color: theme.mode === 'mystic_dark' ? '#FDE68A' : theme.sacredMaroon,
-                        }}
-                        className="w-full min-h-[44px] py-2.5 px-4 rounded-xl border-2 font-bold font-serif text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs hover:brightness-95 active:scale-[0.98] transition cursor-pointer disabled:opacity-75"
-                      >
-                        {isCheckingApk ? (
-                          <RefreshCw className="w-4 h-4 shrink-0 animate-spin text-amber-600" />
-                        ) : (
-                          <Smartphone className="w-4 h-4 shrink-0 text-amber-600" />
-                        )}
-                        <span>
-                          {isCheckingApk
-                            ? language === 'pb'
-                              ? 'APK ਜਾਂਚੀ ਜਾ ਰਹੀ ਹੈ...'
-                              : language === 'en'
-                              ? 'Checking Saheb World.apk...'
-                              : 'Saheb World.apk जांची जा रही है...'
-                            : language === 'pb'
-                            ? '📥 ਸਾਹੇਬ ਵਰਲਡ (Saheb World.apk) ਡਾਊਨਲੋਡ ਕਰੋ'
-                            : language === 'en'
-                            ? '📥 Download Saheb World.apk'
-                            : '📥 साहेब वर्ल्ड ऐप (Saheb World.apk) डाउनलोड करें'}
-                        </span>
-                      </button>
-                    )}
-
-                    {apkStatusMessage && !verifiedApkUrl && (
-                      <div className="p-3 rounded-xl border border-amber-500/40 bg-amber-500/10 text-left space-y-2.5">
-                        <div className="flex items-start gap-2">
-                          <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                          <p
-                            className="text-xs font-serif font-semibold leading-relaxed"
-                            style={{ color: theme.mode === 'mystic_dark' ? '#FDE68A' : theme.sacredMaroon }}
-                          >
-                            {apkStatusMessage}
-                          </p>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={handleApkUnavailableClick}
-                            disabled={isCheckingApk}
-                            className="px-3 py-1.5 rounded-lg border border-amber-600/35 bg-white/70 dark:bg-zinc-900/70 text-[11px] font-bold font-serif flex items-center gap-1.5 hover:bg-amber-500/15 transition cursor-pointer"
-                            style={{ color: theme.mode === 'mystic_dark' ? '#FDE68A' : theme.sacredMaroon }}
-                          >
-                            <RefreshCw className={`w-3 h-3 shrink-0 ${isCheckingApk ? 'animate-spin' : ''}`} />
-                            <span>{language === 'pb' ? 'ਮੁੜ ਜਾਂਚੋ' : language === 'en' ? 'Recheck APK' : 'पुनः जांचें'}</span>
-                          </button>
-                          <a
-                            href={getGitHubReleasesPageUrl(getConfiguredGitHubRepo())}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-3 py-1.5 rounded-lg border border-amber-600/35 bg-white/70 dark:bg-zinc-900/70 text-[11px] font-bold font-serif flex items-center gap-1.5 hover:bg-amber-500/15 transition no-underline"
-                            style={{ color: theme.mode === 'mystic_dark' ? '#FDE68A' : theme.sacredMaroon }}
-                          >
-                            <ExternalLink className="w-3 h-3 shrink-0" />
-                            <span>GitHub Releases</span>
-                          </a>
-                          <a
-                            href={getGitHubActionsPageUrl(getConfiguredGitHubRepo())}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-3 py-1.5 rounded-lg border border-amber-600/35 bg-white/70 dark:bg-zinc-900/70 text-[11px] font-bold font-serif flex items-center gap-1.5 hover:bg-amber-500/15 transition no-underline"
-                            style={{ color: theme.mode === 'mystic_dark' ? '#FDE68A' : theme.sacredMaroon }}
-                          >
-                            <ExternalLink className="w-3 h-3 shrink-0" />
-                            <span>Actions</span>
-                          </a>
-                        </div>
-                      </div>
-                    )}
                   </div>
                 </div>
               </div>
@@ -3622,6 +3362,26 @@ export const Layout: React.FC<LayoutProps> = ({
           </div>
         )}
       </AnimatePresence>
+
+      {/* Top-level Toast for Install Feedback outside Modal */}
+      {!showInstallModal && installFeedbackToast && (
+        <div className="fixed bottom-14 left-1/2 -translate-x-1/2 z-[170] w-[calc(100%-2rem)] max-w-md bg-[#FFFDF9] dark:bg-stone-900 border-2 border-amber-600 shadow-2xl rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+            <p className="text-xs sm:text-sm font-serif font-bold text-stone-900 dark:text-amber-100 leading-snug whitespace-pre-line">
+              {installFeedbackToast}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setInstallFeedbackToast(null)}
+            className="p-1.5 rounded-lg text-stone-500 hover:bg-black/5 cursor-pointer shrink-0"
+            aria-label="Close notification"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       {/* Separate About Us or Disclaimer Modal */}
       <AboutDisclaimerModal
