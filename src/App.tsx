@@ -79,7 +79,7 @@ const MoolSiddhantModule = lazy(() => import('./components/MoolSiddhantModule').
 const KabirVaniCardMaker = lazy(() => import('./components/KabirVaniCardMaker').then(m => ({ default: m.KabirVaniCardMaker })));
 const SatvikSankalpTracker = lazy(() => import('./components/SatvikSankalpTracker').then(m => ({ default: m.SatvikSankalpTracker })));
 const KabirGyanQuiz = lazy(() => import('./components/KabirGyanQuiz').then(m => ({ default: m.KabirGyanQuiz })));
-const VanshBayalisModule = lazy(() => import('./components/VanshBayalisModule').then(m => ({ default: m.VanshBayalisModule })));
+const RehatnamaView = lazy(() => import('./components/RehatnamaView').then(m => ({ default: m.RehatnamaView })));
 const SatyanaamPanaceaView = lazy(() => import('./components/SatyanaamPanaceaView').then(m => ({ default: m.SatyanaamPanaceaView })));
 const AmritvaniSangrahView = lazy(() => import('./components/AmritvaniSangrahView').then(m => ({ default: m.AmritvaniSangrahView })));
 const DivyaDarshanGalleryView = lazy(() => import('./components/DivyaDarshanGalleryView').then(m => ({ default: m.DivyaDarshanGalleryView })));
@@ -192,6 +192,7 @@ function MainApp() {
       'bhajan-repository': 'bhajan-repository',
       'damakheda-index': 'damakheda-index',
       'acharya-parampara': 'acharya-parampara',
+      'slot-40-acharya-parampara': 'acharya-parampara',
       'divine-darshan': 'divine-darshan',
       'chetavani-saarang': 'chetavani-saarang',
       'sggs-kabir-bani': 'sggs-kabir-bani',
@@ -205,7 +206,11 @@ function MainApp() {
       'vani-card-maker': 'vani-card-maker',
       'satvik-sankalp': 'satvik-sankalp',
       'kabir-gyan-quiz': 'kabir-gyan-quiz',
-      'vansh-bayalis': 'vansh-bayalis',
+      'vansh-bayalis': 'acharya-parampara',
+      'slot-58-vansh-bayalis': 'acharya-parampara',
+      'vansh-bayalis-mahima': 'acharya-parampara',
+      'rehatnama': 'rehatnama',
+      'slot-58-rehatnama': 'rehatnama',
       'satyanaam-panacea': 'satyanaam-panacea',
       'amritvani-sangrah': 'amritvani-sangrah',
       'divya-darshan-gallery': 'divya-darshan-gallery',
@@ -238,23 +243,28 @@ function MainApp() {
   }, [currentView]);
 
   const handleSelectView = (view: AppView, shouldPushHistory = true) => {
-    console.log(`[Navigation] Navigating to view: ${view}`);
+    const rawView = String(view || '').toLowerCase();
+    const resolvedView: AppView =
+      rawView === 'vansh-bayalis' || rawView === 'slot-58-vansh-bayalis' || rawView === 'vansh-bayalis-mahima'
+        ? 'acharya-parampara'
+        : view;
+    console.log(`[Navigation] Navigating to view: ${resolvedView}`);
     stopTransientSacredAudio();
     ambientAudio.stop();
     // Keep Sahaj Mode active across the 7 core daily Sadhana views; disable only when opening non-Sahaj tools
-    if (isSahajMode && !SAHAJ_CORE_VIEWS.includes(view)) {
+    if (isSahajMode && !SAHAJ_CORE_VIEWS.includes(resolvedView)) {
       setIsSahajMode(false);
     }
-    if (view !== 'grantha') {
+    if (resolvedView !== 'grantha') {
       setInitialGranthId(undefined);
       setActiveGranthSlug('');
     }
-    setCurrentView(view);
+    setCurrentView(resolvedView);
     if (shouldPushHistory && typeof window !== 'undefined') {
       try {
-        const newHash = view === 'daily' ? '' : `#${view}`;
+        const newHash = resolvedView === 'daily' ? '' : `#${resolvedView}`;
         // Use replaceState to avoid cluttering history for every click if desired
-        window.history.pushState({ view }, '', window.location.pathname + window.location.search + newHash);
+        window.history.pushState({ view: resolvedView }, '', window.location.pathname + window.location.search + newHash);
       } catch {}
     }
   };
@@ -999,6 +1009,7 @@ function MainApp() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           onOpenSettings={() => setIsSettingsOpen(true)}
+          onNavigateView={handleSelectView}
         />
       )}
 
@@ -1365,10 +1376,11 @@ function MainApp() {
         />
       )}
 
-      {/* View: Acharya Parampara History (placeholder) */}
-      {currentView === 'acharya-parampara' && (
+      {/* View: Slot #40 — Acharya Parampara & Vansh Bayalis Mahima */}
+      {(currentView === 'acharya-parampara' || currentView === 'vansh-bayalis') && (
         <AcharyaParampara
           language={language}
+          onNavigateView={handleSelectView}
           onClose={() => {
             setCurrentView('daily');
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1523,12 +1535,10 @@ function MainApp() {
         />
       )}
 
-      {/* View: Module 4 — Vansh Bayalis Mystery & Glory */}
-      {currentView === 'vansh-bayalis' && (
-        <VanshBayalisModule
+      {/* View: Slot #58 — Rehatnama (50 Religious Rules of Kabir Panth) */}
+      {currentView === 'rehatnama' && (
+        <RehatnamaView
           language={language}
-          onSelectLanguage={setLanguage}
-          onNavigateView={handleSelectView}
           onClose={() => {
             setCurrentView('daily');
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1617,7 +1627,7 @@ function MainApp() {
         'growth-dashboard', 'bhajan-repository', 'damakheda-index', 'acharya-parampara',
         'divine-darshan', 'chetavani-saarang', 'sggs-kabir-bani', 'satya-naam', 'aatma-bhushan',
         'gyan-chakra', 'nature-wallpaper', 'mool-siddhant', 'hukamnama',
-        'vani-card-maker', 'satvik-sankalp', 'kabir-gyan-quiz', 'vansh-bayalis', 'satyanaam-panacea',
+        'vani-card-maker', 'satvik-sankalp', 'kabir-gyan-quiz', 'vansh-bayalis', 'rehatnama', 'satyanaam-panacea',
         'amritvani-sangrah', 'divya-darshan-gallery', 'teerth-wallpapers', 'chouka-aarti-mangal', 'shanka-samadhan'
       ].includes(currentView) && (
         <DailyPawanSakhi

@@ -91,7 +91,6 @@ import {
   clearAllPinnedAudio,
   formatAudioSize,
 } from '../services/offlineAudioCache';
-import { PWAInstallButton } from './PWAInstallButton';
 import { manualCheckAndReloadUpdates } from '../utils/appUpdateManager';
 
 export type SettingsTabId = 'general' | 'accessibility' | 'reading';
@@ -2177,23 +2176,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <NityaVaniSettings language={language} />
           </div>
 
-          {/* Section 6: About Satguru Kabir Saheb Teachings & PWA */}
+          {/* Section 6: Updates & Splash Preview */}
           <div className="p-3.5 rounded-xl border border-dashed text-center space-y-2.5" style={{ borderColor: theme.borderOrnament }}>
-            <span style={{ color: theme.accentGold }} className="text-xs font-bold block">
-              {t.pwaTitleLabel}
-            </span>
-            <p style={{ color: theme.textMuted }} className="text-[11px] leading-relaxed">
-              {t.pwaDescLabel}
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-              <PWAInstallButton
-                language={language}
-                className="bg-amber-700 hover:bg-amber-800 text-white shadow-sm"
-                onFallbackOpenModal={() => {
-                  onClose();
-                  window.dispatchEvent(new CustomEvent('sahebworld:open-install-modal'));
-                }}
-              />
+            <div className="flex flex-wrap items-center justify-center gap-2">
               {onPreviewSplash && (
                 <button
                   type="button"
@@ -2214,13 +2199,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 disabled={isReloadingApp}
                 onClick={handleCheckForUpdates}
                 className="min-h-[44px] py-1.5 px-3 rounded-xl border border-emerald-600/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-900 dark:text-emerald-200 text-xs font-bold font-serif transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-normal text-center disabled:opacity-60"
-                title={
-                  language === 'pb'
-                    ? 'ਪੁਰਾਣਾ ਕੈਸ਼ ਸਾਫ਼ ਕਰਕੇ ਨਵੀਂ ਬਾਣੀ ਅੱਪਡੇਟ ਲੋਡ ਕਰੋ (ਡਾਇਰੀ ਤੇ ਹਾਜ਼ਰੀ ਸੁਰੱਖਿਅਤ ਰਹਿਣਗੇ)'
-                    : language === 'en'
-                    ? 'Clear stale static caches and load the latest scriptures while preserving your diary & Haziri'
-                    : 'स्टैटिक कैश साफ कर सर्वर से नवीनतम वाणी लोड करें (आपकी डायरी व हाज़िरी सुरक्षित रहेंगी)'
-                }
               >
                 <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${isReloadingApp ? 'animate-spin' : ''}`} />
                 <span>

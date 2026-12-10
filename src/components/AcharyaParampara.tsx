@@ -1,282 +1,488 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { History, ArrowLeft, Sparkles } from 'lucide-react';
-import { Language } from '../types';
+import {
+  Crown,
+  BookOpen,
+  CheckCircle2,
+  Circle,
+  Sparkles,
+  Award,
+  ArrowRight,
+  ScrollText,
+} from 'lucide-react';
+import { AppView, Language } from '../types';
+import { useAppTheme } from '../theme/ThemeContext';
+import { sacredHaptics } from '../services/haptics';
+import {
+  ADI_ACHARYA_DHARMADAS,
+  FOUR_YUGA_INTRO,
+  SLOT_40_HEADER,
+  VANSH_1_TO_16,
+  VANSH_AUTHENTIC_SAKHIS,
+  VANSH_BAYALIS_SECTIONS,
+} from '../data/acharyaParamparaData';
+import {
+  SAHEB_SLOT_UPDATED_EVENT,
+  SahebSlotItem,
+  ensureSlotBuiltinsLoaded,
+  getSlotItems,
+  purifyCommentaryText,
+  strictNumericalCompare,
+} from '../utils/sahebDataStore';
 
 interface AcharyaParamparaProps {
   language: Language;
   onClose: () => void;
+  onNavigateView?: (view: AppView) => void;
 }
+
+const VANSH_STUDIED_STORAGE_KEY = 'sahebworld_vansh_bayalis_studied_v1';
 
 export const AcharyaParampara: React.FC<AcharyaParamparaProps> = ({
   language,
-  onClose,
+  onNavigateView,
 }) => {
-  const t = {
-    hi: {
-      title: 'आचार्य परंपरा इतिहास: सतगुरु कबीर साहेब की पावन वंशावली',
-      subtitle: "सतगुरु कबीर साहेब की अटल 'वंश बयालीस' गुरु परंपरा का पावन परिचय। यह पवित्र वंशावली अनादि काल से चली आ रही सत्यनाम की अमर ज्योति और चौका-आरती परंपरा को संसार में प्रज्वलित रखती है।",
-      back: 'वापस जाएं',
-      closing: '।। साहेब बंदगी साहेब ।।'
-    },
-    pb: {
-      title: 'ਆਚਾਰੀਆ ਪਰੰਪਰਾ ਇਤਿਹਾਸ: ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਪਾਵਨ ਵੰਸ਼ਾਵਲੀ',
-      subtitle: "ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਅਟੱਲ 'ਵੰਸ਼ ਬਿਆਲੀ' ਗੁਰੂ ਪਰੰਪਰਾ ਦਾ ਪਾਵਨ ਪਰਿਚੈ। ਇਹ ਪਵਿੱਤਰ ਵੰਸ਼ਾਵਲੀ ਅਨਾਦਿ ਕਾਲ ਤੋਂ ਚੱਲੀ ਆ ਰਹੀ ਸਤਯਨਾਮ ਦੀ ਅਮਰ ਜੋਤ ਅਤੇ ਚੌਕਾ-ਆਰਤੀ ਪਰੰਪਰਾ ਨੂੰ ਸੰਸਾਰ ਵਿੱਚ ਪ੍ਰਜਵਲਿਤ ਰੱਖਦੀ ਹੈ।",
-      back: 'ਵਾਪਸ ਜਾਓ',
-      closing: '।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।।'
-    },
-    en: {
-      title: 'Acharya Parampara History: Sacred Lineage of Satguru Kabir Saheb',
-      subtitle: "A sacred introduction to the eternal 'Vansh Bayalis' (42 Generations) Guru lineage of Satguru Kabir Saheb. This holy lineage keeps the eternal flame of Satyanaam and the Chauka-Aarti tradition alive in the world since time immemorial.",
-      back: 'Go Back',
-      closing: '|| Saheb Bandagi Saheb ||'
-    }
-  }[language] || {
-    title: 'आचार्य परंपरा इतिहास: सतगुरु कबीर साहेब की पावन वंशावली',
-    subtitle: "सतगुरु कबीर साहेब की अटल 'वंश बयालीस' गुरु परंपरा का पावन परिचय।",
-    back: 'वापस',
-    closing: '।।साहेब बंदगी साहेब।।'
+  const { theme, isDarkMode } = useAppTheme();
+  const langKey: Language = language === 'pb' ? 'pb' : language === 'en' ? 'en' : 'hi';
+  const ui = SLOT_40_HEADER[langKey];
+
+  const [studiedIds, setStudiedIds] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem(VANSH_STUDIED_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {}
+    return [];
+  });
+
+  const [slotVanshItems, setSlotVanshItems] = useState<SahebSlotItem[]>(() => getSlotItems(40));
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(VANSH_STUDIED_STORAGE_KEY, JSON.stringify(studiedIds));
+    } catch {}
+  }, [studiedIds]);
+
+  useEffect(() => {
+    let active = true;
+    const syncSlot40 = () => {
+      if (!active) return;
+      const loaded = getSlotItems(40);
+      if (loaded.length > 0) {
+        setSlotVanshItems(loaded);
+      }
+    };
+    ensureSlotBuiltinsLoaded(40)
+      .then(() => syncSlot40())
+      .catch(() => {});
+
+    window.addEventListener(SAHEB_SLOT_UPDATED_EVENT, syncSlot40);
+    return () => {
+      active = false;
+      window.removeEventListener(SAHEB_SLOT_UPDATED_EVENT, syncSlot40);
+    };
+  }, []);
+
+  const toggleSectionStudied = (id: string) => {
+    sacredHaptics.lightTap();
+    setStudiedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
   };
 
-  const ACHARYA_FULL_LINEAGE = [
-    {
-      num: "1",
-      name: {
-        hi: "1. आदि आचार्य: धनी धर्मदास साहेब जी",
-        pb: "1. ਆਦਿ ਆਚਾਰੀਆ: ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਜੀ",
-        en: "1. Adi Acharya: Dhani Dharmdas Saheb Ji"
-      },
-      role: {
-        hi: "आदि गद्दीपति एवं वंश बयालीस के मूल आधार",
-        pb: "ਆਦਿ ਗੱਦੀਪਤੀ ਅਤੇ ਵੰਸ਼ ਬਿਆਲੀ ਦੇ ਮੂਲ ਆਧਾਰ",
-        en: "First Gaddi-Pati & Foundation of Vansh Bayalis"
-      },
-      desc: {
-        hi: "सतगुरु कबीर साहेब के मुख्य शिष्य, वंश बयालीस परंपरा के आदि गद्दीपति तथा पावन ग्रंथ 'कबीर सागर' के प्रमुख संवाददाता व संग्रहकर्ता। आपने बांधवगढ़ (मध्य प्रदेश) से सत्य भक्ति, सात्विक जीवन और चौका-आरती परंपरा का प्रथम प्रसार किया।",
-        pb: "ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਮੁੱਖ ਸ਼ਿਸ਼, ਵੰਸ਼ ਬਿਆਲੀਸ ਪਰੰਪਰਾ ਦੇ ਆਦਿ ਗੱਦੀਪਤੀ ਅਤੇ ਪਾਵਨ ਗ੍ਰੰਥ 'ਕਬੀਰ ਸਾਗਰ' ਦੇ ਪ੍ਰਮੁੱਖ ਸੰਵਾਦਦਾਤਾ ਤੇ ਸੰਗ੍ਰਹਿਕਰਤਾ। ਆਪ ਜੀ ਨੇ ਬਾਂਧਵਗੜ੍ਹ (ਮੱਧ ਪ੍ਰਦੇਸ਼) ਤੋਂ ਸੱਚੀ ਭਗਤੀ, ਸਾਤਵਿਕ ਜੀਵਨ ਅਤੇ ਚੌਕਾ-ਆਰਤੀ ਪਰੰਪਰਾ ਦਾ ਪਹਿਲਾ ਪ੍ਰਸਾਰ ਕੀਤਾ।",
-        en: "Chief disciple of Satguru Kabir Saheb Ji, Adi Gaddipati of Vansh Bayalis, and principal interlocutor and compiler of 'Kabir Sagar'. He initiated the spread of true devotion, pure living, and the Chouka-Aarti tradition from Bandhavgarh (Madhya Pradesh)."
-      }
-    },
-    {
-      num: "2",
-      name: {
-        hi: "2. प्रथम वंशाचार्य: पंथ श्री चूड़ामणि (मुक्तामणि) नाम साहेब जी",
-        pb: "2. ਪਹਿਲੇ ਵੰਸ਼ਾਚਾਰੀਆ: ਪੰਥ ਸ੍ਰੀ ਚੂੜਾਮਣੀ (ਮੁਕਤਾਮਣੀ) ਨਾਮ ਸਾਹੇਬ ਜੀ",
-        en: "2. 1st Vanshacharya: Panth Shri Chudamani (Muktamani) Naam Saheb Ji"
-      },
-      role: {
-        hi: "प्रथम वंशाचार्य (बांधवगढ़ गद्दी)",
-        pb: "ਪਹਿਲੇ ਵੰਸ਼ਾਚਾਰੀਆ (ਬਾਂਧਵਗੜ੍ਹ ਗੱਦੀ)",
-        en: "First Vanshacharya (Bandhavgarh Gaddi)"
-      },
-      desc: {
-        hi: "धनी धर्मदास साहेब जी और माता आमिनी देवी के सुपुत्र। सतगुरु कबीर साहेब के आशीर्वाद से उत्पन्न प्रथम वंशाचार्य, जिन्होंने बांधवगढ़ में पंथ की पावन ध्वजा फहराई और धर्म का विस्तार किया।",
-        pb: "ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਜੀ ਅਤੇ ਮਾਤਾ ਆਮਿਨੀ ਦੇਵੀ ਦੇ ਸਪੁੱਤਰ। ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਆਸ਼ੀਰਵਾਦ ਨਾਲ ਪ੍ਰਗਟ ਹੋਏ ਪਹਿਲੇ ਵੰਸ਼ਾਚਾਰੀਆ, ਜਿਨ੍ਹਾਂ ਨੇ ਬਾਂਧਵਗੜ੍ਹ ਵਿਖੇ ਪੰਥ ਦਾ ਪਾਵਨ ਝੰਡਾ ਲਹਿਰਾਇਆ।",
-        en: "Son of Dhani Dharmdas Saheb Ji and Mata Amini Devi. Born with the blessings of Satguru Kabir Saheb, he established the sacred seat at Bandhavgarh and hoisted the flag of Kabir Panth."
-      }
-    },
-    {
-      num: "3",
-      name: {
-        hi: "3. द्वितीय वंशाचार्य: पंथ श्री सुदर्शन नाम साहेब जी",
-        pb: "3. ਦੂਜੇ ਵੰਸ਼ਾਚਾਰੀਆ: ਪੰਥ ਸ੍ਰੀ ਸੁਦਰਸ਼ਨ ਨਾਮ ਸਾਹੇਬ ਜੀ",
-        en: "3. 2nd Vanshacharya: Panth Shri Sudarshan Naam Saheb Ji"
-      },
-      role: {
-        hi: "द्वितीय वंशाचार्य",
-        pb: "ਦੂਜੇ ਵੰਸ਼ਾਚਾਰੀਆ",
-        en: "Second Vanshacharya"
-      },
-      desc: {
-        hi: "कबीर पंथ के द्वितीय वंशाचार्य, जिन्होंने सत्यनाम के पवित्र सिद्धांतों का देश-विदेश में अद्भुत प्रचार-प्रसार किया और अनेक भटके हुए जीवों को सन्मार्ग दिखाया।",
-        pb: "ਕਬੀਰ ਪੰਥ ਦੇ ਦੂਜੇ ਵੰਸ਼ਾਚਾਰੀਆ, ਜਿਨ੍ਹਾਂ ਨੇ ਸਤਯਨਾਮ ਦੇ ਪਵਿੱਤਰ ਸਿਧਾਂਤਾਂ ਦਾ ਦੇਸ਼-ਵਿਦੇਸ਼ ਵਿੱਚ ਅਦਭੁਤ ਪ੍ਰਚਾਰ-ਪ੍ਰਸਾਰ ਕੀਤਾ ਅਤੇ ਅਨੇਕਾਂ ਜੀਵਾਂ ਦਾ ਉਧਾਰ ਕੀਤਾ।",
-        en: "The second Vanshacharya of Kabir Panth, who widely propagated the eternal principles of Satyanaam across regions and guided countless souls onto the path of truth."
-      }
-    },
-    {
-      num: "4",
-      name: {
-        hi: "4. तृतीय वंशाचार्य: पंथ श्री कुलपति नाम साहेब जी",
-        pb: "4. ਤੀਜੇ ਵੰਸ਼ਾਚਾਰੀਆ: ਪੰਥ ਸ੍ਰੀ ਕੁਲਪਤੀ ਨਾਮ ਸਾਹੇਬ ਜੀ",
-        en: "4. 3rd Vanshacharya: Panth Shri Kulpati Naam Saheb Ji"
-      },
-      role: {
-        hi: "तृतीय वंशाचार्य",
-        pb: "ਤੀਜੇ ਵੰਸ਼ਾਚਾਰੀਆ",
-        en: "Third Vanshacharya"
-      },
-      desc: {
-        hi: "तृतीय वंशाचार्य, जिन्होंने भक्ति मार्ग और आध्यात्मिक अनुशासन को सुदृढ़ किया तथा गुरु महिमा का विस्तार किया।",
-        pb: "ਤੀਜੇ ਵੰਸ਼ਾਚਾਰੀਆ, ਜਿਨ੍ਹਾਂ ਨੇ ਭਗਤੀ ਮਾਰਗ ਅਤੇ ਅਧਿਆਤਮਿਕ ਅਨੁਸ਼ਾਸਨ ਨੂੰ ਮਜ਼ਬੂਤ ਕੀਤਾ।",
-        en: "The third Vanshacharya, who strengthened the path of devotion, spiritual discipline, and the glory of the Guru."
-      }
-    },
-    {
-      num: "5",
-      name: {
-        hi: "5. चतुर्थ वंशाचार्य: पंथ श्री प्रमोदगुरु (बालापीर) नाम साहेब जी",
-        pb: "5. ਚੌਥੇ ਵੰਸ਼ਾਚਾਰੀਆ: ਪੰਥ ਸ੍ਰੀ ਪ੍ਰਮੋਦਗੁਰੂ (ਬਾਲਾਪੀਰ) ਨਾਮ ਸਾਹੇਬ ਜੀ",
-        en: "5. 4th Vanshacharya: Panth Shri Pramodguru (Balapir) Naam Saheb Ji"
-      },
-      role: {
-        hi: "चतुर्थ वंशाचार्य (मंडला क्षेत्र विस्तारक)",
-        pb: "ਚੌਥੇ ਵੰਸ਼ਾਚਾਰੀਆ (ਮੰਡਲਾ ਖੇਤਰ ਵਿਸਤਾਰਕ)",
-        en: "Fourth Vanshacharya (Mandla Region Expansion)"
-      },
-      desc: {
-        hi: "चतुर्थ वंशाचार्य, जिन्होंने ज्ञान के प्रकाश से अज्ञानता और पाखंड के अंधकार को मिटाया और मध्य प्रदेश के मंडला सहित विभिन्न क्षेत्रों में पंथ का विस्तार किया।",
-        pb: "ਚੌਥੇ ਵੰਸ਼ਾਚਾਰੀਆ, ਜਿਨ੍ਹਾਂ ਨੇ ਗਿਆਨ ਦੇ ਪ੍ਰਕਾਸ਼ ਨਾਲ ਅਗਿਆਨਤਾ ਦੇ ਹਨੇਰੇ ਨੂੰ ਮਿਟਾਇਆ ਅਤੇ ਮੰਡਲਾ (ਮੱਧ ਪ੍ਰਦੇਸ਼) ਸਮੇਤ ਵੱਖ-ਵੱਖ ਖੇਤਰਾਂ ਵਿੱਚ ਪੰਥ ਦਾ ਵਿਸਤਾਰ ਕੀਤਾ।",
-        en: "The fourth Vanshacharya, who dispelled the darkness of ignorance with the light of spiritual wisdom and expanded the Panth across Mandla (Madhya Pradesh) and surrounding regions."
-      }
-    },
-    {
-      num: "6",
-      name: {
-        hi: "6. पंचम से चतुर्दश वंशाचार्य (५ से १४): ऐतिहासिक वंश परंपरा",
-        pb: "6. ਪੰਜਵੇਂ ਤੋਂ ਚੌਦਵੇਂ ਵੰਸ਼ਾਚਾਰੀਆ (੫ ਤੋਂ ੧੪): ਇਤਿਹਾਸਕ ਵੰਸ਼ ਪਰੰਪਰਾ",
-        en: "6. 5th to 14th Vanshacharyas (5 – 14): Historical Lineage"
-      },
-      role: {
-        hi: "क्रमिक वंशाचार्य (कवर्धा एवं दामाखेड़ा गद्दी की स्थापना)",
-        pb: "ਲੜੀਵਾਰ ਵੰਸ਼ਾਚਾਰੀਆ (ਕਵਰਧਾ ਅਤੇ ਦਾਮਾਖੇੜਾ ਗੱਦੀ ਦੀ ਸਥਾਪਨਾ)",
-        en: "Successive Vanshacharyas (Establishment of Kawardha & Damakheda Gaddi)"
-      },
-      desc: {
-        hi: `वंश बयालीस परंपरा के क्रमिक वंशाचार्य, जिन्होंने पीढ़ी-दर-पीढ़ी सत्यनाम की ज्योति को प्रज्वलित रखा। इसी काल में कवर्धा और बाद में १२वें वंशाचार्य पूज्य उग्र नाम साहेब जी द्वारा सन् १९०३ में 'कबीर धर्मनगर, दामाखेड़ा' (छत्तीसगढ़) की पावन गद्दी की स्थापना की गई:
-• ५. केवल नाम साहेब जी
-• ६. अमोल नाम साहेब जी
-• ७. सुरति सनेही नाम साहेब जी
-• ८. हक़ (हक्का) नाम साहेब जी (कवर्धा गद्दी से जुड़े प्रमुख आचार्य)
-• ९. पाक नाम साहेब जी
-• १०. प्रगट नाम साहेब जी
-• ११. धीरज नाम साहेब जी
-• १२. उग्र नाम साहेब जी (कबीर धर्मनगर, दामाखेड़ा गद्दी के संस्थापक)
-• १३. दया नाम साहेब जी
-• १४. गृन्धमुनि नाम साहेब जी`,
-        pb: `ਵੰਸ਼ ਬਿਆਲੀ ਪਰੰਪਰਾ ਦੇ ਲੜੀਵਾਰ ਵੰਸ਼ਾਚਾਰੀਆ, ਜਿਨ੍ਹਾਂ ਨੇ ਪੀੜ੍ਹੀ-ਦਰ-ਪੀੜ੍ਹੀ ਸਤਯਨਾਮ ਦੀ ਜੋਤ ਜਗਾਈ ਰੱਖੀ। ਇਸੇ ਕਾਲ ਵਿੱਚ ਕਵਰਧਾ ਅਤੇ ਬਾਅਦ ਵਿੱਚ ੧੨ਵੇਂ ਵੰਸ਼ਾਚਾਰੀਆ ਪੂਜਨੀਕ ਉਗਰ ਨਾਮ ਸਾਹੇਬ ਜੀ ਵੱਲੋਂ ਸੰਨ ੧੯੦੩ ਵਿੱਚ 'ਕਬੀਰ ਧਰਮਨਗਰ, ਦਾਮਾਖੇੜਾ' (ਛੱਤੀਸਗੜ੍ਹ) ਦੀ ਪਾਵਨ ਗੱਦੀ ਦੀ ਸਥਾਪਨਾ ਕੀਤੀ ਗਈ:
-• ੫. ਕੇਵਲ ਨਾਮ ਸਾਹੇਬ ਜੀ
-• ੬. ਅਮੋਲ ਨਾਮ ਸਾਹੇਬ ਜੀ
-• ੭. ਸੁਰਤਿ ਸਨੇਹੀ ਨਾਮ ਸਾਹੇਬ ਜੀ
-• ੮. ਹੱਕ (ਹੱਕਾ) ਨਾਮ ਸਾਹੇਬ ਜੀ
-• ੯. ਪਾਕ ਨਾਮ ਸਾਹੇਬ ਜੀ
-• ੧੦. ਪ੍ਰਗਟ ਨਾਮ ਸਾਹੇਬ ਜੀ
-• ੧੧. ਧੀਰਜ ਨਾਮ ਸਾਹੇਬ ਜੀ
-• ੧੨. ਉਗਰ ਨਾਮ ਸਾਹੇਬ ਜੀ (ਕਬੀਰ ਧਰਮਨਗਰ, ਦਾਮਾਖੇੜਾ ਗੱਦੀ ਦੇ ਸੰਸਥਾਪਕ)
-• ੧੩. ਦਯਾ ਨਾਮ ਸਾਹੇਬ ਜੀ
-• ੧੪. ਗ੍ਰਿੰਧਮੁਨੀ ਨਾਮ ਸਾਹੇਬ ਜੀ`,
-        en: `Successive Vanshacharyas of the Vansh Bayalis tradition who kept the flame of Satyanaam burning across generations. During this era, the seat moved to Kawardha and later in 1903, the 12th Vanshacharya, Pujya Ugra Naam Saheb Ji, established the sacred seat at 'Kabir Dharmanagar, Damakheda' (Chhattisgarh):
-• 5. Kewal Naam Saheb Ji
-• 6. Amol Naam Saheb Ji
-• 7. Surati Sanehi Naam Saheb Ji
-• 8. Haq (Hakka) Naam Saheb Ji
-• 9. Paak Naam Saheb Ji
-• 10. Pragat Naam Saheb Ji
-• 11. Dheeraj Naam Saheb Ji
-• 12. Ugra Naam Saheb Ji (Founder of Kabir Dharmanagar, Damakheda Gaddi)
-• 13. Daya Naam Saheb Ji
-• 14. Grindhmuni Naam Saheb Ji`
-      }
-    },
-    {
-      num: "7",
-      name: {
-        hi: "7. पंद्रहवें वंशाचार्य (१५): पंथ श्री हुजूर प्रकाशमुनि नाम साहेब जी",
-        pb: "7. ਪੰਦਰਵੇਂ ਵੰਸ਼ਾਚਾਰੀਆ (੧੫): ਪੰਥ ਸ੍ਰੀ ਹਜ਼ੂਰ ਪ੍ਰਕਾਸ਼ਮੁਨੀ ਨਾਮ ਸਾਹੇਬ ਜੀ",
-        en: "7. 15th Vanshacharya (15): Panth Shri Huzoor Prakashmuni Naam Saheb Ji"
-      },
-      role: {
-        hi: "वर्तमान गद्दीनशीन आचार्य (कबीर धर्मनगर, दामाखेड़ा)",
-        pb: "ਵਰਤਮਾਨ ਗੱਦੀਨਸ਼ੀਨ ਆਚਾਰੀਆ (ਕਬੀਰ ਧਰਮਨਗਰ, ਦਾਮਾਖੇੜਾ)",
-        en: "Present Reigning Acharya (Kabir Dharmanagar, Damakheda)"
-      },
-      desc: {
-        hi: "कबीर धर्मनगर दामाखेड़ा की पावन गद्दी के वर्तमान पूज्य १५वें वंशाचार्य। आपके कुशल मार्गदर्शन में कबीर पंथ का विश्वभर में अभूतपूर्व प्रचार, नशामुक्ति, समाज सुधार, पर्यावरण संरक्षण और जीव कल्याण के महान कार्य संचालित हो रहे हैं।",
-        pb: "ਕਬੀਰ ਧਰਮਨਗਰ ਦਾਮਾਖੇੜਾ ਦੀ ਪਾਵਨ ਗੱਦੀ ਦੇ ਵਰਤਮਾਨ ਪੂਜਨੀਕ ੧੫ਵੇਂ ਵੰਸ਼ਾਚਾਰੀਆ। ਆਪ ਜੀ ਦੀ ਯੋਗ ਅਗਵਾਈ ਹੇਠ ਕਬੀਰ ਪੰਥ ਦਾ ਵਿਸ਼ਵ ਭਰ ਵਿੱਚ ਪ੍ਰਚਾਰ, ਨਸ਼ਾ-ਮੁਕਤੀ, ਸਮਾਜ ਸੁਧਾਰ ਅਤੇ ਜੀਵ ਭਲਾਈ ਦੇ ਮਹਾਨ ਕਾਰਜ ਚੱਲ ਰਹੇ ਹਨ।",
-        en: "The present revered 15th Vanshacharya of the sacred seat at Kabir Dharmanagar, Damakheda. Under his visionary guidance, Kabir Panth is witnessing global propagation alongside major initiatives in de-addiction, social reform, environmental conservation, and human welfare."
-      }
-    },
-    {
-      num: "8",
-      name: {
-        hi: "8. सोलहवें वंशाचार्य (१६): पंथ श्री हुजूर उदितमुनि नाम साहेब जी",
-        pb: "8. ਸੋਲ੍ਹਵੇਂ ਵੰਸ਼ਾਚਾਰੀਆ (੧੬): ਪੰਥ ਸ੍ਰੀ ਹਜ਼ੂਰ ਉਦਿਤਮੁਨੀ ਨਾਮ ਸਾਹੇਬ ਜੀ",
-        en: "8. 16th Vanshacharya (16): Panth Shri Huzoor Uditmuni Naam Saheb Ji"
-      },
-      role: {
-        hi: "१६वें नवोदित वंशाचार्य (वंश प्रतापाचार्य)",
-        pb: "੧੬ਵੇਂ ਨਵੋਦਿਤ ਵੰਸ਼ਾਚਾਰੀਆ (ਵੰਸ਼ ਪ੍ਰਤਾਪਾਚਾਰੀਆ)",
-        en: "16th Emerging Vanshacharya (Vansh Pratapacharya)"
-      },
-      desc: {
-        hi: "कबीर धर्मदास वंशावली के १६वें नवोदित वंशाचार्य, जो आधुनिक युवा पीढ़ी और जनमानस में सत्यनाम का पावन संदेश अत्यंत प्रभावशाली और सरल ढंग से प्रचारित कर रहे हैं।",
-        pb: "ਕਬੀਰ ਧਰਮਦਾਸ ਵੰਸ਼ਾਵਲੀ ਦੇ ੧੬ਵੇਂ ਨਵੋਦਿਤ ਵੰਸ਼ਾਚਾਰੀਆ, ਜੋ ਆਧੁਨਿਕ ਨੌਜਵਾਨ ਪੀੜ੍ਹੀ ਅਤੇ ਲੋਕਾਈ ਵਿੱਚ ਸਤਯਨਾਮ ਦਾ ਪਾਵਨ ਸੰਦੇਸ਼ ਬੜੇ ਪ੍ਰਭਾਵਸ਼ਾਲੀ ਢੰਗ ਨਾਲ ਪਹੁੰਚਾ ਰਹੇ ਹਨ।",
-        en: "The 16th emerging Vanshacharya of the Kabir Dharmadas lineage, who is inspiring the modern youth and masses with the sacred message of Satyanaam in a profound and accessible manner."
-      }
+  // Deduplicated, strictly numerically sorted Vansh 1..16 list backed by Slot #40 store
+  const lineageEntries = React.useMemo(() => {
+    if (slotVanshItems.length === 0) {
+      return VANSH_1_TO_16.map((v) => ({
+        id: v.id,
+        num: v.vanshNumber,
+        numLabel: v.numLabel[langKey],
+        title: purifyCommentaryText(v.title[langKey], langKey),
+        role: purifyCommentaryText(v.role[langKey], langKey),
+        seat: purifyCommentaryText(v.seat[langKey], langKey),
+        desc: purifyCommentaryText(v.desc[langKey], langKey),
+      }));
     }
-  ];
+
+    const sorted = [...slotVanshItems].sort((a, b) =>
+      strictNumericalCompare(a.raw || a, b.raw || b)
+    );
+    const seenIds = new Set<string>();
+    const deduped: Array<{
+      id: string;
+      num: number;
+      numLabel: string;
+      title: string;
+      role: string;
+      seat: string;
+      desc: string;
+    }> = [];
+
+    for (let i = 0; i < sorted.length; i++) {
+      const it = sorted[i];
+      if (seenIds.has(it.id)) continue;
+      seenIds.add(it.id);
+
+      const raw = (it.raw || {}) as Record<string, unknown>;
+      const numVal =
+        Number(raw.vanshNumber ?? raw.orderNumber ?? it.order ?? i + 1) || i + 1;
+      const fallback = VANSH_1_TO_16.find((v) => v.vanshNumber === numVal);
+      const rawTitle = it.title[langKey] || it.title.hi || fallback?.title[langKey] || '';
+      const rawRole =
+        it.context?.[langKey] ||
+        it.lines[langKey]?.[0] ||
+        fallback?.role[langKey] ||
+        '';
+      const rawSeat =
+        it.lines[langKey]?.[1] ||
+        it.category ||
+        fallback?.seat[langKey] ||
+        '';
+      const rawDesc =
+        it.bhavarth?.[langKey] ||
+        it.bhavarth?.hi ||
+        fallback?.desc[langKey] ||
+        '';
+
+      deduped.push({
+        id: it.id,
+        num: numVal,
+        numLabel: fallback?.numLabel[langKey] || String(numVal),
+        title: purifyCommentaryText(rawTitle, langKey),
+        role: purifyCommentaryText(rawRole, langKey),
+        seat: purifyCommentaryText(rawSeat, langKey),
+        desc: purifyCommentaryText(rawDesc, langKey),
+      });
+    }
+    return deduped;
+  }, [slotVanshItems, langKey]);
 
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="max-w-4xl mx-auto p-4 sm:p-6"
+      className="max-w-5xl mx-auto p-3 sm:p-6 space-y-6"
     >
-      <div className="flex items-center justify-center mb-6 bg-amber-500/10 p-4 rounded-3xl border border-amber-500/20 shadow-xs">
-        <div className="text-center flex-1 px-2">
-          <h1 className="text-base sm:text-xl font-serif font-black text-amber-950 flex items-center justify-center gap-2">
-            <span className="text-amber-600">🪷</span>
-            <span className="truncate">{t.title}</span>
-          </h1>
+      {/* Hero Header Banner */}
+      <div
+        style={{
+          backgroundColor: isDarkMode ? '#231812' : '#FDF8EE',
+          borderColor: '#D97706',
+        }}
+        className="rounded-3xl border-2 p-5 sm:p-7 shadow-md space-y-3"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-start gap-3 min-w-0 flex-1">
+            <div className="w-11 h-11 rounded-2xl bg-[#6B1D1D] text-amber-300 flex items-center justify-center shrink-0">
+              <Crown className="w-6 h-6" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h1
+                style={{ color: isDarkMode ? '#FDE68A' : '#6B1D1D' }}
+                className="text-lg sm:text-2xl font-serif font-black leading-snug line-clamp-2"
+              >
+                {ui.title}
+              </h1>
+            </div>
+          </div>
+          <span
+            style={{ color: theme.textSecondary }}
+            className="text-xs font-serif font-bold tabular-nums shrink-0 whitespace-nowrap"
+          >
+            {ui.studiedLabel} {studiedIds.length} / {VANSH_BAYALIS_SECTIONS.length}
+          </span>
+        </div>
+
+        <p style={{ color: theme.textPrimary }} className="text-xs sm:text-sm font-serif leading-relaxed opacity-90">
+          {ui.subtitle}
+        </p>
+
+        <div className="h-2 w-full rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+          <div
+            className="h-full bg-[#D97706] rounded-full transition-all duration-300"
+            style={{ width: `${(studiedIds.length / VANSH_BAYALIS_SECTIONS.length) * 100}%` }}
+          />
         </div>
       </div>
 
-      {/* Summary Box */}
-      <div className="bg-amber-50/60 border border-amber-200/60 p-5 sm:p-6 rounded-3xl mb-8 flex items-start gap-4 shadow-2xs">
-        <Sparkles className="w-6 h-6 text-amber-600 mt-0.5 shrink-0" />
-        <p className="text-xs sm:text-sm font-serif text-amber-950 leading-relaxed font-medium">
-          {t.subtitle}
-        </p>
-      </div>
+      {/* 1. Four-Yuga Introduction */}
+      <section className="space-y-3">
+        <h2
+          style={{ color: isDarkMode ? '#FDE68A' : '#6B1D1D' }}
+          className="text-base sm:text-lg font-serif font-black flex items-center gap-2 px-1"
+        >
+          <Sparkles className="w-5 h-5 text-amber-600 shrink-0" />
+          <span className="line-clamp-2">{ui.fourYugaHeading}</span>
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          {FOUR_YUGA_INTRO.map((yg) => (
+            <div
+              key={yg.id}
+              style={{
+                backgroundColor: isDarkMode ? '#1C1612' : '#FFFFFF',
+                borderColor: theme.cardBorder,
+              }}
+              className="rounded-2xl border p-4 sm:p-5 shadow-xs space-y-2"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-serif font-black px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-900 dark:text-amber-300 shrink-0 whitespace-nowrap">
+                  {yg.yuga[langKey]}
+                </span>
+                <span className="text-[11px] font-serif font-bold text-amber-700 dark:text-amber-400">
+                  {yg.discipleTitle[langKey]}
+                </span>
+              </div>
+              <h3
+                style={{ color: isDarkMode ? '#FDE68A' : '#6B1D1D' }}
+                className="text-sm sm:text-base font-serif font-black line-clamp-2"
+              >
+                {yg.avatarTitle[langKey]}
+              </h3>
+              <p
+                style={{ color: theme.textPrimary }}
+                className="text-xs sm:text-sm font-serif leading-relaxed opacity-90"
+              >
+                {yg.desc[langKey]}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
 
-      {/* Timeline Steps */}
-      <div className="space-y-6">
-        {ACHARYA_FULL_LINEAGE.map((acharya, index) => (
-          <motion.div 
-            key={index}
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="bg-white dark:bg-zinc-900 rounded-3xl shadow-xs border border-amber-100 dark:border-zinc-800 p-6 relative overflow-hidden"
-          >
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-amber-400 to-transparent opacity-40" />
-            
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-amber-50 dark:border-zinc-800 pb-4 mb-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50 flex items-center justify-center text-amber-800 dark:text-amber-300 font-serif font-black text-sm">
-                  {acharya.num}
+      {/* 2. Authentic Vansh Bayalis Sakhis */}
+      <section className="space-y-3">
+        <h2
+          style={{ color: isDarkMode ? '#FDE68A' : '#6B1D1D' }}
+          className="text-base sm:text-lg font-serif font-black flex items-center gap-2 px-1"
+        >
+          <ScrollText className="w-5 h-5 text-amber-600 shrink-0" />
+          <span className="line-clamp-2">{ui.sakhiHeading}</span>
+        </h2>
+        <div className="space-y-3.5">
+          {VANSH_AUTHENTIC_SAKHIS.map((sk) => (
+            <div
+              key={sk.id}
+              style={{
+                backgroundColor: isDarkMode ? '#211812' : '#FFFDF8',
+                borderColor: 'rgba(217, 119, 6, 0.35)',
+              }}
+              className="rounded-2xl border p-4 sm:p-5 shadow-xs space-y-2.5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-serif font-bold px-2.5 py-0.5 rounded-full bg-amber-600/10 text-amber-900 dark:text-amber-300">
+                  {sk.grantha[langKey]}
+                </span>
+              </div>
+              <div
+                style={{ color: isDarkMode ? '#FDE68A' : '#6B1D1D' }}
+                className="text-sm sm:text-base font-serif font-black leading-relaxed space-y-0.5"
+              >
+                {(sk.lines[langKey] || sk.lines.hi).map((line, i) => (
+                  <p key={i}>{line}</p>
+                ))}
+              </div>
+              <p
+                style={{ color: theme.textPrimary }}
+                className="text-xs sm:text-sm font-serif leading-relaxed opacity-90 border-t pt-2"
+              >
+                {sk.bhavarth[langKey]}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 3. Vansh Bayalis Mahima (4 Pillars with Progress Tracker) */}
+      <section className="space-y-3">
+        <h2
+          style={{ color: isDarkMode ? '#FDE68A' : '#6B1D1D' }}
+          className="text-base sm:text-lg font-serif font-black flex items-center gap-2 px-1"
+        >
+          <Crown className="w-5 h-5 text-amber-600 shrink-0" />
+          <span className="line-clamp-2">{ui.mahimaHeading}</span>
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {VANSH_BAYALIS_SECTIONS.map((sec) => {
+            const isStudied = studiedIds.includes(sec.id);
+            return (
+              <div
+                key={sec.id}
+                style={{
+                  backgroundColor: isDarkMode ? '#1C1612' : '#FFFFFF',
+                  borderColor: isStudied ? '#D97706' : theme.cardBorder,
+                }}
+                className="rounded-3xl border p-5 shadow-xs flex flex-col justify-between space-y-4 transition"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3
+                      style={{ color: isDarkMode ? '#FDE68A' : '#6B1D1D' }}
+                      className="text-sm sm:text-base font-serif font-black leading-snug line-clamp-2 flex-1"
+                    >
+                      {sec.title[langKey]}
+                    </h3>
+                    <BookOpen className="w-4 h-4 text-[#D97706] shrink-0 mt-1" />
+                  </div>
+                  <p
+                    style={{ color: theme.textPrimary }}
+                    className="text-xs sm:text-sm font-serif leading-relaxed opacity-90"
+                  >
+                    {sec.body[langKey]}
+                  </p>
                 </div>
-                <div>
-                  <h3 className="font-serif font-black text-amber-950 dark:text-amber-100 text-sm sm:text-base">
-                    {acharya.name[language === 'pb' ? 'pb' : language === 'en' ? 'en' : 'hi']}
-                  </h3>
+
+                <div className="pt-3 border-t flex justify-end" style={{ borderColor: theme.cardBorder }}>
+                  <button
+                    type="button"
+                    onClick={() => toggleSectionStudied(sec.id)}
+                    style={
+                      isStudied
+                        ? { backgroundColor: '#6B1D1D', color: '#FFFFFF' }
+                        : {
+                            backgroundColor: theme.bgSecondary,
+                            color: theme.textPrimary,
+                            borderColor: theme.cardBorder,
+                          }
+                    }
+                    className="min-h-[38px] px-3.5 py-1.5 rounded-xl border text-xs font-serif font-bold flex items-center gap-1.5 cursor-pointer transition shrink-0 whitespace-nowrap"
+                  >
+                    {isStudied ? (
+                      <CheckCircle2 className="w-4 h-4 text-amber-300 shrink-0" />
+                    ) : (
+                      <Circle className="w-4 h-4 opacity-50 shrink-0" />
+                    )}
+                    <span>{isStudied ? ui.studiedDone : ui.markStudied}</span>
+                  </button>
                 </div>
               </div>
-              <span className="self-start sm:self-center text-[10px] uppercase font-black tracking-widest px-3 py-1 rounded-full bg-amber-600/10 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300">
-                {acharya.role[language === 'pb' ? 'pb' : language === 'en' ? 'en' : 'hi']}
-              </span>
-            </div>
+            );
+          })}
+        </div>
+      </section>
 
-            <p className="text-xs sm:text-sm text-stone-700 dark:text-stone-300 font-serif leading-relaxed whitespace-pre-line">
-              {acharya.desc[language === 'pb' ? 'pb' : language === 'en' ? 'en' : 'hi']}
-            </p>
-          </motion.div>
-        ))}
-      </div>
+      {/* 4. Adi Acharya Dhani Dharmadas Root Foundation */}
+      <section className="space-y-3">
+        <h2
+          style={{ color: isDarkMode ? '#FDE68A' : '#6B1D1D' }}
+          className="text-base sm:text-lg font-serif font-black flex items-center gap-2 px-1"
+        >
+          <span className="text-amber-600">🪷</span>
+          <span className="line-clamp-2">{ui.adiHeading}</span>
+        </h2>
+        <div
+          style={{
+            backgroundColor: isDarkMode ? '#231812' : '#FFFDF8',
+            borderColor: '#D97706',
+          }}
+          className="rounded-3xl border-2 p-5 sm:p-6 shadow-sm space-y-3"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3
+              style={{ color: isDarkMode ? '#FDE68A' : '#6B1D1D' }}
+              className="text-base sm:text-lg font-serif font-black leading-snug line-clamp-2"
+            >
+              {ADI_ACHARYA_DHARMADAS.name[langKey]}
+            </h3>
+            <span className="self-start sm:self-center text-[10px] font-black tracking-wide px-3 py-1 rounded-full bg-amber-600/15 text-amber-900 dark:text-amber-300 shrink-0 whitespace-nowrap">
+              {ADI_ACHARYA_DHARMADAS.role[langKey]}
+            </span>
+          </div>
+          <p
+            style={{ color: theme.textPrimary }}
+            className="text-xs sm:text-sm font-serif leading-relaxed opacity-90"
+          >
+            {ADI_ACHARYA_DHARMADAS.desc[langKey]}
+          </p>
+        </div>
+      </section>
 
-      {/* Timeless Footbar Salutation */}
-      <div className="text-center mt-12 mb-8">
+      {/* 5. Individual Vansh 1..16 (Synced with Slot #40 Store, Zero Duplicates) */}
+      <section className="space-y-3">
+        <h2
+          style={{ color: isDarkMode ? '#FDE68A' : '#6B1D1D' }}
+          className="text-base sm:text-lg font-serif font-black flex items-center gap-2 px-1"
+        >
+          <Crown className="w-5 h-5 text-amber-600 shrink-0" />
+          <span className="line-clamp-2">{ui.vanshListHeading}</span>
+        </h2>
+        <div className="space-y-4">
+          {lineageEntries.map((acharya) => (
+            <motion.div
+              key={acharya.id}
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              style={{
+                backgroundColor: isDarkMode ? '#1C1612' : '#FFFFFF',
+                borderColor: theme.cardBorder,
+              }}
+              className="rounded-3xl shadow-xs border p-5 relative overflow-hidden"
+            >
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-amber-400 to-transparent opacity-40" />
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3 mb-3" style={{ borderColor: theme.cardBorder }}>
+                <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                  <div className="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50 flex items-center justify-center text-amber-800 dark:text-amber-300 font-serif font-black text-sm shrink-0">
+                    {acharya.numLabel}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3
+                      style={{ color: isDarkMode ? '#FDE68A' : '#6B1D1D' }}
+                      className="font-serif font-black text-sm sm:text-base leading-snug line-clamp-2"
+                    >
+                      {acharya.title}
+                    </h3>
+                    {acharya.seat && (
+                      <p style={{ color: theme.textSecondary }} className="text-[11px] font-serif font-semibold mt-0.5">
+                        {acharya.seat}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                {acharya.role && (
+                  <span className="self-start sm:self-center text-[10px] font-black tracking-wider px-3 py-1 rounded-full bg-amber-600/10 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 shrink-0 whitespace-nowrap">
+                    {acharya.role}
+                  </span>
+                )}
+              </div>
+
+              <p
+                style={{ color: theme.textPrimary }}
+                className="text-xs sm:text-sm font-serif leading-relaxed whitespace-pre-line opacity-90"
+              >
+                {acharya.desc}
+              </p>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {onNavigateView && (
+        <div className="pt-2">
+          <button
+            type="button"
+            onClick={() => {
+              sacredHaptics.lightTap();
+              onNavigateView('kabir-gyan-quiz');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="w-full min-h-[50px] p-4 rounded-2xl bg-[#6B1D1D] hover:bg-[#541515] text-white text-sm font-serif font-bold flex items-center justify-between gap-3 cursor-pointer transition shadow-sm"
+          >
+            <span className="flex items-center gap-2 min-w-0">
+              <Award className="w-5 h-5 text-amber-300 shrink-0" />
+              <span className="line-clamp-2 text-left">{ui.takeQuiz}</span>
+            </span>
+            <ArrowRight className="w-4 h-4 shrink-0" />
+          </button>
+        </div>
+      )}
+
+      {/* Closing Salutation */}
+      <div className="text-center pt-4 pb-6">
         <p className="text-sm text-amber-700 dark:text-amber-400 font-serif font-bold tracking-widest uppercase">
-          {t.closing}
+          {ui.closing}
         </p>
       </div>
     </motion.div>

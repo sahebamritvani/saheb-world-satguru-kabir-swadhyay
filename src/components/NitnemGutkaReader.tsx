@@ -48,7 +48,7 @@ import {
   Flower2
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Language, SACRED_BRANDING, ReaderCustomTheme, ReaderFontSize, ReaderTarget, NitnemSection, NitnemVersePair } from '../types';
+import { Language, AppView, SACRED_BRANDING, ReaderCustomTheme, ReaderFontSize, ReaderTarget, NitnemSection, NitnemVersePair } from '../types';
 import {
   NITNEM_SECTION_STUBS,
   MAJOR_GRANTH_CATEGORIES,
@@ -66,7 +66,7 @@ import {
   normalizeNitnemTitleFuzzy,
   refreshAdminSlotStoreFromStorage,
 } from '../services/adminSlotInjectorStore';
-import { SAHEB_SLOT_UPDATED_EVENT } from '../utils/sahebDataStore';
+import { ensureSlotBuiltinsLoaded, getSlotItems, SAHEB_SLOT_UPDATED_EVENT } from '../utils/sahebDataStore';
 import { devanagariToRoman } from '../utils/textSanitizer';
 import { SacredLoader } from './SacredLoader';
 import { 
@@ -109,6 +109,7 @@ import { SacredMaryadaModal } from './SacredMaryadaModal';
 import { ShabadShareModal } from './ShabadShareModal';
 import { AcharyaParamparaModal } from './AcharyaParamparaModal';
 import { ChoukaAartiVidhiModal } from './ChoukaAartiVidhiModal';
+import { RehatnamaPreviewModal } from './RehatnamaPreviewModal';
 import { DamakhedaRouteModal } from './DamakhedaRouteModal';
 import { BackupRestoreModal } from './BackupRestoreModal';
 import { TextCorrectionModal } from './TextCorrectionModal';
@@ -131,6 +132,7 @@ interface NitnemGutkaReaderProps {
   onSelectLanguage?: (lang: Language) => void;
   onClose?: () => void;
   onOpenSettings?: () => void;
+  onNavigateView?: (view: AppView) => void;
 }
 
 const READER_LOCAL_T: Record<Language, {
@@ -392,7 +394,8 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
   language: propLanguage,
   onSelectLanguage,
   onClose,
-  onOpenSettings
+  onOpenSettings,
+  onNavigateView,
 }) => {
   const { theme, themeMode, setThemeMode, isDarkMode, globalWallpaper, fontSize, setFontSize, lineHeight, setLineHeight, widthMode, setWidthMode, fontFamily, fontStyle, setFontStyle } = useAppTheme();
   const { language: contextLang, setLanguage: contextSetLanguage, t: contextT } = useLanguage();
@@ -849,11 +852,58 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
 
   // --- DAMAKHEDA SPECIAL MODAL STATES ---
   const [showAcharyaModal, setShowAcharyaModal] = useState<boolean>(false);
+  const [showRehatnamaModal, setShowRehatnamaModal] = useState<boolean>(false);
   const [showChoukaVidhiModal, setShowChoukaVidhiModal] = useState<boolean>(false);
   const [showRouteModal, setShowRouteModal] = useState<boolean>(false);
   const [showBackupModal, setShowBackupModal] = useState<boolean>(false);
   const [showCorrectionModal, setShowCorrectionModal] = useState<boolean>(false);
   const [correctionVerseText, setCorrectionVerseText] = useState<string>('');
+  const [liveVaultCounts, setLiveVaultCounts] = useState<{ vansh: number; rehatnama: number }>(() => {
+    try {
+      ensureSlotBuiltinsLoaded(40);
+      ensureSlotBuiltinsLoaded(58);
+      return {
+        vansh: getSlotItems(40).length,
+        rehatnama: getSlotItems(58).length,
+      };
+    } catch {
+      return { vansh: 16, rehatnama: 50 };
+    }
+  });
+
+  useEffect(() => {
+    const refreshLiveShortcuts = () => {
+      try {
+        ensureSlotBuiltinsLoaded(40);
+        ensureSlotBuiltinsLoaded(58);
+        setLiveVaultCounts({
+          vansh: getSlotItems(40).length,
+          rehatnama: getSlotItems(58).length,
+        });
+      } catch {}
+    };
+    window.addEventListener(SAHEB_SLOT_UPDATED_EVENT, refreshLiveShortcuts);
+    window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, refreshLiveShortcuts);
+    window.addEventListener(SAHEB_DATA_UPDATED_EVENT, refreshLiveShortcuts);
+    return () => {
+      window.removeEventListener(SAHEB_SLOT_UPDATED_EVENT, refreshLiveShortcuts);
+      window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, refreshLiveShortcuts);
+      window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, refreshLiveShortcuts);
+    };
+  }, []);
+
+  const navigateFromShortcutModal = useCallback(
+    (targetView: AppView) => {
+      if (onNavigateView) {
+        onNavigateView(targetView);
+        return;
+      }
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('sahebworld:navigate', { detail: { view: targetView } }));
+      }
+    },
+    [onNavigateView]
+  );
 
   // --- INDEX COLLAPSIBLE & FEATURE TOGGLE STATES ---
   const [isIndexSectionCollapsed, setIsIndexSectionCollapsed] = useState<boolean>(false);
@@ -2802,9 +2852,9 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                         : 'किसी भी प्रमुख पाठ की समाप्ति पर पावन हाज़िरी दर्ज करें।'}
                     </p>
                   </div>
-                  <div style={{ color: theme.accentGold, borderColor: theme.cardBorder }} className="flex items-center justify-between text-xs font-serif font-bold pt-2 border-t w-full">
-                    <span>🔥 {haziriStreak} {language === 'pb' ? 'ਦਿਨ ਲੜੀ' : language === 'en' ? 'Day Streak' : 'दिन निरंतर'}</span>
-                    <span className="inline-flex items-center gap-1 underline decoration-dotted">
+                  <div style={{ color: theme.accentGold, borderColor: theme.cardBorder }} className="flex items-center justify-between gap-2 text-xs font-serif font-bold pt-2 border-t w-full">
+                    <span className="min-w-0 truncate">🔥 {haziriStreak} {language === 'pb' ? 'ਦਿਨ ਲੜੀ' : language === 'en' ? 'Day Streak' : 'दिन निरंतर'}</span>
+                    <span className="inline-flex items-center gap-1 underline decoration-dotted shrink-0 whitespace-nowrap">
                       {haziriMarkedToday ? '🙏 ✓' : (language === 'pb' ? 'ਖੋਲ੍ਹੋ' : language === 'en' ? 'Open' : 'खोलें')} →
                     </span>
                   </div>
@@ -3002,7 +3052,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <h3 style={{ color: theme.sacredMaroon }} className="font-serif font-black text-base sm:text-lg leading-tight transition-colors truncate">
+                              <h3 style={{ color: theme.sacredMaroon }} className="font-serif font-black text-base sm:text-lg leading-snug line-clamp-2 transition-colors">
                                 {sectionTitle}
                               </h3>
                               {isRecommendedSec && (
@@ -3143,7 +3193,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                                       {badgeNumber}
                                     </span>
                                     <div className="min-w-0">
-                                      <h4 style={{ color: theme.textPrimary }} className="font-serif font-bold text-xs sm:text-sm truncate">
+                                      <h4 style={{ color: theme.textPrimary }} className="font-serif font-bold text-xs sm:text-sm leading-snug line-clamp-2">
                                         {chapterTitle}
                                       </h4>
                                       {chapterSubtitle && (
@@ -3258,7 +3308,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                                       {badgeNum}
                                     </span>
                                     <div className="min-w-0">
-                                      <h4 style={{ color: theme.textPrimary }} className="font-serif font-bold text-xs sm:text-sm truncate">
+                                      <h4 style={{ color: theme.textPrimary }} className="font-serif font-bold text-xs sm:text-sm leading-snug line-clamp-2">
                                         {extraTitle}
                                       </h4>
                                       {extraSub && extraSub !== extraTitle && (
@@ -3345,7 +3395,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                         <span style={{ color: theme.accentGold }} className="text-[0.625rem] font-bold uppercase tracking-wider block">
                           {language === 'pb' ? 'ਪਿਛਲਾ ਪਾਠ ਜਾਰੀ ਰੱਖੋ' : language === 'en' ? 'Resume Last Read' : 'पिछला पाठ जारी रखें'}
                         </span>
-                        <h4 style={{ color: theme.sacredMaroon }} className="font-serif font-black text-sm line-clamp-1">
+                        <h4 style={{ color: theme.sacredMaroon }} className="font-serif font-black text-sm leading-snug line-clamp-2">
                           {lastReadPosition.title} • {language === 'pb' ? `ਪੰਨਾ ${lastReadPosition.verseIndex + 1}` : language === 'en' ? `Page ${lastReadPosition.verseIndex + 1}` : `पृष्ठ ${lastReadPosition.verseIndex + 1}`}
                         </h4>
                       </div>
@@ -3417,11 +3467,12 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                 </div>
               </div>
 
-              {/* Specialized Panthic Vaults: Acharya Parampara & Chouka-Aarti Vidhi */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {/* Acharya Parampara Itihas Card (Single Canonical Card) */}
+              {/* Specialized Panthic Live Shortcuts: Acharya Parampara (Slot #40), Rehatnama (Slot #58) & Chouka-Aarti (Slot #22/#42) */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {/* Slot #40 Shortcut: Acharya Parampara & Vansh Bayalis */}
                 <button
                   type="button"
+                  id="nitnem-acharya-parampara-shortcut"
                   onClick={() => {
                     sacredHaptics.lightTap();
                     setShowAcharyaModal(true);
@@ -3433,7 +3484,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                   }}
                   className="border-2 rounded-3xl p-4 flex items-center justify-between gap-3 cursor-pointer hover:border-amber-500/70 hover:shadow-md active:scale-[0.99] backdrop-blur-md transition-all shadow-xs group text-left w-full"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
                     <div
                       style={{
                         backgroundColor: theme.buttonPrimaryBg,
@@ -3443,16 +3494,20 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                     >
                       <span className="text-lg">👑</span>
                     </div>
-                    <div className="min-w-0">
-                      <h4 style={{ color: theme.sacredMaroon }} className="font-serif font-black text-sm truncate">
-                        {language === 'pb' ? 'ਆਚਾਰੀਆ ਪਰੰਪਰਾ ਇਤਿਹਾਸ' : language === 'en' ? 'Acharya Parampara History' : 'आचार्य परंपरा इतिहास'}
+                    <div className="min-w-0 flex-1">
+                      <h4 style={{ color: theme.sacredMaroon }} className="font-serif font-black text-sm leading-snug line-clamp-2">
+                        {language === 'pb'
+                          ? 'ਆਚਾਰੀਆ ਪਰੰਪਰਾ ਤੇ ਵੰਸ਼ ਬਿਆਲੀਸ'
+                          : language === 'en'
+                          ? 'Acharya Parampara & Vansh Bayalis'
+                          : 'आचार्य परंपरा व वंश बयालीस'}
                       </h4>
                       <p style={{ color: theme.textSecondary }} className="text-xs font-serif font-semibold line-clamp-2 mt-0.5">
                         {language === 'pb'
-                          ? 'ਦਾਮਾਖੇੜਾ ਪਾਵਨ ਗੱਦੀ ਦੀ ਆਚਾਰੀਆ ਪਰੰਪਰਾ'
+                          ? `ਦਾਮਾਖੇੜਾ ਪਾਵਨ ਗੱਦੀ • ${liveVaultCounts.vansh} ਵੰਸ਼ (Slot #40)`
                           : language === 'en'
-                          ? 'Lineage of Damakheda Gaddi Acharyas'
-                          : 'दामाखेड़ा पावन गद्दी की आचार्य परंपरा'}
+                          ? `Damakheda Gaddi • ${liveVaultCounts.vansh} Vansh (Slot #40)`
+                          : `दामाखेड़ा पावन गद्दी • ${liveVaultCounts.vansh} वंश (Slot #40)`}
                       </p>
                     </div>
                   </div>
@@ -3464,7 +3519,57 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                   </span>
                 </button>
 
-                {/* Compact Summary Card: Chouka-Aarti Vidhi & Satvik Niyam (Modal-Style like Nitnem Haziri Sankalp) */}
+                {/* Slot #58 Shortcut: Rehatnama (50 Rules) */}
+                <button
+                  type="button"
+                  id="nitnem-rehatnama-shortcut"
+                  onClick={() => {
+                    sacredHaptics.lightTap();
+                    setShowRehatnamaModal(true);
+                  }}
+                  style={{
+                    backgroundColor: theme.cardBg,
+                    borderColor: theme.cardBorder,
+                    color: theme.textPrimary,
+                  }}
+                  className="border-2 rounded-3xl p-4 flex items-center justify-between gap-3 cursor-pointer hover:border-amber-500/70 hover:shadow-md active:scale-[0.99] backdrop-blur-md transition-all shadow-xs group text-left w-full"
+                >
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <div
+                      style={{
+                        backgroundColor: theme.buttonPrimaryBg,
+                        color: theme.buttonPrimaryText,
+                      }}
+                      className="w-10 h-10 rounded-2xl flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform shrink-0"
+                    >
+                      <span className="text-lg">📜</span>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h4 style={{ color: theme.sacredMaroon }} className="font-serif font-black text-sm leading-snug line-clamp-2">
+                        {language === 'pb'
+                          ? 'ਰਹਤਨਾਮਾ (੫੦ ਧਾਰਮਿਕ ਨਿਯਮ)'
+                          : language === 'en'
+                          ? 'Rehatnama (50 Religious Rules)'
+                          : 'रहतनामा (50 धार्मिक नियम)'}
+                      </h4>
+                      <p style={{ color: theme.textSecondary }} className="text-xs font-serif font-semibold line-clamp-2 mt-0.5">
+                        {language === 'pb'
+                          ? `ਕਬੀਰ ਪੰਥ ਰਹਤ ਮਰਿਆਦਾ • ${liveVaultCounts.rehatnama} ਨਿਯਮ (Slot #58)`
+                          : language === 'en'
+                          ? `Kabir Panth Code • ${liveVaultCounts.rehatnama} Rules (Slot #58)`
+                          : `कबीर पंथ रहत मर्यादा • ${liveVaultCounts.rehatnama} नियम (Slot #58)`}
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    style={{ color: theme.accentGold }}
+                    className="text-xs font-serif font-bold whitespace-nowrap underline decoration-dotted shrink-0"
+                  >
+                    {language === 'pb' ? 'ਖੋਲ੍ਹੋ' : language === 'en' ? 'Open' : 'खोलें'} →
+                  </span>
+                </button>
+
+                {/* Slot #22/#42 Shortcut: Chouka-Aarti Vidhi & Satvik Niyam */}
                 <button
                   type="button"
                   id="nitnem-chouka-aarti-card"
@@ -3479,7 +3584,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                   }}
                   className="border-2 rounded-3xl p-4 flex items-center justify-between gap-3 cursor-pointer hover:border-amber-500/70 hover:shadow-md active:scale-[0.99] backdrop-blur-md transition-all shadow-xs group text-left w-full"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
                     <div
                       style={{
                         backgroundColor: theme.buttonPrimaryBg,
@@ -3489,8 +3594,8 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                     >
                       <span className="text-lg">🪷</span>
                     </div>
-                    <div className="min-w-0">
-                      <h4 style={{ color: theme.sacredMaroon }} className="font-serif font-black text-sm truncate">
+                    <div className="min-w-0 flex-1">
+                      <h4 style={{ color: theme.sacredMaroon }} className="font-serif font-black text-sm leading-snug line-clamp-2">
                         {language === 'pb'
                           ? 'ਚੌਕਾ-ਆਰਤੀ: ਪਾਵਨ ਵਿਧੀ ਅਤੇ ਸਾਤਵਿਕ ਨਿਯਮ'
                           : language === 'en'
@@ -3499,10 +3604,10 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                       </h4>
                       <p style={{ color: theme.textSecondary }} className="text-xs font-serif font-semibold line-clamp-2 mt-0.5">
                         {language === 'pb'
-                          ? 'ਪੰਥਕ ਮਰਿਆਦਾ, ਚੌਕਾ ਆਰਤੀ ਤੇ ਰੂਹਾਨੀ ਜਿਗਿਆਸਾ ਸਮਾਧਾਨ'
+                          ? 'ਪੰਥਕ ਮਰਿਆਦਾ ਤੇ ਚੌਕਾ-ਆਰਤੀ (Slot #22/#42)'
                           : language === 'en'
-                          ? 'Panthic Q&A regarding rituals and Chouka Vidhi'
-                          : 'पंथिक मर्यादा, चौका आरती एवं आध्यात्मिक जिज्ञासा समाधान'}
+                          ? 'Panthic Maryada & Chouka Vidhi (Slot #22/#42)'
+                          : 'पंथिक मर्यादा व चौका-आरती (Slot #22/#42)'}
                       </p>
                     </div>
                   </div>
@@ -5250,6 +5355,23 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
           isOpen={showAcharyaModal}
           onClose={() => setShowAcharyaModal(false)}
           language={language}
+          onOpenFullPage={() => {
+            setShowAcharyaModal(false);
+            navigateFromShortcutModal('acharya-parampara');
+          }}
+        />
+      )}
+
+      {/* Rehatnama Live Preview Modal */}
+      {showRehatnamaModal && (
+        <RehatnamaPreviewModal
+          isOpen={showRehatnamaModal}
+          onClose={() => setShowRehatnamaModal(false)}
+          language={language}
+          onOpenFullPage={() => {
+            setShowRehatnamaModal(false);
+            navigateFromShortcutModal('rehatnama');
+          }}
         />
       )}
 
@@ -5259,6 +5381,10 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
           isOpen={showChoukaVidhiModal}
           onClose={() => setShowChoukaVidhiModal(false)}
           language={language}
+          onOpenFullPage={() => {
+            setShowChoukaVidhiModal(false);
+            navigateFromShortcutModal('chouka-aarti-mangal');
+          }}
         />
       )}
 

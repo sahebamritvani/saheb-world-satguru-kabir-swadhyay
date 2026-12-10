@@ -78,6 +78,7 @@ import { getHaziriState, markTodayHaziri, subscribeToHaziri, HaziriState } from 
 import {
   ALL_DASHBOARD_CARDS,
   DASHBOARD_CATEGORIES,
+  PINNED_CORE_CONFIG,
   DashboardCardIconKey,
   DashboardCategoryNumber,
   DashboardFeatureCard,
@@ -549,24 +550,7 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
     });
   };
 
-  const handleToggleAllCategories = () => {
-    sacredHaptics.lightTap();
-    const allCollapsed = [1, 2, 3, 4, 5, 6].every(id => collapsedCategories[id]);
-    const nextState = {
-      1: !allCollapsed,
-      2: !allCollapsed,
-      3: !allCollapsed,
-      4: !allCollapsed,
-      5: !allCollapsed,
-      6: !allCollapsed,
-    };
-    setCollapsedCategories(nextState);
-    try {
-      localStorage.setItem('saheb_features_categories_collapsed', JSON.stringify(nextState));
-    } catch {}
-  };
-
-  // All 58 Dashboard Cards Directory State (54 Original + 4 New Features)
+  // All 60 Dashboard Cards Directory State
   const [dashboardCardSearch, setDashboardCardSearch] = useState<string>('');
   const [dashboardCategoryFilter, setDashboardCategoryFilter] = useState<'all' | DashboardCategoryNumber>('all');
   const [adminSlotStatuses, setAdminSlotStatuses] = useState<Record<AdminGranthSlotId, SlotStatusInfo>>(() =>
@@ -596,28 +580,6 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
       window.removeEventListener('storage', handleStorage);
     };
   }, []);
-
-  const matchesMoolSiddhantSearch = useMemo(() => {
-    if (dashboardCategoryFilter !== 'all' && dashboardCategoryFilter !== 1) return false;
-    const q = dashboardCardSearch.trim().toLowerCase();
-    if (!q) return true;
-    return [
-      'मूल सिद्धांत',
-      'सत्यनाम',
-      'मूक',
-      'मूर्त',
-      'mool siddhant',
-      'core principle',
-      'satyanaam',
-      'ਮੂਲ ਸਿਧਾਂਤ',
-      'ਸਤਯਨਾਮ',
-      'ਪਿੰਨ',
-      'pinned',
-    ]
-      .join(' ')
-      .toLowerCase()
-      .includes(q);
-  }, [dashboardCardSearch, dashboardCategoryFilter]);
 
   const filteredDashboardCards = useMemo(() => {
     const q = dashboardCardSearch.trim().toLowerCase();
@@ -885,7 +847,7 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
   const generateExportText = () => {
     const [l1, l2] = formatCoupletIntoTwoLines(sakhi.text[language], language);
     let out = `${SACRED_SHARE_TEMPLATE.header[language]}\n`;
-    out += `${language === 'hi' ? 'सतगुरु कबीर साहेब पावन साखी' : language === 'pb' ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਾਵਨ ਸਾਖੀ' : 'Satguru Kabir Saheb Sacred Sakhi'} #${sakhi.number}\n`;
+    out += `${language === 'hi' ? 'सतगुरु कबीर साहेब पावन साखी' : language === 'pb' ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਾਵਨ ਸਾਖੀ' : 'Satguru Kabir Saheb Sacred Sakhi'} #${sakhi.number}\n`;
     out += `[${sakhi.categoryTitle[language]}]\n`;
     out += `--------------------------------------------------------\n\n`;
     out += `${l1}\n${l2}\n`;
@@ -1036,95 +998,6 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
         )}
       </div>
 
-      {/* Prominent Core Principle Banner Card (मूल सिद्धांत: एक सत्यनाम से सब सधै) */}
-      <div
-        onClick={() => {
-          sacredHaptics.mediumTap();
-          if (onNavigateView) onNavigateView('mool-siddhant');
-        }}
-        style={{
-          backgroundColor: globalWallpaper
-            ? (isDarkMode ? 'rgba(26, 20, 15, 0.88)' : 'rgba(255, 250, 240, 0.94)')
-            : (isDarkMode ? '#231812' : '#FFFDF8'),
-          borderColor: '#D97706',
-          color: theme.textPrimary,
-        }}
-        className={`border-2 rounded-2xl p-4 sm:p-5 cursor-pointer transition-all shadow-md hover:shadow-xl hover:scale-[1.01] group active:scale-[0.99] relative overflow-hidden ${
-          globalWallpaper ? 'backdrop-blur-md' : ''
-        }`}
-      >
-        <div className="absolute top-0 right-0 w-40 h-40 bg-amber-400/10 rounded-full blur-2xl pointer-events-none group-hover:bg-amber-400/20 transition-all" />
-
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5 relative z-10">
-          <div className="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
-            <div
-              style={{
-                backgroundColor: theme.buttonPrimaryBg,
-                color: theme.buttonPrimaryText,
-              }}
-              className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-md group-hover:scale-105 group-hover:rotate-6 transition-transform shrink-0 border border-amber-400/40"
-            >
-              <Sparkles className="w-6 h-6 text-amber-300 animate-pulse" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 flex-wrap mb-1">
-                <span
-                  style={{ color: '#D97706' }}
-                  className="text-[0.6875rem] font-serif font-black uppercase tracking-wider block"
-                >
-                  {language === 'pb' ? 'ਕੇਂਦਰੀ ਮੂਲ ਸਿਧਾਂਤ' : language === 'en' ? 'Central Core Principle' : 'केन्द्रीय मूल सिद्धांत'}
-                </span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25">
-                  100% Offline
-                </span>
-              </div>
-              <h3
-                style={{ color: theme.sacredMaroon }}
-                className="font-serif font-black text-base sm:text-lg md:text-xl transition-colors leading-tight"
-              >
-                {language === 'pb'
-                  ? 'ਮੂਲ ਸਿਧਾਂਤ: ਇੱਕ ਸਤਯਨਾਮ ਤੋਂ ਸਭ ਸਧੈ'
-                  : language === 'en'
-                  ? 'Core Principle: Master the One Satyanaam'
-                  : 'मूल सिद्धांत: एक सत्यनाम से सब सधै'}
-              </h3>
-              <p
-                style={{ color: theme.textPrimary }}
-                className="text-xs sm:text-sm font-serif font-bold mt-1.5 leading-relaxed whitespace-pre-line"
-              >
-                {language === 'pb'
-                  ? 'ਸਤਯਨਾਮ ਨੂੰ ਸਾਧ ਲੈ, ਸਭ ਕੁਝ ਸਧਦਾ ਜਾਇ।\nਕਹੈਂ ਕਬੀਰ ਇਸ ਮੂਲ ਬਿਨ, ਸਾਰਾ ਜੀਵਨ ਜਾਇ॥'
-                  : language === 'en'
-                  ? 'Master the One Satyanaam, and everything in life falls into place;\nKabir says, without this One Root, the entire life goes in vain.'
-                  : 'सत्यनाम को साध ले, सब कुछ सधता जाय।\nकहैं कबीर इस मूल बिन, सारा जीवन जाय॥'}
-              </p>
-              <span
-                style={{ color: theme.textSecondary }}
-                className="inline-block text-[11px] sm:text-xs font-serif font-bold mt-1.5 opacity-85"
-              >
-                {language === 'pb'
-                  ? '• ਊਰਧਵ ਮੂਲ ਰੁੱਖ, ਚਾਰੇ ਯੁਗ ਤੇ ੯ ਪ੍ਰਮਾਣਿਕ ਦੋਹੇ'
-                  : language === 'en'
-                  ? '• Inverted Cosmic Tree, 4 Yugas & 9 Canonical Dohas'
-                  : '• ऊर्ध्व मूल वृक्ष, चारों युग एवं ९ प्रमाणिक दोहे'}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-            <span
-              style={{ color: '#D97706' }}
-              className="text-xs font-serif font-bold group-hover:underline"
-            >
-              {language === 'pb' ? 'ਦਰਸ਼ਨ ਕਰੋ' : language === 'en' ? 'Explore' : 'दर्शन करें'}
-            </span>
-            <div className="w-8 h-8 rounded-full bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-700 dark:text-amber-300 group-hover:translate-x-1 group-hover:bg-amber-500/25 transition-all">
-              <ChevronRight className="w-4 h-4" />
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* Prominent Sacred Quick Access: Divine Darshan & Nitnem Gutka */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
         {/* Divine Darshan Card */}
@@ -1163,7 +1036,7 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
                 style={{ color: theme.sacredMaroon }}
                 className="font-serif font-black text-sm sm:text-base transition-colors truncate"
               >
-                {language === 'pb' ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਿਵਯ ਦਰਸ਼ਨ' : language === 'en' ? 'Satguru Kabir Saheb Darshan' : 'सतगुरु कबीर साहेब दिव्य दर्शन'}
+                {language === 'pb' ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਿਵਯ ਦਰਸ਼ਨ' : language === 'en' ? 'Satguru Kabir Saheb Darshan' : 'सतगुरु कबीर साहेब दिव्य दर्शन'}
               </h3>
             </div>
           </div>
@@ -1286,7 +1159,7 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
                   Slot #13
                 </span>
                 <h2 style={{ color: theme.sacredMaroon }} className="font-serif font-black text-base sm:text-lg">
-                  {language === 'pb' ? 'ਦੈਨਿਕ ਪਾਵਨ ਸਾਖੀ (ਬੰਦੀਛੋੜ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਾ ਅੰਮ੍ਰਿਤ ਬਚਨ)' : language === 'en' ? 'Daily Pawan Sakhi (Bandichhor Satguru Kabir Saheb Amrit Vachan)' : 'दैनिक पावन साखी (बंदीछोड़ सतगुरु कबीर साहेब का अमृत वचन)'}
+                  {language === 'pb' ? 'ਦੈਨਿਕ ਪਾਵਨ ਸਾਖੀ (ਬੰਦੀਛੋੜ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਾ ਅੰਮ੍ਰਿਤ ਬਚਨ)' : language === 'en' ? 'Daily Pawan Sakhi (Bandichhor Satguru Kabir Saheb Amrit Vachan)' : 'दैनिक पावन साखी (बंदीछोड़ सतगुरु कबीर साहेब का अमृत वचन)'}
                 </h2>
               </div>
               <p className="text-xs font-serif font-bold text-amber-900/80 dark:text-amber-200/80 mt-0.5">
@@ -2059,7 +1932,7 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
               </h3>
               <p className="text-xs leading-relaxed" style={{ color: theme.textSecondary }}>
                 {language === 'pb'
-                  ? 'ਸੰਤ ਸ਼ਿਰੋਮਣੀ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਾਵਨ ਸਵਾਧਿਆਇ ਮਿਸ਼ਨ'
+                  ? 'ਸੰਤ ਸ਼ਿਰੋਮਣੀ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਾਵਨ ਸਵਾਧਿਆਇ ਮਿਸ਼ਨ'
                   : language === 'en'
                   ? 'Sant Shiromani Satguru Kabir Saheb Sacred Swadhyay Mission'
                   : 'संत शिरोमणि सतगुरु कबीर साहेब पावन स्वाध्याय मिशन'}
@@ -2083,7 +1956,7 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
 
         <p className="text-xs sm:text-sm font-serif leading-relaxed opacity-90" style={{ color: theme.textPrimary }}>
           {language === 'pb'
-            ? 'ਇਹ ਐਪ ਸੰਤ ਸ਼ਿਰੋਮਣੀ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਸਦੀਵੀ ਗਿਆਨ, ਉਨ੍ਹਾਂ ਦੇ ਜੀਵਨ ਪਰਿਚਯ, ਕ੍ਰਾਂਤੀਕਾਰੀ ਵਿਚਾਰਾਂ, ਸਾਖੀਆਂ, ਸਬਦ, ਰਮੈਣੀ ਅਤੇ ਉਨ੍ਹਾਂ ਦੀਆਂ ਰਹੱਸਮਈ ਉਲਟਬਾਂਸੀਆਂ ਨੂੰ ਆਧੁਨਿਕ ਤਕਨੀਕ ਰਾਹੀਂ ਘਰ-ਘਰ ਪਹੁੰਚਾਉਣ ਦਾ ਇੱਕ ਨਿਸ਼ਕਾਮ ਤੇ ਪਵਿੱਤਰ ਉਪਰਾਲਾ ਹੈ। ਸਮਾਜ ਵਿੱਚੋਂ ਅੰਧਵਿਸ਼ਵਾਸ ਤੇ ਪਾਖੰਡ ਮਿਟਾ ਕੇ ਆਤਮ-ਗਿਆਨ ਤੇ ਭਾਈਚਾਰੇ ਦਾ ਮਾਰਗ ਪੱਧਰਾ ਕਰਨਾ ਹੀ ਇਸ ਦਾ ਪਰਮ ਉਦੇਸ਼ ਹੈ।'
+            ? 'ਇਹ ਐਪ ਸੰਤ ਸ਼ਿਰੋਮਣੀ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਸਦੀਵੀ ਗਿਆਨ, ਉਨ੍ਹਾਂ ਦੇ ਜੀਵਨ ਪਰਿਚਯ, ਕ੍ਰਾਂਤੀਕਾਰੀ ਵਿਚਾਰਾਂ, ਸਾਖੀਆਂ, ਸਬਦ, ਰਮੈਣੀ ਅਤੇ ਉਨ੍ਹਾਂ ਦੀਆਂ ਰਹੱਸਮਈ ਉਲਟਬਾਂਸੀਆਂ ਨੂੰ ਆਧੁਨਿਕ ਤਕਨੀਕ ਰਾਹੀਂ ਘਰ-ਘਰ ਪਹੁੰਚਾਉਣ ਦਾ ਇੱਕ ਨਿਸ਼ਕਾਮ ਤੇ ਪਵਿੱਤਰ ਉਪਰਾਲਾ ਹੈ। ਸਮਾਜ ਵਿੱਚੋਂ ਅੰਧਵਿਸ਼ਵਾਸ ਤੇ ਪਾਖੰਡ ਮਿਟਾ ਕੇ ਆਤਮ-ਗਿਆਨ ਤੇ ਭਾਈਚਾਰੇ ਦਾ ਮਾਰਗ ਪੱਧਰਾ ਕਰਨਾ ਹੀ ਇਸ ਦਾ ਪਰਮ ਉਦੇਸ਼ ਹੈ।'
             : language === 'en'
             ? 'This app is a dedicated spiritual initiative to share the eternal wisdom, life biography, revolutionary teachings, Sakhis, Shabads, Ramainis, and mystical paradoxes of Sant Shiromani Satguru Kabir Saheb through modern technology for seekers worldwide.'
             : 'यह ऐप संत शिरोमणि सतगुरु कबीर साहेब के शाश्वत ज्ञान, उनके जीवन परिचय, क्रांतिकारी विचारों, साखियों, सबद, रमैनी और उनकी रहस्यमयी उलटबांसियों को आधुनिक तकनीक के माध्यम से जन-जन तक पहुँचाने का एक निष्काम व पावन प्रयास है। समाज से अंधविश्वास व पाखंड को मिटाकर आत्मज्ञान, समता और आपसी भाईचारे का मार्ग प्रशस्त करना ही इसका परम उद्देश्य है।'}
@@ -2133,6 +2006,91 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
       </section>
 
       {/* ========================================================================= */}
+      {/* PINNED CORE FOUNDATION BANNER (केन्द्रीय मूल सिद्धांत — 1..60 से स्वतंत्र) */}
+      {/* ========================================================================= */}
+      <button
+        id="pinned-core-mool-siddhant-banner"
+        type="button"
+        onClick={() => {
+          sacredHaptics.mediumTap();
+          if (onNavigateView) onNavigateView(PINNED_CORE_CONFIG.view);
+        }}
+        style={{
+          backgroundColor: globalWallpaper
+            ? (isDarkMode ? 'rgba(26, 20, 15, 0.88)' : 'rgba(255, 250, 240, 0.94)')
+            : (isDarkMode ? '#231812' : '#FFFDF8'),
+          borderColor: '#D97706',
+          color: theme.textPrimary,
+        }}
+        className={`w-full text-left border-2 rounded-2xl p-4 sm:p-5 cursor-pointer transition-all shadow-md hover:shadow-xl hover:scale-[1.005] group active:scale-[0.99] relative overflow-hidden ${
+          globalWallpaper ? 'backdrop-blur-md' : ''
+        }`}
+      >
+        <div className="absolute top-0 right-0 w-40 h-40 bg-amber-400/10 rounded-full blur-2xl pointer-events-none group-hover:bg-amber-400/20 transition-all" />
+
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5 relative z-10">
+          <div className="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
+            <div
+              style={{
+                backgroundColor: theme.buttonPrimaryBg,
+                color: theme.buttonPrimaryText,
+              }}
+              className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-md group-hover:scale-105 group-hover:rotate-6 transition-transform shrink-0 border border-amber-400/40"
+            >
+              <Sparkles className="w-6 h-6 text-amber-300 animate-pulse" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 flex-wrap mb-1 text-[11px] font-serif font-black uppercase tracking-wider" style={{ color: '#D97706' }}>
+                <span>📌 {PINNED_CORE_CONFIG.label[language] || PINNED_CORE_CONFIG.label.hi}</span>
+                <span aria-hidden="true" className="opacity-45">·</span>
+                <span className="text-emerald-700 dark:text-emerald-300">
+                  {language === 'pb'
+                    ? 'ਅਟੱਲ ਆਧਾਰ · 1–60 ਤੋਂ ਸੁਤੰਤਰ'
+                    : language === 'en'
+                    ? 'Eternal Root · Outside Slots 1–60'
+                    : 'अटल आधार · 1–60 से स्वतंत्र'}
+                </span>
+              </div>
+              <h3
+                style={{ color: theme.sacredMaroon }}
+                className="font-serif font-black text-base sm:text-lg md:text-xl transition-colors leading-tight"
+              >
+                {PINNED_CORE_CONFIG.title[language] || PINNED_CORE_CONFIG.title.hi}
+              </h3>
+              <p
+                style={{ color: theme.textPrimary }}
+                className="text-xs sm:text-sm font-serif font-bold mt-1.5 leading-relaxed whitespace-pre-line"
+              >
+                {PINNED_CORE_CONFIG.doha[language] || PINNED_CORE_CONFIG.doha.hi}
+              </p>
+              <span
+                style={{ color: theme.textSecondary }}
+                className="inline-block text-[11px] sm:text-xs font-serif font-bold mt-1.5 opacity-85"
+              >
+                {language === 'pb'
+                  ? '• ਊਰਧਵ ਮੂਲ ਰੁੱਖ, ਚਾਰੇ ਯੁਗ ਸੰਖੇਪ ਤੇ ੯ ਪ੍ਰਮਾਣਿਕ ਦੋਹੇ'
+                  : language === 'en'
+                  ? '• Inverted Cosmic Tree, 4-Yuga Summary & 9 Canonical Dohas'
+                  : '• ऊर्ध्व मूल वृक्ष, चारों युग संक्षिप्त सार एवं ९ प्रमाणिक दोहे'}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
+            <span
+              style={{ color: '#D97706' }}
+              className="text-xs font-serif font-bold group-hover:underline whitespace-nowrap"
+            >
+              {language === 'pb' ? 'ਦਰਸ਼ਨ ਕਰੋ' : language === 'en' ? 'Explore' : 'दर्शन करें'}
+            </span>
+            <div className="w-8 h-8 rounded-full bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-700 dark:text-amber-300 group-hover:translate-x-1 group-hover:bg-amber-500/25 transition-all">
+              <ChevronRight className="w-4 h-4" />
+            </div>
+          </div>
+        </div>
+      </button>
+
+      {/* ========================================================================= */}
       {/* SAHEB WORLD SACRED FEATURES & MASTER GRANTHALAYA DIRECTORY                */}
       {/* ========================================================================= */}
       <section 
@@ -2144,7 +2102,7 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
         }}
         className="rounded-3xl border shadow-xl p-4 sm:p-7 space-y-5 animate-fadeIn transition-all"
       >
-        {/* Header with Sacred Branding & Collapse Controls */}
+        {/* Header with Sacred Branding & Single Collapse Control */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b pb-4" style={{ borderColor: theme.cardBorder }}>
           <div className="flex items-center gap-3 min-w-0">
             <div 
@@ -2168,10 +2126,10 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
               </div>
               <p className="text-xs mt-0.5 leading-relaxed" style={{ color: theme.textSecondary }}>
                 {language === 'pb'
-                  ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਪਾਵਨ ਗ੍ਰੰਥ, ਨਿਤਨੇਮ, ਸਾਧਨਾ, ਕਬੀਰ ਬਾਣੀ ਕਾਰਡ ਮੇਕਰ, ਸਾਤਵਿਕ ਸੰਕਲਪ ਟਰੈਕਰ, ਕਬੀਰ ਗਿਆਨ ਪ੍ਰਸ਼ਨੋਤਰੀ ਤੇ ਵੰਸ਼ ਬਿਆਲੀਸ ਮਹਿਮਾ'
+                  ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਪਾਵਨ ਗ੍ਰੰਥ, ਨਿਤਨੇਮ, ਸਾਧਨਾ, ਕਬੀਰ ਬਾਣੀ ਕਾਰਡ ਮੇਕਰ, ਸਾਤਵਿਕ ਸੰਕਲਪ ਟਰੈਕਰ, ਕਬੀਰ ਗਿਆਨ ਪ੍ਰਸ਼ਨੋਤਰੀ ਤੇ ਰਹਤਨਾਮਾ (੫੦ ਨਿਯਮ)'
                   : language === 'en'
-                  ? 'Satguru Kabir Saheb Holy Granths, Nitnem, Sadhana, Kabir Vani Card Maker, Satvik Sankalp Tracker, Kabir Gyan Quiz & Vansh Bayalis'
-                  : 'सतगुरु कबीर साहेब के पावन ग्रन्थ, नितनेम, साधना, कबीर वाणी कार्ड मेकर, सात्विक संकल्प ट्रैकर, कबीर ज्ञान प्रश्नोत्तरी व वंश बयालीस महिमा'}
+                  ? 'Satguru Kabir Saheb Holy Granths, Nitnem, Sadhana, Kabir Vani Card Maker, Satvik Sankalp Tracker, Kabir Gyan Quiz & Rehatnama (50 Rules)'
+                  : 'सतगुरु कबीर साहेब के पावन ग्रन्थ, नितनेम, साधना, कबीर वाणी कार्ड मेकर, सात्विक संकल्प ट्रैकर, कबीर ज्ञान प्रश्नोत्तरी व रहतनामा (50 नियम)'}
               </p>
             </div>
           </div>
@@ -2199,27 +2157,7 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
               </span>
             </button>
 
-            {!isFeaturesSectionCollapsed && (
-              <button
-                type="button"
-                onClick={handleToggleAllCategories}
-                style={{
-                  backgroundColor: theme.bgSecondary,
-                  borderColor: theme.cardBorder,
-                  color: theme.sacredMaroon,
-                }}
-                className="min-h-[40px] px-3.5 py-1.5 rounded-xl border text-xs font-bold hover:brightness-95 transition cursor-pointer shadow-2xs flex items-center gap-1.5 whitespace-nowrap shrink-0"
-                title={language === 'pb' ? 'ਸਾਰੀਆਂ ਸ਼੍ਰੇਣੀਆਂ ਖੋਲ੍ਹੋ/ਸਮੇਟੋ' : language === 'en' ? 'Toggle All Categories' : 'सभी श्रेणियां खोलें/समेटें'}
-              >
-                <span>
-                  {[1, 2, 3, 4, 5, 6].every(id => collapsedCategories[id])
-                    ? (language === 'pb' ? 'ਸਾਰੇ ਖੋਲ੍ਹੋ' : language === 'en' ? 'Expand All' : 'सभी खोलें')
-                    : (language === 'pb' ? 'ਸਾਰੇ ਸਮੇਟੋ' : language === 'en' ? 'Collapse All' : 'सभी समेटें')}
-                </span>
-              </button>
-            )}
-
-            {/* Master Section Toggle (बंद करें / खोलें / Minimize / Expand) */}
+            {/* Single Master Expand / Collapse Toggle */}
             <button
               type="button"
               onClick={toggleFeaturesSection}
@@ -2228,30 +2166,36 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
                 borderColor: theme.accentGold,
                 color: isFeaturesSectionCollapsed ? theme.buttonPrimaryText : theme.sacredMaroon,
               }}
-              className="min-h-[40px] px-3.5 py-1.5 rounded-xl border font-bold text-xs flex items-center gap-1.5 shadow-2xs hover:scale-105 active:scale-95 transition cursor-pointer whitespace-nowrap shrink-0"
+              className="min-h-[40px] px-3.5 py-1.5 rounded-xl border font-bold text-xs flex items-center gap-1.5 shadow-2xs hover:scale-105 active:scale-95 transition cursor-pointer whitespace-nowrap shrink-0 tabular-nums"
               title={
                 isFeaturesSectionCollapsed
                   ? language === 'pb'
-                    ? 'ਫੀਚਰਸ ਖੋਲ੍ਹੋ'
+                    ? `ਸਮੁੱਚੇ ${ALL_DASHBOARD_CARDS.length} ਕਾਰਡ ਖੋਲ੍ਹੋ`
                     : language === 'en'
-                    ? 'Show Features'
-                    : 'फीचर्स खोलें'
+                    ? `Open All ${ALL_DASHBOARD_CARDS.length} Cards`
+                    : `समस्त ${ALL_DASHBOARD_CARDS.length} कार्ड्स खोलें`
                   : language === 'pb'
-                  ? 'ਫੀਚਰਸ ਬੰਦ ਕਰੋ'
+                  ? 'ਸਮੇਟੋ'
                   : language === 'en'
-                  ? 'Hide Features'
-                  : 'फीचर्स बंद करें'
+                  ? 'Collapse'
+                  : 'समेटें'
               }
             >
               {isFeaturesSectionCollapsed ? (
                 <>
-                  <ChevronDown className="w-4 h-4 animate-bounce" />
-                  <span>{language === 'pb' ? 'ਫੀਚਰਸ ਖੋਲ੍ਹੋ' : language === 'en' ? 'Show Features' : 'फीचर्स खोलें'}</span>
+                  <ChevronDown className="w-4 h-4" />
+                  <span>
+                    {language === 'pb'
+                      ? `ਸਮੁੱਚੇ ${ALL_DASHBOARD_CARDS.length} ਕਾਰਡ ਖੋਲ੍ਹੋ`
+                      : language === 'en'
+                      ? `Open All ${ALL_DASHBOARD_CARDS.length} Cards`
+                      : `समस्त ${ALL_DASHBOARD_CARDS.length} कार्ड्स खोलें`}
+                  </span>
                 </>
               ) : (
                 <>
                   <ChevronUp className="w-4 h-4" />
-                  <span>{language === 'pb' ? 'ਫੀਚਰਸ ਬੰਦ ਕਰੋ' : language === 'en' ? 'Hide Features' : 'फीचर्स बंद करें'}</span>
+                  <span>{language === 'pb' ? 'ਸਮੇਟੋ' : language === 'en' ? 'Collapse' : 'समेटें'}</span>
                 </>
               )}
             </button>
@@ -2262,7 +2206,7 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
         {isFeaturesSectionCollapsed ? (
           <div 
             style={{ backgroundColor: theme.stepActiveBg, borderColor: theme.cardBorder }}
-            className="p-4 sm:p-5 rounded-2xl border text-center space-y-3 animate-fadeIn"
+            className="p-4 sm:p-5 rounded-2xl border text-center space-y-2.5 animate-fadeIn"
           >
             <div className="flex flex-wrap items-center justify-center gap-2.5 text-xs font-bold font-serif tabular-nums" style={{ color: theme.sacredMaroon }}>
               {DASHBOARD_CATEGORIES.map((cat, idx) => {
@@ -2271,7 +2215,7 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
                   <React.Fragment key={cat.id}>
                     {idx > 0 && <span aria-hidden="true" className="opacity-40">·</span>}
                     <span>
-                      {cat.shortTitle[language] || cat.shortTitle.hi} ({count}{cat.id === 1 ? '+1' : ''})
+                      {cat.shortTitle[language] || cat.shortTitle.hi} ({count})
                     </span>
                   </React.Fragment>
                 );
@@ -2279,26 +2223,11 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
             </div>
             <p className="text-xs max-w-md mx-auto" style={{ color: theme.textSecondary }}>
               {language === 'pb'
-                ? 'ਫੀਚਰਸ ਸੈਕਸ਼ਨ ਸਮੇਟਿਆ ਹੋਇਆ ਹੈ। ਸਮੁੱਚੇ ਪਾਵਨ ਗ੍ਰੰਥ, ਨਿਤਨੇਮ, ਸਾਧਨਾ ਸਾਧਨ ਤੇ ਗਿਆਨ ਕੇਂਦਰ ਦੇਖਣ ਲਈ ਹੇਠਾਂ ਕਲਿੱਕ ਕਰੋ।'
+                ? 'ਫੀਚਰਸ ਸੈਕਸ਼ਨ ਸਮੇਟਿਆ ਹੋਇਆ ਹੈ। ਉੱਪਰ ਦਿੱਤੇ ਬਟਨ ਰਾਹੀਂ ਸਾਰੇ 60 ਕਾਰਡ ਖੋਲ੍ਹੇ ਜਾ ਸਕਦੇ ਹਨ।'
                 : language === 'en'
-                ? 'Features section is minimized. Tap below to browse all sacred scriptures, sadhana tools & wisdom guides.'
-                : 'फीचर्स सेक्शन अभी समेटा गया है। समस्त पावन ग्रन्थ, नित्य पाठ, साधना टूल्स व ज्ञान केंद्र देखने हेतु नीचे क्लिक करें।'}
+                ? 'Features directory is collapsed. Use the toggle button above to open all 60 cards.'
+                : 'फीचर्स सेक्शन अभी समेटा गया है। ऊपर दिए गए बटन से समस्त 60 कार्ड्स खोले जा सकते हैं।'}
             </p>
-            <button
-              type="button"
-              onClick={toggleFeaturesSection}
-              style={{ backgroundColor: theme.buttonPrimaryBg, color: theme.buttonPrimaryText }}
-              className="min-h-[44px] px-5 py-2 rounded-xl text-xs font-bold font-serif hover:scale-105 active:scale-95 transition cursor-pointer shadow-md inline-flex items-center gap-2 tabular-nums"
-            >
-              <ChevronDown className="w-4 h-4" />
-              <span>
-                {language === 'pb'
-                  ? `ਸਮੁੱਚੇ ${ALL_DASHBOARD_CARDS.length} ਕਾਰਡ ਖੋਲ੍ਹੋ`
-                  : language === 'en'
-                  ? `Open All ${ALL_DASHBOARD_CARDS.length} Cards`
-                  : `समस्त ${ALL_DASHBOARD_CARDS.length} कार्ड्स खोलें`}
-              </span>
-            </button>
           </div>
         ) : (
           <div className="space-y-5">
@@ -2400,7 +2329,7 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
             </div>
 
             {/* Empty Filter State */}
-            {filteredDashboardCards.length === 0 && !matchesMoolSiddhantSearch ? (
+            {filteredDashboardCards.length === 0 ? (
               <div
                 style={{ backgroundColor: theme.bgSecondary, borderColor: theme.cardBorder }}
                 className="p-8 rounded-2xl border text-center space-y-3"
@@ -2432,8 +2361,7 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
                     return null;
                   }
                   const categoryCards = filteredDashboardCards.filter((c) => c.categoryId === category.id);
-                  const showPinnedMoolCard = category.id === 1 && matchesMoolSiddhantSearch;
-                  if (categoryCards.length === 0 && !showPinnedMoolCard) return null;
+                  if (categoryCards.length === 0) return null;
 
                   const isFiltering = dashboardCardSearch.trim().length > 0 || dashboardCategoryFilter !== 'all';
                   const isCollapsed = isFiltering ? false : Boolean(collapsedCategories[category.id]);
@@ -2460,14 +2388,7 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
                           <span className={`text-xs font-bold font-serif tabular-nums ${category.accentTextClass}`}>
-                            {categoryCards.length}
-                            {showPinnedMoolCard
-                              ? language === 'pb'
-                                ? ' (+1 ਪਿੰਨ)'
-                                : language === 'en'
-                                ? ' (+1 Pinned)'
-                                : ' (+1 पिन)'
-                              : ''}{' '}
+                            {categoryCards.length}{' '}
                             {language === 'pb' ? 'ਕਾਰਡ' : language === 'en' ? 'Cards' : 'कार्ड्स'}
                           </span>
                           {!isFiltering &&
@@ -2481,76 +2402,6 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
 
                       {!isCollapsed && (
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 animate-fadeIn">
-                          {/* Pinned Item 1 in Category 1: मूल सिद्धांत (Core Principle) */}
-                          {showPinnedMoolCard && (
-                            <button
-                              id="dashboard-card-mool-siddhant"
-                              type="button"
-                              onClick={() => {
-                                sacredHaptics.mediumTap();
-                                if (onNavigateView) onNavigateView('mool-siddhant');
-                              }}
-                              style={{ 
-                                backgroundColor: isDarkMode ? '#231812' : '#FFFDF8', 
-                                borderColor: '#D97706' 
-                              }}
-                              className="p-4 sm:p-5 rounded-2xl border-2 border-amber-500 hover:border-amber-600 transition-all duration-200 hover:scale-[1.015] active:scale-[0.985] cursor-pointer flex flex-col justify-between h-full group text-left shadow-sm hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 relative overflow-hidden"
-                            >
-                              <div className="space-y-2.5 w-full">
-                                <div className="flex items-center justify-between gap-2">
-                                  <div className="flex items-center gap-1.5 text-[11px] font-bold font-serif min-w-0 truncate">
-                                    <span className="text-amber-700 dark:text-amber-300 font-black flex items-center gap-1">
-                                      <span>📌</span>
-                                      <span>{language === 'pb' ? 'ਪਿੰਨ ਕੀਤਾ ਮੁੱਖ ਸਿਧਾਂਤ' : language === 'en' ? 'Pinned Core Principle' : 'पिन किया गया मूल सिद्धांत'}</span>
-                                    </span>
-                                    <span aria-hidden="true" className="opacity-40">·</span>
-                                    <span className="text-emerald-700 dark:text-emerald-300 tabular-nums shrink-0">
-                                      {language === 'pb' ? 'ਅਟੱਲ ਮੂਲ' : language === 'en' ? 'Eternal Root' : 'अटल मूल'}
-                                    </span>
-                                  </div>
-                                  <Sparkles className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 transition-transform group-hover:scale-110" />
-                                </div>
-
-                                <div>
-                                  <h5
-                                    className="font-serif font-black text-base sm:text-[17px] leading-snug tracking-tight transition"
-                                    style={{ color: theme.sacredMaroon }}
-                                  >
-                                    {language === 'pb'
-                                      ? 'ਮੂਲ ਸਿਧਾਂਤ: ਇੱਕ ਸਤਯਨਾਮ ਤੋਂ ਸਭ ਸਧੈ'
-                                      : language === 'en'
-                                      ? 'Core Principle: Master the One Satyanaam'
-                                      : 'मूल सिद्धांत: एक सत्यनाम से सब सधै'}
-                                  </h5>
-                                  <p
-                                    className="text-xs font-serif font-semibold leading-relaxed whitespace-pre-line mt-1.5"
-                                    style={{ color: theme.textPrimary }}
-                                  >
-                                    {language === 'pb'
-                                      ? 'ਸਤਯਨਾਮ ਨੂੰ ਸਾਧ ਲੈ, ਸਭ ਕੁਝ ਸਧਦਾ ਜਾਇ।\nਕਹੈਂ ਕਬੀਰ ਇਸ ਮੂਲ ਬਿਨ, ਸਾਰਾ ਜੀਵਨ ਜਾਇ॥'
-                                      : language === 'en'
-                                      ? 'Master the One Satyanaam, and everything in life falls into place;\nKabir says, without this One Root, the entire life goes in vain.'
-                                      : 'सत्यनाम को साध ले, सब कुछ सधता जाय।\nकहैं कबीर इस मूल बिन, सारा जीवन जाय॥'}
-                                  </p>
-                                  <span
-                                    className="inline-block text-[11px] font-serif font-bold mt-1.5 opacity-85"
-                                    style={{ color: theme.textSecondary }}
-                                  >
-                                    {language === 'pb'
-                                      ? '• ਊਰਧਵ ਮੂਲ ਰੁੱਖ ਤੇ ਚਾਰੇ ਯੁਗ'
-                                      : language === 'en'
-                                      ? '• Inverted Cosmic Tree & 4 Yugas'
-                                      : '• ऊर्ध्व मूल वृक्ष व चारों युग'}
-                                  </span>
-                                </div>
-                              </div>
-
-                              <div className="pt-3 mt-3 border-t border-amber-500/20 flex items-center justify-between text-xs font-serif font-bold text-amber-700 dark:text-amber-300 group-hover:text-amber-600">
-                                <span>{language === 'pb' ? 'ਮੂਲ ਸਿਧਾਂਤ ਦਰਸ਼ਨ' : language === 'en' ? 'Explore Core Principle' : 'मूल सिद्धांत दर्शन'}</span>
-                                <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                              </div>
-                            </button>
-                          )}
                           {categoryCards.map((card) => {
                             const slotStatus = adminSlotStatuses[card.slotId];
                             const isLoaded = Boolean(slotStatus?.loaded);

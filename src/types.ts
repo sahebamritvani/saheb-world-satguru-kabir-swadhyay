@@ -218,6 +218,7 @@ export type AppView =
   | 'satvik-sankalp'
   | 'kabir-gyan-quiz'
   | 'vansh-bayalis'
+  | 'rehatnama'
   | 'satyanaam-panacea'
   | 'amritvani-sangrah'
   | 'divya-darshan-gallery'

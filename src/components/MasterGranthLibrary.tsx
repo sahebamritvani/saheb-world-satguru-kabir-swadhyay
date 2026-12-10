@@ -2416,6 +2416,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
             onSelectLanguage={onSelectLanguage} 
             onClose={() => setSelectedGranthSlug('')}
             onOpenSettings={onOpenSettings}
+            onNavigateView={onSelectView}
           />
         </Suspense>
       ) : (

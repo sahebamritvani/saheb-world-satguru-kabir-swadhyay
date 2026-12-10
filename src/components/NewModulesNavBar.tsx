@@ -5,7 +5,7 @@ import { useAppTheme } from '../theme/ThemeContext';
 import { sacredHaptics } from '../services/haptics';
 
 interface NewModulesNavBarProps {
-  currentView: 'vani-card-maker' | 'satvik-sankalp' | 'kabir-gyan-quiz' | 'vansh-bayalis';
+  currentView: 'vani-card-maker' | 'satvik-sankalp' | 'kabir-gyan-quiz' | 'acharya-parampara';
   language: Language;
   onSelectLanguage?: (lang: Language) => void;
   onNavigateView: (view: AppView) => void;
@@ -22,7 +22,7 @@ export const NewModulesNavBar: React.FC<NewModulesNavBarProps> = ({
   const { theme, isDarkMode } = useAppTheme();
 
   const navItems: Array<{
-    view: 'vani-card-maker' | 'satvik-sankalp' | 'kabir-gyan-quiz' | 'vansh-bayalis';
+    view: 'vani-card-maker' | 'satvik-sankalp' | 'kabir-gyan-quiz' | 'acharya-parampara';
     icon: React.ComponentType<{ className?: string }>;
     label: Record<Language, string>;
   }> = [
@@ -54,7 +54,7 @@ export const NewModulesNavBar: React.FC<NewModulesNavBarProps> = ({
       },
     },
     {
-      view: 'vansh-bayalis',
+      view: 'acharya-parampara',
       icon: Crown,
       label: {
         hi: 'वंश बयालीस',

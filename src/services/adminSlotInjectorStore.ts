@@ -18,8 +18,17 @@ import {
   stripSmartPasteTags,
 } from '../utils/textSanitizer';
 import {
+  PINNED_CORE_CONFIG,
   SAHEB_LOCAL_STORAGE_KEY,
+  SLOT_CATEGORY_SLOTS,
+  SLOT_REGISTRY,
+  SlotCategoryKey,
+  SlotRecordType,
+  SlotRegistryEntry,
+  computeDeterministicKey,
+  getRecordTypeForSlot,
   getSlotBuiltinOverrides,
+  getSlotCategory,
   getSlotDeletedIds,
   getSlotRecord,
   hydrateSahebMasterStore,
@@ -40,45 +49,15 @@ export const SAHEB_DATA_UPDATED_EVENT = 'saheb-data-updated';
 export const CONSOLIDATED_INJECTED_STORAGE_KEY = SAHEB_LOCAL_STORAGE_KEY;
 export const OPEN_ADMIN_INJECTOR_EVENT = 'sahebworld:open-admin-injector';
 
-export type SlotRecordType =
-  | 'rehatnama'
-  | 'sakhi'
-  | 'shabad'
-  | 'acharya_parampara'
-  | 'vani'
-  | 'quiz_or_guide'
-  | 'media_or_gallery'
-  | 'utility_readonly';
-
-export const SLOT_REGISTRY: Record<SlotRecordType, number[]> = {
-  rehatnama: [58],
-  sakhi: [2, 13, 15, 35, 36],
-  shabad: [8],
-  acharya_parampara: [40],
-  vani: [1, 3, 4, 5, 6, 7, 9, 10, 11, 12, 14, 16, 17, 18, 19, 20, 22, 23, 29, 37, 38, 39, 44, 45, 59],
-  quiz_or_guide: [33, 34, 41, 42, 51, 52, 53, 54, 57],
-  media_or_gallery: [21, 31, 32, 60],
-  utility_readonly: [24, 25, 26, 27, 28, 30, 43, 46, 47, 48, 49, 50, 55, 56],
+export {
+  PINNED_CORE_CONFIG,
+  SLOT_CATEGORY_SLOTS,
+  SLOT_REGISTRY,
+  computeDeterministicKey,
+  getRecordTypeForSlot,
+  getSlotCategory,
 };
-
-export function getRecordTypeForSlot(slotNumber: number): SlotRecordType {
-  for (const [type, slots] of Object.entries(SLOT_REGISTRY) as Array<[SlotRecordType, number[]]>) {
-    if (slots.includes(slotNumber)) return type;
-  }
-  return 'vani';
-}
-
-export function computeDeterministicKey(
-  slotNumber: number,
-  recordType?: SlotRecordType,
-  chapterNumber?: number | null,
-  itemNumber?: number | null
-): string {
-  const rType = recordType || getRecordTypeForSlot(slotNumber);
-  const ch = Number(chapterNumber ?? 0) || 0;
-  const it = Number(itemNumber ?? 0) || 1;
-  return `${slotNumber}_${rType}_${ch}_${it}`;
-}
+export type { SlotCategoryKey, SlotRecordType, SlotRegistryEntry };
 
 export function numericalSortScore(a: any, b: any): number {
   const chA = Number(a.chapterNumber ?? a.chapterNum ?? 0) || 0;
@@ -134,7 +113,7 @@ export const NITNEM_SCOPE_META: Array<{
   { scope: 'sandhya', categoryId: 'sandhya-path', title: { hi: '२. मूल संध्या पाठ', pb: '੨. ਮੂਲ ਸੰਧਿਆ ਪਾਠ', en: '2. Mool Sandhya (Evening) Path' } },
   { scope: 'gayatri', categoryId: 'gayatri', title: { hi: '३. गायत्री', pb: '੩. ਗਾਇਤਰੀ', en: '3. Gayatri Path' } },
   { scope: 'poonam', categoryId: 'poonam-mahatmya', title: { hi: '४. पूनो महात्म्य पाठ', pb: '੪. ਪੂਨੋ ਮਹਾਤਮਯ ਪਾਠ', en: '4. Poonam Mahatmya Path' } },
-  { scope: 'chalisa', categoryId: 'chalisa', title: { hi: '५. सतगुरु कबीर चालीसा पाठ', pb: '੫. ਸਤਿਗੁਰੂ ਕਬੀਰ ਚਾਲੀਸਾ ਪਾਠ', en: '5. Satguru Kabir Chalisa Path' } },
+  { scope: 'chalisa', categoryId: 'chalisa', title: { hi: '५. सतगुरु कबीर चालीसा पाठ', pb: '੫. ਸਤਗੁਰੂ ਕਬੀਰ ਚਾਲੀਸਾ ਪਾਠ', en: '5. Satguru Kabir Chalisa Path' } },
   { scope: 'barahmasi', categoryId: 'barahmasi', title: { hi: '६. बारहमासी पाठ', pb: '੬. ਬਾਰਹਮਾਸੀ ਪਾਠ', en: '6. Barahmasi Path' } },
   { scope: 'teesa', categoryId: 'teesa-yantra', title: { hi: '७. तीसा यंत्र', pb: '੭. ਤੀਸਾ ਯੰਤਰ', en: '7. Teesa Yantra' } },
 ];
@@ -751,13 +730,7 @@ const STORAGE_KEY_PREFIX = 'sahebworld_admin_slot_';
 const IDB_NAME = 'sahebworld_admin_injector_db';
 const IDB_STORE = 'granth_slots';
 
-export type AdminSlotCategoryId =
-  | 'scriptures-darshan'
-  | 'sggs-chapters'
-  | 'sadhana-dhun'
-  | 'wisdom-quizzes'
-  | 'exploration-tools'
-  | 'guide-policies';
+export type AdminSlotCategoryId = SlotCategoryKey | 'sggs-chapters';
 
 export interface AdminSlotCategoryMeta {
   id: AdminSlotCategoryId;
@@ -767,68 +740,81 @@ export interface AdminSlotCategoryMeta {
 
 export const ADMIN_SLOT_CATEGORIES: AdminSlotCategoryMeta[] = [
   {
-    id: 'scriptures-darshan',
+    id: 'library',
     shortTitle: {
-      hi: 'ग्रन्थालय व दर्शन',
-      pb: 'ਗ੍ਰੰਥਾਵਲੀ ਤੇ ਦਰਸ਼ਨ',
-      en: 'Scriptures & Darshan',
+      hi: 'ग्रंथालय व पाठ',
+      pb: 'ਗ੍ਰੰਥਾਵਲੀ ਤੇ ਪਾਠ',
+      en: 'Library & Recitations',
     },
     title: {
-      hi: '१. पावन ग्रन्थालय, पाठ एवं दर्शन',
-      pb: '੧. ਪਾਵਨ ਗ੍ਰੰਥਾਵਲੀ, ਪਾਠ ਤੇ ਦਰਸ਼ਨ',
-      en: '1. Holy Scriptures, Paths & Darshan',
+      hi: '१. ग्रंथालय व पाठ',
+      pb: '੧. ਗ੍ਰੰਥਾਵਲੀ ਤੇ ਪਾਠ',
+      en: '1. Library & Recitations',
     },
   },
   {
-    id: 'sadhana-dhun',
+    id: 'sadhana',
     shortTitle: {
       hi: 'साधना व धुन',
       pb: 'ਸਾਧਨਾ ਤੇ ਧੁਨ',
       en: 'Sadhana & Dhun',
     },
     title: {
-      hi: '२. साधना, सिमरन एवं पावन धुन',
-      pb: '੨. ਸਾਧਨਾ, ਸਿਮਰਨ ਤੇ ਪਾਵਨ ਧੁਨ',
-      en: '2. Sadhana, Simran & Sacred Audio',
+      hi: '२. साधना व धुन',
+      pb: '੨. ਸਾਧਨਾ ਤੇ ਧੁਨ',
+      en: '2. Sadhana & Dhun',
     },
   },
   {
-    id: 'wisdom-quizzes',
+    id: 'knowledge',
     shortTitle: {
-      hi: 'ज्ञान व क्विज़',
-      pb: 'ਗਿਆਨ ਤੇ ਕੁਇਜ਼',
-      en: 'Wisdom & Quizzes',
+      hi: 'ज्ञान व जीवन चरित्र',
+      pb: 'ਗਿਆਨ ਤੇ ਜੀਵਨ ਚਰਿੱਤਰ',
+      en: 'Knowledge & Life Journey',
     },
     title: {
-      hi: '३. ज्ञान, बोध, चरित्र एवं प्रश्नोत्तरी',
-      pb: '੩. ਗਿਆਨ, ਬੋਧ, ਚਰਿੱਤਰ ਤੇ ਪ੍ਰਸ਼ਨਾਵਲੀ',
-      en: '3. Wisdom, Lineage & Quizzes',
+      hi: '३. ज्ञान व जीवन चरित्र',
+      pb: '੩. ਗਿਆਨ ਤੇ ਜੀਵਨ ਚਰਿੱਤਰ',
+      en: '3. Knowledge & Life Journey',
     },
   },
   {
-    id: 'exploration-tools',
+    id: 'explore',
     shortTitle: {
-      hi: 'अन्वेषण व साधन',
-      pb: 'ਖੋਜ ਤੇ ਸਾਧਨ',
-      en: 'Exploration & Tools',
+      hi: 'अन्वेषण व जंत्री',
+      pb: 'ਖੋਜ ਤੇ ਜੰਤਰੀ',
+      en: 'Explore & Calendar',
     },
     title: {
-      hi: '४. अन्वेषण, जंत्री, वॉलपेपर एवं साधन',
-      pb: '੪. ਖੋਜ, ਜੰਤਰੀ, ਵਾਲਪੇਪਰ ਤੇ ਸਾਧਨ',
-      en: '4. Exploration, Calendar & Tools',
+      hi: '४. अन्वेषण व जंत्री',
+      pb: '੪. ਖੋਜ ਤੇ ਜੰਤਰੀ',
+      en: '4. Explore & Calendar',
     },
   },
   {
-    id: 'guide-policies',
+    id: 'policies',
     shortTitle: {
-      hi: 'मार्गदर्शिका व नीतियां',
+      hi: 'मार्गदर्शिका व नीतियाँ',
       pb: 'ਮਾਰਗਦਰਸ਼ਿਕਾ ਤੇ ਨੀਤੀਆਂ',
-      en: 'Guide & Policies',
+      en: 'Guides & Policies',
     },
     title: {
-      hi: '५. उपयोगकर्ता मार्गदर्शिका, परिचय एवं नीतियां',
-      pb: '੫. ਉਪਭੋਗਤਾ ਮਾਰਗਦਰਸ਼ਿਕਾ, ਜਾਣ-ਪਛਾਣ ਤੇ ਨੀਤੀਆਂ',
-      en: '5. User Guide, About Us & Policies',
+      hi: '५. मार्गदर्शिका व नीतियाँ',
+      pb: '੫. ਮਾਰਗਦਰਸ਼ਿਕਾ ਤੇ ਨੀਤੀਆਂ',
+      en: '5. Guides & Policies',
+    },
+  },
+  {
+    id: 'studio',
+    shortTitle: {
+      hi: 'स्टूडियो व संकल्प',
+      pb: 'ਸਟੂਡੀਓ ਤੇ ਸੰਕਲਪ',
+      en: 'Studios & Sankalp',
+    },
+    title: {
+      hi: '६. स्टूडियो व संकल्प',
+      pb: '੬. ਸਟੂਡੀਓ ਤੇ ਸੰਕਲਪ',
+      en: '6. Studios & Sankalp',
     },
   },
 ];
@@ -893,6 +879,7 @@ export type AdminGranthSlotId =
   | 'slot-55-vani-card-maker'
   | 'slot-56-satvik-sankalp'
   | 'slot-57-kabir-gyan-quiz'
+  | 'slot-58-rehatnama'
   | 'slot-58-vansh-bayalis'
   | 'slot-59-satyanaam-panacea'
   | 'slot-60-teerth-darshan';
@@ -910,14 +897,14 @@ export interface AdminGranthSlotDefinition {
   sampleJson?: string;
 }
 
-export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
+const RAW_ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   // =========================================================================
-  // CATEGORY 1: Scriptures, Paths & Darshan (#01 – #22)
+  // CATEGORY 1: ग्रंथालय व पाठ (22 Slots)
   // =========================================================================
   {
     id: 'slot-1-nitnem',
     slotNumber: 1,
-    category: 'scriptures-darshan',
+    category: 'library',
     label: '#1: नितनेम गुटका साहेब (नित्य पाठ)',
     title: {
       hi: '#1: नितनेम गुटका साहेब (नित्य पाठ)',
@@ -936,11 +923,11 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-2-sakhi',
     slotNumber: 2,
-    category: 'scriptures-darshan',
+    category: 'library',
     label: '#2: सतगुरु कबीर साखी संग्रह ग्रन्थ',
     title: {
       hi: '#2: सतगुरु कबीर साखी संग्रह ग्रन्थ',
-      pb: '#2: ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਖੀ ਸੰਗ੍ਰਹਿ ਗ੍ਰੰਥ',
+      pb: '#2: ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਖੀ ਸੰਗ੍ਰਹਿ ਗ੍ਰੰਥ',
       en: '#2: Satguru Kabir Sakhi Sangrah',
     },
     targetSlug: 'sakhi-sangrah',
@@ -955,11 +942,11 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-3-bijak',
     slotNumber: 3,
-    category: 'scriptures-darshan',
+    category: 'library',
     label: '#3: सतगुरु कबीर बीजक ग्रन्थ',
     title: {
       hi: '#3: सतगुरु कबीर बीजक ग्रन्थ',
-      pb: '#3: ਸਤਿਗੁਰੂ ਕਬੀਰ ਬੀਜਕ ਗ੍ਰੰਥ',
+      pb: '#3: ਸਤਗੁਰੂ ਕਬੀਰ ਬੀਜਕ ਗ੍ਰੰਥ',
       en: '#3: Satguru Kabir Bijak Granth',
     },
     targetSlug: 'bijak',
@@ -974,11 +961,11 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-4-granthavali',
     slotNumber: 4,
-    category: 'scriptures-darshan',
+    category: 'library',
     label: '#4: सतगुरु कबीर ग्रंथावली',
     title: {
       hi: '#4: सतगुरु कबीर ग्रंथावली',
-      pb: '#4: ਸਤਿਗੁਰੂ ਕਬੀਰ ਗ੍ਰੰਥਾਵਲੀ',
+      pb: '#4: ਸਤਗੁਰੂ ਕਬੀਰ ਗ੍ਰੰਥਾਵਲੀ',
       en: '#4: Satguru Kabir Granthavali',
     },
     targetSlug: 'granthavali',
@@ -986,18 +973,18 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
     nativeReaderHandled: true,
     description: {
       hi: 'सतगुरु कबीर ग्रंथावली की साखियाँ, पद एवं रमैनी अध्याय',
-      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਗ੍ਰੰਥਾਵਲੀ ਦੀਆਂ ਸਾਖੀਆਂ, ਪਦ ਤੇ ਰਮੈਣੀ',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਗ੍ਰੰਥਾਵਲੀ ਦੀਆਂ ਸਾਖੀਆਂ, ਪਦ ਤੇ ਰਮੈਣੀ',
       en: 'Satguru Kabir Granthavali couplets, padas & chapters',
     },
   },
   {
     id: 'slot-5-kabir-sagar',
     slotNumber: 5,
-    category: 'scriptures-darshan',
+    category: 'library',
     label: '#5: सतगुरु कबीर सागर संग्रह',
     title: {
       hi: '#5: सतगुरु कबीर सागर संग्रह',
-      pb: '#5: ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਗਰ ਸੰਗ੍ਰਹਿ',
+      pb: '#5: ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਗਰ ਸੰਗ੍ਰਹਿ',
       en: '#5: Satguru Kabir Sagar Sangrah',
     },
     targetSlug: 'kabir-sagar',
@@ -1012,11 +999,11 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-6-ulatbaasi',
     slotNumber: 6,
-    category: 'scriptures-darshan',
+    category: 'library',
     label: '#6: सतगुरु कबीर उलटबांसी',
     title: {
       hi: '#6: सतगुरु कबीर उलटबांसी',
-      pb: '#6: ਸਤਿਗੁਰੂ ਕਬੀਰ ਉਲਟਬਾਂਸੀ',
+      pb: '#6: ਸਤਗੁਰੂ ਕਬੀਰ ਉਲਟਬਾਂਸੀ',
       en: '#6: Satguru Kabir Ulatbaasi',
     },
     targetSlug: 'ulatbaasi',
@@ -1030,11 +1017,11 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-7-shabdawali',
     slotNumber: 7,
-    category: 'scriptures-darshan',
+    category: 'library',
     label: '#7: सतगुरु कबीर शब्दावली ग्रंथ',
     title: {
       hi: '#7: सतगुरु कबीर शब्दावली ग्रंथ',
-      pb: '#7: ਸਤਿਗੁਰੂ ਕਬੀਰ ਸ਼ਬਦਾਵਲੀ ਗ੍ਰੰਥ',
+      pb: '#7: ਸਤਗੁਰੂ ਕਬੀਰ ਸ਼ਬਦਾਵਲੀ ਗ੍ਰੰਥ',
       en: '#7: Satguru Kabir Shabdawali Granth',
     },
     targetSlug: 'shabdawali',
@@ -1049,11 +1036,11 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-8-sggs',
     slotNumber: 8,
-    category: 'scriptures-darshan',
+    category: 'library',
     label: '#8: श्री गुरु ग्रंथ साहिब एवं सतगुरु कबीर साहेब वाणी',
     title: {
       hi: '#8: श्री गुरु ग्रंथ साहिब एवं सतगुरु कबीर साहेब वाणी',
-      pb: '#8: ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਤੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਬਾਣੀ',
+      pb: '#8: ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਤੇ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਬਾਣੀ',
       en: '#8: Sri Guru Granth Sahib & Satguru Kabir Saheb Bani',
     },
     targetSlug: 'sggs-kabir-bani',
@@ -1068,7 +1055,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-9-kar-nainon',
     slotNumber: 9,
-    category: 'scriptures-darshan',
+    category: 'library',
     label: '#9: कर नैनों दीदार',
     title: {
       hi: '#9: कर नैनों दीदार',
@@ -1087,7 +1074,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-10-santo-shabdai',
     slotNumber: 10,
-    category: 'scriptures-darshan',
+    category: 'library',
     label: '#10: संतो शबदई शबद बखाना',
     title: {
       hi: '#10: संतो शबदई शबद बखाना',
@@ -1106,7 +1093,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-11-satyanaam-sutra',
     slotNumber: 11,
-    category: 'scriptures-darshan',
+    category: 'library',
     label: '#11: सत्यनाम एवं सारशब्द',
     title: {
       hi: '#11: सत्यनाम एवं सारशब्द',
@@ -1124,11 +1111,11 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-12-master-granth',
     slotNumber: 12,
-    category: 'scriptures-darshan',
+    category: 'library',
     label: '#12: सतगुरु कबीर अमृतवाणी संग्रह',
     title: {
       hi: '#12: सतगुरु कबीर अमृतवाणी संग्रह',
-      pb: '#12: ਸਤਿਗੁਰੂ ਕਬੀਰ ਅੰਮ੍ਰਿਤਬਾਣੀ ਸੰਗ੍ਰਹਿ',
+      pb: '#12: ਸਤਗੁਰੂ ਕਬੀਰ ਅੰਮ੍ਰਿਤਬਾਣੀ ਸੰਗ੍ਰਹਿ',
       en: '#12: Satguru Kabir Amritvani Sangrah',
     },
     targetSlug: 'amritvani-sangrah',
@@ -1136,14 +1123,14 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
     nativeReaderHandled: true,
     description: {
       hi: 'सतगुरु कबीर साहेब के पावन अमृतवाणी पद, ५-चरणीय व्याख्या एवं ऑडियो पाठ',
-      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਪਾਵਨ ਅੰਮ੍ਰਿਤਬਾਣੀ ਪਦ, ੫-ਚਰਣੀ ਵਿਆਖਿਆ ਤੇ ਆਡੀਓ ਪਾਠ',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਪਾਵਨ ਅੰਮ੍ਰਿਤਬਾਣੀ ਪਦ, ੫-ਚਰਣੀ ਵਿਆਖਿਆ ਤੇ ਆਡੀਓ ਪਾਠ',
       en: 'Sacred Amritvani verses with 5-stage commentary & audio recitation',
     },
   },
   {
     id: 'slot-13-daily-sakhi',
     slotNumber: 13,
-    category: 'scriptures-darshan',
+    category: 'library',
     label: '#13: दैनिक पावन साखी (आज का अमृत वचन)',
     title: {
       hi: '#13: दैनिक पावन साखी (आज का अमृत वचन)',
@@ -1161,11 +1148,11 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-14-divine-darshan',
     slotNumber: 14,
-    category: 'scriptures-darshan',
+    category: 'library',
     label: '#14: सतगुरु कबीर साहेब दिव्य पावन दर्शन',
     title: {
       hi: '#14: सतगुरु कबीर साहेब दिव्य पावन दर्शन',
-      pb: '#14: ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਿਵਯ ਪਾਵਨ ਦਰਸ਼ਨ',
+      pb: '#14: ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਿਵਯ ਪਾਵਨ ਦਰਸ਼ਨ',
       en: '#14: Satguru Kabir Saheb Divine Sacred Darshan',
     },
     targetSlug: 'divine-darshan',
@@ -1179,7 +1166,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-15-akhand-path',
     slotNumber: 15,
-    category: 'scriptures-darshan',
+    category: 'library',
     label: '#15: अखंड साखी पाठ (अविराम श्रवण)',
     title: {
       hi: '#15: अखंड साखी पाठ (अविराम श्रवण)',
@@ -1197,7 +1184,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-16-aarti-sanctuary',
     slotNumber: 16,
-    category: 'scriptures-darshan',
+    category: 'sadhana',
     label: '#16: अलौकिक संध्या आरती एवं प्रभात गान',
     title: {
       hi: '#16: अलौकिक संध्या आरती एवं प्रभात गान',
@@ -1215,7 +1202,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-17-aatma-bhushan',
     slotNumber: 17,
-    category: 'scriptures-darshan',
+    category: 'library',
     label: '#17: आत्मा के १६ भूषण व ज्ञान-चक्र',
     title: {
       hi: '#17: आत्मा के १६ भूषण व ज्ञान-चक्र',
@@ -1233,7 +1220,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-18-hukamnama',
     slotNumber: 18,
-    category: 'scriptures-darshan',
+    category: 'library',
     label: '#18: पावन दैनिक हुकमनामा साहेब',
     title: {
       hi: '#18: पावन दैनिक हुकमनामा साहेब',
@@ -1251,25 +1238,25 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-19-das-sutra',
     slotNumber: 19,
-    category: 'scriptures-darshan',
+    category: 'library',
     label: '#19: सतगुरु कबीर साहेब के १० पावन सूत्र',
     title: {
       hi: '#19: सतगुरु कबीर साहेब के १० पावन सूत्र',
-      pb: '#19: ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ੧੦ ਪਾਵਨ ਸੂਤਰ',
+      pb: '#19: ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ੧੦ ਪਾਵਨ ਸੂਤਰ',
       en: '#19: Satguru Kabir Saheb 10 Sacred Sutras',
     },
     targetSlug: 'das-sutra',
     targetViews: ['das-sutra'],
     description: {
       hi: 'सत्य वचन १० पावन सूत्र कार्ड हेतु सूत्र, दोहे एवं व्याख्या',
-      pb: 'ਸਤਿਗੁਰੂ ਜੀ ਦੇ ੧੦ ਪਾਵਨ ਸੂਤਰ ਕਾਰਡ ਲਈ ਸੂਤਰ ਅਤੇ ਵਿਆਖਿਆ',
+      pb: 'ਸਤਗੁਰੂ ਜੀ ਦੇ ੧੦ ਪਾਵਨ ਸੂਤਰ ਕਾਰਡ ਲਈ ਸੂਤਰ ਅਤੇ ਵਿਆਖਿਆ',
       en: '10 Foundational Spiritual Sutras & daily practice reflections',
     },
   },
   {
     id: 'slot-20-dainik-chintan',
     slotNumber: 20,
-    category: 'scriptures-darshan',
+    category: 'library',
     label: '#20: दैनिक चिंतन एवं मनन',
     title: {
       hi: '#20: दैनिक चिंतन एवं मनन',
@@ -1288,11 +1275,11 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-21-damakheda-index',
     slotNumber: 21,
-    category: 'scriptures-darshan',
+    category: 'studio',
     label: '#21: सतगुरु कबीर दिव्य दर्शन एवं पावन चित्र दीर्घा',
     title: {
       hi: '#21: सतगुरु कबीर दिव्य दर्शन एवं पावन चित्र दीर्घा',
-      pb: '#21: ਸਤਿਗੁਰੂ ਕਬੀਰ ਦਿਵਯ ਦਰਸ਼ਨ ਤੇ ਪਾਵਨ ਚਿੱਤਰ ਗੈਲਰੀ',
+      pb: '#21: ਸਤਗੁਰੂ ਕਬੀਰ ਦਿਵਯ ਦਰਸ਼ਨ ਤੇ ਪਾਵਨ ਚਿੱਤਰ ਗੈਲਰੀ',
       en: '#21: Satguru Kabir Divya Darshan & Sacred Gallery',
     },
     targetSlug: 'divya-darshan-gallery',
@@ -1307,11 +1294,11 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-22-bhajan-repository',
     slotNumber: 22,
-    category: 'scriptures-darshan',
+    category: 'sadhana',
     label: '#22: सतगुरु कबीर पावन चौका आरती एवं मंगल पाठ',
     title: {
       hi: '#22: सतगुरु कबीर पावन चौका आरती एवं मंगल पाठ',
-      pb: '#22: ਸਤਿਗੁਰੂ ਕਬੀਰ ਪਾਵਨ ਚੌਕਾ ਆਰਤੀ ਤੇ ਮੰਗਲ ਪਾਠ',
+      pb: '#22: ਸਤਗੁਰੂ ਕਬੀਰ ਪਾਵਨ ਚੌਕਾ ਆਰਤੀ ਤੇ ਮੰਗਲ ਪਾਠ',
       en: '#22: Satguru Kabir Pawan Chouka Aarti & Mangal Path',
     },
     targetSlug: 'chouka-aarti-mangal',
@@ -1323,18 +1310,14 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
       en: 'Chouka Aarti, Mangal Path & sacred Ardas prayers',
     },
   },
-
-  // =========================================================================
-  // CATEGORY 2: Sadhana, Simran & Sacred Audio (#23 – #32)
-  // =========================================================================
   {
     id: 'slot-23-dhun',
     slotNumber: 23,
-    category: 'sadhana-dhun',
+    category: 'knowledge',
     label: '#23: सतगुरु कबीर आध्यात्मिक शंका-समाधान एवं सतगुरु वचन',
     title: {
       hi: '#23: सतगुरु कबीर आध्यात्मिक शंका-समाधान एवं सतगुरु वचन',
-      pb: '#23: ਸਤਿਗੁਰੂ ਕਬੀਰ ਅਧਿਆਤਮਿਕ ਸ਼ੰਕਾ-ਸਮਾਧਾਨ ਤੇ ਸਤਿਗੁਰੂ ਬਚਨ',
+      pb: '#23: ਸਤਗੁਰੂ ਕਬੀਰ ਅਧਿਆਤਮਿਕ ਸ਼ੰਕਾ-ਸਮਾਧਾਨ ਤੇ ਸਤਗੁਰੂ ਬਚਨ',
       en: '#23: Satguru Kabir Spiritual Q&A & Satguru Vachan',
     },
     targetSlug: 'shanka-samadhan',
@@ -1342,14 +1325,14 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
     nativeReaderHandled: true,
     description: {
       hi: 'आध्यात्मिक शंका-समाधान, पंथिक प्रश्नोत्तर एवं ऑफ़लाइन सतगुरु वचन खोज',
-      pb: 'ਅਧਿਆਤਮਿਕ ਸ਼ੰਕਾ-ਸਮਾਧਾਨ, ਪੰਥਕ ਪ੍ਰਸ਼ਨੋਤਰੀ ਤੇ ਆਫ਼ਲਾਈਨ ਸਤਿਗੁਰੂ ਬਚਨ ਖੋਜ',
+      pb: 'ਅਧਿਆਤਮਿਕ ਸ਼ੰਕਾ-ਸਮਾਧਾਨ, ਪੰਥਕ ਪ੍ਰਸ਼ਨੋਤਰੀ ਤੇ ਆਫ਼ਲਾਈਨ ਸਤਗੁਰੂ ਬਚਨ ਖੋਜ',
       en: 'Spiritual Q&A sanctuary & offline Satguru Vachan answers',
     },
   },
   {
     id: 'slot-24-mantra-tracker',
     slotNumber: 24,
-    category: 'sadhana-dhun',
+    category: 'sadhana',
     label: '#24: नाम-सिमरन आवर्तन (जप माला काउंटर)',
     title: {
       hi: '#24: नाम-सिमरन आवर्तन (जप माला काउंटर)',
@@ -1367,7 +1350,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-25-meditation-timer',
     slotNumber: 25,
-    category: 'sadhana-dhun',
+    category: 'sadhana',
     label: '#25: सुमिरन टाइमर एवं आत्म-ध्यान',
     title: {
       hi: '#25: सुमिरन टाइमर एवं आत्म-ध्यान',
@@ -1385,7 +1368,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-26-spiritual-discipline',
     slotNumber: 26,
-    category: 'sadhana-dhun',
+    category: 'sadhana',
     label: '#26: पंचामृत नेम एवं साधना ट्रैकर',
     title: {
       hi: '#26: पंचामृत नेम एवं साधना ट्रैकर',
@@ -1403,7 +1386,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-27-growth-dashboard',
     slotNumber: 27,
-    category: 'sadhana-dhun',
+    category: 'sadhana',
     label: '#27: आध्यात्मिक स्वाध्याय एवं साधना डैशबोर्ड',
     title: {
       hi: '#27: आध्यात्मिक स्वाध्याय एवं साधना डैशबोर्ड',
@@ -1421,7 +1404,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-28-sadhana-goals',
     slotNumber: 28,
-    category: 'sadhana-dhun',
+    category: 'sadhana',
     label: '#28: दैनिक साधना लक्ष्य एवं संकल्प',
     title: {
       hi: '#28: दैनिक साधना लक्ष्य एवं संकल्प',
@@ -1439,11 +1422,11 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-29-divine-guidance',
     slotNumber: 29,
-    category: 'sadhana-dhun',
+    category: 'library',
     label: '#29: सतगुरु दिव्य आदेश एवं मार्गदर्शन',
     title: {
       hi: '#29: सतगुरु दिव्य आदेश एवं मार्गदर्शन',
-      pb: '#29: ਸਤਿਗੁਰੂ ਦਿਵਯ ਆਦੇਸ਼ ਤੇ ਮਾਰਗਦਰਸ਼ਨ',
+      pb: '#29: ਸਤਗੁਰੂ ਦਿਵਯ ਆਦੇਸ਼ ਤੇ ਮਾਰਗਦਰਸ਼ਨ',
       en: '#29: Divine Guidance Oracle',
     },
     targetSlug: 'divine-guidance',
@@ -1457,7 +1440,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-30-community-board',
     slotNumber: 30,
-    category: 'sadhana-dhun',
+    category: 'explore',
     label: '#30: साधना मंच (सत्संग संवाद)',
     title: {
       hi: '#30: साधना मंच (सत्संग संवाद)',
@@ -1476,7 +1459,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-31-audio-library',
     slotNumber: 31,
-    category: 'sadhana-dhun',
+    category: 'sadhana',
     label: '#31: अमर वाणी ऑडियो लाइब्रेरी',
     title: {
       hi: '#31: अमर वाणी ऑडियो लाइब्रेरी',
@@ -1494,7 +1477,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-32-satsang-video',
     slotNumber: 32,
-    category: 'sadhana-dhun',
+    category: 'sadhana',
     label: '#32: पावन सत्संग वीडियो संग्रह',
     title: {
       hi: '#32: पावन सत्संग वीडियो संग्रह',
@@ -1509,18 +1492,14 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
       en: 'Satsang video discourses, summaries & speaker notes',
     },
   },
-
-  // =========================================================================
-  // CATEGORY 3: Wisdom, Lineage & Quizzes (#33 – #42)
-  // =========================================================================
   {
     id: 'slot-33-swadhyay',
     slotNumber: 33,
-    category: 'wisdom-quizzes',
+    category: 'knowledge',
     label: '#33: सतगुरु साखी स्वाध्याय एवं प्रश्नोत्तरी पद्धति',
     title: {
       hi: '#33: सतगुरु साखी स्वाध्याय एवं प्रश्नोत्तरी पद्धति',
-      pb: '#33: ਸਤਿਗੁਰੂ ਸਾਖੀ ਸਵਾਧਿਆਏ ਤੇ ਪ੍ਰਸ਼ਨਾਵਲੀ',
+      pb: '#33: ਸਤਗੁਰੂ ਸਾਖੀ ਸਵਾਧਿਆਏ ਤੇ ਪ੍ਰਸ਼ਨਾਵਲੀ',
       en: '#33: Sakhi Swadhyay & Spiritual Quiz',
     },
     targetSlug: 'swadhyay',
@@ -1534,7 +1513,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-34-ulatvasi-quiz',
     slotNumber: 34,
-    category: 'wisdom-quizzes',
+    category: 'knowledge',
     label: '#34: उलटबांसी 3D पहेली प्रश्नोत्तरी',
     title: {
       hi: '#34: उलटबांसी 3D पहेली प्रश्नोत्तरी',
@@ -1552,7 +1531,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-35-doha-memory',
     slotNumber: 35,
-    category: 'wisdom-quizzes',
+    category: 'studio',
     label: '#35: दोहा स्मृति ट्रेनर (चेतावनी वाणी)',
     title: {
       hi: '#35: दोहा स्मृति ट्रेनर (चेतावनी वाणी)',
@@ -1570,7 +1549,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-36-chetavani-saarang',
     slotNumber: 36,
-    category: 'wisdom-quizzes',
+    category: 'library',
     label: '#36: चेतावनी सारंग दोहे',
     title: {
       hi: '#36: चेतावनी सारंग दोहे',
@@ -1588,11 +1567,11 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-37-shabd-kosha',
     slotNumber: 37,
-    category: 'wisdom-quizzes',
+    category: 'knowledge',
     label: '#37: सतगुरु कबीर शब्द-अमृत कोश (शब्दावली)',
     title: {
       hi: '#37: सतगुरु कबीर शब्द-अमृत कोश (शब्दावली)',
-      pb: '#37: ਸਤਿਗੁਰੂ ਕਬੀਰ ਸ਼ਬਦ-ਅੰਮ੍ਰਿਤ ਕੋਸ਼ (ਸ਼ਬਦਾਵਲੀ)',
+      pb: '#37: ਸਤਗੁਰੂ ਕਬੀਰ ਸ਼ਬਦ-ਅੰਮ੍ਰਿਤ ਕੋਸ਼ (ਸ਼ਬਦਾਵਲੀ)',
       en: '#37: Shabd-Amrit Kosha (Sacred Glossary)',
     },
     targetSlug: 'shabd-kosha',
@@ -1606,61 +1585,61 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-38-life-journey',
     slotNumber: 38,
-    category: 'wisdom-quizzes',
+    category: 'knowledge',
     label: '#38: सतगुरु कबीर साहेब परिचय एवं चारों युग लीलाएं',
     title: {
       hi: '#38: सतगुरु कबीर साहेब परिचय एवं चारों युग लीलाएं',
-      pb: '#38: ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਰਿਚਯ ਤੇ ਚਾਰੇ ਜੁੱਗ ਲੀਲਾਵਾਂ',
+      pb: '#38: ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਰਿਚਯ ਤੇ ਚਾਰੇ ਜੁੱਗ ਲੀਲਾਵਾਂ',
       en: '#38: Satguru Kabir Biography & Four Yugas',
     },
     targetSlug: 'life-journey',
     targetViews: ['life-journey'],
     description: {
       hi: 'सत्ययुग, त्रेता, द्वापर व कलयुग में सतगुरु कबीर साहेब प्राकट्य परिचय',
-      pb: 'ਚਾਰਾਂ ਯੁਗਾਂ ਵਿੱਚ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਜੀ ਦਾ ਪ੍ਰਕਾਸ਼ ਪਰਿਚਯ',
+      pb: 'ਚਾਰਾਂ ਯੁਗਾਂ ਵਿੱਚ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਜੀ ਦਾ ਪ੍ਰਕਾਸ਼ ਪਰਿਚਯ',
       en: 'Historical biography & four-era manifestation records',
     },
   },
   {
     id: 'slot-39-sacred-leelas',
     slotNumber: 39,
-    category: 'wisdom-quizzes',
+    category: 'knowledge',
     label: '#39: सतगुरु अमर लीलाएं व कथाएं',
     title: {
       hi: '#39: सतगुरु अमर लीलाएं व कथाएं',
-      pb: '#39: ਸਤਿਗੁਰੂ ਅਮਰ ਲੀਲ੍ਹਾਵਾਂ ਤੇ ਕਥਾਵਾਂ',
+      pb: '#39: ਸਤਗੁਰੂ ਅਮਰ ਲੀਲ੍ਹਾਵਾਂ ਤੇ ਕਥਾਵਾਂ',
       en: '#39: Sacred Leelas & Episodes',
     },
     targetSlug: 'sacred-leelas',
     targetViews: ['sacred-leelas'],
     description: {
       hi: 'सतगुरु कबीर साहेब जी की २५ पावन लीलाएं एवं दृष्टांत कथाएं',
-      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਜੀ ਦੀਆਂ ਪਾਵਨ ਲੀਲ੍ਹਾ-ਕਥਾਵਾਂ',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਜੀ ਦੀਆਂ ਪਾਵਨ ਲੀਲ੍ਹਾ-ਕਥਾਵਾਂ',
       en: 'Sacred leelas, parables & historical episodes',
     },
   },
   {
     id: 'slot-40-acharya-parampara',
     slotNumber: 40,
-    category: 'wisdom-quizzes',
-    label: '#40: आचार्य परंपरा इतिहास (पावन वंशावली)',
+    category: 'knowledge',
+    label: '#40: आचार्य परंपरा व वंश बयालीस महिमा',
     title: {
-      hi: '#40: आचार्य परंपरा इतिहास (पावन वंशावली)',
-      pb: '#40: ਆਚਾਰਯ ਪਰੰਪਰਾ ਇਤਿਹਾਸ',
-      en: '#40: Acharya Parampara History',
+      hi: '#40: आचार्य परंपरा व वंश बयालीस महिमा',
+      pb: '#40: ਆਚਾਰਯ ਪਰੰਪਰਾ ਅਤੇ ਵੰਸ਼ ਬਿਆਲੀਸ ਮਹਿਮਾ',
+      en: '#40: Acharya Parampara & Vansh Bayalis',
     },
     targetSlug: 'acharya-parampara',
     targetViews: ['acharya-parampara'],
     description: {
-      hi: 'धनी धर्मदास साहेब जी एवं वंश बयालीस आचार्य परंपरा विवरण',
-      pb: 'ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਜੀ ਤੇ ਵੰਸ਼ ਬਯਾਲੀਸ ਆਚਾਰਯ ਪਰੰਪਰਾ',
-      en: 'Vansh Bayalees lineage, titles & historical notes',
+      hi: 'चारों युग परिचय, पावन साखियाँ, वंश बयालीस महिमा एवं १ से १६ वंशाचार्य विवरण',
+      pb: 'ਚਾਰੇ ਜੁੱਗ ਪਰਿਚੈ, ਪਾਵਨ ਸਾਖੀਆਂ, ਵੰਸ਼ ਬਿਆਲੀਸ ਮਹਿਮਾ ਅਤੇ ੧ ਤੋਂ ੧੬ ਵੰਸ਼ਾਚਾਰਯ ਵੇਰਵਾ',
+      en: 'Four-Yuga intro, Sakhis, Vansh Bayalis glory & Vansh 1–16 Acharyas',
     },
   },
   {
     id: 'slot-41-discourse-engine',
     slotNumber: 41,
-    category: 'wisdom-quizzes',
+    category: 'knowledge',
     label: '#41: ५-चरणीय पावन प्रवचन इंजन',
     title: {
       hi: '#41: ५-चरणीय पावन प्रवचन इंजन',
@@ -1678,7 +1657,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-42-prashnottari',
     slotNumber: 42,
-    category: 'wisdom-quizzes',
+    category: 'knowledge',
     label: '#42: पंथिक प्रश्नोत्तरी (चौका-आरती विधि)',
     title: {
       hi: '#42: पंथिक प्रश्नोत्तरी (चौका-आरती विधि)',
@@ -1693,14 +1672,10 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
       en: 'Panthic Q&A on Chouka Aarti rituals & core beliefs',
     },
   },
-
-  // =========================================================================
-  // CATEGORY 4: Exploration, Calendar & Tools (#43 – #50)
-  // =========================================================================
   {
     id: 'slot-43-jantri',
     slotNumber: 43,
-    category: 'exploration-tools',
+    category: 'explore',
     label: '#43: साहेब जंत्री (आध्यात्मिक कैलेंडर)',
     title: {
       hi: '#43: साहेब जंत्री (आध्यात्मिक कैलेंडर)',
@@ -1718,11 +1693,11 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-44-sacred-ashrams',
     slotNumber: 44,
-    category: 'exploration-tools',
+    category: 'explore',
     label: '#44: सतगुरु पावन आश्रम व तीर्थ स्थान',
     title: {
       hi: '#44: सतगुरु पावन आश्रम व तीर्थ स्थान',
-      pb: '#44: ਸਤਿਗੁਰੂ ਪਾਵਨ ਆਸ਼ਰਮ ਤੇ ਤੀਰਥ ਅਸਥਾਨ',
+      pb: '#44: ਸਤਗੁਰੂ ਪਾਵਨ ਆਸ਼ਰਮ ਤੇ ਤੀਰਥ ਅਸਥਾਨ',
       en: '#44: Sacred Ashrams & Pilgrimages',
     },
     targetSlug: 'sacred-ashrams',
@@ -1736,7 +1711,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-45-universe-map',
     slotNumber: 45,
-    category: 'exploration-tools',
+    category: 'explore',
     label: '#45: ब्रह्मांड दर्शन (सृष्टि व लोक रचना)',
     title: {
       hi: '#45: ब्रह्मांड दर्शन (सृष्टि व लोक रचना)',
@@ -1754,7 +1729,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-46-deep-search',
     slotNumber: 46,
-    category: 'exploration-tools',
+    category: 'explore',
     label: '#46: गहन वाणी एवं शब्द खोज',
     title: {
       hi: '#46: गहन वाणी एवं शब्द खोज',
@@ -1772,7 +1747,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-47-diary',
     slotNumber: 47,
-    category: 'exploration-tools',
+    category: 'explore',
     label: '#47: आत्म-चिंतन निजी डायरी',
     title: {
       hi: '#47: आत्म-चिंतन निजी डायरी',
@@ -1790,7 +1765,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-48-nature-wallpaper',
     slotNumber: 48,
-    category: 'exploration-tools',
+    category: 'studio',
     label: '#48: कुदरत वॉलपेपर जनरेटर',
     title: {
       hi: '#48: कुदरत वॉलपेपर जनरेटर',
@@ -1808,7 +1783,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-49-auto-correct',
     slotNumber: 49,
-    category: 'exploration-tools',
+    category: 'explore',
     label: '#49: पावन वाणी ऑटो-करेक्ट उपकरण',
     title: {
       hi: '#49: पावन वाणी ऑटो-करेक्ट उपकरण',
@@ -1826,7 +1801,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-50-health-diagnostic',
     slotNumber: 50,
-    category: 'exploration-tools',
+    category: 'explore',
     label: '#50: ऐप सेहत व ऑफ़लाइन निदान',
     title: {
       hi: '#50: ऐप सेहत व ऑफ़लाइन निदान',
@@ -1841,14 +1816,10 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
       en: 'Offline cache notes, release verification & system guidance',
     },
   },
-
-  // =========================================================================
-  // CATEGORY 5: User Guide, About Us & App Policies (#51 – #54)
-  // =========================================================================
   {
     id: 'slot-51-user-guide',
     slotNumber: 51,
-    category: 'guide-policies',
+    category: 'policies',
     label: '#51: उपयोगकर्ता मार्गदर्शिका (User Guide)',
     title: {
       hi: '#51: उपयोगकर्ता मार्गदर्शिका',
@@ -1866,7 +1837,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-52-about-us',
     slotNumber: 52,
-    category: 'guide-policies',
+    category: 'policies',
     label: '#52: हमारे बारे में (About Us)',
     title: {
       hi: '#52: हमारे बारे में',
@@ -1884,7 +1855,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-53-disclaimer',
     slotNumber: 53,
-    category: 'guide-policies',
+    category: 'policies',
     label: '#53: अस्वीकरण (Disclaimer)',
     title: {
       hi: '#53: अस्वीकरण',
@@ -1902,7 +1873,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-54-privacy-policy',
     slotNumber: 54,
-    category: 'guide-policies',
+    category: 'policies',
     label: '#54: गोपनीयता नीति (Privacy Policy)',
     title: {
       hi: '#54: गोपनीयता नीति',
@@ -1917,18 +1888,14 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
       en: 'Data privacy terms, offline storage notice & contact details',
     },
   },
-
-  // =========================================================================
-  // CATEGORY 6: Special Studios, Sankalp & Panacea (#55 – #59)
-  // =========================================================================
   {
     id: 'slot-55-vani-card-maker',
     slotNumber: 55,
-    category: 'exploration-tools',
+    category: 'studio',
     label: '#55: सतगुरु कबीर वाणी कार्ड मेकर',
     title: {
       hi: '#55: सतगुरु कबीर वाणी कार्ड मेकर',
-      pb: '#55: ਸਤਿਗੁਰੂ ਕਬੀਰ ਬਾਣੀ ਕਾਰਡ ਮੇਕਰ',
+      pb: '#55: ਸਤਗੁਰੂ ਕਬੀਰ ਬਾਣੀ ਕਾਰਡ ਮੇਕਰ',
       en: '#55: Satguru Kabir Vani Card Maker',
     },
     targetSlug: 'vani-card-maker',
@@ -1942,7 +1909,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-56-satvik-sankalp',
     slotNumber: 56,
-    category: 'sadhana-dhun',
+    category: 'studio',
     label: '#56: नशामुक्ति एवं सात्विक संकल्प ट्रैकर',
     title: {
       hi: '#56: नशामुक्ति एवं सात्विक संकल्प ट्रैकर',
@@ -1960,11 +1927,11 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-57-kabir-gyan-quiz',
     slotNumber: 57,
-    category: 'wisdom-quizzes',
+    category: 'knowledge',
     label: '#57: सतगुरु कबीर ज्ञान प्रश्नोत्तरी (प्रमाण-पत्र)',
     title: {
       hi: '#57: सतगुरु कबीर ज्ञान प्रश्नोत्तरी (प्रमाण-पत्र)',
-      pb: '#57: ਸਤਿਗੁਰੂ ਕਬੀਰ ਗਿਆਨ ਪ੍ਰਸ਼ਨੋਤਰੀ (ਪ੍ਰਮਾਣ-ਪੱਤਰ)',
+      pb: '#57: ਸਤਗੁਰੂ ਕਬੀਰ ਗਿਆਨ ਪ੍ਰਸ਼ਨੋਤਰੀ (ਪ੍ਰਮਾਣ-ਪੱਤਰ)',
       en: '#57: Satguru Kabir Gyan Quiz (Certificate)',
     },
     targetSlug: 'kabir-gyan-quiz',
@@ -1976,27 +1943,27 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
     },
   },
   {
-    id: 'slot-58-vansh-bayalis',
+    id: 'slot-58-rehatnama',
     slotNumber: 58,
-    category: 'wisdom-quizzes',
-    label: '#58: वंश बयालीस की पावन महिमा',
+    category: 'library',
+    label: '#58: रहतनामा (50 नियम)',
     title: {
-      hi: '#58: वंश बयालीस की पावन महिमा',
-      pb: '#58: ਵੰਸ਼ ਬਿਆਲੀਸ ਦੀ ਪਾਵਨ ਮਹਿਮਾ',
-      en: '#58: Glory of Vansh Bayalis',
+      hi: '#58: रहतनामा (50 नियम)',
+      pb: '#58: ਰਹਤਨਾਮਾ (੫੦ ਨਿਯਮ)',
+      en: '#58: Rehatnama (50 Rules)',
     },
-    targetSlug: 'vansh-bayalis',
-    targetViews: ['vansh-bayalis'],
+    targetSlug: 'rehatnama',
+    targetViews: ['rehatnama'],
     description: {
-      hi: 'धनी धर्मदास साहेब जी के प्रति सतगुरु कबीर साहेब का वरदान व ४२ वंशों की अटल महिमा',
-      pb: 'ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਪ੍ਰਤੀ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਾ ਵਰਦਾਨ ਤੇ ੪੨ ਵੰਸ਼ਾਂ ਦੀ ਮਹਿਮਾ',
-      en: 'Complete 4-part guide on Vansh Bayalis sacred lineage & divine promise',
+      hi: 'कबीर पंथ साधकों के लिए ५० सात्विक, आध्यात्मिक एवं नैतिक रहतनामा नियम (१ से ५०)',
+      pb: 'ਕਬੀਰ ਪੰਥ ਸਾਧਕਾਂ ਲਈ ੫੦ ਸਾਤਵਿਕ, ਅਧਿਆਤਮਿਕ ਅਤੇ ਨੈਤਿਕ ਰਹਤਨਾਮਾ ਨਿਯਮ (੧ ਤੋਂ ੫੦)',
+      en: '50 foundational spiritual, ethical & Satvik conduct rules of Kabir Panth (1–50)',
     },
   },
   {
     id: 'slot-59-satyanaam-panacea',
     slotNumber: 59,
-    category: 'wisdom-quizzes',
+    category: 'sadhana',
     label: '#59: सत्यनाम महा-औषधि',
     title: {
       hi: '#59: सत्यनाम महा-औषधि',
@@ -2014,7 +1981,7 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-60-teerth-darshan',
     slotNumber: 60,
-    category: 'wisdom-quizzes',
+    category: 'studio',
     label: '#60: दिव्य दर्शन एवं पावन तीर्थ वॉलपेपर',
     title: {
       hi: '#60: दिव्य दर्शन एवं पावन तीर्थ वॉलपेपर',
@@ -2026,11 +1993,16 @@ export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
     nativeReaderHandled: true,
     description: {
       hi: 'सतगुरु कबीर साहेब एवं पावन तीर्थ स्थलों की HD झांकी गैलरी',
-      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹਿਬ ਅਤੇ ਪਾਵਨ ਤੀਰਥ ਅਸਥਾਨਾਂ ਦੀ HD ਝਾਕੀ ਗੈਲਰੀ',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਅਤੇ ਪਾਵਨ ਤੀਰਥ ਅਸਥਾਨਾਂ ਦੀ HD ਝਾਕੀ ਗੈਲਰੀ',
       en: 'HD Gallery of Satguru Kabir Saheb & Sacred Pilgrimage Sites',
     },
   },
 ];
+
+export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = RAW_ADMIN_GRANTH_SLOTS.map((slot) => ({
+  ...slot,
+  category: getSlotCategory(slot.slotNumber),
+}));
 
 export const ADMIN_APP_CARD_SLOTS = ADMIN_GRANTH_SLOTS;
 
@@ -2917,7 +2889,7 @@ export function getSampleJsonForSlot(slotId: AdminGranthSlotId): string {
           shabadNumber: 1,
           title: {
             hi: 'सतगुरु कबीर साहेब पावन दर्शन १',
-            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹਿਬ ਪਾਵਨ ਦਰਸ਼ਨ ੧',
+            pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਾਵਨ ਦਰਸ਼ਨ ੧',
             en: 'Satguru Kabir Saheb Sacred Darshan 1',
           },
           subtitle: {
@@ -2962,7 +2934,7 @@ export function getSampleJsonForSlot(slotId: AdminGranthSlotId): string {
               word: 'सतगुरु / ਸਤਿਗੁਰੁ',
               meaning: {
                 hi: 'सत्य का बोध कराने वाले समर्थ सतगुरु साहेब',
-                pb: 'ਸੱਚ ਦਾ ਬੋਧ ਕਰਾਉਣ ਵਾਲੇ ਸਮਰੱਥ ਸਤਿਗੁਰੂ ਸਾਹੇਬ',
+                pb: 'ਸੱਚ ਦਾ ਬੋਧ ਕਰਾਉਣ ਵਾਲੇ ਸਮਰੱਥ ਸਤਗੁਰੂ ਸਾਹੇਬ',
                 en: 'The Enlightened Master revealing Eternal Truth',
               },
             },
@@ -2977,7 +2949,7 @@ export function getSampleJsonForSlot(slotId: AdminGranthSlotId): string {
           ],
           bhavarth: {
             hi: 'सतगुरु कबीर साहेब फरमाते हैं कि हमें अपने अंतर्मन में सतगुरु के सत्य ज्ञान को खोजना चाहिए, जिससे हृदय में अविनाशी सत्यनाम सदा के लिए विराजमान हो जाए।',
-            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਫ਼ਰਮਾਉਂਦੇ ਹਨ ਕਿ ਸਾਨੂੰ ਆਪਣੇ ਹਿਰਦੇ ਵਿੱਚ ਸਤਿਗੁਰੂ ਦੇ ਸੱਚੇ ਗਿਆਨ ਨੂੰ ਖੋਜਣਾ ਚਾਹੀਦਾ ਹੈ, ਜਿਸ ਨਾਲ ਅਵਿਨਾਸ਼ੀ ਸਤਯਨਾਮ ਸਦਾ ਲਈ ਵਸ ਜਾਵੇ।',
+            pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਫ਼ਰਮਾਉਂਦੇ ਹਨ ਕਿ ਸਾਨੂੰ ਆਪਣੇ ਹਿਰਦੇ ਵਿੱਚ ਸਤਗੁਰੂ ਦੇ ਸੱਚੇ ਗਿਆਨ ਨੂੰ ਖੋਜਣਾ ਚਾਹੀਦਾ ਹੈ, ਜਿਸ ਨਾਲ ਅਵਿਨਾਸ਼ੀ ਸਤਯਨਾਮ ਸਦਾ ਲਈ ਵਸ ਜਾਵੇ।',
             en: 'Satguru Kabir Saheb reveals that we should seek the true wisdom of the Satguru within our own hearts so the imperishable Satyanaam abides forever.',
           },
           chintan: {
@@ -2992,7 +2964,7 @@ export function getSampleJsonForSlot(slotId: AdminGranthSlotId): string {
           },
           samarpan: {
             hi: 'हे सतगुरु कबीर साहेब! हमारे हृदय में सदा सत्यनाम की पावन ज्योति प्रज्वलित रखें।',
-            pb: 'ਹੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ! ਸਾਡੇ ਹਿਰਦੇ ਵਿੱਚ ਸਦਾ ਸਤਯਨਾਮ ਦੀ ਪਾਵਨ ਜੋਤਿ ਜਗਦੀ ਰੱਖੋ।',
+            pb: 'ਹੇ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ! ਸਾਡੇ ਹਿਰਦੇ ਵਿੱਚ ਸਦਾ ਸਤਯਨਾਮ ਦੀ ਪਾਵਨ ਜੋਤਿ ਜਗਦੀ ਰੱਖੋ।',
             en: 'O Satguru Kabir Saheb! Keep the sacred light of Satyanaam glowing within our hearts.',
           },
         },
@@ -3231,7 +3203,7 @@ export function getSampleJsonForSlot(slotId: AdminGranthSlotId): string {
     );
   }
 
-  if (slot?.category === 'sadhana-dhun') {
+  if (slot?.category === 'sadhana') {
     return JSON.stringify(
       [
         {
@@ -3248,7 +3220,7 @@ export function getSampleJsonForSlot(slotId: AdminGranthSlotId): string {
     );
   }
 
-  if (slot?.category === 'wisdom-quizzes') {
+  if (slot?.category === 'knowledge') {
     return JSON.stringify(
       [
         {
@@ -3265,7 +3237,7 @@ export function getSampleJsonForSlot(slotId: AdminGranthSlotId): string {
     );
   }
 
-  if (slot?.category === 'exploration-tools' || slot?.category === 'guide-policies') {
+  if (slot?.category === 'explore' || slot?.category === 'policies' || slot?.category === 'studio') {
     return JSON.stringify(
       [
         {
@@ -4160,7 +4132,7 @@ const NITNEM_CATEGORY_DEFS: Array<{
   },
   {
     id: 'chalisa',
-    title: { hi: '५. सतगुरु कबीर चालीसा पाठ', pb: '੫. ਸਤਿਗੁਰੂ ਕਬੀਰ ਚਾਲੀਸਾ ਪਾਠ', en: '5. Satguru Kabir Chalisa Path' },
+    title: { hi: '५. सतगुरु कबीर चालीसा पाठ', pb: '੫. ਸਤਗੁਰੂ ਕਬੀਰ ਚਾਲੀਸਾ ਪਾਠ', en: '5. Satguru Kabir Chalisa Path' },
     keywords: ['चालीसा', 'chalisa', '5.'],
   },
   {
@@ -4757,7 +4729,7 @@ function normalizeRawToSggsVerse(
   const bhavarth = cleanCommentaryTriple(
     raw.bhavarth ?? raw.context ?? raw.meaning ?? raw.saralBhavarth,
     {
-      pb: `ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਇਸ ਪਾਵਨ ਬਾਣੀ ਰਾਹੀਂ ਸਾਨੂੰ ਸਤਯਨਾਮ ਸਿਮਰਨ ਤੇ ਸੱਚੇ ਆਤਮ-ਬੋਧ ਦਾ ਮਾਰਗ ਦਿਖਾਉਂਦੇ ਹਨ।`,
+      pb: `ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਇਸ ਪਾਵਨ ਬਾਣੀ ਰਾਹੀਂ ਸਾਨੂੰ ਸਤਯਨਾਮ ਸਿਮਰਨ ਤੇ ਸੱਚੇ ਆਤਮ-ਬੋਧ ਦਾ ਮਾਰਗ ਦਿਖਾਉਂਦੇ ਹਨ।`,
       hi: `सतगुरु कबीर साहेब इस पावन वाणी के माध्यम से हमें सत्यनाम सुमिरन व सहज आत्म-बोध का मंगलमय मार्ग दिखाते हैं।`,
       en: `Through this sacred hymn, Satguru Kabir Saheb guides us toward inner awakening and steady remembrance of Satyanaam.`,
     },
@@ -4777,7 +4749,7 @@ function normalizeRawToSggsVerse(
   });
 
   const samarpan = cleanCommentaryTriple(raw.samarpan ?? raw.samarpanPrayer, {
-    pb: 'ਹੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ! ਸਾਨੂੰ ਸਦਾ ਆਪਣੇ ਪਾਵਨ ਸਤਯਨਾਮ ਦਾ ਆਸਰਾ ਬਖਸ਼ੋ।',
+    pb: 'ਹੇ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ! ਸਾਨੂੰ ਸਦਾ ਆਪਣੇ ਪਾਵਨ ਸਤਯਨਾਮ ਦਾ ਆਸਰਾ ਬਖਸ਼ੋ।',
     hi: 'हे सतगुरु कबीर साहेब! हमें सदा अपने पावन सत्यनाम का पावन आश्रय प्रदान करें।',
     en: 'O Satguru Kabir Saheb! Always bless us with shelter in Your sacred Satyanaam.',
   });

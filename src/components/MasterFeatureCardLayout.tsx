@@ -61,7 +61,7 @@ const VIEW_TITLES: Record<string, { hi: string; pb: string; en: string }> = {
   'growth-dashboard': { hi: 'आध्यात्मिक साधना प्रगति डैशबोर्ड', pb: 'ਰੂਹਾਨੀ ਸਾਧਨਾ ਪ੍ਰਗਤੀ ਡੈਸ਼ਬੋਰਡ', en: 'Spiritual Growth Dashboard' },
   'bhajan-repository': { hi: 'पावन भजन व पद संग्रह', pb: 'ਪਾਵਨ ਭਜਨ ਤੇ ਪਦ ਸੰਗ੍ਰਹਿ', en: 'Bhajan & Pad Repository' },
   'damakheda-index': { hi: 'दामाखेड़ा ग्रन्थ सूची', pb: 'ਦਾਮਾਖੇੜਾ ਗ੍ਰੰਥ ਸੂਚੀ', en: 'Damakheda Granth Index' },
-  'acharya-parampara': { hi: 'वंश बयालीस आचार्य परम्परा', pb: 'ਵੰਸ਼ ਬਿਆਲੀਸ ਆਚਾਰੀਆ ਪਰੰਪਰਾ', en: 'Acharya Parampara' },
+  'acharya-parampara': { hi: 'आचार्य परंपरा व वंश बयालीस महिमा', pb: 'ਆਚਾਰਯ ਪਰੰਪਰਾ ਤੇ ਵੰਸ਼ ਬਿਆਲੀਸ ਮਹਿਮਾ', en: 'Acharya Parampara & Vansh Bayalis' },
   'divine-darshan': { hi: 'सतगुरु कबीर साहेब दिव्य पावन दर्शन', pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਿਵਯ ਪਾਵਨ ਦਰਸ਼ਨ', en: 'Satguru Kabir Saheb Divine Darshan' },
   'chetavani-saarang': { hi: 'चेतावनी सारंग', pb: 'ਚੇਤਾਵਨੀ ਸਾਰੰਗ', en: 'Chetavani Saarang' },
   'sggs-kabir-bani': { hi: 'श्री गुरु ग्रंथ साहिब एवं कबीर वाणी', pb: 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਤੇ ਕਬੀਰ ਬਾਣੀ', en: 'Sri Guru Granth Sahib & Kabir Bani' },
@@ -73,7 +73,8 @@ const VIEW_TITLES: Record<string, { hi: string; pb: string; en: string }> = {
   'vani-card-maker': { hi: 'कबीर वाणी कार्ड स्टूडियो', pb: 'ਕਬੀਰ ਬਾਣੀ ਕਾਰਡ ਸਟੂਡੀਓ', en: 'Kabir Vani Card Studio' },
   'satvik-sankalp': { hi: 'नशामुक्ति एवं सात्विक संकल्प', pb: 'ਨਸ਼ਾਮੁਕਤੀ ਤੇ ਸਾਤਵਿਕ ਸੰਕਲਪ', en: 'Satvik Sankalp Tracker' },
   'kabir-gyan-quiz': { hi: 'कबीर ज्ञान प्रश्नोत्तरी', pb: 'ਕਬੀਰ ਗਿਆਨ ਕੁਇਜ਼', en: 'Kabir Gyan Quiz' },
-  'vansh-bayalis': { hi: 'वंश बयालीस पावन परम्परा', pb: 'ਵੰਸ਼ ਬਿਆਲੀਸ ਪਾਵਨ ਪਰੰਪਰਾ', en: 'Vansh Bayalis Lineage' },
+  'vansh-bayalis': { hi: 'आचार्य परंपरा व वंश बयालीस महिमा', pb: 'ਆਚਾਰਯ ਪਰੰਪਰਾ ਤੇ ਵੰਸ਼ ਬਿਆਲੀਸ ਮਹਿਮਾ', en: 'Acharya Parampara & Vansh Bayalis' },
+  'rehatnama': { hi: 'रहतनामा (कबीर पंथ के 50 धार्मिक नियम)', pb: 'ਰਹਤਨਾਮਾ (ਕਬੀਰ ਪੰਥ ਦੇ ੫੦ ਧਾਰਮਿਕ ਨਿਯਮ)', en: 'Rehatnama (50 Religious Rules)' },
   'satyanaam-panacea': { 
     hi: 'सत्यनाम महा-औषधि (Satyanaam Panacea)', 
     pb: 'ਸਤਯਨਾਮ ਮਹਾ-ਔਸ਼ਧੀ (Satyanaam Panacea)', 
@@ -114,6 +115,8 @@ const VIEW_SLOT_FALLBACKS: Partial<Record<AppView, number>> = {
   'swadhyay': 33,
   'quiz': 33,
   'ulatvasi-quiz': 34,
+  'acharya-parampara': 40,
+  'rehatnama': 58,
   'teerth-wallpapers': 60,
 };
 

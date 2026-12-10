@@ -680,6 +680,15 @@ export async function restoreFullSahebWorldBackup(
     return bucket;
   };
 
+  const isSyntheticLegacySlotPlaceholder = (slotNum: number, it: Record<string, unknown>): boolean => {
+    const title = extractItemTitleText(it);
+    const firstLine = extractItemFirstLine(it);
+    return (
+      (slotNum === 40 && title === 'आचार्य परंपरा इतिहास (पावन वंशावली) — पावन प्रविष्टि') ||
+      (slotNum === 58 && title === 'वंश बयालीस की पावन महिमा — पावन प्रविष्टि')
+    ) && firstLine === 'सतगुरु कबीर साहेब ने सत्यनाम के सारशब्द द्वारा जीव का मार्गदर्शन किया।';
+  };
+
   const ingestSlotEntry = (slotKey: string, val: unknown) => {
     const slotNum = resolveSlotNumber(slotKey);
     if (!slotNum) return;
@@ -687,7 +696,7 @@ export async function restoreFullSahebWorldBackup(
 
     if (typeof val === 'string') {
       const clean = sanitizeRawPayloadTags(val);
-      const items = extractRawItemsFromJson(clean);
+      const items = extractRawItemsFromJson(clean).filter((it) => !isSyntheticLegacySlotPlaceholder(slotNum, it));
       if (slotKey.startsWith('slot-sggs-')) {
         const chNum = Number(slotKey.replace('slot-sggs-', ''));
         items.forEach((it, idx) => {
@@ -699,14 +708,17 @@ export async function restoreFullSahebWorldBackup(
         });
       } else if (items.length > 0) {
         bucket.rawItems.push(...items);
-      } else if (clean.trim()) {
+      } else if (clean.trim() && extractRawItemsFromJson(clean).length === 0) {
         bucket.rawJsonFallback = clean;
       }
       return;
     }
 
     if (Array.isArray(val)) {
-      const items = val.filter((x): x is Record<string, unknown> => Boolean(x && typeof x === 'object'));
+      const items = val.filter(
+        (x): x is Record<string, unknown> =>
+          Boolean(x && typeof x === 'object') && !isSyntheticLegacySlotPlaceholder(slotNum, x as Record<string, unknown>)
+      );
       bucket.rawItems.push(...items);
       return;
     }
@@ -715,7 +727,8 @@ export async function restoreFullSahebWorldBackup(
       const obj = val as Record<string, unknown>;
       if (typeof obj.rawJson === 'string' && obj.rawJson.trim()) {
         const clean = sanitizeRawPayloadTags(obj.rawJson);
-        const items = extractRawItemsFromJson(clean);
+        const rawParsed = extractRawItemsFromJson(clean);
+        const items = rawParsed.filter((it) => !isSyntheticLegacySlotPlaceholder(slotNum, it));
         if (slotKey.startsWith('slot-sggs-')) {
           const chNum = Number(slotKey.replace('slot-sggs-', ''));
           items.forEach((it, idx) => {
@@ -727,11 +740,13 @@ export async function restoreFullSahebWorldBackup(
           });
         } else if (items.length > 0) {
           bucket.rawItems.push(...items);
-        } else {
+        } else if (rawParsed.length === 0) {
           bucket.rawJsonFallback = clean;
         }
       } else {
-        const directItems = extractRawItemsFromJson(JSON.stringify(obj));
+        const directItems = extractRawItemsFromJson(JSON.stringify(obj)).filter(
+          (it) => !isSyntheticLegacySlotPlaceholder(slotNum, it)
+        );
         if (directItems.length > 0 && !('slotNumber' in obj) && !('overrides' in obj) && !('deletedIds' in obj)) {
           bucket.rawItems.push(...directItems);
         }

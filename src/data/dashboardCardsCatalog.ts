@@ -1,7 +1,19 @@
 import { AppView } from '../types';
 import { AdminGranthSlotId } from '../services/adminSlotInjectorStore';
+import { PINNED_CORE_CONFIG, SlotCategoryKey, getSlotCategory } from '../utils/sahebDataStore';
+
+export { PINNED_CORE_CONFIG };
 
 export type DashboardCategoryNumber = 1 | 2 | 3 | 4 | 5 | 6;
+
+export const CATEGORY_KEY_TO_NUMBER: Record<SlotCategoryKey, DashboardCategoryNumber> = {
+  library: 1,
+  sadhana: 2,
+  knowledge: 3,
+  explore: 4,
+  policies: 5,
+  studio: 6,
+};
 
 export interface LocalizedText {
   hi: string;
@@ -55,6 +67,7 @@ export type DashboardCardIconKey =
 
 export interface DashboardCategoryMeta {
   id: DashboardCategoryNumber;
+  categoryKey: SlotCategoryKey;
   shortTitle: LocalizedText;
   title: LocalizedText;
   dotColorClass: string;
@@ -78,99 +91,105 @@ export interface DashboardFeatureCard {
 export const DASHBOARD_CATEGORIES: DashboardCategoryMeta[] = [
   {
     id: 1,
+    categoryKey: 'library',
     shortTitle: {
-      hi: 'ग्रन्थालय व पाठ',
+      hi: 'ग्रंथालय व पाठ',
       pb: 'ਗ੍ਰੰਥਾਵਲੀ ਤੇ ਪਾਠ',
-      en: 'Scriptures',
+      en: 'Library & Recitations',
     },
     title: {
-      hi: '१. पावन ग्रन्थालय एवं नित्य पाठ',
-      pb: '੧. ਪਾਵਨ ਗ੍ਰੰਥਾਵਲੀ ਤੇ ਨਿਤਨੇਮ ਪਾਠ',
-      en: '1. Sacred Granths & Nitnem Prayers',
+      hi: 'ग्रंथालय व पाठ',
+      pb: 'ਗ੍ਰੰਥਾਵਲੀ ਤੇ ਪਾਠ',
+      en: 'Library & Recitations',
     },
     dotColorClass: 'bg-amber-600',
     accentTextClass: 'text-amber-800 dark:text-amber-300',
   },
   {
     id: 2,
+    categoryKey: 'sadhana',
     shortTitle: {
       hi: 'साधना व धुन',
       pb: 'ਸਾਧਨਾ ਤੇ ਧੁਨ',
-      en: 'Sadhana',
+      en: 'Sadhana & Dhun',
     },
     title: {
-      hi: '२. साधना, सिमरन एवं पावन धुन',
-      pb: '੨. ਸਾਧਨਾ, ਸਿਮਰਨ ਤੇ ਪਾਵਨ ਧੁਨ',
-      en: '2. Sadhana, Simran & Sacred Dhun',
+      hi: 'साधना व धुन',
+      pb: 'ਸਾਧਨਾ ਤੇ ਧੁਨ',
+      en: 'Sadhana & Dhun',
     },
     dotColorClass: 'bg-emerald-600',
     accentTextClass: 'text-emerald-800 dark:text-emerald-300',
   },
   {
     id: 3,
+    categoryKey: 'knowledge',
     shortTitle: {
       hi: 'ज्ञान व जीवन चरित्र',
       pb: 'ਗਿਆਨ ਤੇ ਜੀਵਨ ਚਰਿੱਤਰ',
-      en: 'Wisdom',
+      en: 'Knowledge & Life Journey',
     },
     title: {
-      hi: '३. ज्ञान, बोध एवं जीवन चरित्र',
-      pb: '੩. ਗਿਆਨ, ਬੋਧ ਤੇ ਜੀਵਨ ਚਰਿੱਤਰ',
-      en: '3. Wisdom, Lineage & Life Journey',
+      hi: 'ज्ञान व जीवन चरित्र',
+      pb: 'ਗਿਆਨ ਤੇ ਜੀਵਨ ਚਰਿੱਤਰ',
+      en: 'Knowledge & Life Journey',
     },
     dotColorClass: 'bg-indigo-600',
     accentTextClass: 'text-indigo-800 dark:text-indigo-300',
   },
   {
     id: 4,
+    categoryKey: 'explore',
     shortTitle: {
       hi: 'अन्वेषण व जंत्री',
       pb: 'ਖੋਜ ਤੇ ਜੰਤਰੀ',
-      en: 'Exploration',
+      en: 'Explore & Calendar',
     },
     title: {
-      hi: '४. आध्यात्मिक अन्वेषण एवं जंत्री',
-      pb: '੪. ਰੂਹਾਨੀ ਖੋਜ ਤੇ ਜੰਤਰੀ',
-      en: '4. Exploration, Calendar & Tools',
+      hi: 'अन्वेषण व जंत्री',
+      pb: 'ਖੋਜ ਤੇ ਜੰਤਰੀ',
+      en: 'Explore & Calendar',
     },
     dotColorClass: 'bg-cyan-600',
     accentTextClass: 'text-cyan-800 dark:text-cyan-300',
   },
   {
     id: 5,
+    categoryKey: 'policies',
     shortTitle: {
-      hi: 'मार्गदर्शिका व नीतियां',
+      hi: 'मार्गदर्शिका व नीतियाँ',
       pb: 'ਮਾਰਗਦਰਸ਼ਿਕਾ ਤੇ ਨੀਤੀਆਂ',
-      en: 'Guide & Policies',
+      en: 'Guides & Policies',
     },
     title: {
-      hi: '५. मार्गदर्शिका, परिचय एवं नीतियां',
-      pb: '੫. ਮਾਰਗਦਰਸ਼ਿਕਾ, ਜਾਣ-ਪਛਾਣ ਤੇ ਨੀਤੀਆਂ',
-      en: '5. User Guide, About & Policies',
+      hi: 'मार्गदर्शिका व नीतियाँ',
+      pb: 'ਮਾਰਗਦਰਸ਼ਿਕਾ ਤੇ ਨੀਤੀਆਂ',
+      en: 'Guides & Policies',
     },
     dotColorClass: 'bg-stone-600',
     accentTextClass: 'text-stone-700 dark:text-stone-300',
   },
   {
     id: 6,
+    categoryKey: 'studio',
     shortTitle: {
       hi: 'स्टूडियो व संकल्प',
       pb: 'ਸਟੂਡੀਓ ਤੇ ਸੰਕਲਪ',
-      en: 'Studios & Vows',
+      en: 'Studios & Sankalp',
     },
     title: {
-      hi: '६. विशेष स्टूडियो, संकल्प एवं ज्ञान उत्सव',
-      pb: '੬. ਵਿਸ਼ੇਸ਼ ਸਟੂਡੀਓ, ਸੰਕਲਪ ਤੇ ਗਿਆਨ ਉਤਸਵ',
-      en: '6. Special Studios, Vows & Quizzes',
+      hi: 'स्टूडियो व संकल्प',
+      pb: 'ਸਟੂਡੀਓ ਤੇ ਸੰਕਲਪ',
+      en: 'Studios & Sankalp',
     },
     dotColorClass: 'bg-rose-600',
     accentTextClass: 'text-rose-800 dark:text-rose-300',
   },
 ];
 
-export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
+const RAW_DASHBOARD_CARDS: DashboardFeatureCard[] = [
   // =========================================================================
-  // CATEGORY 1: Holy Scriptures, Paths & Darshan (22 Cards: #1 – #22, +1 Pinned)
+  // CATEGORY 1: Holy Scriptures, Paths & Darshan (22 Cards)
   // =========================================================================
   {
     slotId: 'slot-1-nitnem',
@@ -194,7 +213,7 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
     slotNumber: 2,
     categoryId: 1,
     kicker: { hi: 'साखी ग्रन्थ', pb: 'ਸਾਖੀ ਗ੍ਰੰਥ', en: 'Sakhi Granth' },
-    title: { hi: 'सतगुरु कबीर साखी संग्रह ग्रन्थ', pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਖੀ ਸੰਗ੍ਰਹਿ ਗ੍ਰੰਥ', en: 'Satguru Kabir Sakhi Sangrah' },
+    title: { hi: 'सतगुरु कबीर साखी संग्रह ग्रन्थ', pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਖੀ ਸੰਗ੍ਰਹਿ ਗ੍ਰੰਥ', en: 'Satguru Kabir Sakhi Sangrah' },
     description: {
       hi: '१. गुरुदेव को अंग से अबिहड़ को अंग तक पावन अंगों की प्रमाणिक साखियाँ।',
       pb: '੧. ਗੁਰਦੇਵ ਕੋ ਅੰਗ ਤੋਂ ਅਬਿਹੜ ਕੋ ਅੰਗ ਤੱਕ ਪਾਵਨ ਅੰਗਾਂ ਦੀਆਂ ਪ੍ਰਮਾਣਿਕ ਸਾਖੀਆਂ।',
@@ -211,7 +230,7 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
     slotNumber: 3,
     categoryId: 1,
     kicker: { hi: 'मूल ग्रन्थ', pb: 'ਮੂਲ ਗ੍ਰੰਥ', en: 'Canonical' },
-    title: { hi: 'सतगुरु कबीर बीजक ग्रन्थ', pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਬੀਜਕ ਗ੍ਰੰਥ', en: 'Satguru Kabir Bijak' },
+    title: { hi: 'सतगुरु कबीर बीजक ग्रन्थ', pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਬੀਜਕ ਗ੍ਰੰਥ', en: 'Satguru Kabir Bijak' },
     description: {
       hi: 'रमैनी, सबद, साखी एवं ज्ञान चौंतीसा प्रकरण का प्रमाणिक संकलन।',
       pb: 'ਰਮੈਣੀ, ਸਬਦ, ਸਾਖੀ ਅਤੇ ਗਿਆਨ ਚੌਂਤੀਸਾ ਪ੍ਰਕਰਣ ਦਾ ਪ੍ਰਮਾਣਿਕ ਸੰਗ੍ਰਹਿ।',
@@ -228,10 +247,10 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
     slotNumber: 4,
     categoryId: 1,
     kicker: { hi: 'प्रामाणिक संकलन', pb: 'ਪ੍ਰਮਾਣਿਕ ਸੰਗ੍ਰਹਿ', en: 'Collection' },
-    title: { hi: 'सतगुरु कबीर ग्रंथावली', pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਗ੍ਰੰਥਾਵਲੀ', en: 'Satguru Kabir Granthavali' },
+    title: { hi: 'सतगुरु कबीर ग्रंथावली', pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਗ੍ਰੰਥਾਵਲੀ', en: 'Satguru Kabir Granthavali' },
     description: {
       hi: 'सतगुरु कबीर ग्रंथावली की पावन साखियाँ, पद एवं रमैनी अध्याय।',
-      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਗ੍ਰੰਥਾਵਲੀ ਦੀਆਂ ਪਾਵਨ ਸਾਖੀਆਂ, ਪਦ ਅਤੇ ਰਮੈਣੀ ਅਧਿਆਏ।',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਗ੍ਰੰਥਾਵਲੀ ਦੀਆਂ ਪਾਵਨ ਸਾਖੀਆਂ, ਪਦ ਅਤੇ ਰਮੈਣੀ ਅਧਿਆਏ।',
       en: 'Classical Satguru Kabir Granthavali chapters, padas and verses.',
     },
     actionLabel: { hi: 'ग्रंथावली खोलें', pb: 'ਗ੍ਰੰਥਾਵਲੀ ਖੋਲ੍ਹੋ', en: 'Open Granthavali' },
@@ -245,7 +264,7 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
     slotNumber: 5,
     categoryId: 1,
     kicker: { hi: 'बोध सागर', pb: 'ਬੋਧ ਸਾਗਰ', en: 'Bodh Sagar' },
-    title: { hi: 'सतगुरु कबीर सागर संग्रह', pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਗਰ ਸੰਗ੍ਰਹਿ', en: 'Satguru Kabir Sagar' },
+    title: { hi: 'सतगुरु कबीर सागर संग्रह', pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਗਰ ਸੰਗ੍ਰਹਿ', en: 'Satguru Kabir Sagar' },
     description: {
       hi: 'अमरलोक रहस्य, सृष्टि बोध एवं धनी धर्मदास साहेब संवाद प्रकरण।',
       pb: 'ਅਮਰਲੋਕ ਭੇਦ, ਸ੍ਰਿਸ਼ਟੀ ਬੋਧ ਤੇ ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਸੰਵਾਦ।',
@@ -262,7 +281,7 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
     slotNumber: 6,
     categoryId: 1,
     kicker: { hi: 'गूढ़ पहेली', pb: 'ਗੂੜ੍ਹ ਬੁਝਾਰਤ', en: 'Mystic Paradox' },
-    title: { hi: 'सतगुरु कबीर उलटबांसी', pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਉਲਟਬਾਂਸੀ', en: 'Satguru Kabir Ulatbaasi' },
+    title: { hi: 'सतगुरु कबीर उलटबांसी', pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਉਲਟਬਾਂਸੀ', en: 'Satguru Kabir Ulatbaasi' },
     description: {
       hi: 'गूढ़ प्रतीक विद्या व यौगिक पहेलियों का भावार्थ सहित संकलन।',
       pb: 'ਗੂੜ੍ਹ ਪ੍ਰਤੀਕ ਵਿੱਦਿਆ ਤੇ ਰਹੱਸਮਈ ਪਦਾਂ ਦਾ ਭਾਵਾਰਥ ਸਹਿਤ ਸੰਗ੍ਰਹਿ।',
@@ -279,7 +298,7 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
     slotNumber: 7,
     categoryId: 1,
     kicker: { hi: 'राग एवं पद', pb: 'ਰਾਗ ਤੇ ਪਦ', en: 'Ragas & Padas' },
-    title: { hi: 'सतगुरु कबीर शब्दावली ग्रंथ', pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸ਼ਬਦਾਵਲੀ ਗ੍ਰੰਥ', en: 'Satguru Kabir Shabdawali Granth' },
+    title: { hi: 'सतगुरु कबीर शब्दावली ग्रंथ', pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸ਼ਬਦਾਵਲੀ ਗ੍ਰੰਥ', en: 'Satguru Kabir Shabdawali Granth' },
     description: {
       hi: 'शास्त्रीय रागों में निबद्ध पावन भजन व अनहद पद संग्रह।',
       pb: 'ਸ਼ਾਸਤਰੀ ਰਾਗਾਂ ਵਿੱਚ ਪਾਵਨ ਸ਼ਬਦ ਤੇ ਭਜਨ ਸੰਗ੍ਰਹਿ।',
@@ -364,7 +383,7 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
     slotNumber: 12,
     categoryId: 1,
     kicker: { hi: 'अमृतवाणी पाठ', pb: 'ਅੰਮ੍ਰਿਤਬਾਣੀ ਪਾਠ', en: 'Amritvani Sangrah' },
-    title: { hi: 'सतगुरु कबीर अमृतवाणी संग्रह', pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਅੰਮ੍ਰਿਤਬਾਣੀ ਸੰਗ੍ਰਹਿ', en: 'Satguru Kabir Amritvani Sangrah' },
+    title: { hi: 'सतगुरु कबीर अमृतवाणी संग्रह', pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਅੰਮ੍ਰਿਤਬਾਣੀ ਸੰਗ੍ਰਹਿ', en: 'Satguru Kabir Amritvani Sangrah' },
     description: {
       hi: 'पावन अमृतवाणी दोहे, ५-चरणीय सत्संग व्याख्या, शब्दार्थ एवं सस्वर ऑडियो पाठ।',
       pb: 'ਪਾਵਨ ਅੰਮ੍ਰਿਤਬਾਣੀ ਦੋਹੇ, ੫-ਚਰਣੀ ਸਤਿਸੰਗ ਵਿਆਖਿਆ, ਸ਼ਬਦਾਰਥ ਤੇ ਆਡੀਓ ਪਾਠ।',
@@ -398,10 +417,10 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
     slotNumber: 14,
     categoryId: 1,
     kicker: { hi: 'पावन दर्शन', pb: 'ਪਾਵਨ ਦਰਸ਼ਨ', en: 'Darshan' },
-    title: { hi: 'सतगुरु कबीर दिव्य दर्शन', pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਦਿਵਯ ਦਰਸ਼ਨ', en: 'Satguru Divine Darshan' },
+    title: { hi: 'सतगुरु कबीर दिव्य दर्शन', pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਦਿਵਯ ਦਰਸ਼ਨ', en: 'Satguru Divine Darshan' },
     description: {
       hi: 'सतगुरु कबीर साहेब का अलौकिक ध्यान कक्ष, स्तुति व पावन आरती दर्शन।',
-      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਾ ਦਿਵਯ ਧਿਆਨ ਕਮਰਾ, ਉਸਤਤ ਤੇ ਦਰਸ਼ਨ।',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਾ ਦਿਵਯ ਧਿਆਨ ਕਮਰਾ, ਉਸਤਤ ਤੇ ਦਰਸ਼ਨ।',
       en: 'Sacred Darshan sanctuary with devotional contemplation & chants.',
     },
     actionLabel: { hi: 'दर्शन करें', pb: 'ਦਰਸ਼ਨ ਕਰੋ', en: 'Open Darshan' },
@@ -430,7 +449,7 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
   {
     slotId: 'slot-16-aarti-sanctuary',
     slotNumber: 16,
-    categoryId: 1,
+    categoryId: 2,
     kicker: { hi: 'आरती व स्तुति', pb: 'ਆਰਤੀ ਤੇ ਉਸਤਤ', en: 'Evening Aarti' },
     title: { hi: 'संध्या आरती एवं प्रभात गान', pb: 'ਸੰਧਿਆ ਆਰਤੀ ਤੇ ਪ੍ਰਭਾਤ ਗਾਨ', en: 'Sandhya Aarti & Prayers' },
     description: {
@@ -483,7 +502,7 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
     slotNumber: 19,
     categoryId: 1,
     kicker: { hi: '१० महासूत्र', pb: '੧੦ ਮਹਾਸੂਤਰ', en: '10 Sutras' },
-    title: { hi: 'सतगुरु कबीर साहेब के १० सूत्र', pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ੧੦ ਸੂਤਰ', en: '10 Sacred Sutras' },
+    title: { hi: 'सतगुरु कबीर साहेब के १० सूत्र', pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ੧੦ ਸੂਤਰ', en: '10 Sacred Sutras' },
     description: {
       hi: 'दैनिक जीवन को आलोकित करने वाले १० प्रमाणिक सत्य-वचन सूत्र।',
       pb: 'ਰੋਜ਼ਾਨਾ ਜੀਵਨ ਨੂੰ ਰੌਸ਼ਨ ਕਰਨ ਵਾਲੇ ੧੦ ਪ੍ਰਮਾਣਿਕ ਸਤਿ-ਬਚਨ ਸੂਤਰ।',
@@ -515,9 +534,9 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
   {
     slotId: 'slot-21-damakheda-index',
     slotNumber: 21,
-    categoryId: 1,
+    categoryId: 6,
     kicker: { hi: 'पावन चित्र दीर्घा', pb: 'ਪਾਵਨ ਚਿੱਤਰ ਗੈਲਰੀ', en: 'Divine Gallery' },
-    title: { hi: 'सतगुरु कबीर दिव्य दर्शन एवं पावन चित्र दीर्घा', pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਦਿਵਯ ਦਰਸ਼ਨ ਤੇ ਪਾਵਨ ਚਿੱਤਰ ਗੈਲਰੀ', en: 'Satguru Kabir Divya Darshan & Sacred Gallery' },
+    title: { hi: 'सतगुरु कबीर दिव्य दर्शन एवं पावन चित्र दीर्घा', pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਦਿਵਯ ਦਰਸ਼ਨ ਤੇ ਪਾਵਨ ਚਿੱਤਰ ਗੈਲਰੀ', en: 'Satguru Kabir Divya Darshan & Sacred Gallery' },
     description: {
       hi: 'बिना क्रॉप किए स्मार्ट फ्रेम में पावन चित्र अपलोड करें व HD दिव्य दर्शन करें।',
       pb: 'ਬਿਨਾਂ ਕ੍ਰੌਪ ਕੀਤੇ ਸਮਾਰਟ ਫ੍ਰੇਮ ਵਿੱਚ ਪਾਵਨ ਚਿੱਤਰ ਅੱਪਲੋਡ ਕਰੋ ਤੇ HD ਦਰਸ਼ਨ ਕਰੋ।',
@@ -532,9 +551,9 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
   {
     slotId: 'slot-22-bhajan-repository',
     slotNumber: 22,
-    categoryId: 1,
+    categoryId: 2,
     kicker: { hi: 'चौका आरती', pb: 'ਚੌਕਾ ਆਰਤੀ', en: 'Chouka Aarti' },
-    title: { hi: 'सतगुरु कबीर पावन चौका आरती एवं मंगल पाठ', pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਪਾਵਨ ਚੌਕਾ ਆਰਤੀ ਤੇ ਮੰਗਲ ਪਾਠ', en: 'Satguru Kabir Pawan Chouka Aarti & Mangal Path' },
+    title: { hi: 'सतगुरु कबीर पावन चौका आरती एवं मंगल पाठ', pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਪਾਵਨ ਚੌਕਾ ਆਰਤੀ ਤੇ ਮੰਗਲ ਪਾਠ', en: 'Satguru Kabir Pawan Chouka Aarti & Mangal Path' },
     description: {
       hi: 'पारंपरिक चौका आरती, मंगल पाठ, पावन अरदास व तानपुरा नाद सहित श्रवण।',
       pb: 'ਪਰੰਪਰਾਗਤ ਚੌਕਾ ਆਰਤੀ, ਮੰਗਲ ਪਾਠ, ਪਾਵਨ ਅਰਦਾਸ ਤੇ ਤਾਨਪੁਰਾ ਨਾਦ ਸਹਿਤ ਪਾਠ।',
@@ -553,9 +572,9 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
   {
     slotId: 'slot-23-dhun',
     slotNumber: 23,
-    categoryId: 2,
+    categoryId: 3,
     kicker: { hi: 'शंका-समाधान', pb: 'ਸ਼ੰਕਾ-ਸਮਾਧਾਨ', en: 'Spiritual Q&A' },
-    title: { hi: 'सतगुरु कबीर आध्यात्मिक शंका-समाधान एवं सतगुरु वचन', pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਅਧਿਆਤਮਿਕ ਸ਼ੰਕਾ-ਸਮਾਧਾਨ ਤੇ ਸਤਿਗੁਰੂ ਬਚਨ', en: 'Satguru Kabir Spiritual Q&A & Satguru Vachan' },
+    title: { hi: 'सतगुरु कबीर आध्यात्मिक शंका-समाधान एवं सतगुरु वचन', pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਅਧਿਆਤਮਿਕ ਸ਼ੰਕਾ-ਸਮਾਧਾਨ ਤੇ ਸਤਗੁਰੂ ਬਚਨ', en: 'Satguru Kabir Spiritual Q&A & Satguru Vachan' },
     description: {
       hi: 'सत्यनाम, भक्ति, मन-नियंत्रण एवं अहिंसा से जुड़े आध्यात्मिक प्रश्नों के प्रमाणिक उत्तर।',
       pb: 'ਸਤਯਨਾਮ, ਭਗਤੀ, ਮਨ-ਨਿਯੰਤਰਣ ਤੇ ਅਹਿੰਸਾ ਨਾਲ ਜੁੜੇ ਅਧਿਆਤਮਿਕ ਸਵਾਲਾਂ ਦੇ ਉੱਤਰ।',
@@ -655,12 +674,12 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
   {
     slotId: 'slot-29-divine-guidance',
     slotNumber: 29,
-    categoryId: 2,
+    categoryId: 1,
     kicker: { hi: 'दिव्य आदेश', pb: 'ਦਿਵਯ ਆਦੇਸ਼', en: 'Guidance' },
-    title: { hi: 'सतगुरु दिव्य आदेश व मार्गदर्शन', pb: 'ਸਤਿਗੁਰੂ ਦਿਵਯ ਆਦੇਸ਼ ਤੇ ਮਾਰਗਦਰਸ਼ਨ', en: 'Divine Guidance Oracle' },
+    title: { hi: 'सतगुरु दिव्य आदेश व मार्गदर्शन', pb: 'ਸਤਗੁਰੂ ਦਿਵਯ ਆਦੇਸ਼ ਤੇ ਮਾਰਗਦਰਸ਼ਨ', en: 'Divine Guidance Oracle' },
     description: {
       hi: 'जीवन की दुविधाओं के लिए सतगुरु कबीर वाणी से आध्यात्मिक उत्तर।',
-      pb: 'ਜੀਵਨ ਦੀਆਂ ਉਲਝਣਾਂ ਲਈ ਸਤਿਗੁਰੂ ਕਬੀਰ ਬਾਣੀ ਤੋਂ ਅਧਿਆਤਮਕ ਸੇਧ।',
+      pb: 'ਜੀਵਨ ਦੀਆਂ ਉਲਝਣਾਂ ਲਈ ਸਤਗੁਰੂ ਕਬੀਰ ਬਾਣੀ ਤੋਂ ਅਧਿਆਤਮਕ ਸੇਧ।',
       en: 'Receive timely scriptural counsel tailored to your situation.',
     },
     actionLabel: { hi: 'मार्गदर्शन लें', pb: 'ਸੇਧ ਲਓ', en: 'Seek Guidance' },
@@ -672,7 +691,7 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
   {
     slotId: 'slot-30-community-board',
     slotNumber: 30,
-    categoryId: 2,
+    categoryId: 4,
     kicker: { hi: 'संत-मिलनी', pb: 'ਸੰਤ-ਮਿਲਣੀ', en: 'Satsang' },
     title: { hi: 'साधना मंच (सत्संग संवाद)', pb: 'ਸਾਧਨਾ ਮੰਚ (ਸਤਿਸੰਗ ਸੰਵਾਦ)', en: 'Sadhana Community Board' },
     description: {
@@ -728,7 +747,7 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
     slotNumber: 33,
     categoryId: 3,
     kicker: { hi: '११-चरणीय विधि', pb: '੧੧-ਚਰਣੀ ਵਿਧੀ', en: '11-Step Study' },
-    title: { hi: 'सतगुरु साखी स्वाध्याय पद्धति', pb: 'ਸਤਿਗੁਰੂ ਸਾਖੀ ਸਵਾਧਿਆਏ ਵਿਧੀ', en: 'Sakhi Swadhyay & Quiz' },
+    title: { hi: 'सतगुरु साखी स्वाध्याय पद्धति', pb: 'ਸਤਗੁਰੂ ਸਾਖੀ ਸਵਾਧਿਆਏ ਵਿਧੀ', en: 'Sakhi Swadhyay & Quiz' },
     description: {
       hi: 'मूल पाठ, शब्दार्थ, सत्संग व्याख्या, प्रश्नोत्तरी, तत्व-ज्ञान व प्रमाण-पत्र।',
       pb: 'ਮੂਲ ਪਾਠ, ਸ਼ਬਦਾਰਥ, ਸਤਿਸੰਗ ਵਿਆਖਿਆ, ਕੁਇਜ਼, ਤੱਤ-ਗਿਆਨ ਤੇ ਪ੍ਰਮਾਣ-ਪੱਤਰ।',
@@ -760,7 +779,7 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
   {
     slotId: 'slot-35-doha-memory',
     slotNumber: 35,
-    categoryId: 3,
+    categoryId: 6,
     kicker: { hi: 'स्मृति अभ्यास', pb: 'ਯਾਦਦਾਸ਼ਤ ਅਭਿਆਸ', en: 'Memory Trainer' },
     title: { hi: 'दोहा स्मृति ट्रेनर', pb: 'ਦੋਹਾ ਮੈਮੋਰੀ ਟ੍ਰੇਨਰ', en: 'Doha Memory Trainer' },
     description: {
@@ -777,7 +796,7 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
   {
     slotId: 'slot-36-chetavani-saarang',
     slotNumber: 36,
-    categoryId: 3,
+    categoryId: 1,
     kicker: { hi: '१० प्रमुख दोहे', pb: '੧੦ ਪ੍ਰਮੁੱਖ ਦੋਹੇ', en: 'Awakening' },
     title: { hi: 'चेतावनी सारंग दोहे', pb: 'ਚੇਤਾਵਨੀ ਸਾਰੰਗ ਦੋਹੇ', en: 'Chetawani Saarang' },
     description: {
@@ -799,7 +818,7 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
     title: { hi: 'शब्द-अमृत कोश (संधुक्कड़ी)', pb: 'ਸ਼ਬਦ-ਅੰਮ੍ਰਿਤ ਕੋਸ਼', en: 'Shabd-Amrit Kosha' },
     description: {
       hi: 'सतगुरु कबीर साहेब की वाणी के गूढ़ संधुक्कड़ी व यौगिक शब्दों का कोश।',
-      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਦੇ ਗੂੜ੍ਹ ਸ਼ਬਦਾਂ ਦਾ ਕੋਸ਼।',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਦੇ ਗੂੜ੍ਹ ਸ਼ਬਦਾਂ ਦਾ ਕੋਸ਼।',
       en: 'Authoritative lexicon of archaic Sandhukkari & yogic terms.',
     },
     actionLabel: { hi: 'शब्दकोश खोलें', pb: 'ਸ਼ਬਦਕੋਸ਼ ਖੋਲ੍ਹੋ', en: 'Open Kosha' },
@@ -813,7 +832,7 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
     slotNumber: 38,
     categoryId: 3,
     kicker: { hi: 'चारों युग परिचय', pb: 'ਚਾਰੇ ਜੁੱਗ ਪਰਿਚਯ', en: 'Biography' },
-    title: { hi: 'सतगुरु कबीर साहेब परिचय', pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਰਿਚਯ', en: 'Satguru Kabir Biography' },
+    title: { hi: 'सतगुरु कबीर साहेब परिचय', pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਰਿਚਯ', en: 'Satguru Kabir Biography' },
     description: {
       hi: 'सत्ययुग, त्रेता, द्वापर व कलयुग में प्राकट्य और काशी-मगहर जीवन चरित्र।',
       pb: 'ਚਾਰਾਂ ਯੁਗਾਂ ਵਿੱਚ ਪ੍ਰਕਾਸ਼ ਤੇ ਕਾਸ਼ੀ-ਮਗਹਰ ਦਾ ਪਾਵਨ ਜੀਵਨ ਚਰਿੱਤਰ।',
@@ -830,10 +849,10 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
     slotNumber: 39,
     categoryId: 3,
     kicker: { hi: '२५ लीलाएं', pb: '੨੫ ਲੀਲ੍ਹਾਵਾਂ', en: 'Sacred Leelas' },
-    title: { hi: 'सतगुरु अमर लीलाएं व कथाएं', pb: 'ਸਤਿਗੁਰੂ ਅਮਰ ਲੀਲ੍ਹਾਵਾਂ ਤੇ ਕਥਾਵਾਂ', en: 'Sacred Leelas & Episodes' },
+    title: { hi: 'सतगुरु अमर लीलाएं व कथाएं', pb: 'ਸਤਗੁਰੂ ਅਮਰ ਲੀਲ੍ਹਾਵਾਂ ਤੇ ਕਥਾਵਾਂ', en: 'Sacred Leelas & Episodes' },
     description: {
       hi: 'कमल पुष्प प्राकट्य से मगहर तक सतगुरु कबीर साहेब की २५ दिव्य लीलाएं।',
-      pb: 'ਕਮਲ ਫੁੱਲ ਪ੍ਰਕਾਸ਼ ਤੋਂ ਮਗਹਰ ਤੱਕ ਸਤਿਗੁਰੂ ਜੀ ਦੀਆਂ ੨੫ ਦਿਵਯ ਲੀਲ੍ਹਾਵਾਂ।',
+      pb: 'ਕਮਲ ਫੁੱਲ ਪ੍ਰਕਾਸ਼ ਤੋਂ ਮਗਹਰ ਤੱਕ ਸਤਗੁਰੂ ਜੀ ਦੀਆਂ ੨੫ ਦਿਵਯ ਲੀਲ੍ਹਾਵਾਂ।',
       en: '25 miraculous historical episodes and parables across eras.',
     },
     actionLabel: { hi: 'लीलाएं देखें', pb: 'ਲੀਲ੍ਹਾਵਾਂ ਵੇਖੋ', en: 'Explore Leelas' },
@@ -846,15 +865,15 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
     slotId: 'slot-40-acharya-parampara',
     slotNumber: 40,
     categoryId: 3,
-    kicker: { hi: 'वंश बयालीस', pb: 'ਵੰਸ਼ ਬਯਾਲੀਸ', en: 'Lineage' },
-    title: { hi: 'आचार्य परंपरा इतिहास', pb: 'ਆਚਾਰਯ ਪਰੰਪਰਾ ਇਤਿਹਾਸ', en: 'Acharya Parampara History' },
+    kicker: { hi: '४२ पीढ़ियाँ · वंशावली', pb: '੪੨ ਪੀੜ੍ਹੀਆਂ · ਵੰਸ਼ਾਵਲੀ', en: '42 Generations' },
+    title: { hi: 'आचार्य परंपरा व वंश बयालीस महिमा', pb: 'ਆਚਾਰਯ ਪਰੰਪਰਾ ਤੇ ਵੰਸ਼ ਬਿਆਲੀਸ ਮਹਿਮਾ', en: 'Acharya Parampara & Vansh Bayalis' },
     description: {
-      hi: 'धनी धर्मदास साहेब जी से अटल वंश बयालीस आचार्य गद्दी की पावन वंशावली।',
-      pb: 'ਧਨੀ ਧਰਮਦਾਸ ਸਾਹੇਬ ਜੀ ਤੋਂ ਅਟੱਲ ਵੰਸ਼ ਬਯਾਲੀਸ ਆਚਾਰਯ ਗੱਦੀ ਦਾ ਇਤਿਹਾਸ।',
-      en: 'Authentic lineage of Vansh Bayalees & Chouka-Aarti tradition.',
+      hi: 'चार युगों का वर्णन, प्रामाणिक साखियाँ, धनी धर्मदास व वंश १ से १६ तक पावन आचार्य परंपरा।',
+      pb: 'ਚਾਰੇ ਜੁੱਗਾਂ ਦਾ ਵਰਣਨ, ਪ੍ਰਮਾਣਿਕ ਸਾਖੀਆਂ, ਧਨੀ ਧਰਮਦਾਸ ਤੇ ਵੰਸ਼ ੧ ਤੋਂ ੧੬ ਦੀ ਪਾਵਨ ਪਰੰਪਰਾ।',
+      en: 'Four-Yuga origin, authentic Sakhis, Dhani Dharmadas & Vansh 1-16 sacred lineage.',
     },
     actionLabel: { hi: 'वंशावली देखें', pb: 'ਵੰਸ਼ਾਵਲੀ ਵੇਖੋ', en: 'View Lineage' },
-    icon: 'history',
+    icon: 'crown',
     accentClass: 'text-amber-700 dark:text-amber-300',
     hoverBorderClass: 'hover:border-amber-600',
     action: { kind: 'view', view: 'acharya-parampara' },
@@ -984,7 +1003,7 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
   {
     slotId: 'slot-48-nature-wallpaper',
     slotNumber: 48,
-    categoryId: 4,
+    categoryId: 6,
     kicker: { hi: 'वॉलपेपर इंजन', pb: 'ਵਾਲਪੇਪਰ ਇੰਜਣ', en: 'Wallpapers' },
     title: { hi: 'कुदरत वॉलपेपर जनरेटर', pb: 'ਕੁਦਰਤ ਵਾਲਪੇਪਰ ਜਨਰੇਟਰ', en: 'Nature Wallpaper Engine' },
     description: {
@@ -1060,7 +1079,7 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
     title: { hi: 'हमारे बारे में', pb: 'ਸਾਡੇ ਬਾਰੇ', en: 'About Us' },
     description: {
       hi: 'साहेब वर्ल्ड का पवित्र उद्देश्य व सतगुरु ज्ञान सेवा परिचय।',
-      pb: 'ਸਾਹੇਬ ਵਰਲਡ ਮਿਸ਼ਨ ਤੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਗਿਆਨ ਪ੍ਰਸਾਰ।',
+      pb: 'ਸਾਹੇਬ ਵਰਲਡ ਮਿਸ਼ਨ ਤੇ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਗਿਆਨ ਪ੍ਰਸਾਰ।',
       en: 'Our mission to preserve Satguru Kabir Saheb timeless wisdom.',
     },
     actionLabel: { hi: 'विवरण पढ़ें', pb: 'ਵੇਰਵਾ ਵੇਖੋ', en: 'Learn More' },
@@ -1112,7 +1131,7 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
     slotNumber: 55,
     categoryId: 6,
     kicker: { hi: 'कार्ड स्टूडियो', pb: 'ਕਾਰਡ ਸਟੂਡੀਓ', en: 'Card Studio' },
-    title: { hi: 'सतगुरु कबीर वाणी कार्ड मेकर', pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਬਾਣੀ ਕਾਰਡ ਮੇਕਰ', en: 'Satguru Kabir Vani Card Maker' },
+    title: { hi: 'सतगुरु कबीर वाणी कार्ड मेकर', pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਬਾਣੀ ਕਾਰਡ ਮੇਕਰ', en: 'Satguru Kabir Vani Card Maker' },
     description: {
       hi: 'सुंदर आध्यात्मिक थीम व अपने नाम के साथ पावन संदेश कार्ड डाउनलोड एवं शेयर करें।',
       pb: 'ਸੁੰਦਰ ਰੂਹਾਨੀ ਥੀਮ ਤੇ ਆਪਣੇ ਨਾਮ ਨਾਲ ਪਾਵਨ ਸੰਦੇਸ਼ ਕਾਰਡ ਡਾਊਨਲੋਡ ਅਤੇ ਸਾਂਝਾ ਕਰੋ।',
@@ -1148,12 +1167,12 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
   {
     slotId: 'slot-57-kabir-gyan-quiz',
     slotNumber: 57,
-    categoryId: 6,
+    categoryId: 3,
     kicker: { hi: 'ज्ञान परीक्षा', pb: 'ਗਿਆਨ ਪ੍ਰੀਖਿਆ', en: 'Spiritual Quiz' },
-    title: { hi: 'सतगुरु कबीर ज्ञान प्रश्नोत्तरी (प्रमाण-पत्र)', pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਗਿਆਨ ਪ੍ਰਸ਼ਨੋਤਰੀ (ਪ੍ਰਮਾਣ-ਪੱਤਰ)', en: 'Satguru Kabir Gyan Quiz (Certificate)' },
+    title: { hi: 'सतगुरु कबीर ज्ञान प्रश्नोत्तरी (प्रमाण-पत्र)', pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਗਿਆਨ ਪ੍ਰਸ਼ਨੋਤਰੀ (ਪ੍ਰਮਾਣ-ਪੱਤਰ)', en: 'Satguru Kabir Gyan Quiz (Certificate)' },
     description: {
       hi: 'सतगुरु कबीर साहेब, ग्रन्थों व वंश परंपरा पर २५+ रैंडम प्रश्नों की परीक्षा दें व प्रमाण-पत्र पाएं।',
-      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ, ਗ੍ਰੰਥਾਂ ਤੇ ਵੰਸ਼ ਪਰੰਪਰਾ ਉੱਤੇ ੨੫+ ਪ੍ਰਸ਼ਨਾਂ ਦੀ ਪ੍ਰੀਖਿਆ ਦਿਓ ਤੇ ਸਰਟੀਫਿਕੇਟ ਪਾਓ।',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ, ਗ੍ਰੰਥਾਂ ਤੇ ਵੰਸ਼ ਪਰੰਪਰਾ ਉੱਤੇ ੨੫+ ਪ੍ਰਸ਼ਨਾਂ ਦੀ ਪ੍ਰੀਖਿਆ ਦਿਓ ਤੇ ਸਰਟੀਫਿਕੇਟ ਪਾਓ।',
       en: 'Test your knowledge across 25+ randomized questions and download your certificate.',
     },
     actionLabel: { hi: 'प्रश्नोत्तरी खेलें', pb: 'ਪ੍ਰਸ਼ਨੋਤਰੀ ਖੇਡੋ', en: 'Start Quiz' },
@@ -1163,26 +1182,26 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
     action: { kind: 'view', view: 'kabir-gyan-quiz' },
   },
   {
-    slotId: 'slot-58-vansh-bayalis',
+    slotId: 'slot-58-rehatnama',
     slotNumber: 58,
-    categoryId: 6,
-    kicker: { hi: '४२ पीढ़ियाँ', pb: '੪੨ ਪੀੜ੍ਹੀਆਂ', en: '42 Generations' },
-    title: { hi: 'वंश बयालीस की पावन महिमा', pb: 'ਵੰਸ਼ ਬਿਆਲੀਸ ਦੀ ਪਾਵਨ ਮਹਿਮਾ', en: 'Glory of Vansh Bayalis' },
+    categoryId: 1,
+    kicker: { hi: '५० धार्मिक नियम', pb: '੫੦ ਧਾਰਮਿਕ ਨਿਯਮ', en: '50 Sacred Rules' },
+    title: { hi: 'रहतनामा (50 नियम)', pb: 'ਰਹਤਨਾਮਾ (੫੦ ਨਿਯਮ)', en: 'Rehatnama (50 Rules)' },
     description: {
-      hi: 'सतगुरु कबीर साहेब के वरदान, धनी धर्मदास व अटल वंश बयालीस परंपरा का रहस्य।',
-      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਵਰਦਾਨ, ਧਨੀ ਧਰਮਦਾਸ ਤੇ ਅਟੱਲ ਵੰਸ਼ ਬਿਆਲੀਸ ਪਰੰਪਰਾ ਦਾ ਰਹੱਸ।',
-      en: 'Explore the 4-part guide on the eternal 42-generation lineage and divine promise.',
+      hi: 'सत्यनाम साधक के लिए शुद्ध आचरण, सात्विक आहार, दया, नम्रता और मर्यादा के 50 पावन नियम।',
+      pb: 'ਸਤਯਨਾਮ ਸਾਧਕ ਲਈ ਸ਼ੁੱਧ ਆਚਰਣ, ਸਾਤਵਿਕ ਆਹਾਰ, ਦਇਆ, ਨਿਮਰਤਾ ਤੇ ਮਰਿਆਦਾ ਦੇ ੫੦ ਪਾਵਨ ਨਿਯਮ।',
+      en: 'Complete 50-rule spiritual conduct guide on Satyanaam discipline, diet & devotion.',
     },
-    actionLabel: { hi: 'महिमा पढ़ें', pb: 'ਮਹਿਮਾ ਪੜ੍ਹੋ', en: 'Read Guide' },
-    icon: 'crown',
+    actionLabel: { hi: 'नियम पढ़ें', pb: 'ਨਿਯਮ ਪੜ੍ਹੋ', en: 'Read Rules' },
+    icon: 'scroll',
     accentClass: 'text-orange-700 dark:text-orange-300',
     hoverBorderClass: 'hover:border-orange-600',
-    action: { kind: 'view', view: 'vansh-bayalis' },
+    action: { kind: 'view', view: 'rehatnama' },
   },
   {
     slotId: 'slot-59-satyanaam-panacea',
     slotNumber: 59,
-    categoryId: 6,
+    categoryId: 2,
     kicker: { hi: 'महा-औषधि', pb: 'ਮਹਾ-ਔਸ਼ਧੀ', en: 'Universal Remedy' },
     title: { 
       hi: 'सत्यनाम महा-औषधि (Satyanaam Panacea)', 
@@ -1212,7 +1231,7 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
     },
     description: {
       hi: 'सतगुरु कबीर साहेब एवं पावन तीर्थ स्थलों की HD झांकी और वॉलपेपर संग्रह।',
-      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹਿਬ ਅਤੇ ਪਾਵਨ ਤੀਰਥ ਅਸਥਾਨਾਂ ਦੀ HD ਝਾਕੀ ਤੇ ਵਾਲਪੇਪਰ ਸੰਗ੍ਰਹਿ।',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਅਤੇ ਪਾਵਨ ਤੀਰਥ ਅਸਥਾਨਾਂ ਦੀ HD ਝਾਕੀ ਤੇ ਵਾਲਪੇਪਰ ਸੰਗ੍ਰਹਿ।',
       en: 'High-definition photo gallery of Satguru Kabir Saheb and sacred pilgrimage sites.',
     },
     actionLabel: { hi: 'गैलरी देखें', pb: 'ਗੈਲਰੀ ਦੇਖੋ', en: 'View Gallery' },
@@ -1223,5 +1242,10 @@ export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = [
   },
 ];
 
-// Backward-compatible alias for any callers importing the previous constant name (59 cards)
+export const ALL_DASHBOARD_CARDS: DashboardFeatureCard[] = RAW_DASHBOARD_CARDS.map((card) => ({
+  ...card,
+  categoryId: CATEGORY_KEY_TO_NUMBER[getSlotCategory(card.slotNumber)],
+}));
+
+// Backward-compatible alias for any callers importing the previous constant name
 export const ALL_54_DASHBOARD_CARDS = ALL_DASHBOARD_CARDS;

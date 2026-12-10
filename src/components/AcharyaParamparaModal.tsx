@@ -1,13 +1,14 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Sparkles } from 'lucide-react';
+import { X, ArrowRight } from 'lucide-react';
 import { Language } from '../types';
 
 interface AcharyaParamparaModalProps {
   isOpen: boolean;
   onClose: () => void;
   language: Language;
+  onOpenFullPage?: () => void;
 }
 
 interface AcharyaInfo {
@@ -154,7 +155,12 @@ const ACHARYA_LINEAGE: AcharyaInfo[] = [
   }
 ];
 
-export const AcharyaParamparaModal: React.FC<AcharyaParamparaModalProps> = ({ isOpen, onClose, language }) => {
+export const AcharyaParamparaModal: React.FC<AcharyaParamparaModalProps> = ({
+  isOpen,
+  onClose,
+  language,
+  onOpenFullPage,
+}) => {
   if (!isOpen) return null;
 
   const currentLang = language === 'pb' ? 'pb' : language === 'en' ? 'en' : 'hi';
@@ -179,11 +185,11 @@ export const AcharyaParamparaModal: React.FC<AcharyaParamparaModalProps> = ({ is
                 🪷
               </div>
               <div className="min-w-0">
-                <h3 className="text-sm sm:text-base font-black font-serif text-white truncate">
-                  {language === 'pb' ? 'ਆਚਾਰੀਆ ਪਰੰਪਰਾ ਇਤਿਹਾਸ' : language === 'en' ? 'Acharya Parampara History' : 'आचार्य परंपरा इतिहास'}
+                <h3 className="text-sm sm:text-base font-black font-serif text-white line-clamp-2 leading-tight">
+                  {language === 'pb' ? 'ਆਚਾਰੀਆ ਪਰੰਪਰਾ ਅਤੇ ਵੰਸ਼ ਬਿਆਲੀ' : language === 'en' ? 'Acharya Parampara & Vansh Bayalis' : 'आचार्य परंपरा व वंश बयालीस महिमा'}
                 </h3>
-                <p className="text-[11px] font-serif opacity-90 text-amber-100 truncate">
-                  {language === 'pb' ? 'ਦਾਮਾਖੇੜਾ ਪਾਵਨ ਗੱਦੀ ਦੀ ਆਚਾਰੀਆ ਪਰੰਪਰਾ' : language === 'en' ? 'Lineage of Damakheda Gaddi Acharyas' : 'दामाखेड़ा पावन गद्दी की आचार्य परंपरा'}
+                <p className="text-[11px] font-serif opacity-90 text-amber-100 line-clamp-1">
+                  {language === 'pb' ? 'ਦਾਮਾਖੇੜਾ ਪਾਵਨ ਗੱਦੀ ਅਤੇ ੧੬ ਵੰਸ਼ਾਚਾਰੀਆ · ਸਲੋਟ #40' : language === 'en' ? 'Damakheda Gaddi & 16 Vanshacharyas · Slot #40' : 'दामाखेड़ा पावन गद्दी व १६ वंशाचार्य · स्लॉट #40'}
                 </p>
               </div>
             </div>
@@ -236,10 +242,29 @@ export const AcharyaParamparaModal: React.FC<AcharyaParamparaModalProps> = ({ is
           </div>
 
           {/* Footer */}
-          <div className="p-3.5 border-t border-amber-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-center shrink-0">
+          <div className="p-3.5 border-t border-amber-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex flex-wrap items-center justify-between gap-2 shrink-0">
             <span className="font-serif text-xs font-bold text-amber-900 dark:text-amber-300">
-              {language === 'pb' ? '।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।।' : language === 'en' ? '।। Saheb Bandagi Saheb ।।' : '।। साहेब बंदगी साहेब ।।'}
+              {language === 'pb' ? '।। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ ।।' : language === 'en' ? '|| Saheb Bandagi Saheb ||' : '।। साहेब बंदगी साहेब ।।'}
             </span>
+            {onOpenFullPage && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenFullPage();
+                }}
+                className="px-4 py-2 rounded-xl bg-[#6B1D1D] hover:bg-[#541515] text-white font-serif font-bold text-xs flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap shadow-sm"
+              >
+                <span>
+                  {language === 'pb'
+                    ? 'ਪੂਰਾ ਪੰਨਾ ਖੋਲ੍ਹੋ'
+                    : language === 'en'
+                    ? 'Open Full Page'
+                    : 'पूरा पेज खोलें'}
+                </span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+              </button>
+            )}
           </div>
         </motion.div>
       </div>

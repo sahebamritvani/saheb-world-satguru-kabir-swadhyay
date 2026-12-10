@@ -87,7 +87,7 @@ export const SAHEB_59_SLOTS: readonly CanonicalSlotRef[] = [
   { slotNumber: 55, slotId: 'slot-55-vani-card-maker' },
   { slotNumber: 56, slotId: 'slot-56-satvik-sankalp' },
   { slotNumber: 57, slotId: 'slot-57-kabir-gyan-quiz' },
-  { slotNumber: 58, slotId: 'slot-58-vansh-bayalis' },
+  { slotNumber: 58, slotId: 'slot-58-rehatnama' },
   { slotNumber: 59, slotId: 'slot-59-satyanaam-panacea' },
   { slotNumber: 60, slotId: 'slot-60-teerth-darshan' },
 ] as const;
@@ -102,6 +102,7 @@ const SLOT_ID_TO_NUMBER = new Map<string, number>(
 );
 // Aliases & legacy SGGS slot mapping -> canonical 60 slots
 SLOT_ID_TO_NUMBER.set('slot-23-shanka-samadhan', 23);
+SLOT_ID_TO_NUMBER.set('slot-58-vansh-bayalis', 58);
 for (let ch = 1; ch <= 21; ch++) {
   SLOT_ID_TO_NUMBER.set(`slot-sggs-${ch}`, 8);
 }
@@ -181,7 +182,52 @@ export type SlotRecordType =
   | 'media_or_gallery'
   | 'utility_readonly';
 
-export const SLOT_REGISTRY: Record<SlotRecordType, number[]> = {
+export type SlotCategoryKey =
+  | 'library'
+  | 'sadhana'
+  | 'knowledge'
+  | 'explore'
+  | 'policies'
+  | 'studio';
+
+export const SLOT_CATEGORY_SLOTS: Record<SlotCategoryKey, number[]> = {
+  library: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 29, 36, 58],
+  sadhana: [16, 22, 24, 25, 26, 27, 28, 31, 32, 59],
+  knowledge: [23, 33, 34, 37, 38, 39, 40, 41, 42, 57],
+  explore: [30, 43, 44, 45, 46, 47, 49, 50],
+  policies: [51, 52, 53, 54],
+  studio: [21, 35, 48, 55, 56, 60],
+};
+
+export interface SlotRegistryEntry {
+  slotNumber: number;
+  recordType: SlotRecordType;
+  category: SlotCategoryKey;
+}
+
+export const PINNED_CORE_CONFIG = {
+  key: 'pinnedCore' as const,
+  id: 'pinned-mool-siddhant',
+  view: 'mool-siddhant' as const,
+  isOutsideSlots: true,
+  label: {
+    hi: 'केन्द्रीय मूल सिद्धांत',
+    pb: 'ਕੇਂਦਰੀ ਮੂਲ ਸਿਧਾਂਤ',
+    en: 'Central Core Principle',
+  },
+  title: {
+    hi: 'मूल सिद्धांत: एक सत्यनाम से सब सधै',
+    pb: 'ਮੂਲ ਸਿਧਾਂਤ: ਇੱਕ ਸਤਯਨਾਮ ਤੋਂ ਸਭ ਸਧੈ',
+    en: 'Core Principle: Master the One Satyanaam',
+  },
+  doha: {
+    hi: 'सत्यनाम को साध ले, सब कुछ सधता जाय।\nकहैं कबीर इस मूल बिन, सारा जीवन जाय॥',
+    pb: 'ਸਤਯਨਾਮ ਨੂੰ ਸਾਧ ਲੈ, ਸਭ ਕੁਝ ਸਧਦਾ ਜਾਇ।\nਕਹੈਂ ਕਬੀਰ ਇਸ ਮੂਲ ਬਿਨ, ਸਾਰਾ ਜੀਵਨ ਜਾਇ॥',
+    en: 'Master the One Satyanaam, and everything in life falls into place;\nKabir says, without this One Root, the entire life goes in vain.',
+  },
+};
+
+const BASE_SLOT_RECORD_TYPES: Record<SlotRecordType, number[]> = {
   rehatnama: [58],
   sakhi: [2, 13, 15, 35, 36],
   shabad: [8],
@@ -192,12 +238,39 @@ export const SLOT_REGISTRY: Record<SlotRecordType, number[]> = {
   utility_readonly: [24, 25, 26, 27, 28, 30, 43, 46, 47, 48, 49, 50, 55, 56],
 };
 
+export function getSlotCategory(slotNumber: number): SlotCategoryKey {
+  for (const [cat, slots] of Object.entries(SLOT_CATEGORY_SLOTS) as Array<[SlotCategoryKey, number[]]>) {
+    if (slots.includes(slotNumber)) return cat;
+  }
+  return 'library';
+}
+
 export function getRecordTypeForSlot(slotNumber: number): SlotRecordType {
-  for (const [type, slots] of Object.entries(SLOT_REGISTRY) as Array<[SlotRecordType, number[]]>) {
-    if (slots.includes(slotNumber)) return type;
+  for (const [type, slots] of Object.entries(BASE_SLOT_RECORD_TYPES) as Array<[SlotRecordType, number[]]>) {
+    if (Array.isArray(slots) && slots.includes(slotNumber)) return type;
   }
   return 'vani';
 }
+
+const SLOT_ENTRIES_MAP: Record<number, SlotRegistryEntry> = {};
+for (let slotNumber = 1; slotNumber <= 60; slotNumber++) {
+  SLOT_ENTRIES_MAP[slotNumber] = {
+    slotNumber,
+    recordType: getRecordTypeForSlot(slotNumber),
+    category: getSlotCategory(slotNumber),
+  };
+}
+
+export const SLOT_REGISTRY: Record<SlotRecordType, number[]> & {
+  categories: Record<SlotCategoryKey, number[]>;
+  slots: Record<number, SlotRegistryEntry>;
+  pinnedCore: typeof PINNED_CORE_CONFIG;
+} = {
+  ...BASE_SLOT_RECORD_TYPES,
+  categories: SLOT_CATEGORY_SLOTS,
+  slots: SLOT_ENTRIES_MAP,
+  pinnedCore: PINNED_CORE_CONFIG,
+};
 
 export function computeDeterministicKey(
   slotNumber: number,
@@ -327,6 +400,25 @@ export function getBundledBackupData() {
   return bundledSahebWorldBackup;
 }
 
+function isLegacyPlaceholderSlotPayload(slotNum: number, rawJson?: string): boolean {
+  if (!rawJson || !rawJson.trim()) return false;
+  if (
+    slotNum === 40 &&
+    rawJson.includes('आचार्य परंपरा इतिहास (पावन वंशावली) — पावन प्रविष्टि') &&
+    rawJson.includes('सतगुरु कबीर साहेब ने सत्यनाम के सारशब्द द्वारा जीव का मार्गदर्शन किया।')
+  ) {
+    return true;
+  }
+  if (
+    slotNum === 58 &&
+    rawJson.includes('वंश बयालीस की पावन महिमा — पावन प्रविष्टि') &&
+    rawJson.includes('सतगुरु कबीर साहेब ने सत्यनाम के सारशब्द द्वारा जीव का मार्गदर्शन किया।')
+  ) {
+    return true;
+  }
+  return false;
+}
+
 // Pre-populate memory store synchronously from bundled saheb-world-backup.json as baseline
 try {
   const bundledSlots = (bundledSahebWorldBackup as { slots?: Record<string, unknown> })?.slots || {};
@@ -336,14 +428,19 @@ try {
     const slotNum = resolveSlotNumber(rec.slotNumber ?? rec.slotId ?? sKey);
     if (!slotNum) continue;
     const slotId = SLOT_NUMBER_TO_ID.get(slotNum) || `slot-${slotNum}`;
+    const rawJsonStr = typeof rec.rawJson === 'string' ? rec.rawJson : '';
+    const updAt = typeof rec.updatedAt === 'number' ? rec.updatedAt : 1700000000000;
+    if (isLegacyPlaceholderSlotPayload(slotNum, rawJsonStr)) {
+      continue;
+    }
     slotStoreMemory.set(slotNum, {
       slotNumber: slotNum,
       slotId,
-      rawJson: typeof rec.rawJson === 'string' ? rec.rawJson : '',
+      rawJson: rawJsonStr,
       overrides: rec.overrides && typeof rec.overrides === 'object' ? (rec.overrides as Record<string, Record<string, unknown>>) : {},
       deletedIds: Array.isArray(rec.deletedIds) ? rec.deletedIds.map(String) : [],
       itemCount: typeof rec.itemCount === 'number' ? rec.itemCount : 1,
-      updatedAt: typeof rec.updatedAt === 'number' ? rec.updatedAt : 1700000000000,
+      updatedAt: updAt,
     });
   }
 } catch (e) {
@@ -796,7 +893,21 @@ function toLinesTriple(raw: Record<string, unknown>): LocalizedLinesTriple {
 }
 
 function extractOrderNumber(raw: Record<string, unknown>, fallbackIdx: number): number {
-  const candidates = [raw.order, raw.index, raw.sortOrder, raw.chapterNumber, raw.ang, raw.number, raw.sequence];
+  const candidates = [
+    raw.orderNumber,
+    raw.ruleNumber,
+    raw.vanshNumber,
+    raw.shabadNumber,
+    raw.sakhiNumber,
+    raw.sectionIndex,
+    raw.order,
+    raw.index,
+    raw.sortOrder,
+    raw.chapterNumber,
+    raw.ang,
+    raw.number,
+    raw.sequence,
+  ];
   for (const c of candidates) {
     if (typeof c === 'number' && Number.isFinite(c) && c < 1_000_000_000) return c;
     if (typeof c === 'string' && c.trim()) {
@@ -1689,6 +1800,45 @@ export async function ensureSlotBuiltinsLoaded(slotOrId: number | string): Promi
             }))
           );
         }
+      } else if (slotNum === 40) {
+        const mod = await import('../data/acharyaParamparaData');
+        registerBuiltinSlotItems(
+          40,
+          mod.VANSH_1_TO_16.map((v) => ({
+            id: v.id,
+            order: v.vanshNumber,
+            orderNumber: v.orderNumber,
+            vanshNumber: v.vanshNumber,
+            category: v.seat.hi,
+            title: v.title,
+            lines: {
+              hi: [v.role.hi, v.seat.hi],
+              pb: [v.role.pb, v.seat.pb],
+              en: [v.role.en, v.seat.en],
+            },
+            bhavarth: v.desc,
+            context: v.role,
+          }))
+        );
+      } else if (slotNum === 58) {
+        const mod = await import('../data/rehatnamaData');
+        registerBuiltinSlotItems(
+          58,
+          mod.REHATNAMA_50_RULES.map((r) => ({
+            id: r.id,
+            order: r.ruleNumber,
+            orderNumber: r.orderNumber,
+            ruleNumber: r.ruleNumber,
+            category: r.category,
+            title: r.title,
+            lines: {
+              hi: [r.ruleText.hi],
+              pb: [r.ruleText.pb],
+              en: [r.ruleText.en],
+            },
+            bhavarth: r.commentary,
+          }))
+        );
       }
     } catch (err) {
       console.warn(`Lazy built-in catalog load notice for Slot #${slotNum}:`, err);
@@ -1760,7 +1910,10 @@ export function getSlotItems(slotNumber: number): SahebSlotItem[] {
       return normalizeRawRecordToSlotItem(mergedRaw, slotNum, 'edited', idx);
     });
 
-  const injectedRaw = record?.rawJson ? extractRawItemsFromJson(record.rawJson) : [];
+  const injectedRaw =
+    record?.rawJson && !isLegacyPlaceholderSlotPayload(slotNum, record.rawJson)
+      ? extractRawItemsFromJson(record.rawJson)
+      : [];
   const injectedNormalized = injectedRaw
     .filter((raw) => !raw.id || !deletedSet.has(String(raw.id)))
     .map((raw, idx) => normalizeRawRecordToSlotItem(raw, slotNum, 'injected', idx));
@@ -1774,7 +1927,12 @@ export function getSlotItems(slotNumber: number): SahebSlotItem[] {
 
   return merged
     .map((item, idx) => ({ item, idx }))
-    .sort((a, b) => (a.item.order !== b.item.order ? a.item.order - b.item.order : a.idx - b.idx))
+    .sort((a, b) => {
+      const cmp = strictNumericalCompare(a.item.raw || a.item, b.item.raw || b.item);
+      if (cmp !== 0) return cmp;
+      if (a.item.order !== b.item.order) return a.item.order - b.item.order;
+      return a.idx - b.idx;
+    })
     .map((entry) => entry.item);
 }
 

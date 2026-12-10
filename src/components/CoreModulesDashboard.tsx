@@ -614,12 +614,28 @@ export const CoreModulesDashboard: React.FC<CoreModulesDashboardProps> = ({
       <AcharyaParamparaModal 
         isOpen={showAcharyaModal} 
         onClose={() => setShowAcharyaModal(false)} 
-        language={language} 
+        language={language}
+        onOpenFullPage={() => {
+          setShowAcharyaModal(false);
+          if (onNavigateView) {
+            onNavigateView('acharya-parampara');
+          } else if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('sahebworld:navigate', { detail: { view: 'acharya-parampara' } }));
+          }
+        }}
       />
       <ChoukaAartiVidhiModal 
         isOpen={showQAtaModal} 
         onClose={() => setShowQAtaModal(false)} 
-        language={language} 
+        language={language}
+        onOpenFullPage={() => {
+          setShowQAtaModal(false);
+          if (onNavigateView) {
+            onNavigateView('chouka-aarti-mangal');
+          } else if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('sahebworld:navigate', { detail: { view: 'chouka-aarti-mangal' } }));
+          }
+        }}
       />
     </div>
   );

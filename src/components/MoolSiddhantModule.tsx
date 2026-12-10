@@ -1,29 +1,29 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { 
-  ArrowLeft, 
-  Sparkles, 
-  Droplets, 
-  Volume2, 
-  VolumeX, 
-  Share2, 
-  Check, 
-  ExternalLink, 
-  Compass, 
-  Radio, 
-  BookOpen, 
-  Heart,
+import React, { useState, useEffect } from 'react';
+import {
+  Sparkles,
+  Droplets,
+  Compass,
+  Radio,
+  BookOpen,
   ChevronRight,
   Sun,
-  Flame,
-  Award,
-  CircleDot
 } from 'lucide-react';
-import { Language, AppView, SACRED_BRANDING } from '../types';
+import { Language, AppView } from '../types';
 import { useAppTheme } from '../theme/ThemeContext';
 import { sacredHaptics } from '../services/haptics';
-import { formatCoupletString } from '../utils/textSanitizer';
 import { UnifiedDohaCard } from './UnifiedDohaCard';
+import { loadMasterGranthChapter } from '../data/granths/masterGranthIndex';
+import { GranthVerse } from '../data/granths/granthTypes';
+import {
+  SAHEB_SLOT_UPDATED_EVENT,
+  SAHEB_LOCAL_STORAGE_KEY,
+  getSlotDeletedIds,
+} from '../utils/sahebDataStore';
+import {
+  ADMIN_SLOTS_UPDATED_EVENT,
+  SAHEB_DATA_UPDATED_EVENT,
+  CONSOLIDATED_INJECTED_STORAGE_KEY,
+} from '../services/adminSlotInjectorStore';
 
 interface MoolSiddhantModuleProps {
   language: Language;
@@ -32,45 +32,215 @@ interface MoolSiddhantModuleProps {
   onSelectLanguage?: (lang: Language) => void;
 }
 
-interface DohaItem {
+interface MoolDohaSourceRef {
   id: number;
-  doha: string;
-  source: {
-    hi: string;
-    pb: string;
-    en: string;
-  };
-  isCrossReference?: boolean;
-  meaning: {
+  slotNumber: 2;
+  angId: string;
+  verseId: string;
+  angTitle: {
     hi: string;
     pb: string;
     en: string;
   };
 }
 
+interface ResolvedMoolDohaItem {
+  id: number;
+  sourceRef: MoolDohaSourceRef;
+  doha: {
+    hi: string;
+    pb: string;
+    en: string;
+  };
+  meaning: {
+    hi: string;
+    pb: string;
+    en: string;
+  };
+  source: {
+    hi: string;
+    pb: string;
+    en: string;
+  };
+}
+
+// 9 Canonical Supporting Dohas referenced cleanly from Slot #2 (कबीर साखी संग्रह)
+const SLOT_2_MOOL_DOHA_REFS: MoolDohaSourceRef[] = [
+  {
+    id: 1,
+    slotNumber: 2,
+    angId: 'ang-1',
+    verseId: 'ang-1-v26',
+    angTitle: { hi: 'गुरुदेव को अंग', pb: 'ਗੁਰੂਦੇਵ ਕੋ ਅੰਗ', en: 'Gurudev Ko Ang' },
+  },
+  {
+    id: 2,
+    slotNumber: 2,
+    angId: 'ang-13',
+    verseId: 'ang-13-v31',
+    angTitle: { hi: 'सुमिरण को अंग', pb: 'ਸੁਮਿਰਣ ਕੋ ਅੰਗ', en: 'Sumiran Ko Ang' },
+  },
+  {
+    id: 3,
+    slotNumber: 2,
+    angId: 'ang-13',
+    verseId: 'ang-13-v23',
+    angTitle: { hi: 'सुमिरण को अंग', pb: 'ਸੁਮਿਰਣ ਕੋ ਅੰਗ', en: 'Sumiran Ko Ang' },
+  },
+  {
+    id: 4,
+    slotNumber: 2,
+    angId: 'ang-13',
+    verseId: 'ang-13-v25',
+    angTitle: { hi: 'सुमिरण को अंग', pb: 'ਸੁਮਿਰਣ ਕੋ ਅੰਗ', en: 'Sumiran Ko Ang' },
+  },
+  {
+    id: 5,
+    slotNumber: 2,
+    angId: 'ang-13',
+    verseId: 'ang-13-v1',
+    angTitle: { hi: 'सुमिरण को अंग', pb: 'ਸੁਮਿਰਣ ਕੋ ਅੰਗ', en: 'Sumiran Ko Ang' },
+  },
+  {
+    id: 6,
+    slotNumber: 2,
+    angId: 'ang-13',
+    verseId: 'ang-13-v34',
+    angTitle: { hi: 'सुमिरण को अंग', pb: 'ਸੁਮਿਰਣ ਕੋ ਅੰਗ', en: 'Sumiran Ko Ang' },
+  },
+  {
+    id: 7,
+    slotNumber: 2,
+    angId: 'ang-13',
+    verseId: 'ang-13-v41',
+    angTitle: { hi: 'सुमिरण को अंग', pb: 'ਸੁਮਿਰਣ ਕੋ ਅੰਗ', en: 'Sumiran Ko Ang' },
+  },
+  {
+    id: 8,
+    slotNumber: 2,
+    angId: 'ang-13',
+    verseId: 'ang-13-v73',
+    angTitle: { hi: 'सुमिरण को अंग', pb: 'ਸੁਮਿਰਣ ਕੋ ਅੰਗ', en: 'Sumiran Ko Ang' },
+  },
+  {
+    id: 9,
+    slotNumber: 2,
+    angId: 'ang-17',
+    verseId: 'shabd-1',
+    angTitle: { hi: 'शब्द को अंग', pb: 'ਸ਼ਬਦ ਕੋ ਅੰਗ', en: 'Shabd Ko Ang' },
+  },
+];
+
 export const MoolSiddhantModule: React.FC<MoolSiddhantModuleProps> = ({
   language,
-  onClose,
   onNavigateView,
-  onSelectLanguage,
 }) => {
-  const { theme, isDarkMode } = useAppTheme();
+  const { isDarkMode } = useAppTheme();
   const [activeLang, setActiveLang] = useState<Language>(language);
   const [isWatered, setIsWatered] = useState(false);
-  const [activeYugaIndex, setActiveYugaIndex] = useState(0);
-  const [playingDohaId, setPlayingDohaId] = useState<number | null>(null);
-  const [copiedId, setCopiedId] = useState<number | null>(null);
+  const [resolvedDohas, setResolvedDohas] = useState<ResolvedMoolDohaItem[]>([]);
+  const [isLoadingDohas, setIsLoadingDohas] = useState(true);
 
   useEffect(() => {
     setActiveLang(language);
   }, [language]);
 
-  // Clean up speech synthesis when component unmounts
+  // Resolve the 9 supporting dohas dynamically from Slot #2 (sakhi-sangrah)
   useEffect(() => {
-    return () => {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
+    let isCancelled = false;
+
+    const loadSlot2Refs = async () => {
+      try {
+        const deletedIds = new Set(getSlotDeletedIds(2).map((id) => String(id)));
+        const uniqueAngIds = Array.from(new Set(SLOT_2_MOOL_DOHA_REFS.map((r) => r.angId)));
+        const chapters = await Promise.all(
+          uniqueAngIds.map((angId) => loadMasterGranthChapter('sakhi-sangrah', angId))
+        );
+        const chapterMap = new Map<string, GranthVerse[]>();
+        uniqueAngIds.forEach((angId, idx) => {
+          chapterMap.set(angId, chapters[idx]?.verses || []);
+        });
+
+        const nextResolved: ResolvedMoolDohaItem[] = [];
+        for (const ref of SLOT_2_MOOL_DOHA_REFS) {
+          if (deletedIds.has(ref.verseId)) continue;
+          const verses = chapterMap.get(ref.angId) || [];
+          const matchedVerse = verses.find((v) => String(v.id) === ref.verseId);
+          if (!matchedVerse) continue;
+
+          const hiText = (matchedVerse.lines?.hi || []).join('\n').trim();
+          const pbText = (matchedVerse.lines?.pb || matchedVerse.lines?.hi || []).join('\n').trim();
+          const enText = (matchedVerse.lines?.en || matchedVerse.lines?.hi || []).join('\n').trim();
+          if (!hiText && !pbText && !enText) continue;
+
+          const meaningHi =
+            matchedVerse.bhavarth?.hi || matchedVerse.saralBhavarth?.hi || '';
+          const meaningPb =
+            matchedVerse.bhavarth?.pb || matchedVerse.saralBhavarth?.pb || meaningHi;
+          const meaningEn =
+            matchedVerse.bhavarth?.en || matchedVerse.saralBhavarth?.en || meaningHi;
+
+          nextResolved.push({
+            id: ref.id,
+            sourceRef: ref,
+            doha: {
+              hi: hiText || pbText || enText,
+              pb: pbText || hiText || enText,
+              en: enText || hiText || pbText,
+            },
+            meaning: {
+              hi: meaningHi,
+              pb: meaningPb,
+              en: meaningEn,
+            },
+            source: {
+              hi: `Slot #2 · साखी संग्रह (${ref.angTitle.hi})`,
+              pb: `Slot #2 · ਸਾਖੀ ਸੰਗ੍ਰਹਿ (${ref.angTitle.pb})`,
+              en: `Slot #2 · Sakhi Sangrah (${ref.angTitle.en})`,
+            },
+          });
+        }
+
+        if (!isCancelled) {
+          setResolvedDohas(nextResolved);
+          setIsLoadingDohas(false);
+        }
+      } catch (err) {
+        console.warn('Unable to resolve Slot #2 Mool Siddhant refs:', err);
+        if (!isCancelled) {
+          setResolvedDohas([]);
+          setIsLoadingDohas(false);
+        }
       }
+    };
+
+    loadSlot2Refs();
+
+    const handleRefresh = () => {
+      loadSlot2Refs();
+    };
+    const handleStorage = (e: StorageEvent) => {
+      if (
+        !e.key ||
+        e.key === CONSOLIDATED_INJECTED_STORAGE_KEY ||
+        e.key === SAHEB_LOCAL_STORAGE_KEY ||
+        e.key.startsWith('sahebworld_admin_slot_')
+      ) {
+        loadSlot2Refs();
+      }
+    };
+
+    window.addEventListener(SAHEB_SLOT_UPDATED_EVENT, handleRefresh);
+    window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleRefresh);
+    window.addEventListener(SAHEB_DATA_UPDATED_EVENT, handleRefresh);
+    window.addEventListener('storage', handleStorage);
+
+    return () => {
+      isCancelled = true;
+      window.removeEventListener(SAHEB_SLOT_UPDATED_EVENT, handleRefresh);
+      window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleRefresh);
+      window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, handleRefresh);
+      window.removeEventListener('storage', handleStorage);
     };
   }, []);
 
@@ -84,7 +254,6 @@ export const MoolSiddhantModule: React.FC<MoolSiddhantModuleProps> = ({
       if (ctx.state === 'suspended') ctx.resume();
 
       const now = ctx.currentTime;
-      // Frequencies corresponding to divine pentatonic chord: C5, E5, G5, B5, C6
       const freqs = [523.25, 659.25, 783.99, 987.77, 1046.5];
       freqs.forEach((freq, idx) => {
         const osc = ctx.createOscillator();
@@ -110,319 +279,67 @@ export const MoolSiddhantModule: React.FC<MoolSiddhantModuleProps> = ({
     setIsWatered((prev) => !prev);
   };
 
-  // TTS speech recitation
-  const handleToggleSpeech = (dohaItem: DohaItem) => {
-    sacredHaptics.lightTap();
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-
-    if (playingDohaId === dohaItem.id) {
-      window.speechSynthesis.cancel();
-      setPlayingDohaId(null);
-      return;
-    }
-
-    window.speechSynthesis.cancel();
-    setPlayingDohaId(dohaItem.id);
-
-    const textToSpeak = `${dohaItem.doha}. ${dohaItem.meaning[activeLang] || dohaItem.meaning.hi}`;
-    const utterance = new SpeechSynthesisUtterance(textToSpeak);
-
-    if (activeLang === 'pb') {
-      utterance.lang = 'pa-IN';
-    } else if (activeLang === 'en') {
-      utterance.lang = 'en-IN';
-    } else {
-      utterance.lang = 'hi-IN';
-    }
-
-    utterance.rate = 0.88;
-    utterance.pitch = 1.0;
-
-    utterance.onend = () => {
-      setPlayingDohaId(null);
-    };
-    utterance.onerror = () => {
-      setPlayingDohaId(null);
-    };
-
-    window.speechSynthesis.speak(utterance);
-  };
-
-  // Sacred Share for specific Doha
-  const handleShareDoha = (dohaItem: DohaItem) => {
-    sacredHaptics.lightTap();
-    const header = SACRED_BRANDING.header[activeLang] || SACRED_BRANDING.header.hi;
-    const sourceLabel = activeLang === 'pb' ? 'ਸਰੋਤ' : activeLang === 'en' ? 'Source' : 'स्रोत';
-    const meaningLabel = activeLang === 'pb' ? 'ਭਾਵਾਰਥ' : activeLang === 'en' ? 'Meaning' : 'भावार्थ';
-    const footer = SACRED_BRANDING.footer[activeLang] || SACRED_BRANDING.footer.hi;
-
-    const text = `${header}\n\n${formatCoupletString(dohaItem.doha)}\n\n📌 ${sourceLabel}: ${dohaItem.source[activeLang] || dohaItem.source.hi}\n\n📖 ${meaningLabel}: ${dohaItem.meaning[activeLang] || dohaItem.meaning.hi}\n\n🌹 ।। सत्यनाम ।। 🌹 — Saheb World (सतगुरु कबीर स्वाध्याय)\n${footer} 🙏`;
-
-    if (typeof navigator !== 'undefined' && navigator.share) {
-      navigator.share({
-        title:
-          activeLang === 'pb'
-            ? 'ਮੂਲ ਸਿਧਾਂਤ: ਇੱਕ ਸਤਯਨਾਮ ਤੋਂ ਸਭ ਸਧੈ'
-            : activeLang === 'en'
-            ? 'Core Principle: Master the One Satyanaam'
-            : 'मूल सिद्धांत: एक सत्यनाम से सब सधै',
-        text: text,
-      }).catch(() => {
-        navigator.clipboard?.writeText(text);
-      });
-    } else {
-      navigator.clipboard?.writeText(text);
-    }
-
-    setCopiedId(dohaItem.id);
-    setTimeout(() => setCopiedId(null), 2500);
-  };
-
-  // 4 Yugas Data (Section C)
-  const yugasData = [
+  // Brief 4-Yuga Summary Data (Full lineage resides in Slot #40)
+  const yugasSummary = [
     {
       yuga: {
-        hi: 'सत्ययुग (सत्सुकृत)',
-        pb: 'ਸਤਿਯੁਗ (ਸਤਸੁਕ੍ਰਿਤ)',
-        en: 'Satyuga (Satsukrit)',
+        hi: 'सत्ययुग · सत्सुकृत',
+        pb: 'ਸਤਿਯੁਗ · ਸਤਸੁਕ੍ਰਿਤ',
+        en: 'Satyuga · Satsukrit',
       },
-      tagline: {
-        hi: 'आदि सृष्टि बोध',
-        pb: 'ਆਦਿ ਸ੍ਰਿਸ਼ਟੀ ਬੋਧ',
-        en: 'Creation Dawn Realization',
-      },
-      message: {
-        hi: 'सृष्टि के आरंभ से ही सत्यपुरुष और एक सत्यनाम की पहचान कराई।',
-        pb: 'ਸ੍ਰਿਸ਼ਟੀ ਦੇ ਆਰੰਭ ਤੋਂ ਹੀ ਸਤਿਪੁਰੁਸ਼ ਅਤੇ ਇੱਕ ਸਤਯਨਾਮ ਦੀ ਪਛਾਣ ਕਰਵਾਈ।',
-        en: 'From the very dawn of creation, revealed Satpurush and the One Satyanaam.',
-      },
-      detail: {
-        hi: 'सत्ययुग में सतगुरु कबीर साहेब "सत्सुकृत" नाम से अवतरित हुए। राजा सुकृत को अमर ज्ञान दिया और बताया कि संसार की उत्पत्ति से पूर्व भी केवल एक सत्यपुरुष और सत्यनाम ही अविनाशी था।',
-        pb: 'ਸਤਿਯੁਗ ਵਿੱਚ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ "ਸਤਸੁਕ੍ਰਿਤ" ਨਾਮ ਨਾਲ ਪ੍ਰਗਟ ਹੋਏ। ਰਾਜਾ ਸੁਕ੍ਰਿਤ ਨੂੰ ਅਮਰ ਗਿਆਨ ਦਿੱਤਾ ਅਤੇ ਸਤਯਨਾਮ ਦੀ ਸ਼ਾਸ਼ਵਤ ਮਹਿਮਾ ਦਰਸਾਈ।',
-        en: 'In Satyuga, Satguru Kabir manifested as "Satsukrit", awakening King Sukrit to the immortal truth that before cosmos emerged, the One Satyanaam alone is eternal.',
+      essence: {
+        hi: 'सृष्टि के आदि में सत्यपुरुष एवं एक सत्यनाम की पहचान कराई।',
+        pb: 'ਸ੍ਰਿਸ਼ਟੀ ਦੇ ਆਦਿ ਵਿੱਚ ਸਤਿਪੁਰੁਸ਼ ਤੇ ਇੱਕ ਸਤਯਨਾਮ ਦੀ ਪਛਾਣ ਕਰਵਾਈ।',
+        en: 'Revealed Satpurush and the One Satyanaam at creation’s dawn.',
       },
       badge: { hi: 'युग १', pb: 'ਯੁਗ ੧', en: 'Yuga 1' },
-      color: 'from-amber-500 to-yellow-600',
     },
     {
       yuga: {
-        hi: 'त्रेतायुग (मुनिन्द्र)',
-        pb: 'ਤ੍ਰੇਤਾਯੁਗ (ਮੁਨਿੰਦ੍ਰ)',
-        en: 'Tretayuga (Munindra)',
+        hi: 'त्रेतायुग · मुनिन्द्र',
+        pb: 'ਤ੍ਰੇਤਾਯੁਗ · ਮੁਨਿੰਦ੍ਰ',
+        en: 'Tretayuga · Munindra',
       },
-      tagline: {
-        hi: 'कर्मकांड निवारण',
-        pb: 'ਕਰਮਕਾਂਡ ਨਿਵਾਰਣ',
-        en: 'Beyond Ritualism',
-      },
-      message: {
-        hi: 'कर्मकांडों से ऊपर उठकर केवल एक सत्यनाम के सुमिरन का मार्ग दिखाया।',
-        pb: 'ਕਰਮਕਾਂਡਾਂ ਤੋਂ ਉੱਪਰ ਉੱਠ ਕੇ ਕੇਵਲ ਇੱਕ ਸਤਯਨਾਮ ਦੇ ਸੁਮਿਰਨ ਦਾ ਮਾਰਗ ਦਿਖਾਇਆ।',
-        en: 'Rose above ritualism to illuminate the pure path of meditating on the One Satyanaam.',
-      },
-      detail: {
-        hi: 'त्रेतायुग में "मुनिन्द्र साहेब" के रूप में पधारे। नल, नील, मंदोदरी और विभीषण को नामदान दिया तथा समुद्र पर पत्थर तैराने में सत्यनाम की अगाध शक्ति प्रकट की।',
-        pb: 'ਤ੍ਰੇਤਾਯੁਗ ਵਿੱਚ "ਮੁਨਿੰਦ੍ਰ ਸਾਹੇਬ" ਦੇ ਰੂਪ ਵਿੱਚ ਪਧਾਰੇ। ਨਲ, ਨੀਲ ਅਤੇ ਵਿਭੀਸ਼ਣ ਨੂੰ ਨਾਮਦਾਨ ਦੇ ਕੇ ਸਤਯਨਾਮ ਦੀ ਅਥਾਹ ਸ਼ਕਤੀ ਪ੍ਰਗਟ ਕੀਤੀ।',
-        en: 'In Tretayuga, manifested as "Munindra", initiating Nal, Neel, Mandodari, and Vibhishana into Satyanaam and demonstrating its supreme divine potency.',
+      essence: {
+        hi: 'कर्मकांड से ऊपर उठकर केवल सत्यनाम सुमिरन का मार्ग दिखाया।',
+        pb: 'ਕਰਮਕਾਂਡ ਤੋਂ ਉੱਪਰ ਉੱਠ ਕੇ ਕੇਵਲ ਸਤਯਨਾਮ ਸਿਮਰਨ ਦਾ ਮਾਰਗ ਦਿਖਾਇਆ।',
+        en: 'Rose above outward ritualism to teach pure Satyanaam remembrance.',
       },
       badge: { hi: 'युग २', pb: 'ਯੁਗ ੨', en: 'Yuga 2' },
-      color: 'from-orange-500 to-red-600',
     },
     {
       yuga: {
-        hi: 'द्वापरयुग (करुणामय)',
-        pb: 'ਦ੍ਵਾਪਰਯੁਗ (ਕਰੁਣਾਮਯ)',
-        en: 'Dwaparyuga (Karunamay)',
+        hi: 'द्वापरयुग · करुणामय',
+        pb: 'ਦ੍ਵਾਪਰਯੁਗ · ਕਰੁਣਾਮਯ',
+        en: 'Dwaparyuga · Karunamay',
       },
-      tagline: {
-        hi: 'पूर्ण शरणागति',
-        pb: 'ਪੂਰਨ ਸ਼ਰਣਾਗਤੀ',
-        en: 'Supreme Refuge',
-      },
-      message: {
-        hi: 'अनेक भटकावों को छुड़ाकर एक पूर्ण परमात्मा की शरण में जोड़ा।',
-        pb: 'ਅਨੇਕ ਭਟਕਾਵਾਂ ਤੋਂ ਛੁਡਾ ਕੇ ਇੱਕ ਪੂਰਨ ਪਰਮਾਤਮਾ ਦੀ ਸ਼ਰਨ ਵਿੱਚ ਜੋੜਿਆ।',
-        en: 'Liberated souls from myriad illusions, uniting them in the refuge of the Supreme Lord.',
-      },
-      detail: {
-        hi: 'द्वापरयुग में "करुणामय साहेब" के नाम से प्रकट होकर सुपच सुदर्शन (सुपच भगत) को सत्य भक्ति का अधिकारी बनाया और पाण्डवों के यज्ञ को सत्यनाम की कृपा से पूर्ण कराया।',
-        pb: 'ਦ੍ਵਾਪਰਯੁਗ ਵਿੱਚ "ਕਰੁਣਾਮਯ ਸਾਹੇਬ" ਵਜੋਂ ਪ੍ਰਗਟ ਹੋ ਕੇ ਸੁਪਚ ਸੁਦਰਸ਼ਨ ਨੂੰ ਸੱਚੀ ਭਗਤੀ ਦਾ ਅਧਿਕਾਰੀ ਬਣਾਇਆ ਤੇ ਪਾਂਡਵਾਂ ਦੇ ਯੱਗ ਨੂੰ ਪੂਰਾ ਕਰਵਾਇਆ।',
-        en: 'In Dwaparyuga as "Karunamay", blessed Supach Sudarshan, crowning the Pandavas\' great Yajna with the supreme grace of humble Satyanaam remembrance.',
+      essence: {
+        hi: 'अनेक भटकावों से छुड़ाकर एक पूर्ण परमात्मा की शरणागति दी।',
+        pb: 'ਅਨੇਕ ਭਟਕਾਵਾਂ ਤੋਂ ਛੁਡਾ ਕੇ ਇੱਕ ਪੂਰਨ ਪਰਮਾਤਮਾ ਦੀ ਸ਼ਰਣ ਵਿੱਚ ਜੋੜਿਆ।',
+        en: 'Freed seekers from doubt and anchored them in One Refuge.',
       },
       badge: { hi: 'युग ३', pb: 'ਯੁਗ ੩', en: 'Yuga 3' },
-      color: 'from-emerald-600 to-teal-700',
     },
     {
       yuga: {
-        hi: 'कलियुग (सतगुरु कबीर साहेब)',
-        pb: 'ਕਲਿਯੁਗ (ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ)',
-        en: 'Kaliyuga (Satguru Kabir Saheb)',
+        hi: 'कलियुग · सतगुरु कबीर साहेब',
+        pb: 'ਕਲਿਯੁਗ · ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ',
+        en: 'Kaliyuga · Satguru Kabir Saheb',
       },
-      tagline: {
-        hi: 'परम सार शब्द',
-        pb: 'ਪਰਮ ਸਾਰ ਸ਼ਬਦ',
-        en: 'Ultimate Truth',
-      },
-      message: {
-        hi: 'कहैं कबीर इस मूल (सत्यनाम) बिन सारा जीवन व्यर्थ है।',
-        pb: 'ਕਹੈਂ ਕਬੀਰ ਇਸ ਮੂਲ (ਸਤਯਨਾਮ) ਬਿਨ ਸਾਰਾ ਜੀਵਨ ਵਿਅਰਥ ਹੈ।',
-        en: 'Kabir proclaims: without this Root (Satyanaam), the entire life is in vain.',
-      },
-      detail: {
-        hi: 'कलियुग में काशी के लहरतारा सरोवर में नीर-क्षीर कमल पर साक्षात "सतगुरु कबीर साहेब" प्रकट हुए। धनी धर्मदास जी को वंश बयालीस का वरदान और संसार को सत्यनाम से मोक्ष का अटल मार्ग दिया।',
-        pb: 'ਕਲਿਯੁਗ ਵਿੱਚ ਕਾਸ਼ੀ ਦੇ ਲਹਰਤਾਰਾ ਸਰੋਵਰ \'ਤੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪ੍ਰਗਟ ਹੋਏ। ਧਨੀ ਧਰਮਦਾਸ ਜੀ ਨੂੰ ਵੰਸ਼ ਬਤਾਲੀ ਦਾ ਵਰਦਾਨ ਅਤੇ ਸਤਯਨਾਮ ਰਾਹੀਂ ਮੁਕਤੀ ਦਾ ਮਾਰਗ ਦਿੱਤਾ।',
-        en: 'In Kaliyuga, manifested directly as "Satguru Kabir Saheb" upon the Lahartara lake in Kashi, gifting the Vansh Bayalis promise to Dhani Dharmadas and eternal salvation to humanity.',
+      essence: {
+        hi: 'काशी में साक्षात प्रकट होकर सत्यनाम व अमरलोक का परम सार दिया।',
+        pb: 'ਕਾਸ਼ੀ ਵਿੱਚ ਪ੍ਰਗਟ ਹੋ ਕੇ ਸਤਯਨਾਮ ਤੇ ਅਮਰਲੋਕ ਦਾ ਪਰਮ ਸਾਰ ਦਿੱਤਾ।',
+        en: 'Manifested in Kashi to bestow the ultimate Satyanaam and Amar Lok.',
       },
       badge: { hi: 'युग ४', pb: 'ਯੁਗ ੪', en: 'Yuga 4' },
-      color: 'from-purple-600 to-indigo-800',
     },
   ];
-
-  // 9 Pramanik Verses (Section D)
-  const dohasList: DohaItem[] = [
-    {
-      id: 1,
-      doha: 'कबीर सत्यनाम के सुमिरने, मिटे कर्म के लेख।\nसहजैं ही सतलोक जाहिं, जहाँ पुरुष अलेख॥',
-      source: {
-        hi: 'कबीर सागर',
-        pb: 'ਕਬੀਰ ਸਾਗਰ',
-        en: 'Kabir Sagar',
-      },
-      meaning: {
-        hi: 'सत्यनाम का सुमिरन करने से जन्म-जन्मांतरों के कर्म-बंधन और भाग्य के अशुभ लेख मिट जाते हैं। जीव सहज ही सतलोक को प्राप्त होता है, जहाँ अगम-अगोचर अलेख पुरुष का निवास है।',
-        pb: 'ਸਤਯਨਾਮ ਦਾ ਸਿਮਰਨ ਕਰਨ ਨਾਲ ਜਨਮਾਂ-ਜਨਮਾਂ ਦੇ ਕਰਮਾਂ ਦੇ ਲੇਖ ਮਿਟ ਜਾਂਦੇ ਹਨ। ਜੀਵ ਸਹਿਜੇ ਹੀ ਸਤਲੋਕ ਪਹੁੰਚ ਜਾਂਦਾ ਹੈ, ਜਿੱਥੇ ਅਲੇਖ ਪੁਰਖ ਦਾ ਵਾਸਾ ਹੈ।',
-        en: 'By remembering the sacred Satyanaam, the bindings of destiny and karmic accounts are erased. The soul effortlessly attains Satlok, the eternal abode of the Supreme Being.',
-      },
-    },
-    {
-      id: 2,
-      doha: 'कबीर सत्यनाम सुमिर ले, यही सार है सार।\nऔर सकल जंजाल है, मत भटको संसार॥',
-      source: {
-        hi: 'कबीर साखी संग्रह',
-        pb: 'ਕਬੀਰ ਸਾਖੀ ਸੰਗ੍ਰਹਿ',
-        en: 'Kabir Sakhi Sangrah',
-      },
-      meaning: {
-        hi: 'हे मानव! केवल एक सत्यनाम का सुमिरन कर, यही समस्त ज्ञान और जीवन का मूल सार है। इसके अतिरिक्त संसार के सभी साधन केवल जंजाल और भटकाव हैं।',
-        pb: 'ਹੇ ਜੀਵ! ਕੇਵਲ ਸਤਯਨਾਮ ਦਾ ਸਿਮਰਨ ਕਰ, ਇਹੀ ਸਾਰਾ ਸਾਰ ਹੈ। ਬਾਕੀ ਸਭ ਦੁਨਿਆਵੀ ਜੰਜਾਲ ਹਨ, ਸੰਸਾਰ ਵਿੱਚ ਨਾ ਭਟਕ।',
-        en: 'Meditate on Satyanaam alone, for that is the ultimate essence of essences; everything else in this world is mere entanglement.',
-      },
-    },
-    {
-      id: 3,
-      doha: 'कबीर कोटि नाम संसार में, इनसे मुक्ति न होय।\nसत्यनाम मुक्ति का दाता, जाने विरला कोय॥',
-      source: {
-        hi: 'कबीर सागर - ज्ञान सागर',
-        pb: 'ਕਬੀਰ ਸਾਗਰ - ਗਿਆਨ ਸਾਗਰ',
-        en: 'Kabir Sagar (Gyan Sagar)',
-      },
-      meaning: {
-        hi: 'संसार में करोड़ों नामों का उच्चारण होता है, किंतु उनसे परम मोक्ष की प्राप्ति नहीं होती। केवल सत्यनाम ही मुक्ति प्रदान करने वाला है, जिसे कोई विरला ही जानता है।',
-        pb: 'ਸੰਸਾਰ ਵਿੱਚ ਕਰੋੜਾਂ ਨਾਮ ਹਨ ਪਰ ਉਨ੍ਹਾਂ ਨਾਲ ਮੁਕਤੀ ਨਹੀਂ ਹੁੰਦੀ। ਕੇਵਲ ਸਤਯਨਾਮ ਹੀ ਸੱਚੀ ਮੁਕਤੀ ਦਾ ਦਾਤਾ ਹੈ, ਜਿਸ ਨੂੰ ਕੋਈ ਵਿਰਲਾ ਹੀ ਪਛਾਣਦਾ ਹੈ।',
-        en: 'Millions of names echo throughout the worldly realms, yet none can grant true liberation. Only Satyanaam is the giver of liberation, known only to rare seekers.',
-      },
-    },
-    {
-      id: 4,
-      doha: 'सत्यनाम को सुमिर के, तर गये पतित अनेक।\nताते कबहूँ न छोड़िये, सत्यनाम की टेक॥',
-      source: {
-        hi: 'कबीर साखी ग्रंथ',
-        pb: 'ਕਬੀਰ ਸਾਖੀ ਗ੍ਰੰਥ',
-        en: 'Kabir Sakhi Granth',
-      },
-      meaning: {
-        hi: 'सत्यनाम के पावन सुमिरन के प्रभाव से अनेक पापी और भटके हुए जीव भवसागर पार उतर गए। इसलिए जीवन में कभी भी सत्यनाम का आश्रय मत छोड़ो।',
-        pb: 'ਸਤਯਨਾਮ ਦੇ ਪਵਿੱਤਰ ਸਿਮਰਨ ਨਾਲ ਅਨੇਕ ਭਟਕੇ ਹੋਏ ਜੀਵ ਤਰ ਗਏ। ਇਸ ਲਈ ਕਦੇ ਵੀ ਸਤਯਨਾਮ ਦਾ ਆਸਰਾ ਨਾ ਛੱਡੋ।',
-        en: 'By reciting Satyanaam, countless fallen souls crossed the ocean of worldly existence. Therefore, never forsake the steadfast shelter of Satyanaam.',
-      },
-    },
-    {
-      id: 5,
-      doha: 'कबीर एक न जाणिया, तो बहु जाण्या क्या होय।\nएक तें सब होत है, सब तें एक न होय॥',
-      source: {
-        hi: 'कबीर ग्रंथावली / बीजक',
-        pb: 'ਕਬੀਰ ਗ੍ਰੰਥਾਵਲੀ / ਬੀਜਕ',
-        en: 'Kabir Granthavali / Bijak',
-      },
-      meaning: {
-        hi: 'यदि उस एक परम सत्य (सत्यनाम) को नहीं जाना, तो बहुत सारे शास्त्रों को जान लेने से क्या लाभ? उस एक मूल से सब कुछ सध जाता है, पर बाह्य शाखाओं को साधने से वह एक नहीं मिलता।',
-        pb: 'ਜੇ ਇੱਕ ਸੱਚੇ ਪ੍ਰਭੂ ਨੂੰ ਨਾ ਜਾਣਿਆ, ਤਾਂ ਬਹੁਤ ਕੁਝ ਜਾਣ ਲੈਣ ਦਾ ਕੀ ਲਾਭ? ਉਸ ਇੱਕ ਤੋਂ ਸਭ ਕੁਝ ਹੁੰਦਾ ਹੈ, ਪਰ ਸਭ ਕੁਝ ਫੜਨ ਨਾਲ ਉਹ ਇੱਕ ਨਹੀਂ ਮਿਲਦਾ।',
-        en: 'If you have not realized the One Supreme Truth, what is the use of knowing much else? From that One everything blossoms, but pursuing the many will never yield the One.',
-      },
-    },
-    {
-      id: 6,
-      doha: 'मूल गहे ते सब गहे, डार गहे ते जाय।\nकह कबीर ते नर भये, जो रहे मूल लपटाय॥',
-      source: {
-        hi: 'कबीर साखी संग्रह',
-        pb: 'ਕਬੀਰ ਸਾਖੀ ਸੰਗ੍ਰਹਿ',
-        en: 'Kabir Sakhi Sangrah',
-      },
-      meaning: {
-        hi: 'वृक्ष के मूल (जड़) को पकड़ने से पूरा वृक्ष फलित होता है, पर केवल डालियों को पकड़ने से सब व्यर्थ हो जाता है। सतगुरु कबीर साहेब फरमाते हैं, वही मनुष्य धन्य हैं जो मूल सत्यनाम से जुड़े रहते हैं।',
-        pb: 'ਜੜ੍ਹ ਨੂੰ ਫੜਨ ਨਾਲ ਸਾਰਾ ਰੁੱਖ ਸਧਦਾ ਹੈ, ਡਾਲੀਆਂ ਫੜਨ ਨਾਲ ਸਭ ਨਸ਼ਟ ਹੋ ਜਾਂਦਾ ਹੈ। ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਫ਼ਰਮਾਉਂਦੇ ਹਨ, ਉਹੀ ਧੰਨ ਹਨ ਜੋ ਮੂਲ ਸਤਯਨਾਮ ਨਾਲ ਜੁੜੇ ਰਹਿੰਦੇ ਹਨ।',
-        en: 'Holding the root nourishes the entire tree; grasping only the outer branches leads to ruin. Satguru Kabir Saheb proclaims, blessed are those who stay anchored to the One Root.',
-      },
-    },
-    {
-      id: 7,
-      doha: 'कबीर सो धन संचीऐ, जो आगै कउ होइ ॥\nसीस चढ़ाए पोटली, ले जात न देखिओ कोइ ॥१५२॥',
-      isCrossReference: true,
-      source: {
-        hi: 'श्री गुरु ग्रंथ साहिब (भगत कबीर जी, अंग १३७२, सलोक १५२)',
-        pb: 'ਸ਼੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ (ਭਗਤ ਕਬੀਰ ਜੀ, ਅੰਗ ੧੩੭੨, ਸਲੋਕ ੧੫੨)',
-        en: 'Sri Guru Granth Sahib (Bhagat Kabir Ji, Ang 1372, Salok 152)',
-      },
-      meaning: {
-        hi: 'सतगुरु कबीर साहेब समझाते हैं कि केवल उस सत्यनाम रूपी धन का संग्रह करो जो परलोक में तुम्हारे काम आए। सिर पर सांसारिक धन-दौलत की गठरी लादकर किसी को भी संसार से जाते नहीं देखा गया।',
-        pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਫ਼ਰਮਾਉਂਦੇ ਹਨ ਕਿ ਉਹ ਸਤਯਨਾਮ ਧਨ ਇਕੱਠਾ ਕਰੋ ਜੋ ਅੱਗੇ ਪਰਲੋਕ ਵਿੱਚ ਕੰਮ ਆਵੇ। ਸਿਰ \'ਤੇ ਦੌਲਤ ਦੀ ਪੰਡ ਚੁੱਕ ਕੇ ਕਿਸੇ ਨੂੰ ਵੀ ਸੰਸਾਰ ਤੋਂ ਜਾਂਦੇ ਨਹੀਂ ਦੇਖਿਆ।',
-        en: 'Satguru Kabir Saheb teaches: amass only that wealth of Naam which shall accompany you in the hereafter; no one has ever been seen carrying worldly riches upon their head.',
-      },
-    },
-    {
-      id: 8,
-      doha: 'कउतकु कोड़ तमासिआ चिति न आवसु नाउ ॥\nनानक कोड़ी नरक बराबरि उजड़ु सोई थाउ ॥२६॥',
-      isCrossReference: true,
-      source: {
-        hi: 'श्री गुरु ग्रंथ साहिब (गुरु अर्जुन देव जी, अंग १४२६, सलोक २६)',
-        pb: 'ਸ਼੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ (ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ, ਅੰਗ ੧੪੨੬, ਸਲੋਕ ੨६)',
-        en: 'Sri Guru Granth Sahib (Guru Arjan Dev Ji, Ang 1426, Salok 26)',
-      },
-      meaning: {
-        hi: 'करोड़ों सांसारिक कौतुक और तमाशों के बीच यदि परमात्मा का पावन नाम हृदय में न आए, तो गुरु साहिब कहते हैं कि वह स्थान नर्क और उजाड़ श्मशान के समान है।',
-        pb: 'ਕਰੋੜਾਂ ਰੰਗ-ਤਮਾਸ਼ਿਆਂ ਵਿੱਚ ਜੇ ਮਨ ਵਿੱਚ ਪ੍ਰਭੂ ਦਾ ਨਾਮ ਨਾ ਆਵੇ, ਤਾਂ ਨਾਨਕ ਜੀ ਕਹਿੰਦੇ ਹਨ ਕਿ ਉਹ ਥਾਂ ਨਰਕ ਬਰਾਬਰ ਉਜਾੜ ਹੈ।',
-        en: 'Amidst millions of worldly pleasures and wonders, if the Divine Name does not dwell in the heart, Guru Arjan Dev Ji proclaims that place is barren like desolate hell.',
-      },
-    },
-    {
-      id: 9,
-      doha: 'नावँ बरोबर कछु नहीं, ना कोई दीसै ओर।\nकहैं कबीर तिहुँ लोक में, सत्यनाम सिरमौर॥',
-      isCrossReference: false,
-      source: {
-        hi: 'कबीर साखी संग्रह',
-        pb: 'ਕਬੀਰ ਸਾਖੀ ਸੰਗ੍ਰਹਿ',
-        en: 'Kabir Sakhi Sangrah',
-      },
-      meaning: {
-        hi: 'एक सत्यनाम के बराबर तीनों लोकों में कुछ भी नहीं है; सतगुरु कबीर साहेब स्पष्ट करते हैं कि समस्त साधनों, मंत्रों और सिद्धांतों में एक सत्यनाम ही सिरमौर एवं परम मूल है।',
-        pb: 'ਇੱਕ ਸਤਯਨਾਮ ਦੇ ਬਰਾਬਰ ਤਿੰਨਾਂ ਲੋਕਾਂ ਵਿੱਚ ਕੁਝ ਵੀ ਨਹੀਂ ਹੈ; ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਫ਼ਰਮਾਉਂਦੇ ਹਨ ਕਿ ਸਾਰੇ ਸਾਧਨਾਂ ਵਿੱਚ ਕੇਵਲ ਸਤਯਨਾਮ ਹੀ ਸਿਰਮੌਰ ਅਤੇ ਪਰਮ ਮੂਲ ਹੈ।',
-        en: 'Nothing in all the three worlds equals the One Satyanaam; Satguru Kabir Saheb affirms that Satyanaam alone is the crowning crest and supreme Root of all existence.',
-      },
-    },
-  ];
-
-  // Dynamic fruit badges labels based on active language
-  const fruitLabels = activeLang === 'pb' 
-    ? [{ x: 120, y: 245, label: "ਭਗਤੀ" }, { x: 280, y: 245, label: "ਸੁੱਖ" }, { x: 155, y: 300, label: "ਮੁਕਤੀ" }, { x: 245, y: 300, label: "ਸ਼ਾਂਤੀ" }]
-    : activeLang === 'en'
-    ? [{ x: 110, y: 245, label: "Devotion" }, { x: 290, y: 245, label: "Happiness" }, { x: 150, y: 300, label: "Liberation" }, { x: 250, y: 300, label: "Peace" }]
-    : [{ x: 120, y: 245, label: "भक्ति" }, { x: 280, y: 245, label: "सुख" }, { x: 155, y: 300, label: "मुक्ति" }, { x: 245, y: 300, label: "शांति" }];
 
   return (
     <div className="w-full space-y-7">
         
         {/* ========================================================================= */}
-        {/* SECTION A — TOP CORE MOTTO CARD (Multilanguage)                           */}
+        {/* SECTION A — TOP CORE MOTTO CARD (Verbatim Title & Doha)                   */}
         {/* ========================================================================= */}
         <section 
           style={{
@@ -463,7 +380,7 @@ export const MoolSiddhantModule: React.FC<MoolSiddhantModuleProps> = ({
 
           <p className="text-xs sm:text-sm font-serif mt-3 text-stone-600 dark:text-stone-300 max-w-xl mx-auto leading-relaxed">
             {activeLang === 'pb'
-              ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਾ ਅਟੱਲ ਰੂਹਾਨੀ ਸਿਧਾਂਤ: ਮੂਲ ਰੂਪੀ ਸਤਯਨਾਮ ਨੂੰ ਸਿੰਜਣ ਨਾਲ ਜੀਵਨ ਦੇ ਸਾਰੇ ਫਲ-ਫੁੱਲ ਸਹਿਜੇ ਹੀ ਖਿੜ ਉੱਠਦੇ ਹਨ।'
+              ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਾ ਅਟੱਲ ਰੂਹਾਨੀ ਸਿਧਾਂਤ: ਮੂਲ ਰੂਪੀ ਸਤਯਨਾਮ ਨੂੰ ਸਿੰਜਣ ਨਾਲ ਜੀਵਨ ਦੇ ਸਾਰੇ ਫਲ-ਫੁੱਲ ਸਹਿਜੇ ਹੀ ਖਿੜ ਉੱਠਦੇ ਹਨ।'
               : activeLang === 'en'
               ? 'The eternal core principle of Satguru Kabir Saheb: Nourishing the Root (Satyanaam) naturally causes every branch of peace, joy, and liberation to flourish.'
               : 'सतगुरु कबीर साहेब का अटल आध्यात्मिक सिद्धांत: मूल रूपी सत्यनाम को सींचने से जीवन के समस्त फल-फूल (भक्ति, सुख, मुक्ति, शांति) स्वतः खिल उठते हैं।'}
@@ -827,7 +744,7 @@ export const MoolSiddhantModule: React.FC<MoolSiddhantModuleProps> = ({
                   style={{ color: isDarkMode ? '#FDE68A' : '#6B1D1D' }}
                   className="font-serif font-black text-sm sm:text-base"
                 >
-                  {activeLang === 'pb' ? '✦ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਾ ਮੂਲ-ਦਰਸ਼ਨ (ਕਬੀਰ ਸਾਗਰ) ✦' : activeLang === 'en' ? '✦ Satguru Kabir Saheb\'s Core Philosophy (Kabir Sagar) ✦' : '✦ सतगुरु कबीर साहेब का मूल-दर्शन (कबीर सागर) ✦'}
+                  {activeLang === 'pb' ? '✦ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਾ ਮੂਲ-ਦਰਸ਼ਨ (ਕਬੀਰ ਸਾਗਰ) ✦' : activeLang === 'en' ? '✦ Satguru Kabir Saheb\'s Core Philosophy (Kabir Sagar) ✦' : '✦ सतगुरु कबीर साहेब का मूल-दर्शन (कबीर सागर) ✦'}
                 </h4>
                 <p
                   style={{ color: isDarkMode ? '#FEF3C7' : '#451A03' }}
@@ -855,16 +772,16 @@ export const MoolSiddhantModule: React.FC<MoolSiddhantModuleProps> = ({
         </section>
 
         {/* ========================================================================= */}
-        {/* SECTION C — FOUR YUGAS TIMELINE (चारों युगों का शाश्वत संदेश)               */}
+        {/* SECTION C — BRIEF FOUR-YUGA SUMMARY + SLOT #40 LINK                       */}
         {/* ========================================================================= */}
         <section 
           style={{
             backgroundColor: isDarkMode ? '#221812' : '#FFFDF9',
             borderColor: '#D97706',
           }}
-          className="rounded-3xl border-2 p-5 sm:p-7 shadow-lg space-y-5"
+          className="rounded-3xl border-2 p-5 sm:p-7 shadow-lg space-y-4"
         >
-          <div className="flex items-center justify-between gap-3 border-b border-amber-500/20 pb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-amber-500/20 pb-3.5">
             <div>
               <div className="flex items-center gap-2">
                 <Sun className="w-5 h-5 text-amber-600" />
@@ -872,103 +789,74 @@ export const MoolSiddhantModule: React.FC<MoolSiddhantModuleProps> = ({
                   style={{ color: '#6B1D1D' }} 
                   className="font-serif font-black text-lg sm:text-xl dark:text-amber-300"
                 >
-                  {activeLang === 'pb' ? 'ਚਾਰਾਂ ਯੁਗਾਂ ਦਾ ਸ਼ਾਸ਼ਵਤ ਸੰਦੇਸ਼' : activeLang === 'en' ? 'The Eternal Message of the Four Yugas' : 'चारों युगों का शाश्वत संदेश'}
+                  {activeLang === 'pb' ? 'ਚਾਰਾਂ ਯੁਗਾਂ ਦਾ ਸੰਖੇਪ ਸਾਰ' : activeLang === 'en' ? 'Brief Four-Yuga Summary' : 'चारों युगों का संक्षिप्त सार'}
                 </h3>
               </div>
               <p className="text-xs font-serif text-stone-600 dark:text-stone-400 mt-0.5">
                 {activeLang === 'pb'
-                  ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਚਾਰੇ ਯੁਗਾਂ ਦੇ ਪਾਵਨ ਨਾਮ ਅਤੇ ਇੱਕ ਸਤਯਨਾਮ ਦਾ ਅਟੱਲ ਉਪਦੇਸ਼'
+                  ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਚਾਰੇ ਯੁਗਾਂ ਦੇ ਪਾਵਨ ਨਾਮ ਤੇ ਇੱਕ ਸਤਯਨਾਮ ਦਾ ਸਾਰ'
                   : activeLang === 'en'
-                  ? 'Satguru Kabir Saheb\'s divine names and steadfast teaching across all four Yugas'
-                  : 'सतगुरु कबीर साहेब के चारों युगों के पावन नाम एवं एक सत्यनाम का अटल उपदेश'}
+                  ? 'Concise summary of Satguru Kabir Saheb’s manifestations across the four Yugas'
+                  : 'सतगुरु कबीर साहेब के चारों युगों के पावन नाम एवं एक सत्यनाम का संक्षिप्त सार'}
               </p>
             </div>
-            <span className="text-xs font-mono font-bold text-amber-700 dark:text-amber-300 bg-amber-500/15 px-2.5 py-1 rounded-lg border border-amber-500/20">
+            <span className="text-xs font-mono font-bold text-amber-700 dark:text-amber-300 self-start sm:self-center">
               {activeLang === 'pb' ? '੪ ਯੁਗ' : activeLang === 'en' ? '4 Yugas' : '४ युग'}
             </span>
           </div>
 
-          {/* 4 Yugas Interactive Step Selector */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
-            {yugasData.map((yugaItem, index) => {
-              const isSelected = activeYugaIndex === index;
-              return (
-                <button
-                  key={index}
-                  type="button"
-                  onClick={() => {
-                    sacredHaptics.lightTap();
-                    setActiveYugaIndex(index);
-                  }}
-                  className={`p-3 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden ${
-                    isSelected
-                      ? 'border-[#D97706] bg-amber-500/15 ring-2 ring-amber-500/30 shadow-md scale-[1.02]'
-                      : 'border-amber-500/20 bg-amber-500/5 hover:bg-amber-500/10'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-[#6B1D1D] text-amber-50">
-                      {yugaItem.badge[activeLang] || yugaItem.badge.hi}
-                    </span>
-                    {isSelected && <CircleDot className="w-3.5 h-3.5 text-[#D97706] animate-pulse" />}
-                  </div>
-                  <h4 
-                    style={{ color: isSelected ? '#6B1D1D' : undefined }}
-                    className="font-serif font-black text-xs sm:text-sm dark:text-amber-300 truncate"
-                  >
-                    {yugaItem.yuga[activeLang] || yugaItem.yuga.hi}
-                  </h4>
-                  <p className="text-[11px] font-serif text-amber-700 dark:text-amber-400 truncate mt-0.5">
-                    {yugaItem.tagline[activeLang] || yugaItem.tagline.hi}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Active Yuga Detailed Showcase Box */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeYugaIndex}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.2 }}
-              style={{
-                backgroundColor: isDarkMode ? '#1B130E' : '#FAF4E8',
-                borderColor: '#D97706',
-              }}
-              className="p-5 rounded-2xl border-2 space-y-3"
-            >
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <span className="text-xs font-serif font-black px-2.5 py-1 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 text-amber-50 shadow-xs">
-                  {yugasData[activeYugaIndex].yuga[activeLang] || yugasData[activeYugaIndex].yuga.hi}
+          {/* Concise 4-Yuga Summary Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+            {yugasSummary.map((yugaItem, index) => (
+              <div
+                key={index}
+                style={{
+                  backgroundColor: isDarkMode ? '#1B130E' : '#FAF4E8',
+                  borderColor: 'rgba(217, 119, 6, 0.35)',
+                }}
+                className="p-3.5 rounded-2xl border space-y-1.5"
+              >
+                <span className="inline-block text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-[#6B1D1D] text-amber-50">
+                  {yugaItem.badge[activeLang] || yugaItem.badge.hi}
                 </span>
-                <span className="text-xs font-serif font-bold text-[#D97706]">
-                  {yugasData[activeYugaIndex].tagline[activeLang] || yugasData[activeYugaIndex].tagline.hi}
-                </span>
-              </div>
-
-              {/* Core Quote */}
-              <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25">
-                <p 
-                  style={{ color: '#6B1D1D' }} 
-                  className="font-serif font-black text-sm sm:text-base dark:text-amber-300 leading-relaxed"
+                <h4
+                  style={{ color: isDarkMode ? '#FDE68A' : '#6B1D1D' }}
+                  className="font-serif font-black text-xs sm:text-sm leading-snug"
                 >
-                  "{yugasData[activeYugaIndex].message[activeLang] || yugasData[activeYugaIndex].message.hi}"
+                  {yugaItem.yuga[activeLang] || yugaItem.yuga.hi}
+                </h4>
+                <p className="text-[11px] sm:text-xs font-serif leading-relaxed text-stone-700 dark:text-stone-300">
+                  {yugaItem.essence[activeLang] || yugaItem.essence.hi}
                 </p>
               </div>
+            ))}
+          </div>
 
-              {/* Detail narrative */}
-              <p className="text-xs sm:text-sm font-serif leading-relaxed text-stone-700 dark:text-stone-300">
-                {yugasData[activeYugaIndex].detail[activeLang] || yugasData[activeYugaIndex].detail.hi}
-              </p>
-            </motion.div>
-          </AnimatePresence>
+          {onNavigateView && (
+            <div className="flex justify-end pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  sacredHaptics.mediumTap();
+                  onNavigateView('acharya-parampara');
+                }}
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-xs sm:text-sm font-serif font-black text-[#6B1D1D] dark:text-amber-300 inline-flex items-center gap-2 transition cursor-pointer active:scale-95"
+              >
+                <span>
+                  {activeLang === 'pb'
+                    ? 'Slot #40 · ਪੂਰਾ ਵੰਸ਼ ਵੇਰਵਾ (ਆਚਾਰਯ ਪਰੰਪਰਾ ਤੇ ਵੰਸ਼ ਬਿਆਲੀਸ ਮਹਿਮਾ) ਖੋਲ੍ਹੋ'
+                    : activeLang === 'en'
+                    ? 'Open Slot #40 · Full Acharya Parampara & Vansh Bayalis Lineage'
+                    : 'Slot #40 · पूरा वंश विवरण (आचार्य परंपरा व वंश बयालीस महिमा) खोलें'}
+                </span>
+                <ChevronRight className="w-4 h-4 shrink-0" />
+              </button>
+            </div>
+          )}
         </section>
 
         {/* ========================================================================= */}
-        {/* SECTION D — PRAMANIK VANI & CROSS-REFERENCE CARDS (9 Dohas)                */}
+        {/* SECTION D — SLOT #2 CANONICAL VANI REFERENCES                             */}
         {/* ========================================================================= */}
         <section className="space-y-4">
           <div className="flex items-center justify-between gap-3 border-b border-amber-500/20 pb-3">
@@ -979,54 +867,76 @@ export const MoolSiddhantModule: React.FC<MoolSiddhantModuleProps> = ({
                   style={{ color: '#6B1D1D' }} 
                   className="font-serif font-black text-lg sm:text-xl dark:text-amber-300"
                 >
-                  {activeLang === 'pb' ? 'ਪ੍ਰਮਾਣਿਕ ਬਾਣੀ ਤੇ ਤੁਲਨਾਤਮਕ ਸ਼ਬਦ' : activeLang === 'en' ? 'Canonical Verses & Cross-References' : 'प्रमाणिक वाणी एवं तुलनात्मक शब्द'}
+                  {activeLang === 'pb' ? 'ਪ੍ਰਮਾਣਿਕ ਬਾਣੀ ਸੰਦਰਭ (Slot #2)' : activeLang === 'en' ? 'Canonical Vani References (Slot #2)' : 'प्रमाणिक वाणी संदर्भ (Slot #2)'}
                 </h3>
               </div>
               <p className="text-xs font-serif text-stone-600 dark:text-stone-400 mt-0.5">
                 {activeLang === 'pb'
-                  ? 'ਕਬੀਰ ਸਾਗਰ, ਬੀਜਕ, ਸਾਖੀ ਸੰਗ੍ਰਹਿ ਅਤੇ ਸ਼੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ (ਭਗਤ ਕਬੀਰ ਬਾਣੀ) ਦੇ ਅਟੱਲ ਪ੍ਰਮਾਣ'
+                  ? 'Slot #2 (ਕਬੀਰ ਸਾਖੀ ਸੰਗ੍ਰਹਿ) ਤੋਂ ਸਿੱਧੇ ਜੁੜੇ ਅਟੱਲ ਦੋਹੇ ਤੇ ਭਾਵਾਰਥ'
                   : activeLang === 'en'
-                  ? 'Nine canonical verses from Kabir Sagar, Bijak, Sakhi Sangrah, and Sri Guru Granth Sahib'
-                  : 'कबीर सागर, बीजक, साखी संग्रह एवं श्री गुरु ग्रंथ साहिब (भगत कबीर वाणी) के अटल प्रमाण'}
+                  ? 'Canonical Sakhi verses resolved live from Slot #2 (Kabir Sakhi Sangrah)'
+                  : 'Slot #2 (कबीर साखी संग्रह) से सीधे जुड़े अटल दोहे एवं भावार्थ'}
               </p>
             </div>
-            <span className="text-xs font-mono font-bold text-amber-700 dark:text-amber-300 bg-amber-500/15 px-2.5 py-1 rounded-lg border border-amber-500/20">
-              {activeLang === 'pb' ? '੯ ਦੋਹੇ' : activeLang === 'en' ? '9 Verses' : '९ दोहे'}
+            <span className="text-xs font-mono font-bold text-amber-700 dark:text-amber-300 bg-amber-500/15 px-2.5 py-1 rounded-lg border border-amber-500/20 tabular-nums">
+              {activeLang === 'pb'
+                ? `${resolvedDohas.length} ਦੋਹੇ`
+                : activeLang === 'en'
+                ? `${resolvedDohas.length} Verses`
+                : `${resolvedDohas.length} दोहे`}
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {dohasList.map((item) => (
-              <div key={item.id} className="space-y-2">
-                <UnifiedDohaCard
-                  id={`mool-doha-${item.id}`}
-                  verseNumber={item.id}
-                  source={item.source[activeLang] || item.source.hi}
-                  text={item.doha}
-                  meaning={item.meaning[activeLang] || item.meaning.hi}
-                  language={activeLang}
-                  defaultExpandedMeaning={true}
-                />
-                {item.id === 4 && (
-                  <div className="pt-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        sacredHaptics.mediumTap();
-                        if (onNavigateView) onNavigateView('satyanaam-panacea');
-                      }}
-                      className="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-amber-600 via-amber-700 to-amber-800 text-amber-50 font-serif font-black text-xs sm:text-sm shadow-md hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer border border-amber-400/40 flex items-center justify-center gap-2"
-                    >
-                      <Sparkles className="w-4 h-4 text-amber-300 animate-pulse" />
-                      <span>
-                        {activeLang === 'pb' ? 'ਦਿਵਯ ਪ੍ਰਕਾਸ਼ ਅਨੁਭਵ ਕਰੋ (ਸਰਬ ਰੋਗ ਨਿਵਾਰਕ ਔਸ਼ਧੀ)' : activeLang === 'en' ? 'Experience Divine White Light (Supreme Panacea)' : 'दिव्य प्रकाश अनुभव करें (सर्व रोग निवारक औषधि)'}
-                      </span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+          {isLoadingDohas ? (
+            <div className="p-6 rounded-2xl border border-amber-500/25 bg-amber-500/5 text-center text-xs sm:text-sm font-serif text-stone-600 dark:text-stone-300">
+              {activeLang === 'pb'
+                ? 'Slot #2 ਤੋਂ ਪਾਵਨ ਸਾਖੀਆਂ ਲੋਡ ਹੋ ਰਹੀਆਂ ਹਨ...'
+                : activeLang === 'en'
+                ? 'Loading canonical verses from Slot #2...'
+                : 'Slot #2 से पावन साखियाँ लोड हो रही हैं...'}
+            </div>
+          ) : resolvedDohas.length === 0 ? (
+            <div className="p-6 rounded-2xl border border-amber-500/25 bg-amber-500/5 text-center text-xs sm:text-sm font-serif text-stone-600 dark:text-stone-300">
+              {activeLang === 'pb'
+                ? 'ਵਰਤਮਾਨ ਵਿੱਚ ਇਸ ਭਾਗ ਲਈ ਕੋਈ ਉਪਲਬਧ ਸਾਖੀ ਸੰਦਰਭ ਨਹੀਂ ਹੈ।'
+                : activeLang === 'en'
+                ? 'No active Sakhi references are currently available in Slot #2.'
+                : 'वर्तमान में इस भाग के लिए कोई सक्रिय साखी संदर्भ उपलब्ध नहीं है।'}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {resolvedDohas.map((item, idx) => (
+                <div key={item.sourceRef.verseId} className="space-y-2">
+                  <UnifiedDohaCard
+                    id={`mool-doha-${item.sourceRef.verseId}`}
+                    verseNumber={idx + 1}
+                    source={item.source[activeLang] || item.source.hi}
+                    text={item.doha}
+                    meaning={item.meaning[activeLang] || item.meaning.hi}
+                    language={activeLang}
+                    defaultExpandedMeaning={true}
+                  />
+                  {item.id === 4 && (
+                    <div className="pt-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sacredHaptics.mediumTap();
+                          if (onNavigateView) onNavigateView('satyanaam-panacea');
+                        }}
+                        className="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-amber-600 via-amber-700 to-amber-800 text-amber-50 font-serif font-black text-xs sm:text-sm shadow-md hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer border border-amber-400/40 flex items-center justify-center gap-2"
+                      >
+                        <Sparkles className="w-4 h-4 text-amber-300 animate-pulse" />
+                        <span>
+                          {activeLang === 'pb' ? 'ਦਿਵਯ ਪ੍ਰਕਾਸ਼ ਅਨੁਭਵ ਕਰੋ (ਸਰਬ ਰੋਗ ਨਿਵਾਰਕ ਔਸ਼ਧੀ)' : activeLang === 'en' ? 'Experience Divine White Light (Supreme Panacea)' : 'दिव्य प्रकाश अनुभव करें (सर्व रोग निवारक औषधि)'}
+                        </span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* ========================================================================= */}

@@ -88,7 +88,6 @@ import {
 } from '../theme/ThemeContext';
 
 import { usePWAInstall } from '../hooks/usePWAInstall';
-import { PWAInstallButton } from './PWAInstallButton';
 import { isCapacitorAndroid, registerAndroidBackHandler } from '../services/capacitorBridge';
 import {
   GitHubApkReleaseInfo,
@@ -1176,28 +1175,17 @@ export const Layout: React.FC<LayoutProps> = ({
   }
 
   const sidebarSections: SidebarSection[] = [
-    // १. पावन ग्रन्थालय एवं नित्य पाठ (Pinned + Slot #1 – #22)
+    // १. ग्रंथालय व पाठ (22 Slots: 1..15, 17..20, 29, 36, 58)
     {
       id: 'section-granths-nitnem',
       numberPrefix: { hi: '१.', pb: '੧.', en: '1.' },
       title: {
-        hi: 'पावन ग्रन्थालय एवं नित्य पाठ',
-        pb: 'ਪਾਵਨ ਗ੍ਰੰਥਾਵਲੀ ਤੇ ਨਿਤਨੇਮ ਪਾਠ',
-        en: 'Sacred Granths & Nitnem Prayers',
+        hi: 'ग्रंथालय व पाठ',
+        pb: 'ਗ੍ਰੰਥਾਵਲੀ ਤੇ ਪਾਠ',
+        en: 'Library & Recitations',
       },
       icon: BookOpen,
       items: [
-        {
-          keyId: 'pinned-mool-siddhant',
-          view: 'mool-siddhant' as AppView,
-          label: {
-            hi: 'मूल सिद्धांत (एक सत्यनाम से सब सधै)',
-            pb: 'ਮੂਲ ਸਿਧਾਂਤ (ਇੱਕ ਸਤਯਨਾਮ ਤੋਂ ਸਭ ਸਧੈ)',
-            en: 'Core Principle (Master the One Satyanaam)',
-          },
-          icon: Sparkles,
-          badge: { hi: 'अटल मूल', pb: 'ਅਟੱਲ ਮੂਲ', en: 'Core' },
-        },
         {
           keyId: 'slot-1-nitnem',
           slotNumber: 1,
@@ -1216,7 +1204,7 @@ export const Layout: React.FC<LayoutProps> = ({
           granthSlug: 'sakhi-sangrah',
           label: {
             hi: 'सतगुरु कबीर साखी संग्रह ग्रन्थ',
-            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਖੀ ਸੰਗ੍ਰਹਿ ਗ੍ਰੰਥ',
+            pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਖੀ ਸੰਗ੍ਰਹਿ ਗ੍ਰੰਥ',
             en: 'Satguru Kabir Sakhi Sangrah',
           },
           icon: BookMarked,
@@ -1228,7 +1216,7 @@ export const Layout: React.FC<LayoutProps> = ({
           granthSlug: 'bijak',
           label: {
             hi: 'सतगुरु कबीर बीजक ग्रन्थ',
-            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਬੀਜਕ ਗ੍ਰੰਥ',
+            pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਬੀਜਕ ਗ੍ਰੰਥ',
             en: 'Satguru Kabir Bijak Granth',
           },
           icon: Scroll,
@@ -1240,7 +1228,7 @@ export const Layout: React.FC<LayoutProps> = ({
           granthSlug: 'granthavali',
           label: {
             hi: 'सतगुरु कबीर ग्रंथावली',
-            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਗ੍ਰੰਥਾਵਲੀ',
+            pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਗ੍ਰੰਥਾਵਲੀ',
             en: 'Satguru Kabir Granthavali',
           },
           icon: Library,
@@ -1252,7 +1240,7 @@ export const Layout: React.FC<LayoutProps> = ({
           granthSlug: 'kabir-sagar',
           label: {
             hi: 'सतगुरु कबीर सागर संग्रह',
-            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਗਰ ਸੰਗ੍ਰਹਿ',
+            pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਗਰ ਸੰਗ੍ਰਹਿ',
             en: 'Satguru Kabir Sagar Sangrah',
           },
           icon: Compass,
@@ -1263,7 +1251,7 @@ export const Layout: React.FC<LayoutProps> = ({
           view: 'ulatvasi-library' as AppView,
           label: {
             hi: 'सतगुरु कबीर उलटबांसी',
-            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਉਲਟਬਾਂਸੀ',
+            pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਉਲਟਬਾਂਸੀ',
             en: 'Satguru Kabir Ulatbaasi',
           },
           icon: Sparkles,
@@ -1275,7 +1263,7 @@ export const Layout: React.FC<LayoutProps> = ({
           granthSlug: 'shabdawali',
           label: {
             hi: 'सतगुरु कबीर शब्दावली ग्रंथ',
-            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸ਼ਬਦਾਵਲੀ ਗ੍ਰੰਥ',
+            pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸ਼ਬਦਾਵਲੀ ਗ੍ਰੰਥ',
             en: 'Satguru Kabir Shabdawali Granth',
           },
           icon: Music,
@@ -1286,7 +1274,7 @@ export const Layout: React.FC<LayoutProps> = ({
           view: 'sggs-kabir-bani' as AppView,
           label: {
             hi: 'श्री गुरु ग्रंथ साहिब एवं सतगुरु कबीर साहेब वाणी',
-            pb: 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਤੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਬਾਣੀ',
+            pb: 'ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਤੇ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਬਾਣੀ',
             en: 'Sri Guru Granth Sahib & Satguru Kabir Saheb Bani',
           },
           icon: Sparkles,
@@ -1332,7 +1320,7 @@ export const Layout: React.FC<LayoutProps> = ({
           view: 'amritvani-sangrah' as AppView,
           label: {
             hi: 'सतगुरु कबीर अमृतवाणी संग्रह',
-            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਅੰਮ੍ਰਿਤਬਾਣੀ ਸੰਗ੍ਰਹਿ',
+            pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਅੰਮ੍ਰਿਤਬਾਣੀ ਸੰਗ੍ਰਹਿ',
             en: 'Satguru Kabir Amritvani Sangrah',
           },
           icon: Library,
@@ -1354,7 +1342,7 @@ export const Layout: React.FC<LayoutProps> = ({
           view: 'divine-darshan' as AppView,
           label: {
             hi: 'सतगुरु कबीर साहेब दिव्य पावन दर्शन',
-            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਿਵਯ ਪਾਵਨ ਦਰਸ਼ਨ',
+            pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦਿਵਯ ਪਾਵਨ ਦਰਸ਼ਨ',
             en: 'Satguru Kabir Saheb Divine Sacred Darshan',
           },
           icon: Sparkles,
@@ -1369,17 +1357,6 @@ export const Layout: React.FC<LayoutProps> = ({
             en: 'Akhand Sakhi Path',
           },
           icon: Scroll,
-        },
-        {
-          keyId: 'slot-16-aarti-sanctuary',
-          slotNumber: 16,
-          view: 'aarti-sanctuary',
-          label: {
-            hi: 'अलौकिक संध्या आरती एवं प्रभात गान',
-            pb: 'ਅਲੌਕਿਕ ਸੰਧਿਆ ਆਰਤੀ ਤੇ ਪ੍ਰਭਾਤ ਮੰਗਲ ਗਾਨ',
-            en: 'Evening Aarti & Morning Chants',
-          },
-          icon: Flame,
         },
         {
           keyId: 'slot-17-aatma-bhushan',
@@ -1409,7 +1386,7 @@ export const Layout: React.FC<LayoutProps> = ({
           view: 'das-sutra' as AppView,
           label: {
             hi: 'सतगुरु कबीर साहेब के १० पावन सूत्र',
-            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ੧੦ ਪਾਵਨ ਸੂਤਰ',
+            pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ੧੦ ਪਾਵਨ ਸੂਤਰ',
             en: 'Satguru Kabir Saheb 10 Sacred Sutras',
           },
           icon: Scroll,
@@ -1426,15 +1403,62 @@ export const Layout: React.FC<LayoutProps> = ({
           icon: Feather,
         },
         {
-          keyId: 'slot-21-damakheda-index',
-          slotNumber: 21,
-          view: 'divya-darshan-gallery' as AppView,
+          keyId: 'slot-29-divine-guidance',
+          slotNumber: 29,
+          view: 'divine-guidance',
           label: {
-            hi: 'सतगुरु कबीर दिव्य दर्शन एवं पावन चित्र दीर्घा',
-            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਦਿਵਯ ਦਰਸ਼ਨ ਤੇ ਪਾਵਨ ਚਿੱਤਰ ਗੈਲਰੀ',
-            en: 'Satguru Kabir Divya Darshan & Sacred Gallery',
+            hi: 'सतगुरु दिव्य आदेश एवं मार्गदर्शन',
+            pb: 'ਸਤਗੁਰੂ ਦਿਵਯ ਆਦੇਸ਼ ਤੇ ਮਾਰਗਦਰਸ਼ਨ',
+            en: 'Divine Guidance Oracle',
           },
-          icon: BookMarked,
+          icon: Compass,
+        },
+        {
+          keyId: 'slot-36-chetavani-saarang',
+          slotNumber: 36,
+          view: 'chetavani-saarang' as AppView,
+          label: {
+            hi: 'चेतावनी सारंग दोहे',
+            pb: 'ਚੇਤਾਵਨੀ ਸਾਰੰਗ ਦੋਹੇ',
+            en: 'Chetawani Saarang',
+          },
+          icon: ShieldAlert,
+        },
+        {
+          keyId: 'slot-58-rehatnama',
+          slotNumber: 58,
+          view: 'rehatnama' as AppView,
+          label: {
+            hi: 'रहतनामा (50 नियम)',
+            pb: 'ਰਹਤਨਾਮਾ (੫੦ ਨਿਯਮ)',
+            en: 'Rehatnama (50 Rules)',
+          },
+          icon: Scroll,
+        },
+      ],
+    },
+
+    // २. साधना व धुन (10 Slots: 16, 22, 24..28, 31, 32, 59)
+    {
+      id: 'section-sadhana-simran-dhun',
+      numberPrefix: { hi: '२.', pb: '੨.', en: '2.' },
+      title: {
+        hi: 'साधना व धुन',
+        pb: 'ਸਾਧਨਾ ਤੇ ਧੁਨ',
+        en: 'Sadhana & Dhun',
+      },
+      icon: Volume2,
+      items: [
+        {
+          keyId: 'slot-16-aarti-sanctuary',
+          slotNumber: 16,
+          view: 'aarti-sanctuary',
+          label: {
+            hi: 'अलौकिक संध्या आरती एवं प्रभात गान',
+            pb: 'ਅਲੌਕਿਕ ਸੰਧਿਆ ਆਰਤੀ ਤੇ ਪ੍ਰਭਾਤ ਮੰਗਲ ਗਾਨ',
+            en: 'Evening Aarti & Morning Chants',
+          },
+          icon: Flame,
         },
         {
           keyId: 'slot-22-bhajan-repository',
@@ -1442,35 +1466,10 @@ export const Layout: React.FC<LayoutProps> = ({
           view: 'chouka-aarti-mangal' as AppView,
           label: {
             hi: 'सतगुरु कबीर पावन चौका आरती एवं मंगल पाठ',
-            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਪਾਵਨ ਚੌਕਾ ਆਰਤੀ ਤੇ ਮੰਗਲ ਪਾਠ',
+            pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਪਾਵਨ ਚੌਕਾ ਆਰਤੀ ਤੇ ਮੰਗਲ ਪਾਠ',
             en: 'Satguru Kabir Pawan Chouka Aarti & Mangal Path',
           },
           icon: Music2,
-        },
-      ],
-    },
-
-    // २. साधना, सिमरन एवं पावन धुन (Slot #23 – #32)
-    {
-      id: 'section-sadhana-simran-dhun',
-      numberPrefix: { hi: '२.', pb: '੨.', en: '2.' },
-      title: {
-        hi: 'साधना, सिमरन एवं पावन धुन',
-        pb: 'ਸਾਧਨਾ, ਸਿਮਰਨ ਤੇ ਪਾਵਨ ਧੁਨ',
-        en: 'Sadhana, Simran & Sacred Dhun',
-      },
-      icon: Volume2,
-      items: [
-        {
-          keyId: 'slot-23-shanka-samadhan',
-          slotNumber: 23,
-          view: 'shanka-samadhan' as AppView,
-          label: {
-            hi: 'सतगुरु कबीर आध्यात्मिक शंका-समाधान एवं सतगुरु वचन',
-            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਅਧਿਆਤਮਿਕ ਸ਼ੰਕਾ-ਸਮਾਧਾਨ ਤੇ ਸਤਿਗੁਰੂ ਬਚਨ',
-            en: 'Satguru Kabir Spiritual Q&A & Satguru Vachan',
-          },
-          icon: HelpCircle,
         },
         {
           keyId: 'slot-24-mantra-tracker',
@@ -1528,28 +1527,6 @@ export const Layout: React.FC<LayoutProps> = ({
           icon: Target,
         },
         {
-          keyId: 'slot-29-divine-guidance',
-          slotNumber: 29,
-          view: 'divine-guidance',
-          label: {
-            hi: 'सतगुरु दिव्य आदेश एवं मार्गदर्शन',
-            pb: 'ਸਤਿਗੁਰੂ ਦਿਵਯ ਆਦੇਸ਼ ਤੇ ਮਾਰਗਦਰਸ਼ਨ',
-            en: 'Divine Guidance Oracle',
-          },
-          icon: Compass,
-        },
-        {
-          keyId: 'slot-30-community-board',
-          slotNumber: 30,
-          view: 'community-board',
-          label: {
-            hi: 'साधना मंच (सत्संग संवाद)',
-            pb: 'ਸਾਧਨਾ ਮੰਚ (ਸਤਿਸੰਗ ਸੰਵਾਦ)',
-            en: 'Sadhana Community Board',
-          },
-          icon: MessageSquare,
-        },
-        {
           keyId: 'slot-31-audio-library',
           slotNumber: 31,
           view: 'audio-library',
@@ -1571,27 +1548,49 @@ export const Layout: React.FC<LayoutProps> = ({
           },
           icon: Play,
         },
+        {
+          keyId: 'slot-59-satyanaam-panacea',
+          slotNumber: 59,
+          view: 'satyanaam-panacea' as AppView,
+          label: {
+            hi: 'सत्यनाम महा-औषधि',
+            pb: 'ਸਤਯਨਾਮ ਮਹਾ-ਔਸ਼ਧੀ',
+            en: 'Satyanaam Panacea',
+          },
+          icon: Sparkles,
+        },
       ],
     },
 
-    // ३. ज्ञान, बोध एवं जीवन चरित्र (Slot #33 – #42)
+    // ३. ज्ञान व जीवन चरित्र (10 Slots: 23, 33, 34, 37..42, 57)
     {
       id: 'section-gyan-bodh-charitra-quiz',
       numberPrefix: { hi: '३.', pb: '੩.', en: '3.' },
       title: {
-        hi: 'ज्ञान, बोध एवं जीवन चरित्र',
-        pb: 'ਗਿਆਨ, ਬੋਧ ਤੇ ਜੀਵਨ ਚਰਿੱਤਰ',
-        en: 'Wisdom, Lineage & Life Journey',
+        hi: 'ज्ञान व जीवन चरित्र',
+        pb: 'ਗਿਆਨ ਤੇ ਜੀਵਨ ਚਰਿੱਤਰ',
+        en: 'Knowledge & Life Journey',
       },
       icon: Trophy,
       items: [
+        {
+          keyId: 'slot-23-shanka-samadhan',
+          slotNumber: 23,
+          view: 'shanka-samadhan' as AppView,
+          label: {
+            hi: 'सतगुरु कबीर आध्यात्मिक शंका-समाधान एवं सतगुरु वचन',
+            pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਅਧਿਆਤਮਿਕ ਸ਼ੰਕਾ-ਸਮਾਧਾਨ ਤੇ ਸਤਗੁਰੂ ਬਚਨ',
+            en: 'Satguru Kabir Spiritual Q&A & Satguru Vachan',
+          },
+          icon: HelpCircle,
+        },
         {
           keyId: 'slot-33-swadhyay',
           slotNumber: 33,
           view: 'swadhyay',
           label: {
             hi: 'सतगुरु साखी स्वाध्याय एवं प्रश्नोत्तरी पद्धति',
-            pb: 'ਸਤਿਗੁਰੂ ਸਾਖੀ ਸਵਾਧਿਆਏ ਤੇ ਪ੍ਰਸ਼ਨਾਵਲੀ',
+            pb: 'ਸਤਗੁਰੂ ਸਾਖੀ ਸਵਾਧਿਆਏ ਤੇ ਪ੍ਰਸ਼ਨਾਵਲੀ',
             en: 'Sakhi Swadhyay & Spiritual Quiz',
           },
           icon: BookOpen,
@@ -1608,34 +1607,12 @@ export const Layout: React.FC<LayoutProps> = ({
           icon: Sparkles,
         },
         {
-          keyId: 'slot-35-doha-memory',
-          slotNumber: 35,
-          view: 'doha-memory' as AppView,
-          label: {
-            hi: 'दोहा स्मृति ट्रेनर (चेतावनी वाणी)',
-            pb: 'ਦੋਹਾ ਮੈਮੋਰੀ ਟ੍ਰੇਨਰ',
-            en: 'Doha Memory Trainer',
-          },
-          icon: Bookmark,
-        },
-        {
-          keyId: 'slot-36-chetavani-saarang',
-          slotNumber: 36,
-          view: 'chetavani-saarang' as AppView,
-          label: {
-            hi: 'चेतावनी सारंग दोहे',
-            pb: 'ਚੇਤਾਵਨੀ ਸਾਰੰਗ ਦੋਹੇ',
-            en: 'Chetawani Saarang',
-          },
-          icon: ShieldAlert,
-        },
-        {
           keyId: 'slot-37-shabd-kosha',
           slotNumber: 37,
           view: 'shabd-kosha',
           label: {
             hi: 'सतगुरु कबीर शब्द-अमृत कोश (शब्दावली)',
-            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸ਼ਬਦ-ਅੰਮ੍ਰਿਤ ਕੋਸ਼ (ਸ਼ਬਦਾਵਲੀ)',
+            pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸ਼ਬਦ-ਅੰਮ੍ਰਿਤ ਕੋਸ਼ (ਸ਼ਬਦਾਵਲੀ)',
             en: 'Shabd-Amrit Kosha (Sacred Glossary)',
           },
           icon: BookMarked,
@@ -1646,7 +1623,7 @@ export const Layout: React.FC<LayoutProps> = ({
           view: 'life-journey',
           label: {
             hi: 'सतगुरु कबीर साहेब परिचय एवं चारों युग लीलाएं',
-            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਰਿਚਯ ਤੇ ਚਾਰੇ ਜੁੱਗ ਲੀਲਾਵਾਂ',
+            pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਰਿਚਯ ਤੇ ਚਾਰੇ ਜੁੱਗ ਲੀਲਾਵਾਂ',
             en: 'Satguru Kabir Biography & Four Yugas',
           },
           icon: Crown,
@@ -1657,7 +1634,7 @@ export const Layout: React.FC<LayoutProps> = ({
           view: 'sacred-leelas' as AppView,
           label: {
             hi: 'सतगुरु अमर लीलाएं व कथाएं',
-            pb: 'ਸਤਿਗੁਰੂ ਅਮਰ ਲੀਲ੍ਹਾਵਾਂ ਤੇ ਕਥਾਵਾਂ',
+            pb: 'ਸਤਗੁਰੂ ਅਮਰ ਲੀਲ੍ਹਾਵਾਂ ਤੇ ਕਥਾਵਾਂ',
             en: 'Sacred Leelas & Episodes',
           },
           icon: Crown,
@@ -1667,9 +1644,9 @@ export const Layout: React.FC<LayoutProps> = ({
           slotNumber: 40,
           view: 'acharya-parampara' as AppView,
           label: {
-            hi: 'आचार्य परंपरा इतिहास (पावन वंशावली)',
-            pb: 'ਆਚਾਰਯ ਪਰੰਪਰਾ ਇਤਿਹਾਸ',
-            en: 'Acharya Parampara History',
+            hi: 'आचार्य परंपरा व वंश बयालीस महिमा',
+            pb: 'ਆਚਾਰਯ ਪਰੰਪਰਾ ਤੇ ਵੰਸ਼ ਬਿਆਲੀਸ ਮਹਿਮਾ',
+            en: 'Acharya Parampara & Vansh Bayalis',
           },
           icon: History,
         },
@@ -1695,20 +1672,42 @@ export const Layout: React.FC<LayoutProps> = ({
           },
           icon: HelpCircle,
         },
+        {
+          keyId: 'slot-57-kabir-gyan-quiz',
+          slotNumber: 57,
+          view: 'kabir-gyan-quiz' as AppView,
+          label: {
+            hi: 'सतगुरु कबीर ज्ञान प्रश्नोत्तरी (प्रमाण-पत्र)',
+            pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਗਿਆਨ ਪ੍ਰਸ਼ਨੋਤਰੀ (ਪ੍ਰਮਾਣ-ਪੱਤਰ)',
+            en: 'Satguru Kabir Gyan Quiz (Certificate)',
+          },
+          icon: Trophy,
+        },
       ],
     },
 
-    // ४. आध्यात्मिक अन्वेषण एवं जंत्री (Slot #43 – #50)
+    // ४. अन्वेषण व जंत्री (8 Slots: 30, 43..47, 49, 50)
     {
       id: 'section-exploration-jantri-tools',
       numberPrefix: { hi: '४.', pb: '੪.', en: '4.' },
       title: {
-        hi: 'आध्यात्मिक अन्वेषण एवं जंत्री',
-        pb: 'ਰੂਹਾਨੀ ਖੋਜ ਤੇ ਜੰਤਰੀ',
-        en: 'Exploration, Calendar & Tools',
+        hi: 'अन्वेषण व जंत्री',
+        pb: 'ਖੋਜ ਤੇ ਜੰਤਰੀ',
+        en: 'Explore & Calendar',
       },
       icon: Compass,
       items: [
+        {
+          keyId: 'slot-30-community-board',
+          slotNumber: 30,
+          view: 'community-board',
+          label: {
+            hi: 'साधना मंच (सत्संग संवाद)',
+            pb: 'ਸਾਧਨਾ ਮੰਚ (ਸਤਿਸੰਗ ਸੰਵਾਦ)',
+            en: 'Sadhana Community Board',
+          },
+          icon: MessageSquare,
+        },
         {
           keyId: 'slot-43-jantri',
           slotNumber: 43,
@@ -1726,7 +1725,7 @@ export const Layout: React.FC<LayoutProps> = ({
           view: 'sacred-ashrams',
           label: {
             hi: 'सतगुरु पावन आश्रम व तीर्थ स्थान',
-            pb: 'ਸਤਿਗੁਰੂ ਪਾਵਨ ਆਸ਼ਰਮ ਤੇ ਤੀਰਥ ਅਸਥਾਨ',
+            pb: 'ਸਤਗੁਰੂ ਪਾਵਨ ਆਸ਼ਰਮ ਤੇ ਤੀਰਥ ਅਸਥਾਨ',
             en: 'Sacred Ashrams & Pilgrimages',
           },
           icon: MapPin,
@@ -1765,17 +1764,6 @@ export const Layout: React.FC<LayoutProps> = ({
           icon: Bookmark,
         },
         {
-          keyId: 'slot-48-nature-wallpaper',
-          slotNumber: 48,
-          view: 'nature-wallpaper' as AppView,
-          label: {
-            hi: 'कुदरत वॉलपेपर जनरेटर',
-            pb: 'ਕੁਦਰਤ ਵਾਲਪੇਪਰ ਜਨਰੇਟਰ',
-            en: 'Nature Wallpaper Engine',
-          },
-          icon: ImageIcon,
-        },
-        {
           keyId: 'slot-49-auto-correct',
           slotNumber: 49,
           view: 'auto-correct' as AppView,
@@ -1800,24 +1788,57 @@ export const Layout: React.FC<LayoutProps> = ({
       ],
     },
 
-    // ६. विशेष स्टूडियो, संकल्प एवं ज्ञान उत्सव (Slot #55 – #59)
+    // ६. स्टूडियो व संकल्प (6 Slots: 21, 35, 48, 55, 56, 60)
     {
       id: 'section-special-studios-sankalp',
       numberPrefix: { hi: '६.', pb: '੬.', en: '6.' },
       title: {
-        hi: 'विशेष स्टूडियो, संकल्प एवं ज्ञान उत्सव',
-        pb: 'ਵਿਸ਼ੇਸ਼ ਸਟੂਡੀਓ, ਸੰਕਲਪ ਤੇ ਗਿਆਨ ਉਤਸਵ',
-        en: 'Special Studios, Vows & Quizzes',
+        hi: 'स्टूडियो व संकल्प',
+        pb: 'ਸਟੂਡੀਓ ਤੇ ਸੰਕਲਪ',
+        en: 'Studios & Sankalp',
       },
       icon: Sparkles,
       items: [
+        {
+          keyId: 'slot-21-damakheda-index',
+          slotNumber: 21,
+          view: 'divya-darshan-gallery' as AppView,
+          label: {
+            hi: 'सतगुरु कबीर दिव्य दर्शन एवं पावन चित्र दीर्घा',
+            pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਦਿਵਯ ਦਰਸ਼ਨ ਤੇ ਪਾਵਨ ਚਿੱਤਰ ਗੈਲਰੀ',
+            en: 'Satguru Kabir Divya Darshan & Sacred Gallery',
+          },
+          icon: BookMarked,
+        },
+        {
+          keyId: 'slot-35-doha-memory',
+          slotNumber: 35,
+          view: 'doha-memory' as AppView,
+          label: {
+            hi: 'दोहा स्मृति ट्रेनर (चेतावनी वाणी)',
+            pb: 'ਦੋਹਾ ਮੈਮੋਰੀ ਟ੍ਰੇਨਰ',
+            en: 'Doha Memory Trainer',
+          },
+          icon: Bookmark,
+        },
+        {
+          keyId: 'slot-48-nature-wallpaper',
+          slotNumber: 48,
+          view: 'nature-wallpaper' as AppView,
+          label: {
+            hi: 'कुदरत वॉलपेपर जनरेटर',
+            pb: 'ਕੁਦਰਤ ਵਾਲਪੇਪਰ ਜਨਰੇਟਰ',
+            en: 'Nature Wallpaper Engine',
+          },
+          icon: ImageIcon,
+        },
         {
           keyId: 'slot-55-vani-card-maker',
           slotNumber: 55,
           view: 'vani-card-maker' as AppView,
           label: {
             hi: 'सतगुरु कबीर वाणी कार्ड मेकर',
-            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਬਾਣੀ ਕਾਰਡ ਮੇਕਰ',
+            pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਬਾਣੀ ਕਾਰਡ ਮੇਕਰ',
             en: 'Satguru Kabir Vani Card Maker',
           },
           icon: ImageIcon,
@@ -1832,39 +1853,6 @@ export const Layout: React.FC<LayoutProps> = ({
             en: 'De-addiction & Satvik Sankalp',
           },
           icon: ShieldCheck,
-        },
-        {
-          keyId: 'slot-57-kabir-gyan-quiz',
-          slotNumber: 57,
-          view: 'kabir-gyan-quiz' as AppView,
-          label: {
-            hi: 'सतगुरु कबीर ज्ञान प्रश्नोत्तरी (प्रमाण-पत्र)',
-            pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਗਿਆਨ ਪ੍ਰਸ਼ਨੋਤਰੀ (ਪ੍ਰਮਾਣ-ਪੱਤਰ)',
-            en: 'Satguru Kabir Gyan Quiz (Certificate)',
-          },
-          icon: Trophy,
-        },
-        {
-          keyId: 'slot-58-vansh-bayalis',
-          slotNumber: 58,
-          view: 'vansh-bayalis' as AppView,
-          label: {
-            hi: 'वंश बयालीस की पावन महिमा',
-            pb: 'ਵੰਸ਼ ਬਿਆਲੀਸ ਦੀ ਪਾਵਨ ਮਹਿਮਾ',
-            en: 'Glory of Vansh Bayalis',
-          },
-          icon: Crown,
-        },
-        {
-          keyId: 'slot-59-satyanaam-panacea',
-          slotNumber: 59,
-          view: 'satyanaam-panacea' as AppView,
-          label: {
-            hi: 'सत्यनाम महा-औषधि',
-            pb: 'ਸਤਯਨਾਮ ਮਹਾ-ਔਸ਼ਧੀ',
-            en: 'Satyanaam Panacea',
-          },
-          icon: Sparkles,
         },
         {
           keyId: 'slot-60-teerth-darshan',
@@ -2064,23 +2052,7 @@ export const Layout: React.FC<LayoutProps> = ({
 
             {/* Right: Install App, Seeker Profile, Settings & Fullscreen Buttons */}
             <div className="z-10 shrink-0 flex items-center gap-1.5 justify-end justify-self-end">
-              <button
-                id="header-install-app-btn"
-                onClick={handleInstallClick}
-                style={{
-                  color: theme.sacredMaroon,
-                  borderColor: theme.accentGold,
-                  backgroundColor: theme.cardBg,
-                }}
-                className="h-7 sm:h-7.5 px-2 sm:px-2.5 rounded-lg border flex items-center gap-1.5 hover:opacity-95 transition-all cursor-pointer shadow-2xs active:scale-95 shrink-0 whitespace-nowrap"
-                title={language === 'pb' ? 'ਐਪ ਇੰਸਟਾਲ ਕਰੋ' : language === 'en' ? 'Install App with Icon' : 'ऐप इनस्टॉल करें (App Icon सहित)'}
-                aria-label="Install App"
-              >
-                <Smartphone className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300 shrink-0" />
-                <span className="text-[0.6875rem] font-bold font-serif whitespace-nowrap hidden xs:inline">
-                  {language === 'pb' ? 'ਐਪ ਇੰਸਟਾਲ' : language === 'en' ? 'Install App' : 'ऐप इनस्टॉल'}
-                </span>
-              </button>
+
 
             {/* Seeker Profile Button */}
             <button
@@ -2263,7 +2235,7 @@ export const Layout: React.FC<LayoutProps> = ({
                   className="text-[10.5px] sm:text-xs font-bold font-serif tracking-normal sm:tracking-wider opacity-90 hover:opacity-100 transition drop-shadow-2xs inline-block whitespace-nowrap"
                 >
                   {language === 'pb' 
-                    ? '✨ ਸਤਯ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਸੁਖਦਾਈ • ਅਖੰਡ ਸਿਮਰਨ • ਅਮਰ ਲੋਕ ਧਾਮ 🕊️'
+                    ? '✨ ਸਤਯ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਸੁਖਦਾਈ • ਅਖੰਡ ਸਿਮਰਨ • ਅਮਰ ਲੋਕ ਧਾਮ 🕊️'
                     : language === 'en'
                     ? '✨ Sat Satguru Kabir Saheb Sukhdayi • Eternal Satyanaam Remembrance • Amar Lok 🕊️'
                     : '✨ सत्य सतगुरु कबीर साहेब सुखदाई • अखंड सुमिरन • अमर लोक धाम 🕊️'}
@@ -2564,53 +2536,7 @@ export const Layout: React.FC<LayoutProps> = ({
                   {currentView === 'daily' && <div className="ml-auto w-2 h-2 rounded-full bg-amber-500 shrink-0" />}
                 </button>
 
-                {/* Combined PWA Install & Android APK App Access */}
-                <div
-                  style={{
-                    backgroundColor: theme.mode === 'mystic_dark' ? '#18130E' : theme.bgSecondary,
-                    borderColor: theme.mode === 'mystic_dark' ? '#F59E0B' : theme.accentGold,
-                  }}
-                  className="w-full p-3.5 rounded-2xl border shadow-2xs space-y-2.5 mb-3 text-left"
-                >
-                  <div className="flex items-center gap-3">
-                    <div
-                      style={{
-                        backgroundColor: theme.mode === 'mystic_dark' ? '#2A2016' : 'rgba(245, 158, 11, 0.15)',
-                        borderColor: theme.mode === 'mystic_dark' ? 'rgba(253, 230, 138, 0.3)' : 'rgba(245, 158, 11, 0.3)',
-                      }}
-                      className="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0"
-                    >
-                      <Smartphone
-                        className="w-5 h-5"
-                        style={{ color: theme.mode === 'mystic_dark' ? '#F59E0B' : '#B45309' }}
-                      />
-                    </div>
-                    <div className="flex flex-col min-w-0 flex-1">
-                      <span
-                        className="text-xs font-black font-serif leading-tight"
-                        style={{ color: theme.mode === 'mystic_dark' ? '#FFFDF7' : theme.textPrimary }}
-                      >
-                        {language === 'pb' ? 'ਸਾਹੇਬ ਵਰਲਡ ਔਫਲਾਈਨ ਐਪ' : language === 'en' ? 'Saheb World Offline App' : 'साहेब वर्ल्ड ऑफ़लाइन ऐप'}
-                      </span>
-                      <span
-                        className="text-[0.6875rem] font-medium font-serif mt-0.5"
-                        style={{ color: theme.mode === 'mystic_dark' ? '#FDE68A' : '#92400E' }}
-                      >
-                        {isOfflineReady
-                          ? (language === 'pb' ? 'ਔਫਲਾਈਨ ਕੈਸ਼ੇ ਤਿਆਰ · ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਪੜ੍ਹੋ' : language === 'en' ? 'Offline Cache Ready · Works without Internet' : 'ऑफ़लाइन कैशे तैयार · बिना इंटरनेट संपूर्ण स्वाध्याय')
-                          : (language === 'pb' ? 'ਹੋਮ ਸਕ੍ਰੀਨ ਤੇ ਜੋੜੋ' : language === 'en' ? 'Add to Home Screen or Download APK' : 'बिना इंटरनेट स्वाध्याय हेतु फोन में जोड़ें')}
-                      </span>
-                    </div>
-                  </div>
-                  <PWAInstallButton
-                    language={language}
-                    className="w-full bg-amber-700 hover:bg-amber-800 text-white shadow-sm"
-                    onFallbackOpenModal={() => {
-                      setIsSidebarOpen(false);
-                      setShowInstallModal(true);
-                    }}
-                  />
-                </div>
+
                 
                 {/* 1-Tap Sahaj Mode Pill Toggle in Drawer */}
                 <button
@@ -2675,6 +2601,39 @@ export const Layout: React.FC<LayoutProps> = ({
                     )}
                   </button>
                 )}
+
+                {/* Pinned Core Foundation outside Slots 1..60 */}
+                <button
+                  type="button"
+                  id="sidebar-pinned-mool-siddhant-btn"
+                  onClick={() => {
+                    sacredHaptics.mediumTap();
+                    handleNavClick('mool-siddhant');
+                  }}
+                  style={{
+                    backgroundColor: currentView === 'mool-siddhant' ? theme.stepActiveBg : theme.bgSecondary,
+                    borderColor: '#D97706',
+                    color: theme.sacredMaroon,
+                  }}
+                  className="w-full px-3 py-2.5 rounded-2xl border-2 flex items-center justify-between gap-2 shadow-xs transition hover:brightness-95 cursor-pointer text-left"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
+                    <div className="min-w-0">
+                      <span className="block text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                        {language === 'pb' ? 'ਕੇਂਦਰੀ ਮੂਲ ਸਿਧਾਂਤ' : language === 'en' ? 'Pinned Core Principle' : 'केन्द्रीय मूल सिद्धांत'}
+                      </span>
+                      <span className="block text-xs font-serif font-bold truncate">
+                        {language === 'pb'
+                          ? 'ਮੂਲ ਸਿਧਾਂਤ: ਇੱਕ ਸਤਯਨਾਮ ਤੋਂ ਸਭ ਸਧੈ'
+                          : language === 'en'
+                          ? 'Core Principle: Master the One Satyanaam'
+                          : 'मूल सिद्धांत: एक सत्यनाम से सब सधै'}
+                      </span>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-amber-700 shrink-0" />
+                </button>
 
                 {/* ================= ORDERED & HARMONIZED 6 SECTIONS ================= */}
                 <div className="space-y-4 pt-1">
@@ -2884,10 +2843,10 @@ export const Layout: React.FC<LayoutProps> = ({
                             </span>
                             <span className="font-serif font-black text-xs sm:text-[0.8125rem] leading-relaxed py-0.5 break-words">
                               {language === 'pb'
-                                ? 'ਮਾਰਗਦਰਸ਼ਿਕਾ, ਜਾਣ-ਪਛਾਣ ਤੇ ਨੀਤੀਆਂ'
+                                ? 'ਮਾਰਗਦਰਸ਼ਿਕਾ ਤੇ ਨੀਤੀਆਂ'
                                 : language === 'en'
-                                ? 'User Guide, About & Policies'
-                                : 'मार्गदर्शिका, परिचय एवं नीतियां'}
+                                ? 'Guides & Policies'
+                                : 'मार्गदर्शिका व नीतियाँ'}
                             </span>
                           </div>
                           <div className="flex items-center gap-1.5 shrink-0">
@@ -3465,7 +3424,7 @@ export const Layout: React.FC<LayoutProps> = ({
                         style={{ color: theme.mode === 'mystic_dark' ? '#FFFDF7' : theme.sacredMaroon }}
                       >
                         {language === 'pb'
-                          ? 'ਸਾਹੇਬ ਵਰਲਡ — ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਵਾਧਿਆਇ'
+                          ? 'ਸਾਹੇਬ ਵਰਲਡ — ਸਤਗੁਰੂ ਕਬੀਰ ਸਵਾਧਿਆਇ'
                           : language === 'en'
                           ? 'Saheb World — Satguru Kabir Swadhyay'
                           : 'साहेब वर्ल्ड — सतगुरु कबीर स्वाध्याय'}
