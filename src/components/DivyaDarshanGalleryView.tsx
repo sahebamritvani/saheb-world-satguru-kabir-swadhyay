@@ -17,15 +17,14 @@ import { subscribeToSacredMedia, SacredMediaItem } from '../services/sacredMedia
 import {
   ADMIN_SLOTS_UPDATED_EVENT,
   SAHEB_DATA_UPDATED_EVENT,
-  getInjectedGranthChapters,
 } from '../services/adminSlotInjectorStore';
 import {
   SAHEB_SLOT_UPDATED_EVENT,
   SAHEB_LOCAL_STORAGE_KEY,
-  getSlotBuiltinOverrides,
-  getSlotDeletedIds,
+  ensureSlotBuiltinsLoaded,
 } from '../utils/sahebDataStore';
-import { stripSmartPasteTags } from '../utils/textSanitizer';
+import { getSharedImagePool } from '../utils/sharedMediaPool';
+import { getRawCloudinaryUrl, optimizeCloudinaryImageUrl } from '../utils/cloudinaryOptimizer';
 import { sacredHaptics } from '../services/haptics';
 
 interface DivyaDarshanGalleryViewProps {
@@ -40,6 +39,7 @@ interface GalleryItem {
   imageUrl?: string;
   sacredSvgType?: 'lotus' | 'jyoti' | 'satyalok' | 'chouka';
   source: 'local' | 'cloud' | 'injected' | 'builtin';
+  tags?: string[];
   createdAt: number;
 }
 
@@ -222,6 +222,9 @@ export const DivyaDarshanGalleryView: React.FC<DivyaDarshanGalleryViewProps> = (
 
   useEffect(() => {
     readLocalGalleryItems().then(setLocalItems).catch(() => {});
+    Promise.all([ensureSlotBuiltinsLoaded(21), ensureSlotBuiltinsLoaded(60)])
+      .then(() => setSyncVersion((v) => v + 1))
+      .catch(() => {});
     const unsub = subscribeToSacredMedia((items) => {
       setCloudMedia(items.filter((it) => it.mediaType === 'image'));
     });
@@ -232,7 +235,7 @@ export const DivyaDarshanGalleryView: React.FC<DivyaDarshanGalleryViewProps> = (
     };
     const onSlotUpdated = (e: Event) => {
       const sn = (e as CustomEvent<{ slotNumber?: number | 'all' }>).detail?.slotNumber;
-      if (!sn || sn === 'all' || sn === 21) refresh();
+      if (!sn || sn === 'all' || sn === 21 || sn === 60) refresh();
     };
     const onStorage = (e: StorageEvent) => {
       if (
@@ -259,151 +262,27 @@ export const DivyaDarshanGalleryView: React.FC<DivyaDarshanGalleryViewProps> = (
     };
   }, []);
 
-  const builtinFrames: GalleryItem[] = useMemo(
-    () => [
-      {
-        id: 'builtin-lotus',
-        title:
-          language === 'pb'
-            ? 'ਲਹਿਰਤਾਰਾ ਨੀਲ ਕਮਲ ਪ੍ਰਕਾਸ਼'
-            : language === 'en'
-            ? 'Lahartara Sacred Lotus Manifestation'
-            : 'लहरतारा पावन कमल प्राकट्य',
-        subtitle:
-          language === 'pb'
-            ? 'ਕਾਸ਼ੀ ਦੇ ਪਾਵਨ ਸਰੋਵਰ ਉੱਤੇ ਸਤਿਗੁਰੂ ਪ੍ਰਕਾਸ਼'
-            : language === 'en'
-            ? 'Manifestation upon the pure lotus in Kashi'
-            : 'काशी पावन सरोवर में नीले कमल पर दिव्य प्राकट्य',
-        sacredSvgType: 'lotus',
-        source: 'builtin',
-        createdAt: 4,
-      },
-      {
-        id: 'builtin-jyoti',
-        title:
-          language === 'pb'
-            ? 'ਅਖੰਡ ਸਤਯਨਾਮ ਜੋਤਿ ਦਰਸ਼ਨ'
-            : language === 'en'
-            ? 'Akhand Satyanaam Jyoti Darshan'
-            : 'अखंड सत्यनाम ज्योति दर्शन',
-        subtitle:
-          language === 'pb'
-            ? 'ਸ਼ੁੱਧ ਘਿਓ ਦੀਪਕ ਤੇ ਪਾਵਨ ਧਿਆਨ'
-            : language === 'en'
-            ? 'Eternal luminous flame of devotion'
-            : 'सात्विक आस्था एवं ज्ञान-प्रकाश का प्रतीक',
-        sacredSvgType: 'jyoti',
-        source: 'builtin',
-        createdAt: 3,
-      },
-      {
-        id: 'builtin-satyalok',
-        title:
-          language === 'pb'
-            ? 'ਅਮਰਲੋਕ ਤੇ ਸਤਿਲੋਕ ਧਿਆਨ ਮੰਡਲ'
-            : language === 'en'
-            ? 'Satyalok & Amarlok Meditation Crest'
-            : 'सत्यलोक एवं अमरलोक ध्यान मंडल',
-        subtitle:
-          language === 'pb'
-            ? 'ਅਵਿਨਾਸ਼ੀ ਪਰਮ ਧਾਮ ਦੀ ਅੰਦਰੂਨੀ ਯਾਤਰਾ'
-            : language === 'en'
-            ? 'Contemplation of the imperishable eternal realm'
-            : 'अविनाशी अमरधाम की अंतर्मुखी साधना',
-        sacredSvgType: 'satyalok',
-        source: 'builtin',
-        createdAt: 2,
-      },
-      {
-        id: 'builtin-chouka',
-        title:
-          language === 'pb'
-            ? 'ਸਾਹੇਬ ਬੰਦਗੀ ਪਾਵਨ ਚੌਕਾ ਦਰਸ਼ਨ'
-            : language === 'en'
-            ? 'Saheb Bandagi Sacred Sanctum'
-            : 'साहेब बंदगी पावन चौका दर्शन',
-        subtitle:
-          language === 'pb'
-            ? 'ਸਤਿਸੰਗ, ਚੌਕਾ ਆਰਤੀ ਅਤੇ ਮੰਗਲ ਪਾਠ ਪ੍ਰਤੀਕ'
-            : language === 'en'
-            ? 'Sacred symbol of Satsang & Chouka reverence'
-            : 'सत्संग एवं पावन वंदना मंडल',
-        sacredSvgType: 'chouka',
-        source: 'builtin',
-        createdAt: 1,
-      },
-    ],
-    [language]
-  );
-
-  const resolvedBuiltinFrames: GalleryItem[] = useMemo(() => {
-    const deletedSet = new Set(getSlotDeletedIds(21));
-    const overrides = getSlotBuiltinOverrides(21);
-    const pickLoc = (val: unknown, fb: string): string => {
-      if (!val) return fb;
-      if (typeof val === 'string') return stripSmartPasteTags(val) || fb;
-      if (typeof val === 'object' && !Array.isArray(val)) {
-        const o = val as Record<string, unknown>;
-        return stripSmartPasteTags(String(o[language] ?? o.hi ?? o.pb ?? o.en ?? '')) || fb;
-      }
-      return fb;
-    };
-
-    return builtinFrames
-      .filter((f) => !deletedSet.has(f.id))
-      .map((f) => {
-        const ov = overrides[f.id];
-        if (!ov) return f;
-        const lines = ov.lines && typeof ov.lines === 'object' ? (ov.lines as Record<string, unknown>).hi : undefined;
-        const firstLine = Array.isArray(lines) && lines.length > 0 ? stripSmartPasteTags(String(lines[0] || '')) : '';
-        const urlCandidate =
-          (typeof ov.imageUrl === 'string' && ov.imageUrl.trim()) ||
-          firstLine.match(/(data:image\/[^\s]+|https?:\/\/[^\s]+\.(?:png|jpe?g|webp|gif))/i)?.[1];
-        return {
-          ...f,
-          title: pickLoc(ov.title, f.title),
-          subtitle: pickLoc(ov.bhavarth, firstLine || f.subtitle || ''),
-          ...(urlCandidate ? { imageUrl: urlCandidate, sacredSvgType: undefined } : {}),
-        };
-      });
-  }, [builtinFrames, syncVersion, language]);
-
-  const injectedItems: GalleryItem[] = useMemo(() => {
-    const deletedSet = new Set(getSlotDeletedIds(21));
-    const chapters = getInjectedGranthChapters('slot-21-damakheda-index') || [];
-    const list: GalleryItem[] = [];
-    chapters.forEach((ch, cIdx) => {
-      if (ch.id && deletedSet.has(ch.id)) return;
-      ch.verses.forEach((v, vIdx) => {
-        if (v.id && deletedSet.has(String(v.id))) return;
-        const joined = v.lines.hi.map((l) => stripSmartPasteTags(l)).join(' ').trim();
-        const urlMatch = joined.match(/(data:image\/[^\s]+|https?:\/\/[^\s]+\.(?:png|jpe?g|webp|gif))/i);
-        list.push({
-          id: `inj-gal-${cIdx}-${vIdx}`,
-          title: stripSmartPasteTags(ch.title[language] || ch.title.hi),
-          subtitle: stripSmartPasteTags(v.bhavarth?.[language] || v.bhavarth?.hi || (!urlMatch ? joined : '')),
-          imageUrl: urlMatch ? urlMatch[1] : undefined,
-          sacredSvgType: urlMatch ? undefined : 'lotus',
-          source: 'injected',
-          createdAt: Date.now() - cIdx,
-        });
-      });
-    });
-    return list;
-  }, [syncVersion, language]);
-
   const galleryList = useMemo<GalleryItem[]>(() => {
-    const fromCloud: GalleryItem[] = cloudMedia.map((m) => ({
-      id: m.id,
-      title: m.title,
-      subtitle: m.description,
-      imageUrl: m.mediaUrl,
-      source: 'cloud',
-      createdAt: Date.parse(m.createdAt) || Date.now(),
+    void syncVersion;
+    const pool = getSharedImagePool({ cloudMedia, localItems });
+    return pool.map((entry) => ({
+      id: entry.id,
+      title: entry.title[language] || entry.title.hi,
+      subtitle: entry.subtitle[language] || entry.subtitle.hi || undefined,
+      imageUrl: entry.imageUrl,
+      sacredSvgType: entry.sacredSvgType,
+      source:
+        entry.source === 'local'
+          ? 'local'
+          : entry.source === 'cloud'
+          ? 'cloud'
+          : entry.source === 'slot21' || entry.source === 'slot60'
+          ? 'injected'
+          : 'builtin',
+      tags: entry.tags,
+      createdAt: entry.createdAt,
     }));
-    return [...localItems, ...injectedItems, ...fromCloud, ...resolvedBuiltinFrames];
-  }, [localItems, injectedItems, cloudMedia, resolvedBuiltinFrames]);
+  }, [localItems, cloudMedia, syncVersion, language]);
 
   const handleUploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -497,7 +376,7 @@ export const DivyaDarshanGalleryView: React.FC<DivyaDarshanGalleryViewProps> = (
           </p>
           <h2 style={{ color: theme.sacredMaroon }} className="text-xl sm:text-3xl font-black font-serif">
             {language === 'pb'
-              ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਦਿਵਯ ਦਰਸ਼ਨ ਤੇ ਪਾਵਨ ਚਿੱਤਰ ਗੈਲਰੀ'
+              ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਦਿਵਯ ਦਰਸ਼ਨ ਤੇ ਪਾਵਨ ਚਿੱਤਰ ਗੈਲਰੀ'
               : language === 'en'
               ? 'Satguru Kabir Divya Darshan & Sacred Gallery'
               : 'सतगुरु कबीर दिव्य दर्शन एवं पावन चित्र दीर्घा'}
@@ -650,8 +529,18 @@ export const DivyaDarshanGalleryView: React.FC<DivyaDarshanGalleryViewProps> = (
                 )}
                 {item.imageUrl ? (
                   <img
-                    src={item.imageUrl}
+                    src={optimizeCloudinaryImageUrl(item.imageUrl)}
                     alt={item.title}
+                    loading="lazy"
+                    decoding="async"
+                    onError={(e) => {
+                      const imgEl = e.currentTarget as HTMLImageElement;
+                      const rawUrl = getRawCloudinaryUrl(item.imageUrl);
+                      if (rawUrl && !imgEl.dataset.rawFallbackApplied && imgEl.src !== rawUrl) {
+                        imgEl.dataset.rawFallbackApplied = '1';
+                        imgEl.src = rawUrl;
+                      }
+                    }}
                     className="max-w-full max-h-full w-full h-full object-contain rounded-xl transition-transform duration-300 group-hover:scale-[1.02]"
                   />
                 ) : (
@@ -786,8 +675,16 @@ export const DivyaDarshanGalleryView: React.FC<DivyaDarshanGalleryViewProps> = (
             >
               {lightboxItem.imageUrl ? (
                 <img
-                  src={lightboxItem.imageUrl}
+                  src={optimizeCloudinaryImageUrl(lightboxItem.imageUrl)}
                   alt={lightboxItem.title}
+                  onError={(e) => {
+                    const imgEl = e.currentTarget as HTMLImageElement;
+                    const rawUrl = getRawCloudinaryUrl(lightboxItem.imageUrl);
+                    if (rawUrl && !imgEl.dataset.rawFallbackApplied && imgEl.src !== rawUrl) {
+                      imgEl.dataset.rawFallbackApplied = '1';
+                      imgEl.src = rawUrl;
+                    }
+                  }}
                   className="max-w-full max-h-[72vh] object-contain rounded-2xl shadow-lg"
                 />
               ) : (

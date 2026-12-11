@@ -52,7 +52,7 @@ import {
 import { Sakhi, Language, StudyStep, SACRED_BRANDING, ReaderCustomTheme, SiddhantNote, AccessibilitySettings, ReaderFontSize } from '../types';
 import { motion, AnimatePresence, PanInfo } from 'motion/react';
 import { translations, formatSakhiShareText, getLocalizedGranthaName } from '../data/translations';
-import { useAppTheme, FONT_STYLE_OPTIONS, getFontStyleOption, resolveLineHeightClass } from '../theme/ThemeContext';
+import { useAppTheme, FONT_STYLE_OPTIONS, getFontStyleOption, resolveLineHeightClass, resolveLineHeightNumeric } from '../theme/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { speechReciter, satyanaamAudio } from '../services/audioDhun';
 import { sakhisDatabase } from '../data/sakhis';
@@ -207,6 +207,7 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
   const activeFontClass = fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif';
   const activeFontStyle: React.CSSProperties = {
     fontFamily: getFontStyleOption(fontStyle).stack,
+    lineHeight: resolveLineHeightNumeric(lineHeight),
   };
   const [isAutoScrollPaused, setIsAutoScrollPaused] = useState<boolean>(false);
   const [dailySakhisDone, setDailySakhisDone] = useState<number>(() => {

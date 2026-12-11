@@ -1045,7 +1045,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
       case 'large': return { verse: `text-[1.65rem] sm:text-4xl font-extrabold sacred-verse-typography ${lhClass} [word-break:keep-all] [overflow-wrap:break-word] break-words`, text: `text-xl sm:text-2xl sacred-meaning-typography ${lhClass}` };
       case 'xlarge': return { verse: `text-3xl sm:text-5xl font-black sacred-verse-typography ${lhClass} [word-break:keep-all] [overflow-wrap:break-word] break-words`, text: `text-2xl sm:text-3xl sacred-meaning-typography ${lhClass}` };
       case 'xl': return { verse: `text-2xl xs:text-3xl sm:text-5xl md:text-6xl font-black sacred-verse-typography ${lhClass} [word-break:keep-all] [overflow-wrap:break-word] break-words`, text: `text-xl xs:text-2xl sm:text-4xl font-black sacred-meaning-typography ${lhClass} [word-break:keep-all] [overflow-wrap:break-word] break-words` };
-      case 'elderly': return { verse: `text-2xl xs:text-3xl sm:text-5xl md:text-6xl font-black sacred-verse-typography leading-[1.85] sm:leading-[2] [word-break:keep-all] [overflow-wrap:break-word] break-words`, text: `text-xl xs:text-2xl sm:text-4xl font-black sacred-meaning-typography leading-[1.85] sm:leading-[2] [word-break:keep-all] [overflow-wrap:break-word] break-words` };
+      case 'elderly': return { verse: `text-2xl xs:text-3xl sm:text-5xl md:text-6xl font-black sacred-verse-typography ${lhClass} [word-break:keep-all] [overflow-wrap:break-word] break-words`, text: `text-xl xs:text-2xl sm:text-4xl font-black sacred-meaning-typography ${lhClass} [word-break:keep-all] [overflow-wrap:break-word] break-words` };
       default: return { verse: `text-xl sm:text-2xl font-semibold sacred-verse-typography ${lhClass} [word-break:keep-all] [overflow-wrap:break-word] break-words`, text: `text-base sm:text-lg sacred-meaning-typography ${lhClass}` };
     }
   };
@@ -3880,7 +3880,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                         }}
                         className={`min-h-[38px] sm:min-h-[30px] px-2.5 py-1 rounded-lg font-bold text-xs transition cursor-pointer ${
                           lineHeight === lh.id ||
-                          (lh.id === '1.25x' && lineHeight === 'small') ||
+                          (lh.id === '1x' && lineHeight === 'small') ||
                           (lh.id === '1.5x' && lineHeight === 'medium') ||
                           (lh.id === '2x' && lineHeight === 'large')
                             ? 'bg-[#8B2500] text-white shadow-xs'

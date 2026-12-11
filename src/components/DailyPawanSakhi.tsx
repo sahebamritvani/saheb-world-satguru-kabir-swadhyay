@@ -60,7 +60,7 @@ import { Sakhi, Language, SACRED_BRANDING, AppView, SggsKabirVerse } from '../ty
 import { formatCoupletString, formatCoupletIntoTwoLines } from '../utils/textSanitizer';
 import { SACRED_SHARE_TEMPLATE, buildStandardShareText } from '../services/shareTemplate';
 import { translations, formatSakhiShareText } from '../data/translations';
-import { useAppTheme, SAHAJ_CORE_VIEWS } from '../theme/ThemeContext';
+import { useAppTheme, SAHAJ_CORE_VIEWS, resolveLineHeightNumeric, resolveLineHeightClass } from '../theme/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { speechReciter, satyanaamAudio } from '../services/audioDhun';
 import { STARTER_SAKHIS, loadFullSakhisModule } from '../data/sakhiStarterData';
@@ -145,7 +145,7 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
   onOpenWallpaperWithHukamnama,
   isCustomSakhiActive = false
 }) => {
-  const { theme, isDarkMode, fontSize, fontFamily, isSahajMode, setIsSahajMode, globalWallpaper } = useAppTheme();
+  const { theme, isDarkMode, fontSize, lineHeight, fontFamily, isSahajMode, setIsSahajMode, globalWallpaper } = useAppTheme();
   const activeFontClass = fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif';
   const { language: contextLang, setLanguage, t: contextT } = useLanguage();
   const lang = language || contextLang;
@@ -1388,8 +1388,8 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
           >
             {/* Couplet Text */}
             <p
-              style={{ color: theme.sacredMaroon }}
-              className={`${activeFontClass} font-bold leading-relaxed whitespace-pre-line tracking-wide break-words ${fontSizes[fontSize]}`}
+              style={{ color: theme.sacredMaroon, lineHeight: resolveLineHeightNumeric(lineHeight) }}
+              className={`${activeFontClass} font-bold ${resolveLineHeightClass(lineHeight)} whitespace-pre-line tracking-wide break-words ${fontSizes[fontSize]}`}
             >
               {formatCoupletString(sakhi.text[language] || sakhi.text.hi)}
             </p>
@@ -1514,7 +1514,10 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
               </button>
             </div>
             {showBhavarth && (
-              <p style={{ color: theme.textPrimary }} className={`text-sm sm:text-base leading-relaxed ${activeFontClass} break-words`}>
+              <p
+                style={{ color: theme.textPrimary, lineHeight: resolveLineHeightNumeric(lineHeight) }}
+                className={`text-sm sm:text-base ${resolveLineHeightClass(lineHeight)} ${activeFontClass} break-words`}
+              >
                 {sakhi.bhavarth[language] || sakhi.bhavarth.hi}
               </p>
             )}
@@ -1533,7 +1536,11 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
           >
             {/* Header (Clicking row or button cleanly toggles देखें / छुपाएं) */}
             <div
-              className={`flex items-center justify-between gap-3 ${
+              onClick={() => {
+                sacredHaptics.lightTap();
+                setShowKalChintan(!showKalChintan);
+              }}
+              className={`flex items-center justify-between gap-3 cursor-pointer select-none ${
                 showKalChintan ? 'border-b pb-3 border-amber-500/20' : ''
               }`}
             >
@@ -1552,13 +1559,15 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
                   </div>
                   <h4 
                     style={{ color: theme.sacredMaroon }}
-                    className="text-sm sm:text-base font-black font-serif tracking-tight mt-0.5 leading-snug"
+                    className="text-sm sm:text-base font-black font-serif tracking-tight mt-0.5 leading-snug flex items-center gap-1.5"
                   >
-                    {language === 'pb' 
-                      ? `ਦੈਨਿਕ ਚਿੰਤਨ: '${activeThemeTitle}' ਅਤੇ ਅੱਜ ਦਾ ਆਚਰਣ` 
-                      : language === 'en' 
-                      ? `Daily Reflection: '${activeThemeTitle}' & Mindful Living` 
-                      : `दैनिक चिंतन: '${activeThemeTitle}' व आज का आचरण`}
+                    <span>
+                      {language === 'pb' 
+                        ? `ਦੈਨਿਕ ਚਿੰਤਨ: '${activeThemeTitle}' ਅਤੇ ਅੱਜ ਦਾ ਆਚਰਣ` 
+                        : language === 'en' 
+                        ? `Daily Reflection: '${activeThemeTitle}' & Mindful Living` 
+                        : `दैनिक चिंतन: '${activeThemeTitle}' व आज का आचरण`}
+                    </span>
                   </h4>
                 </div>
               </div>
@@ -1566,7 +1575,8 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
               <button
                 type="button"
                 aria-expanded={showKalChintan}
-                onClick={() => {
+                onClick={(e) => {
+                  e.stopPropagation();
                   sacredHaptics.lightTap();
                   setShowKalChintan(!showKalChintan);
                 }}
@@ -1585,13 +1595,12 @@ export const DailyPawanSakhi: React.FC<DailyPawanSakhiProps> = ({
                 }
                 className="px-3.5 py-2 rounded-xl border text-xs font-serif font-black flex items-center justify-center gap-1.5 hover:opacity-95 transition shadow-xs cursor-pointer shrink-0"
               >
-                <Edit3 className="w-3.5 h-3.5" />
+                {showKalChintan ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                 <span>
                   {showKalChintan
-                    ? (language === 'pb' ? 'ਲੁਕਾਓ' : language === 'en' ? 'Hide' : 'छुपाएं')
-                    : (language === 'pb' ? 'ਦਿਖਾਓ' : language === 'en' ? 'Show' : 'देखें')}
+                    ? (language === 'pb' ? 'ਸਮੇਟੋ' : language === 'en' ? 'Collapse' : 'समेटें')
+                    : (language === 'pb' ? 'ਦੈਨਿਕ ਚਿੰਤਨ ਵੇਖੋ' : language === 'en' ? 'View Reflection' : 'दैनिक चिंतन देखें')}
                 </span>
-                {showKalChintan ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
               </button>
             </div>
 

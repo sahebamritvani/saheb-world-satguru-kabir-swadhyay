@@ -1811,6 +1811,25 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
     return resolveLineHeightClass(lh);
   };
 
+  const getLineGapClasses = (lh: any): { lineBox: string; divider: string } => {
+    switch (lh) {
+      case '1x':
+        return { lineBox: 'my-0.5 py-1', divider: 'my-0.5' };
+      case '1.25x':
+      case 'small':
+        return { lineBox: 'my-1 py-1.5', divider: 'my-1' };
+      case '1.75x':
+        return { lineBox: 'my-3 py-2.5', divider: 'my-3' };
+      case '2x':
+      case 'large':
+        return { lineBox: 'my-4 py-3.5', divider: 'my-4' };
+      case '1.5x':
+      case 'medium':
+      default:
+        return { lineBox: 'my-2 py-2', divider: 'my-2' };
+    }
+  };
+
   const getWidthClass = (mode: 'narrow' | 'medium' | 'wide') => {
     switch (mode) {
       case 'narrow': return 'w-full mx-auto';
@@ -2470,148 +2489,52 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
       )}
       {/* High-Contrast Sacred Header: Shown on Index Selection OR Fullscreen Mode (Removed duplicate maroon bar during normal reading) */}
       {(viewMode === 'selection' || isFullscreen) && (
-      <div className={`bg-gradient-to-r from-[#7C1D00]/95 via-[#8B2500]/95 to-[#9A3412]/95 backdrop-blur-md text-white px-2 py-2 sm:px-4 sm:py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 sm:gap-3 shadow-md ${isFullscreen ? 'sticky top-0 z-30' : 'relative z-20 rounded-t-2xl'} border-b border-amber-300/25 w-full`}>
-        <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1">
-          {viewMode === 'reading' ? (
-            <button
-              type="button"
-              onClick={() => {
-                if (isPureVaniMode) {
-                  exitPureVaniMode(true);
-                } else {
-                  stopAllAudioPlayback();
+      <div className={`bg-gradient-to-r from-[#7C1D00]/95 via-[#8B2500]/95 to-[#9A3412]/95 backdrop-blur-md text-white px-2.5 py-2.5 sm:px-4 sm:py-2.5 flex flex-col sm:flex-row sm:flex-nowrap sm:items-center sm:justify-between gap-2 sm:gap-3 shadow-md ${isFullscreen ? 'sticky top-0 z-30' : 'relative z-20 rounded-t-2xl'} border-b border-amber-300/25 w-full overflow-hidden`}>
+        <div className="flex items-center justify-between gap-2 min-w-0 w-full sm:w-auto sm:flex-1">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1">
+            {viewMode === 'reading' ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (isPureVaniMode) {
+                    exitPureVaniMode(true);
+                  } else {
+                    stopAllAudioPlayback();
+                  }
+                  setViewMode('selection');
+                  setIsAutoPlaying(false);
+                }}
+                className="min-h-[36px] min-w-[36px] sm:min-h-[40px] px-2 sm:px-2.5 py-1.5 bg-white/15 hover:bg-white/25 rounded-xl transition cursor-pointer font-bold text-xs flex items-center justify-center gap-1 shrink-0 whitespace-nowrap"
+                aria-label={language === 'pb' ? 'ਵਾਪਸ' : language === 'en' ? 'Back' : 'वापस'}
+                title={language === 'pb' ? 'ਵਾਪਸ' : language === 'en' ? 'Back' : 'वापस'}
+              >
+                <ArrowLeft size={17} className="shrink-0" />
+                <span className="hidden sm:inline">{language === 'pb' ? 'ਵਾਪਸ' : language === 'en' ? 'Back' : 'वापस'}</span>
+              </button>
+            ) : null}
+            <div 
+              onClick={viewMode === 'reading' ? scrollToContainerTop : undefined}
+              className={`min-w-0 flex-1 overflow-hidden ${viewMode === 'reading' ? 'cursor-pointer select-none' : ''}`}
+            >
+              <h1 className="text-sm sm:text-base md:text-xl font-bold font-serif leading-snug line-clamp-2 sm:line-clamp-none sm:truncate">
+                {viewMode === 'reading' 
+                  ? (currentSection.title[language] || currentSection.title.hi) 
+                  : getLocalizedBookTitle(language)
                 }
-                setViewMode('selection');
-                setIsAutoPlaying(false);
-              }}
-              className="min-h-[38px] min-w-[38px] sm:min-h-[40px] px-2 sm:px-2.5 py-1.5 bg-white/15 hover:bg-white/25 rounded-xl transition cursor-pointer font-bold text-xs flex items-center justify-center gap-1 shrink-0 whitespace-nowrap"
-              aria-label={language === 'pb' ? 'ਵਾਪਸ' : language === 'en' ? 'Back' : 'वापस'}
-              title={language === 'pb' ? 'ਵਾਪਸ' : language === 'en' ? 'Back' : 'वापस'}
-            >
-              <ArrowLeft size={18} className="shrink-0" />
-              <span className="hidden sm:inline">{language === 'pb' ? 'ਵਾਪਸ' : language === 'en' ? 'Back' : 'वापस'}</span>
-            </button>
-          ) : null}
-          <div 
-            onClick={viewMode === 'reading' ? scrollToContainerTop : undefined}
-            className={`min-w-0 flex-1 overflow-hidden ${viewMode === 'reading' ? 'cursor-pointer select-none' : ''}`}
-          >
-            <h1 className="text-xs sm:text-base md:text-xl font-bold font-serif leading-tight truncate">
-              {viewMode === 'reading' 
-                ? (currentSection.title[language] || currentSection.title.hi) 
-                : getLocalizedBookTitle(language)
-              }
-            </h1>
-            {viewMode === 'selection' && (
-              <p className="hidden md:block text-[0.6875rem] opacity-90 font-serif mt-0.5 truncate">
-                {language === 'pb' 
-                  ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਨਿੱਤ ਪਾਠ, ਅਸਤੁਤੀ, ਆਰਤੀ ਅਤੇ ਗ੍ਰੰਥ ਸੰਗ੍ਰਹਿ' 
-                  : language === 'en' 
-                  ? 'Satguru Kabir Saheb Daily Prayers, Praises, Aarti & Sacred Texts' 
-                  : 'सतगुरु कबीर साहेब नित्य पाठ, अस्तुति, आरती एवं ग्रन्थ संग्रह'}
-              </p>
-            )}
+              </h1>
+              {viewMode === 'selection' && (
+                <p className="hidden md:block text-[0.6875rem] opacity-90 font-serif mt-0.5 truncate">
+                  {language === 'pb' 
+                    ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਨਿੱਤ ਪਾਠ, ਅਸਤੁਤੀ, ਆਰਤੀ ਅਤੇ ਗ੍ਰੰਥ ਸੰਗ੍ਰਹਿ' 
+                    : language === 'en' 
+                    ? 'Satguru Kabir Saheb Daily Prayers, Praises, Aarti & Sacred Texts' 
+                    : 'सतगुरु कबीर साहेब नित्य पाठ, अस्तुति, आरती एवं ग्रन्थ संग्रह'}
+                </p>
+              )}
+            </div>
           </div>
-        </div>
 
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0 ml-auto">
-          {/* Index Quick Jump Button (replaces duplicate language switcher) */}
-          <button
-            type="button"
-            onClick={() => {
-              sacredHaptics.lightTap();
-              stopAllAudioPlayback();
-              setIsAutoPlaying(false);
-              setViewMode('selection');
-              setIsIndexSectionCollapsed(false);
-              window.setTimeout(() => {
-                document.getElementById('nitnem-master-index-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }, 80);
-            }}
-            className="min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/18 hover:bg-white/28 text-white border border-white/25 transition-all cursor-pointer flex items-center gap-1 text-[11px] sm:text-xs font-bold font-serif active:scale-95 whitespace-nowrap shrink-0"
-            title={language === 'pb' ? '੭-ਭਾਗ ਅਨੁਕ੍ਰਮਣਿਕਾ ਖੋਲ੍ਹੋ' : language === 'en' ? 'Open Nitnem Index' : 'नितनेम अनुक्रमणिका खोलें'}
-          >
-            <Layers size={14} className="shrink-0" />
-            <span>{language === 'pb' ? 'ਅਨੁਕ੍ਰਮਣਿਕਾ' : language === 'en' ? 'Index' : 'अनुक्रमणिका'}</span>
-          </button>
-
-          {/* Sirf Vani (Auto-Scroll + Audio) Mode */}
-          <button
-            type="button"
-            onClick={handleTogglePureVaniMode}
-            className={`min-h-[38px] sm:min-h-[40px] px-2 sm:px-3 py-1.5 rounded-xl transition-all cursor-pointer flex items-center gap-1 text-[11px] sm:text-xs font-bold font-serif active:scale-95 whitespace-nowrap shrink-0 ${
-              isPureVaniMode
-                ? 'bg-white text-amber-800 shadow-md ring-2 ring-white/70'
-                : 'bg-white/18 hover:bg-white/28 text-white border border-white/25'
-            }`}
-            title={
-              language === 'pb'
-                ? 'ਸਿਰਫ਼ ਬਾਣੀ (ਆਟੋ-ਸਕ੍ਰੌਲ + ਆਡੀਓ) ਮੋਡ'
-                : language === 'en'
-                ? 'Pure Vani (Auto-Scroll + Audio) Mode'
-                : 'सिर्फ वाणी (ऑटो-स्क्रॉल + ऑडियो) मोड'
-            }
-            aria-pressed={isPureVaniMode}
-          >
-            <Volume2 size={15} className="shrink-0" />
-            <span>
-              {language === 'pb'
-                ? (isPureVaniMode ? 'ਸਿਰਫ਼ ਬਾਣੀ ✓' : 'ਸਿਰਫ਼ ਬਾਣੀ')
-                : language === 'en'
-                ? (isPureVaniMode ? 'Pure Vani ✓' : 'Pure Vani')
-                : (isPureVaniMode ? 'सिर्फ वाणी ✓' : 'सिर्फ वाणी')}
-            </span>
-          </button>
-
-          {/* Full-Screen Toggle Button */}
-          <button
-            type="button"
-            onClick={toggleFullscreen}
-            className={`min-h-[38px] min-w-[38px] sm:min-h-[40px] sm:min-w-0 px-2 sm:px-2.5 py-1.5 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1 text-xs font-bold font-serif active:scale-95 whitespace-nowrap shrink-0 ${
-              isFullscreen
-                ? 'bg-white text-amber-800 shadow-md ring-2 ring-white/60'
-                : 'bg-white/15 hover:bg-white/25 text-white border border-white/20'
-            }`}
-            title={
-              isFullscreen
-                ? (language === 'pb' ? 'ਪੂਰੀ ਸਕਰੀਨ ਬੰਦ ਕਰੋ (Exit Full Screen)' : language === 'en' ? 'Exit Full Screen' : 'सामान्य स्क्रीन (Exit Full Screen)')
-                : (language === 'pb' ? 'ਪੂਰੀ ਸਕਰੀਨ (Full Screen)' : language === 'en' ? 'Full Screen' : 'पूर्ण स्क्रीन (Full Screen)')
-            }
-            aria-label="Toggle Full-Screen"
-          >
-            {isFullscreen ? <Minimize2 size={16} className="shrink-0" /> : <Maximize2 size={16} className="shrink-0" />}
-            <span className="hidden lg:inline">
-              {isFullscreen
-                ? (language === 'pb' ? 'ਆਮ ਸਕ੍ਰੀਨ' : language === 'en' ? 'Exit Full' : 'सामान्य स्क्रीन')
-                : (language === 'pb' ? 'ਪੂਰੀ ਸਕਰੀਨ' : language === 'en' ? 'Full Screen' : 'पूर्ण स्क्रीन')
-              }
-            </span>
-          </button>
-
-          {/* Audio Resonance Toggle */}
-          <button
-            type="button"
-            onClick={() => handleToggleBackgroundDhun()}
-            className={`min-w-[38px] min-h-[38px] sm:min-w-[40px] sm:min-h-[40px] flex items-center justify-center rounded-xl transition cursor-pointer shrink-0 ${isBackgroundDhunPlaying ? 'bg-white text-amber-700' : 'bg-white/10 hover:bg-white/20 text-white'}`}
-            title={rt.bgDhun}
-            aria-label="Toggle Background Dhun"
-          >
-            {isBackgroundDhunPlaying ? <Music size={17} /> : <VolumeX size={17} />}
-          </button>
-
-          {/* Smart Glossing Tool Button */}
-          {!isPureVaniMode && (
-            <button
-              type="button"
-              onClick={() => setShowAllGlossaryModal(true)}
-              className="hidden sm:flex min-w-[40px] min-h-[40px] rounded-xl transition cursor-pointer hover:bg-white/20 text-white items-center justify-center shrink-0"
-              title={language === 'pb' ? 'ਸਮਾਰਟ ਸ਼ਬਦਾਵਲੀ ਟੂਲ (Smart Glossing Tool)' : language === 'en' ? 'Smart Glossing Tool' : 'स्मार्ट शब्दावली टूल (Smart Glossing Tool)'}
-            >
-              <Sparkles size={18} className="text-amber-200" />
-            </button>
-          )}
-
-          {/* Unified Settings Modal Button */}
+          {/* Mobile-only prominent Settings quick button right beside title so it is always visible */}
           <button
             type="button"
             onClick={() => {
@@ -2621,12 +2544,131 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                 window.dispatchEvent(new CustomEvent('sahebworld_open_settings', { detail: { tab: 'reading' } }));
               }
             }}
-            className="min-w-[38px] min-h-[38px] sm:min-w-[40px] sm:min-h-[40px] flex items-center justify-center rounded-xl transition cursor-pointer bg-white/15 hover:bg-white/25 text-white border border-white/20 shrink-0"
+            className="sm:hidden min-w-[38px] min-h-[38px] px-2 flex items-center justify-center rounded-xl transition cursor-pointer bg-white/20 hover:bg-white/30 text-white border border-amber-200/50 shadow-xs shrink-0"
             title={language === 'pb' ? 'ਏਕੀਕ੍ਰਿਤ ਪਾਠ ਤੇ ਐਪ ਸੈਟਿੰਗਜ਼' : language === 'en' ? 'Unified Reading & App Settings' : 'एकीकृत पठन एवं ऐप सेटिंग्स'}
             aria-label={language === 'pb' ? 'ਸੈਟਿੰਗਜ਼' : language === 'en' ? 'Settings' : 'सेटिंग्स'}
           >
             <Settings size={17} />
           </button>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2 w-full sm:w-auto shrink-0">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {/* Index Quick Jump Button (replaces duplicate language switcher) */}
+            <button
+              type="button"
+              onClick={() => {
+                sacredHaptics.lightTap();
+                stopAllAudioPlayback();
+                setIsAutoPlaying(false);
+                setViewMode('selection');
+                setIsIndexSectionCollapsed(false);
+                window.setTimeout(() => {
+                  document.getElementById('nitnem-master-index-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 80);
+              }}
+              className="min-h-[36px] sm:min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/18 hover:bg-white/28 text-white border border-white/25 transition-all cursor-pointer flex items-center gap-1 text-[11px] sm:text-xs font-bold font-serif active:scale-95 whitespace-nowrap shrink-0"
+              title={language === 'pb' ? '੭-ਭਾਗ ਅਨੁਕ੍ਰਮਣਿਕਾ ਖੋਲ੍ਹੋ' : language === 'en' ? 'Open Nitnem Index' : 'नितनेम अनुक्रमणिका खोलें'}
+            >
+              <Layers size={14} className="shrink-0" />
+              <span>{language === 'pb' ? 'ਅਨੁਕ੍ਰਮਣਿਕਾ' : language === 'en' ? 'Index' : 'अनुक्रमणिका'}</span>
+            </button>
+
+            {/* Sirf Vani (Auto-Scroll + Audio) Mode */}
+            <button
+              type="button"
+              onClick={handleTogglePureVaniMode}
+              className={`min-h-[36px] sm:min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-xl transition-all cursor-pointer flex items-center gap-1 text-[11px] sm:text-xs font-bold font-serif active:scale-95 whitespace-nowrap shrink-0 ${
+                isPureVaniMode
+                  ? 'bg-white text-amber-800 shadow-md ring-2 ring-white/70'
+                  : 'bg-white/18 hover:bg-white/28 text-white border border-white/25'
+              }`}
+              title={
+                language === 'pb'
+                  ? 'ਸਿਰਫ਼ ਬਾਣੀ (ਆਟੋ-ਸਕ੍ਰੌਲ + ਆਡੀਓ) ਮੋਡ'
+                  : language === 'en'
+                  ? 'Pure Vani (Auto-Scroll + Audio) Mode'
+                  : 'सिर्फ वाणी (ऑटो-स्क्रॉल + ऑडियो) मोड'
+              }
+              aria-pressed={isPureVaniMode}
+            >
+              <Volume2 size={15} className="shrink-0" />
+              <span>
+                {language === 'pb'
+                  ? (isPureVaniMode ? 'ਸਿਰਫ਼ ਬਾਣੀ ✓' : 'ਸਿਰਫ਼ ਬਾਣੀ')
+                  : language === 'en'
+                  ? (isPureVaniMode ? 'Pure Vani ✓' : 'Pure Vani')
+                  : (isPureVaniMode ? 'सिर्फ वाणी ✓' : 'सिर्फ वाणी')}
+              </span>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0 ml-auto sm:ml-0">
+            {/* Full-Screen Toggle Button */}
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              className={`min-h-[36px] min-w-[36px] sm:min-h-[40px] sm:min-w-0 px-2 sm:px-2.5 py-1.5 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1 text-xs font-bold font-serif active:scale-95 whitespace-nowrap shrink-0 ${
+                isFullscreen
+                  ? 'bg-white text-amber-800 shadow-md ring-2 ring-white/60'
+                  : 'bg-white/15 hover:bg-white/25 text-white border border-white/20'
+              }`}
+              title={
+                isFullscreen
+                  ? (language === 'pb' ? 'ਪੂਰੀ ਸਕਰੀਨ ਬੰਦ ਕਰੋ (Exit Full Screen)' : language === 'en' ? 'Exit Full Screen' : 'सामान्य स्क्रीन (Exit Full Screen)')
+                  : (language === 'pb' ? 'ਪੂਰੀ ਸਕਰੀਨ (Full Screen)' : language === 'en' ? 'Full Screen' : 'पूर्ण स्क्रीन (Full Screen)')
+              }
+              aria-label="Toggle Full-Screen"
+            >
+              {isFullscreen ? <Minimize2 size={16} className="shrink-0" /> : <Maximize2 size={16} className="shrink-0" />}
+              <span className="hidden lg:inline">
+                {isFullscreen
+                  ? (language === 'pb' ? 'ਆਮ ਸਕ੍ਰੀਨ' : language === 'en' ? 'Exit Full' : 'सामान्य स्क्रीन')
+                  : (language === 'pb' ? 'ਪੂਰੀ ਸਕਰੀਨ' : language === 'en' ? 'Full Screen' : 'पूर्ण स्क्रीन')
+                }
+              </span>
+            </button>
+
+            {/* Audio Resonance Toggle */}
+            <button
+              type="button"
+              onClick={() => handleToggleBackgroundDhun()}
+              className={`min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] flex items-center justify-center rounded-xl transition cursor-pointer shrink-0 ${isBackgroundDhunPlaying ? 'bg-white text-amber-700' : 'bg-white/15 hover:bg-white/25 text-white border border-white/20'}`}
+              title={rt.bgDhun}
+              aria-label="Toggle Background Dhun"
+            >
+              {isBackgroundDhunPlaying ? <Music size={17} /> : <VolumeX size={17} />}
+            </button>
+
+            {/* Smart Glossing Tool Button */}
+            {!isPureVaniMode && (
+              <button
+                type="button"
+                onClick={() => setShowAllGlossaryModal(true)}
+                className="hidden sm:flex min-w-[40px] min-h-[40px] rounded-xl transition cursor-pointer hover:bg-white/20 text-white items-center justify-center shrink-0"
+                title={language === 'pb' ? 'ਸਮਾਰਟ ਸ਼ਬਦਾਵਲੀ ਟੂਲ (Smart Glossing Tool)' : language === 'en' ? 'Smart Glossing Tool' : 'स्मार्ट शब्दावली टूल (Smart Glossing Tool)'}
+              >
+                <Sparkles size={18} className="text-amber-200" />
+              </button>
+            )}
+
+            {/* Unified Settings Modal Button (Desktop / Tablet inline slot; mobile button is pinned at top-right beside title) */}
+            <button
+              type="button"
+              onClick={() => {
+                if (onOpenSettings) {
+                  onOpenSettings();
+                } else {
+                  window.dispatchEvent(new CustomEvent('sahebworld_open_settings', { detail: { tab: 'reading' } }));
+                }
+              }}
+              className="hidden sm:flex min-w-[40px] min-h-[40px] items-center justify-center rounded-xl transition cursor-pointer bg-white/15 hover:bg-white/25 text-white border border-white/20 shrink-0"
+              title={language === 'pb' ? 'ਏਕੀਕ੍ਰਿਤ ਪਾਠ ਤੇ ਐਪ ਸੈਟਿੰਗਜ਼' : language === 'en' ? 'Unified Reading & App Settings' : 'एकीकृत पठन एवं ऐप सेटिंग्स'}
+              aria-label={language === 'pb' ? 'ਸੈਟਿੰਗਜ਼' : language === 'en' ? 'Settings' : 'सेटिंग्स'}
+            >
+              <Settings size={17} />
+            </button>
+          </div>
         </div>
       </div>
       )}
@@ -4099,6 +4141,8 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                         );
                       };
 
+                      const lineSpacingNum = resolveLineHeightNumeric(lineHeight);
+                      const lineGap = getLineGapClasses(lineHeight);
                       const renderVerseLines = (lines: string[], langCode: Language, badgeLabel?: string) => (
                         <div className="relative group w-full max-w-full overflow-x-hidden nitnem-reader-container reader-container-root select-none">
                           {badgeLabel && (
@@ -4110,8 +4154,9 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                             style={{
                               direction: 'ltr',
                               textAlign: 'center',
+                              lineHeight: lineSpacingNum,
                             }}
-                            className={`${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} font-bold sm:font-black sacred-verse-typography [word-break:keep-all] [overflow-wrap:break-word] max-w-full w-full ${getFontSizeClass(fontSizeLevel)} ${isPureVaniMode ? 'leading-[2]' : getLineHeightClass(lineHeight)} ${currentThemeStyle.textColor}`}
+                            className={`${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} font-bold sm:font-black sacred-verse-typography [word-break:keep-all] [overflow-wrap:break-word] max-w-full w-full ${getFontSizeClass(fontSizeLevel)} ${getLineHeightClass(lineHeight)} ${currentThemeStyle.textColor}`}
                           >
                             {lines.map((line, lIdx) => {
                               const lineId = `${verse.id}-${langCode}-${lIdx}`;
@@ -4123,6 +4168,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                                 <React.Fragment key={lIdx}>
                                   <div 
                                     id={lineId}
+                                    style={{ lineHeight: lineSpacingNum }}
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       setSelectedLineId(lineId);
@@ -4134,7 +4180,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                                         e.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
                                       }
                                     }}
-                                    className={`group/line relative my-2 px-3 sm:px-4 py-2 rounded-xl transition-all duration-200 [word-break:keep-all] [overflow-wrap:break-word] max-w-full w-full cursor-pointer nitnem-selectable-line select-text ${
+                                    className={`group/line relative ${lineGap.lineBox} px-3 sm:px-4 rounded-xl transition-all duration-200 [word-break:keep-all] [overflow-wrap:break-word] max-w-full w-full cursor-pointer nitnem-selectable-line select-text ${
                                       isKaraokeSpeakingThisLine
                                         ? 'bg-amber-400/25 dark:bg-amber-500/25 ring-1 ring-amber-500/60 shadow-sm text-amber-950 dark:text-amber-50 font-black'
                                         : isLineActive 
@@ -4164,7 +4210,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
 
                                   {/* Subtle visual divider between every two lines of text (couplets) */}
                                   {isCoupletDivider && (
-                                    <div className="my-2 h-[1px] w-2/3 mx-auto bg-gradient-to-r from-transparent via-amber-500/35 to-transparent select-none pointer-events-none" />
+                                    <div className={`${lineGap.divider} h-[1px] w-2/3 mx-auto bg-gradient-to-r from-transparent via-amber-500/35 to-transparent select-none pointer-events-none`} />
                                   )}
                                 </React.Fragment>
                               );
@@ -4397,7 +4443,10 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                                         : 'समानांतर भावार्थ एवं अर्थ'}
                                     </span>
                                   </span>
-                                  <div className={`${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} leading-relaxed text-xs sm:text-sm text-amber-950 dark:text-amber-100`}>
+                                  <div
+                                    style={{ lineHeight: lineSpacingNum }}
+                                    className={`${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} ${getLineHeightClass(lineHeight)} text-xs sm:text-sm text-amber-950 dark:text-amber-100`}
+                                  >
                                     <SmartGlossaryText
                                       text={
                                         language === 'en'
@@ -4527,7 +4576,9 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                                     {activeTab === 'bhavarth' && (
                                       <div className="space-y-2.5">
                                         {/* Hindi / Punjabi Bhavarth in Distinct Color */}
-                                        <div className={`p-4 rounded-2xl text-xs sm:text-sm leading-relaxed border-2 shadow-xs ${
+                                        <div
+                                          style={{ lineHeight: lineSpacingNum }}
+                                          className={`p-4 rounded-2xl text-xs sm:text-sm ${getLineHeightClass(lineHeight)} border-2 shadow-xs ${
                                           readerTheme === 'black'
                                             ? 'bg-zinc-900/95 border-amber-500/40 text-amber-100'
                                             : readerTheme === 'netra'
@@ -4549,7 +4600,10 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                                               {language === 'pb' ? 'ਸਰਲ ਟੀਕਾ' : language === 'en' ? 'Couplet Meaning' : 'सरल भावार्थ'}
                                             </span>
                                           </div>
-                                          <div className={`${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} leading-relaxed text-xs sm:text-sm`}>
+                                          <div
+                                            style={{ lineHeight: lineSpacingNum }}
+                                            className={`${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} ${getLineHeightClass(lineHeight)} text-xs sm:text-sm`}
+                                          >
                                             <SmartGlossaryText 
                                               text={
                                                 language === 'en'
@@ -4573,7 +4627,10 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                                           <span className="font-bold text-[0.6875rem] uppercase tracking-wider text-blue-800 dark:text-blue-300 block mb-1 font-mono">
                                             🌐 English Translation (English Arth)
                                           </span>
-                                          <p className={`italic ${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} leading-relaxed whitespace-pre-line`}>
+                                          <p
+                                            style={{ lineHeight: lineSpacingNum }}
+                                            className={`italic ${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} ${getLineHeightClass(lineHeight)} whitespace-pre-line`}
+                                          >
                                             "{verse.englishTranslation?.trim() ||
                                               verse.translationEn?.trim() ||
                                               (verse.bhavarth?.en && verse.bhavarth.en.trim() !== (verse.bhavarth.hi || '').trim()
@@ -4594,7 +4651,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                                             <span>🎯</span>
                                             <span>{language === 'pb' ? 'ਪ੍ਰਸੰਗ ਤੇ ਕਟਾਖਸ਼ (Context & Sharp Satire)' : language === 'en' ? 'Context & Satire' : 'कटाक्ष एवं संदर्भ (Context & Sharp Satire)'}</span>
                                           </div>
-                                          <p className={`leading-relaxed ${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} opacity-90`}>
+                                          <p style={{ lineHeight: lineSpacingNum }} className={`${getLineHeightClass(lineHeight)} ${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} opacity-90`}>
                                             {steekData.contextAndSatire[language] || steekData.contextAndSatire.hi}
                                           </p>
                                         </div>
@@ -4605,7 +4662,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                                             <Sparkles size={14} />
                                             <span>{language === 'pb' ? 'ਗੂੜ੍ਹ ਅਧਿਆਤਮਿਕ ਭੇਦ (Esoteric Spiritual Secret)' : language === 'en' ? 'Esoteric Meaning' : 'गूढ़ आध्यात्मिक रहस्य (Esoteric Secret)'}</span>
                                           </div>
-                                          <p className={`leading-relaxed ${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} opacity-90`}>
+                                          <p style={{ lineHeight: lineSpacingNum }} className={`${getLineHeightClass(lineHeight)} ${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} opacity-90`}>
                                             {steekData.esotericSecret[language] || steekData.esotericSecret.hi}
                                           </p>
                                         </div>
@@ -4616,7 +4673,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                                             <span>🧘</span>
                                             <span>{language === 'pb' ? 'ਸਾਧਨਾ ਕੁੰਜੀ (Practical Sadhana Key)' : language === 'en' ? 'Sadhana Key' : 'साधना सूत्र (Practical Sadhana Key)'}</span>
                                           </div>
-                                          <p className={`leading-relaxed ${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} opacity-90`}>
+                                          <p style={{ lineHeight: lineSpacingNum }} className={`${getLineHeightClass(lineHeight)} ${fontFamily === 'sans' ? 'font-saral font-sans' : 'font-granth font-serif'} opacity-90`}>
                                             {steekData.sadhanaApplication[language] || steekData.sadhanaApplication.hi}
                                           </p>
                                         </div>

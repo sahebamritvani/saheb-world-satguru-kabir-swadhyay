@@ -1,32 +1,43 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   ArrowLeft, 
   Sparkles, 
-  Heart, 
   Check, 
   ShieldCheck, 
   WifiOff, 
-  BookOpen 
+  ChevronDown,
+  ChevronUp,
+  ExternalLink
 } from 'lucide-react';
 import { Language, SACRED_BRANDING } from '../types';
 import { useAppTheme } from '../theme/ThemeContext';
+import { SHLOKA_DHYANAM_TEXT, Slot14FocusSection } from '../data/satyanaamDohas';
 
 interface SacredMaryadaModalProps {
   isOpen: boolean;
   onClose: () => void;
   language: Language;
+  onOpenSlot14?: (section: Slot14FocusSection) => void;
 }
 
 export const SacredMaryadaModal: React.FC<SacredMaryadaModalProps> = ({
   isOpen,
   onClose,
   language,
+  onOpenSlot14,
 }) => {
   const { theme } = useAppTheme();
   const [dontShowToday, setDontShowToday] = useState(false);
+  const [isTilakExpanded, setIsTilakExpanded] = useState(false);
   const modalRef = React.useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setIsTilakExpanded(false);
+    }
+  }, [isOpen]);
 
   React.useEffect(() => {
     if (!isOpen) return;
@@ -62,6 +73,19 @@ export const SacredMaryadaModal: React.FC<SacredMaryadaModalProps> = ({
     onClose();
   };
 
+  const handleOpenBhalTilakSlot14 = () => {
+    onClose();
+    if (onOpenSlot14) {
+      onOpenSlot14('shloka-dhyanam');
+    } else if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('sahebworld_open_slot14', {
+          detail: { section: 'shloka-dhyanam' },
+        })
+      );
+    }
+  };
+
   const title = {
     hi: 'पावन वाणी पाठ मर्यादा एवं स्मरण',
     pb: 'ਪਾਵਨ ਬਾਣੀ ਪਾਠ ਮਰਯਾਦਾ ਤੇ ਸਿਮਰਨ',
@@ -70,12 +94,13 @@ export const SacredMaryadaModal: React.FC<SacredMaryadaModalProps> = ({
 
   const subtitle = {
     hi: 'सतगुरु कबीर साहेब की वाणी की सर्वोच्च पवित्रता बनाए रखने हेतु विनम्र प्रार्थना',
-    pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਦੀ ਪਵਿੱਤਰਤਾ ਬਣਾਈ ਰੱਖਣ ਲਈ ਬੇਨਤੀ',
+    pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੀ ਬਾਣੀ ਦੀ ਪਵਿੱਤਰਤਾ ਬਣਾਈ ਰੱਖਣ ਲਈ ਬੇਨਤੀ',
     en: 'Devout reminders for maintaining utmost sanctity of the sacred words'
   }[language] || 'सतगुरु कबीर साहेब की वाणी की सर्वोच्च पवित्रता बनाए रखने हेतु विनम्र प्रार्थना';
 
   const rules = [
     {
+      id: 'cover-head',
       icon: '🧣',
       title: {
         hi: 'शीश ढकें (Cover Your Head)',
@@ -89,6 +114,7 @@ export const SacredMaryadaModal: React.FC<SacredMaryadaModalProps> = ({
       }[language]
     },
     {
+      id: 'cleanliness',
       icon: '🧼',
       title: {
         hi: 'हस्त एवं चरण शुद्धि (Cleanliness)',
@@ -102,6 +128,7 @@ export const SacredMaryadaModal: React.FC<SacredMaryadaModalProps> = ({
       }[language]
     },
     {
+      id: 'quiet-mind',
       icon: '🧘',
       title: {
         hi: 'शांत व एकाग्र मन (Pure Devotion)',
@@ -115,16 +142,17 @@ export const SacredMaryadaModal: React.FC<SacredMaryadaModalProps> = ({
       }[language]
     },
     {
+      id: 'bhal-urdhva-tilak',
       icon: '🪔',
       title: {
         hi: 'भाल ऊर्ध्व तिलक एवं स्वरूप ध्यान (Kabir Panth Maryada)',
-        pb: 'ਭਾਲ ਊਰਧਵ ਤਿਲਕ ਤੇ ਸ੍ਵਰੂਪ ਧਿਆਨ',
-        en: 'Sacred Urdhva Tilak & Guru Dhyan'
+        pb: 'ਭਾਲ ਊਰਧਵ ਤਿਲਕ ਤੇ ਸ੍ਵਰੂਪ ਧਿਆਨ (Kabir Panth Maryada)',
+        en: 'Sacred Urdhva Tilak & Guru Dhyan (Kabir Panth Maryada)'
       }[language],
       desc: {
-        hi: 'कबीर पंथ मर्यादा अनुसार मस्तक पर "भाल ऊर्ध्व तिलक" (श्वेत/चन्दन ऊर्ध्व रेखा), श्वेत शुभ्र मुकुट, सेलीकंठ एवं पद्मासन में विराजमान सतगुरु का ध्यान धरें — "ध्यायतं सतगुरु श्वेतरूप मंगलम् श्वेताम्बरं शोभितम्... सेलीकंठ भाल ऊर्ध्व तिलकम् श्वेताम्बरी मेखला॥"',
-        pb: 'ਕਬੀਰ ਪੰਥ ਮਰਯਾਦਾ ਅਨੁਸਾਰ ਮਸਤਕ ਉੱਤੇ "ਭਾਲ ਊਰਧਵ ਤਿਲਕ" (ਸਫੈਦ/ਚੰਦਨ ਊਰਧਵ ਰੇਖਾ), ਸ਼ਵੇਤ ਮੁਕੁਟ, ਸੇਲੀਕੰਠ ਤੇ ਪਦਮਾਸਨ ਵਿਚ ਬਿਰਾਜਮਾਨ ਸਤਿਗੁਰੂ ਦਾ ਧਿਆਨ ਧਰੋ।',
-        en: 'As per Kabir Panth maryada, meditate upon Satguru Kabir Saheb with the sacred vertical Urdhva Tilak on His forehead, white crown, and seated in Padmasana.'
+        hi: 'कबीर पंथ मर्यादा अनुसार मस्तक पर "भाल ऊर्ध्व तिलक" (श्वेत/चन्दन ऊर्ध्व रेखा), श्वेत शुभ्र मुकुट, सेलीकंठ एवं पद्मासन में विराजमान सतगुरु का ध्यान धरें।',
+        pb: 'ਕਬੀਰ ਪੰਥ ਮਰਯਾਦਾ ਅਨੁਸਾਰ ਮਸਤਕ ਉੱਤੇ "ਭਾਲ ਊਰਧਵ ਤਿਲਕ" (ਸਫੈਦ/ਚੰਦਨ ਊਰਧਵ ਰੇਖਾ), ਸ਼ਵੇਤ ਮੁਕੁਟ, ਸੇਲੀਕੰਠ ਤੇ ਪਦਮਾਸਨ ਵਿਚ ਬਿਰਾਜਮਾਨ ਸਤਗੁਰੂ ਦਾ ਧਿਆਨ ਧਰੋ।',
+        en: 'As per Kabir Panth maryada, meditate upon Satguru Kabir Saheb with the sacred vertical Urdhva Tilak on His forehead, white crown, selikanth, and seated in Padmasana.'
       }[language]
     }
   ];
@@ -217,26 +245,113 @@ export const SacredMaryadaModal: React.FC<SacredMaryadaModalProps> = ({
 
             {/* Maryada Cards */}
             <div className="space-y-3">
-              {rules.map((rule, idx) => (
-                <div
-                  key={idx}
-                  style={{
-                    backgroundColor: theme.bgSecondary,
-                    borderColor: theme.cardBorder,
-                  }}
-                  className="p-3.5 rounded-2xl border flex items-start gap-3.5 shadow-xs hover:border-amber-400 transition-colors"
-                >
-                  <span className="text-2xl shrink-0 mt-0.5">{rule.icon}</span>
-                  <div className="space-y-0.5">
-                    <h4 className="font-serif font-bold text-sm text-gray-900 dark:text-gray-100">
-                      {rule.title}
-                    </h4>
-                    <p className="text-xs font-serif text-gray-600 dark:text-gray-300 leading-relaxed">
-                      {rule.desc}
-                    </p>
+              {rules.map((rule) => {
+                const isBhalTilakCard = rule.id === 'bhal-urdhva-tilak';
+                return (
+                  <div
+                    key={rule.id}
+                    style={{
+                      backgroundColor: theme.bgSecondary,
+                      borderColor: isBhalTilakCard ? theme.accentGold : theme.cardBorder,
+                    }}
+                    className="p-3.5 rounded-2xl border flex items-start gap-3.5 shadow-xs transition-colors"
+                  >
+                    <span className="text-2xl shrink-0 mt-0.5">{rule.icon}</span>
+                    <div className="space-y-1.5 flex-1 min-w-0">
+                      <h4 className="font-serif font-bold text-sm text-gray-900 dark:text-gray-100">
+                        {rule.title}
+                      </h4>
+                      <p className="text-xs font-serif text-gray-600 dark:text-gray-300 leading-relaxed">
+                        {rule.desc}
+                      </p>
+
+                      {isBhalTilakCard && (
+                        <>
+                          <div className="flex flex-wrap items-center gap-2 pt-1.5">
+                            <button
+                              type="button"
+                              aria-expanded={isTilakExpanded}
+                              onClick={() => setIsTilakExpanded((prev) => !prev)}
+                              style={{
+                                backgroundColor: theme.cardBg,
+                                borderColor: theme.cardBorder,
+                                color: theme.sacredMaroon,
+                              }}
+                              className="min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-bold font-serif flex items-center gap-1.5 hover:opacity-90 transition cursor-pointer whitespace-nowrap shrink-0"
+                            >
+                              {isTilakExpanded ? (
+                                <ChevronUp className="w-4 h-4 shrink-0" />
+                              ) : (
+                                <ChevronDown className="w-4 h-4 shrink-0" />
+                              )}
+                              <span>
+                                {isTilakExpanded
+                                  ? language === 'pb'
+                                    ? 'ਸਮੇਟੋ'
+                                    : language === 'en'
+                                    ? 'Collapse'
+                                    : 'समेटें'
+                                  : language === 'pb'
+                                  ? 'ਇੱਥੇ ਖੋਲ੍ਹੋ'
+                                  : language === 'en'
+                                  ? 'Open Here'
+                                  : 'यहीं खोलें'}
+                              </span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={handleOpenBhalTilakSlot14}
+                              style={{
+                                backgroundColor: theme.buttonPrimaryBg,
+                                color: theme.buttonPrimaryText,
+                              }}
+                              className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold font-serif flex items-center gap-1.5 shadow-sm hover:opacity-95 transition cursor-pointer whitespace-nowrap shrink-0"
+                            >
+                              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                              <span>
+                                {language === 'pb'
+                                  ? 'Slot #14 ਖੋਲ੍ਹੋ'
+                                  : language === 'en'
+                                  ? 'Open Slot #14'
+                                  : 'Slot #14 खोलें'}
+                              </span>
+                              <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                            </button>
+                          </div>
+
+                          <AnimatePresence initial={false}>
+                            {isTilakExpanded && (
+                              <motion.div
+                                initial={{ opacity: 0, y: -4 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -4 }}
+                                transition={{ duration: 0.18 }}
+                                style={{ borderColor: theme.borderOrnament }}
+                                className="mt-2 pt-3 border-t space-y-2 text-left"
+                              >
+                                <p
+                                  style={{ color: theme.sacredMaroon }}
+                                  className="text-xs font-serif font-bold whitespace-pre-line leading-relaxed"
+                                >
+                                  {SHLOKA_DHYANAM_TEXT[language]}
+                                </p>
+                                <p className="text-[11px] font-serif text-gray-600 dark:text-gray-300 leading-relaxed">
+                                  {language === 'pb'
+                                    ? 'ਮੱਥੇ ਉੱਤੇ ਉੱਪਰ ਵੱਲ ਜਾਂਦਾ ਸ਼ਵੇਤ ਊਰਧਵ ਤਿਲਕ ਸੁਰਤ ਨੂੰ ਸੰਸਾਰ ਤੋਂ ਉਠਾ ਕੇ ਸਤਯਨਾਮ ਵੱਲ ਲਿਜਾਣ ਦਾ ਸੰਕੇਤ ਹੈ। ਪੂਰੇ ਭਾਵਾਰਥ ਤੇ ਆਡੀਓ ਧਿਆਨ ਲਈ Slot #14 ਖੋਲ੍ਹੋ।'
+                                    : language === 'en'
+                                    ? 'The upward vertical Urdhva Tilak symbolizes elevating awareness toward Satyanaam. Open Slot #14 for audio recitation and deep spiritual meaning.'
+                                    : 'मस्तक पर ऊपर की ओर सुशोभित भाल ऊर्ध्व तिलक चेतना (सुरति) को सत्यनाम की ऊर्ध्वगति की ओर ले जाने का पावन संकेत है। पूर्ण भावार्थ व श्रवण हेतु Slot #14 खोलें।'}
+                                </p>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             {/* Purity & Ads-Free / Offline Guarantees */}

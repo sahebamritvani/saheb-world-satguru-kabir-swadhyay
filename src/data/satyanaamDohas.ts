@@ -1,5 +1,40 @@
 import { Language } from '../types';
 
+export type Slot14FocusSection = 'shloka-dhyanam' | 'satyanaam-dohas';
+
+export const SHLOKA_DHYANAM_TEXT: Record<Language, string> = {
+  hi: `ध्यायतं सद्‌गुरु श्वेतरूप मंगलम् श्वेताम्बरं शोभितम् ।
+कर्णेल कुण्डलं श्वेत शुभ्र मुकुटं हिरामणि मण्डितम् ।।
+नाना माल मुक्तादि शोभित गला प‌द्मासने सुस्थितम् ।
+दयाब्धि धीर सुप्रसन्न वदनं सद्‌गुरु तन्नमामि ।।
+द्वै पदम् द्वै भुजम् प्रसन्न वदनं द्वै नेत्रम् दयालम् ।
+सेलीकंठ भाल ऊर्ध्व तिलकम् श्वेताम्बरी मेखला ॥
+चक्रांकित शिर टोप रत्न लसितम् तेजोमयी विग्रहम् ।
+बन्दों सतगुरु योग दण्ड सहितं कब्बीर करुणामयम् ॥
+ध्यान मूलम् गुरु मूर्ति, पूजा मूलम् गुरु पदम् ।
+मन्त्र मूलम् गुरु वाक्यं, मोक्ष मूलम् गुरु कृपा ॥`,
+  pb: `ਧਿਆਯਤੰ ਸਤਗੁਰੂ ਸ਼ਵੇਤਰੂਪ ਮੰਗਲਮ ਸ਼ਵੇਤਾਮ੍ਬਰੰ ਸ਼ੋਭਿਤਮ ।
+ਕਰਣੇਲ ਕੁੰਡਲੰ ਸ਼ਵੇਤ ਸ਼ੁਭ੍ਰ ਮੁਕੁਟੰ ਹੀਰਾਮਣੀ ਮੰਡਿਤਮ ॥
+ਨਾਨਾ ਮਾਲ ਮੁਕ੍ਤਾਦਿ ਸ਼ੋਭਿਤ ਗਲਾ ਪਦਮਾਸਨੇ ਸੁਸਥਿਤਮ ।
+ਦਯਾਬਧਿ ਧੀਰ ਸੁਪ੍ਰਸੰਨ ਵਦਨੰ ਸਤਗੁਰੂ ਤੰਨਮਾਮਿ ॥
+ਦ੍ਵੈ ਪਦਮ ਦ੍ਵੈ ਭੁਜਮ ਪ੍ਰਸੰਨ ਵਦਨੰ ਦ੍ਵੈ ਨੇਤ੍ਰਮ ਦਯਾਲਮ ।
+ਸੇਲੀਕੰਠ ਭਾਲ ਊਰਧਵ ਤਿਲਕਮ ਸ਼ਵੇਤਾਮ੍ਬਰੀ ਮੇਖਲਾ ॥
+ਚਕ੍ਰਾਂਕਿਤ ਸ਼ਿਰ ਟੋਪ ਰਤਨ ਲਸਿਤਮ ਤੇਜੋਮਯੀ ਵਿਗ੍ਰਹਮ ।
+ਬੰਦੋਂ ਸਤਗੁਰੂ ਯੋਗ ਦੰਡ ਸਹਿਤੰ ਕਬੀਰ ਕਰੁਣਾਮਯਮ ॥
+ਧਿਆਨ ਮੂਲਮ ਗੁਰੂ ਮੂਰਤਿ, ਪੂਜਾ ਮੂਲਮ ਗੁਰੂ ਪਦਮ ।
+ਮੰਤ੍ਰ ਮੂਲਮ ਗੁਰੂ ਵਾਕਯੰ, ਮੋਕਸ਼ ਮੂਲਮ ਗੁਰੂ ਕ੍ਰਿਪਾ ॥`,
+  en: `Dhyayatam Sadguru Shwetaroop Mangalam Shwetambaram Shobhitam |
+Karnel Kundalam Shwet Shubhra Mukutam Hiramani Manditam ||
+Naana Maal Muktaadi Shobhit Galaa Padmaasane Susthitam |
+Dayaabdhi Dheer Suprasanna Vadanam Sadguru Tannamaami ||
+Dwai Padam Dwai Bhujam Prasanna Vadanam Dwai Netram Dayalam |
+Selikanth Bhaal Oordhva Tilakam Shwetambari Mekhalaa ||
+Chakraankit Shir Top Ratna Lasitam Tejomayi Vigraham |
+Bandon Satguru Yog Dand Sahitam Kabbeer Karunaamayam ||
+Dhyaan Moolam Guru Moorti, Poojaa Moolam Guru Padam |
+Mantra Moolam Guru Vaakyam, Moksha Moolam Guru Kripaa ||`,
+};
+
 export interface SatyanaamSacredDoha {
   id: string;
   label: Record<Language, string>;

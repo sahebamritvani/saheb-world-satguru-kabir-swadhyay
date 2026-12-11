@@ -588,6 +588,12 @@ export const Layout: React.FC<LayoutProps> = ({
   }, [language]);
 
   useEffect(() => {
+    if (pwaStandalone && showInstallModal) {
+      setShowInstallModal(false);
+    }
+  }, [pwaStandalone, showInstallModal]);
+
+  useEffect(() => {
     if (!showInstallModal) return;
     setInstallGuideMessage(null);
   }, [showInstallModal]);
@@ -943,22 +949,66 @@ export const Layout: React.FC<LayoutProps> = ({
     };
   }, [currentView]);
 
+  const getPrimaryScrollContainer = (): { element: HTMLElement | null; isWindow: boolean } => {
+    // 1) Active fullscreen overlay or reader if present and scrollable
+    const nitnemRoot = document.getElementById('nitnem-gutka-reader-root');
+    if (nitnemRoot && nitnemRoot.scrollHeight > nitnemRoot.clientHeight + 20) {
+      return { element: nitnemRoot, isWindow: false };
+    }
+    const overlays = Array.from(document.querySelectorAll<HTMLElement>('.fixed.inset-0:not(.saheb-modal-backdrop)'));
+    for (const ov of overlays) {
+      if (ov.scrollHeight > ov.clientHeight + 20) {
+        const inner = ov.querySelector<HTMLElement>('.overflow-y-auto, .overflow-y-scroll');
+        if (inner && inner.scrollHeight > inner.clientHeight + 20) {
+          return { element: inner, isWindow: false };
+        }
+        return { element: ov, isWindow: false };
+      }
+    }
+    // 2) Main element if it has internal scroll
+    const mainEl = document.querySelector('main');
+    if (mainEl && mainEl.scrollHeight > mainEl.clientHeight + 20) {
+      const innerScroll = mainEl.querySelector<HTMLElement>('.overflow-y-auto, .overflow-y-scroll');
+      if (innerScroll && innerScroll.scrollHeight > innerScroll.clientHeight + 20) {
+        return { element: innerScroll, isWindow: false };
+      }
+      return { element: mainEl, isWindow: false };
+    }
+    // 3) Root element (used on mobile where #root has height: 100dvh and overflow-y: auto)
+    const rootEl = document.getElementById('root');
+    if (rootEl && rootEl.scrollHeight > rootEl.clientHeight + 20) {
+      return { element: rootEl, isWindow: false };
+    }
+    // 4) Document / Window scrolling
+    return { element: (document.scrollingElement as HTMLElement) || document.documentElement, isWindow: true };
+  };
+
   const scrollToTop = () => {
     sacredHaptics.lightTap();
     const scrollOptions: ScrollToOptions = { top: 0, behavior: 'smooth' };
     const targets = getActiveScrollTargets();
-    targets.forEach((el) => el.scrollTo(scrollOptions));
+    targets.forEach((el) => {
+      try {
+        el.scrollTo(scrollOptions);
+      } catch {
+        el.scrollTop = 0;
+      }
+    });
     window.scrollTo(scrollOptions);
     document.documentElement.scrollTo(scrollOptions);
-    document.body?.scrollTo(scrollOptions);
+    if (document.body) document.body.scrollTo(scrollOptions);
   };
 
   const scrollToBottom = () => {
     sacredHaptics.lightTap();
     const targets = getActiveScrollTargets();
-    if (targets.length > 0) {
-      targets.forEach((el) => el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }));
-    }
+    targets.forEach((el) => {
+      try {
+        el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+      } catch {
+        el.scrollTop = el.scrollHeight;
+      }
+    });
     const maxH = Math.max(
       document.documentElement.scrollHeight,
       document.body?.scrollHeight || 0
@@ -968,33 +1018,25 @@ export const Layout: React.FC<LayoutProps> = ({
 
   const scrollSegmentUp = () => {
     sacredHaptics.lightTap();
-    const targets = getActiveScrollTargets();
-    const movableTarget = targets.find((el) => el.scrollTop > 1) || targets[0];
-    if (movableTarget) {
-      const step = Math.max(280, Math.round(movableTarget.clientHeight * 0.65));
-      movableTarget.scrollBy({ top: -step, behavior: 'smooth' });
-    }
-    if ((window.scrollY || window.pageYOffset || document.documentElement.scrollTop) > 1 || !movableTarget) {
-      const winStep = Math.max(280, Math.round(window.innerHeight * 0.65));
-      window.scrollBy({ top: -winStep, behavior: 'smooth' });
+    const primary = getPrimaryScrollContainer();
+    const step = Math.max(520, Math.round((window.innerHeight || 800) * 0.82));
+    if (primary.element && !primary.isWindow) {
+      primary.element.scrollBy({ top: -step, behavior: 'smooth' });
+    } else {
+      window.scrollBy({ top: -step, behavior: 'smooth' });
+      document.documentElement.scrollBy({ top: -step, behavior: 'smooth' });
     }
   };
 
   const scrollSegmentDown = () => {
     sacredHaptics.lightTap();
-    const targets = getActiveScrollTargets();
-    const movableTarget =
-      targets.find((el) => el.scrollTop + el.clientHeight < el.scrollHeight - 2) || targets[0];
-    if (movableTarget) {
-      const step = Math.max(280, Math.round(movableTarget.clientHeight * 0.65));
-      movableTarget.scrollBy({ top: step, behavior: 'smooth' });
-    }
-    const maxDocTop =
-      Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight || 0) -
-      window.innerHeight;
-    if ((window.scrollY || window.pageYOffset || document.documentElement.scrollTop) < maxDocTop - 2 || !movableTarget) {
-      const winStep = Math.max(280, Math.round(window.innerHeight * 0.65));
-      window.scrollBy({ top: winStep, behavior: 'smooth' });
+    const primary = getPrimaryScrollContainer();
+    const step = Math.max(520, Math.round((window.innerHeight || 800) * 0.82));
+    if (primary.element && !primary.isWindow) {
+      primary.element.scrollBy({ top: step, behavior: 'smooth' });
+    } else {
+      window.scrollBy({ top: step, behavior: 'smooth' });
+      document.documentElement.scrollBy({ top: step, behavior: 'smooth' });
     }
   };
 
@@ -2042,7 +2084,10 @@ export const Layout: React.FC<LayoutProps> = ({
                 aria-label={language === 'pb' ? 'ਐਪ ਇੰਸਟਾਲ ਕਰੋ' : language === 'en' ? 'Install App' : 'ऐप इंस्टॉल करें'}
               >
                 <Download className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-                <span className="text-[10px] sm:text-[0.6875rem] font-bold font-serif whitespace-nowrap">
+                <span className="text-[10px] sm:text-[0.6875rem] font-bold font-serif whitespace-nowrap sm:hidden">
+                  {language === 'pb' ? 'ਇੰਸਟਾਲ' : language === 'en' ? 'Install' : 'इंस्टॉल'}
+                </span>
+                <span className="text-[10px] sm:text-[0.6875rem] font-bold font-serif whitespace-nowrap hidden sm:inline">
                   {language === 'pb' ? 'ਐਪ ਇੰਸਟਾਲ ਕਰੋ' : language === 'en' ? 'Install App' : 'ऐप इंस्टॉल करें'}
                 </span>
               </button>
@@ -3185,9 +3230,9 @@ export const Layout: React.FC<LayoutProps> = ({
         <span>🪷</span>
       </button>
 
-      {/* Dedicated Native-Style Install App Modal (PWA Instant Install + Direct Android APK Download) */}
+      {/* Simplified Public PWA Install App Modal */}
       <AnimatePresence>
-        {showInstallModal && (
+        {showInstallModal && !pwaStandalone && (
           <div
             className="saheb-modal-backdrop z-[9999] bg-black/70 backdrop-blur-md animate-fade-in"
             onClick={() => setShowInstallModal(false)}
@@ -3313,7 +3358,32 @@ export const Layout: React.FC<LayoutProps> = ({
                       </span>
                     </button>
 
-                    {installGuideMessage && (
+                    {isIOSDevice && (
+                      <div className="p-3 rounded-xl border border-amber-500/40 bg-amber-500/10 text-left space-y-1">
+                        <p
+                          className="text-xs font-serif font-bold leading-relaxed"
+                          style={{ color: theme.mode === 'mystic_dark' ? '#FDE68A' : theme.sacredMaroon }}
+                        >
+                          {language === 'pb'
+                            ? 'iPhone / iPad (Safari) ਵਿੱਚ 2 ਕਦਮ:'
+                            : language === 'en'
+                            ? '2 Steps on iPhone / iPad (Safari):'
+                            : 'iPhone / iPad (Safari) पर २ सरल चरण:'}
+                        </p>
+                        <p
+                          className="text-xs font-serif font-semibold leading-relaxed"
+                          style={{ color: theme.mode === 'mystic_dark' ? '#FDE68A' : theme.textSecondary }}
+                        >
+                          {language === 'pb'
+                            ? '1. Safari ਵਿੱਚ Share (↑) ਬਟਨ ਦਬਾਓ\n2. "Add to Home Screen" ਚੁਣੋ'
+                            : language === 'en'
+                            ? '1. Tap the Safari Share (↑) button\n2. Choose "Add to Home Screen"'
+                            : '1. Safari में नीचे Share (↑) बटन दबाएं\n2. "Add to Home Screen" चुनें'}
+                        </p>
+                      </div>
+                    )}
+
+                    {installGuideMessage && !isIOSDevice && (
                       <div className="p-3 rounded-xl border border-amber-500/40 bg-amber-500/10 text-left space-y-2">
                         <p
                           className="text-xs font-serif font-semibold leading-relaxed whitespace-pre-line"

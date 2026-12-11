@@ -6,6 +6,7 @@ import {
   onSnapshot,
   query,
   orderBy,
+  limit,
   serverTimestamp,
 } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
@@ -13,7 +14,17 @@ import { db, auth, storage, handleFirestoreError, OperationType } from '../lib/f
 import { isAdminAuthenticated, isAuthorizedAdminEmail } from './adminAuth';
 import { compressDarshanImage } from './customPortraitStore';
 import { sanitizeSacredText } from '../utils/textSanitizer';
+import { optimizeCloudinaryImageUrl } from '../utils/cloudinaryOptimizer';
 import { pinAudioBlobForOffline, pinAudioForOffline } from './offlineAudioCache';
+
+function normalizeMediaCommentary(text: string): string {
+  return sanitizeSacredText(text)
+    .replace(/सद्गुरु/g, 'सतगुरु')
+    .replace(/सतगुरू/g, 'सतगुरु')
+    .replace(/सत्य\s*नाम/g, 'सत्यनाम')
+    .replace(/साहिब/g, 'साहेब')
+    .replace(/साहब/g, 'साहेब');
+}
 
 export type SacredMediaType = 'audio' | 'video' | 'image';
 
@@ -23,6 +34,7 @@ export interface SacredMediaItem {
   title: string;
   description?: string;
   category?: string;
+  tags?: string[];
   speakerOrArtist?: string;
   duration?: string;
   mediaUrl: string;
@@ -84,18 +96,22 @@ function initCloudSubscription(): void {
   cloudListenerInitialized = true;
 
   try {
-    const q = query(collection(db, SACRED_MEDIA_COLLECTION), orderBy('createdAt', 'desc'));
+    const q = query(collection(db, SACRED_MEDIA_COLLECTION), orderBy('createdAt', 'desc'), limit(100));
     onSnapshot(
       q,
       (snapshot) => {
         const items: SacredMediaItem[] = snapshot.docs.map((d) => {
           const data = d.data() as Record<string, unknown>;
+          const tags = Array.isArray(data.tags)
+            ? data.tags.map((t) => String(t).trim().toLowerCase()).filter(Boolean)
+            : undefined;
           return {
             id: d.id,
             mediaType: (data.mediaType as SacredMediaType) || 'audio',
             title: String(data.title || 'पावन सामग्री'),
             description: data.description ? String(data.description) : '',
             category: data.category ? String(data.category) : '',
+            ...(tags && tags.length > 0 ? { tags } : {}),
             speakerOrArtist: data.speakerOrArtist ? String(data.speakerOrArtist) : '',
             duration: data.duration ? String(data.duration) : '',
             mediaUrl: String(data.mediaUrl || ''),
@@ -191,6 +207,7 @@ export interface MediaPublishInput {
   title: string;
   description?: string;
   category?: string;
+  tags?: string[];
   speakerOrArtist?: string;
   duration?: string;
   mediaUrl?: string;
@@ -211,15 +228,18 @@ export async function publishAdminSacredMedia(input: MediaPublishInput): Promise
     };
   }
 
-  const cleanTitle = sanitizeSacredText(input.title.trim()).slice(0, 200);
+  const cleanTitle = normalizeMediaCommentary(input.title.trim()).slice(0, 200);
   if (!cleanTitle) {
     return { success: false, error: 'कृपया शीर्षक (Title) अवश्य दर्ज करें।' };
   }
 
-  const cleanDescription = input.description?.trim() ? sanitizeSacredText(input.description.trim()).slice(0, 2000) : '';
-  const cleanArtist = input.speakerOrArtist?.trim() ? sanitizeSacredText(input.speakerOrArtist.trim()).slice(0, 120) : '';
+  const cleanDescription = input.description?.trim() ? normalizeMediaCommentary(input.description.trim()).slice(0, 2000) : '';
+  const cleanArtist = input.speakerOrArtist?.trim() ? normalizeMediaCommentary(input.speakerOrArtist.trim()).slice(0, 120) : '';
 
   let finalUrl = (input.mediaUrl || '').trim();
+  if (input.mediaType === 'image' && finalUrl) {
+    finalUrl = optimizeCloudinaryImageUrl(finalUrl);
+  }
   let youtubeId = '';
   const mediaId = `sm_${input.mediaType}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
@@ -325,6 +345,12 @@ export async function publishAdminSacredMedia(input: MediaPublishInput): Promise
     }).catch(() => {});
   }
 
+  const cleanTags = Array.isArray(input.tags)
+    ? input.tags.map((t) => String(t).trim().toLowerCase()).filter(Boolean)
+    : input.mediaType === 'image'
+    ? ['darshan']
+    : [];
+
   const adminEmail = auth?.currentUser?.email || 'admin@sahebworld.local';
   const nowIso = new Date().toISOString();
   const createdItem: SacredMediaItem = {
@@ -333,6 +359,7 @@ export async function publishAdminSacredMedia(input: MediaPublishInput): Promise
     title: cleanTitle,
     description: cleanDescription,
     category: input.category?.trim() || '',
+    ...(cleanTags.length > 0 ? { tags: cleanTags } : {}),
     speakerOrArtist: cleanArtist,
     duration: input.duration?.trim() || '',
     mediaUrl: finalUrl,
@@ -357,6 +384,7 @@ export async function publishAdminSacredMedia(input: MediaPublishInput): Promise
 
     if (cleanDescription) payload.description = cleanDescription;
     if (input.category?.trim()) payload.category = input.category.trim().slice(0, 100);
+    if (cleanTags.length > 0) payload.tags = cleanTags.slice(0, 12);
     if (cleanArtist) payload.speakerOrArtist = cleanArtist;
     if (input.duration?.trim()) payload.duration = input.duration.trim().slice(0, 32);
     if (youtubeId) payload.youtubeId = youtubeId.slice(0, 32);

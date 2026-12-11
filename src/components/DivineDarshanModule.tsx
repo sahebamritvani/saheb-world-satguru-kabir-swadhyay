@@ -19,7 +19,9 @@ import {
   Image as ImageIcon,
   Trash2,
   Share2,
-  FileText
+  FileText,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 import { Language, Sakhi } from '../types';
 import { useAppTheme } from '../theme/ThemeContext';
@@ -41,48 +43,18 @@ import {
   publishAdminSacredMedia,
   deleteAdminSacredMedia,
 } from '../services/sacredMediaService';
+import { getRawCloudinaryUrl, optimizeCloudinaryImageUrl } from '../utils/cloudinaryOptimizer';
 import { speechReciter } from '../services/audioDhun';
 import { sacredHaptics } from '../services/haptics';
 import {
   SATYANAAM_SACRED_DOHAS,
   SatyanaamSacredDoha,
+  SHLOKA_DHYANAM_TEXT,
+  Slot14FocusSection,
   getSatyanaamCombinedDohasText,
 } from '../data/satyanaamDohas';
 import { QuoteCardModal } from './QuoteCardModal';
 import { buildStandardShareText } from '../services/shareTemplate';
-
-const SHLOKA_DHYANAM_TEXT: Record<Language, string> = {
-  hi: `ध्यायतं सद्‌गुरु श्वेतरूप मंगलम् श्वेताम्बरं शोभितम् ।
-कर्णेल कुण्डलं श्वेत शुभ्र मुकुटं हिरामणि मण्डितम् ।।
-नाना माल मुक्तादि शोभित गला प‌द्मासने सुस्थितम् ।
-दयाब्धि धीर सुप्रसन्न वदनं सद्‌गुरु तन्नमामि ।।
-द्वै पदम् द्वै भुजम् प्रसन्न वदनं द्वै नेत्रम् दयालम् ।
-सेलीकंठ भाल ऊर्ध्व तिलकम् श्वेताम्बरी मेखला ॥
-चक्रांकित शिर टोप रत्न लसितम् तेजोमयी विग्रहम् ।
-बन्दों सतगुरु योग दण्ड सहितं कब्बीर करुणामयम् ॥
-ध्यान मूलम् गुरु मूर्ति, पूजा मूलम् गुरु पदम् ।
-मन्त्र मूलम् गुरु वाक्यं, मोक्ष मूलम् गुरु कृपा ॥`,
-  pb: `ਧਿਆਯਤੰ ਸਤਿਗੁਰੂ ਸ਼ਵੇਤਰੂਪ ਮੰਗਲਮ ਸ਼ਵੇਤਾਮ੍ਬਰੰ ਸ਼ੋਭਿਤਮ ।
-ਕਰਣੇਲ ਕੁੰਡਲੰ ਸ਼ਵੇਤ ਸ਼ੁਭ੍ਰ ਮੁਕੁਟੰ ਹੀਰਾਮਣੀ ਮੰਡਿਤਮ ॥
-ਨਾਨਾ ਮਾਲ ਮੁਕ੍ਤਾਦਿ ਸ਼ੋਭਿਤ ਗਲਾ ਪਦਮਾਸਨੇ ਸੁਸਥਿਤਮ ।
-ਦਯਾਬਧਿ ਧੀਰ ਸੁਪ੍ਰਸੰਨ ਵਦਨੰ ਸਦਗੁਰੂ ਤੰਨਮਾਮਿ ॥
-ਦ੍ਵੈ ਪਦਮ ਦ੍ਵੈ ਭੁਜਮ ਪ੍ਰਸੰਨ ਵਦਨੰ ਦ੍ਵੈ ਨੇਤ੍ਰਮ ਦਯਾਲਮ ।
-ਸੇਲੀਕੰਠ ਭਾਲ ਊਰਧਵ ਤਿਲਕਮ ਸ਼ਵੇਤਾਮ੍ਬਰੀ ਮੇਖਲਾ ॥
-ਚਕ੍ਰਾਂਕਿਤ ਸ਼ਿਰ ਟੋਪ ਰਤਨ ਲਸਿਤਮ ਤੇਜੋਮਯੀ ਵਿਗ੍ਰਹਮ ।
-ਬੰਦੋਂ ਸਤਿਗੁਰੂ ਯੋਗ ਦੰਡ ਸਹਿਤੰ ਕਬੀਰ ਕਰੁਣਾਮਯਮ ॥
-ਧਿਆਨ ਮੂਲਮ ਗੁਰੂ ਮੂਰਤਿ, ਪੂਜਾ ਮੂਲਮ ਗੁਰੂ ਪਦਮ ।
-ਮੰਤ੍ਰ ਮੂਲਮ ਗੁਰੂ ਵਾਕਯੰ, ਮੋਕਸ਼ ਮੂਲਮ ਗੁਰੂ ਕ੍ਰਿਪਾ ॥`,
-  en: `Dhyayatam Sadguru Shwetaroop Mangalam Shwetambaram Shobhitam |
-Karnel Kundalam Shwet Shubhra Mukutam Hiramani Manditam ||
-Naana Maal Muktaadi Shobhit Galaa Padmaasane Susthitam |
-Dayaabdhi Dheer Suprasanna Vadanam Sadguru Tannamaami ||
-Dwai Padam Dwai Bhujam Prasanna Vadanam Dwai Netram Dayalam |
-Selikanth Bhaal Oordhva Tilakam Shwetambari Mekhalaa ||
-Chakraankit Shir Top Ratna Lasitam Tejomayi Vigraham |
-Bandon Satguru Yog Dand Sahitam Kabbeer Karunaamayam ||
-Dhyaan Moolam Guru Moorti, Poojaa Moolam Guru Padam |
-Mantra Moolam Guru Vaakyam, Moksha Moolam Guru Kripaa ||`,
-};
 
 const VINTI_TEXT: Record<Language, string> = {
   hi: `सत्य कबीर गुरु बालापीर, लड़के बच्चे होय फकीर।
@@ -110,12 +82,16 @@ interface DivineDarshanModuleProps {
   onClose: () => void;
   onOpenBlessing?: (title?: string, message?: string) => void;
   onOpenSettings?: () => void;
+  focusSection?: Slot14FocusSection | null;
+  focusTriggerKey?: number;
 }
 
 export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
   language: propLanguage,
   onClose,
   onOpenBlessing,
+  focusSection,
+  focusTriggerKey,
 }) => {
   const { theme } = useAppTheme();
   const { language: contextLanguage, setLanguage } = useLanguage();
@@ -138,7 +114,22 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
   const galleryInputRef = useRef<HTMLInputElement>(null);
 
   // Shloka Dhyanam, Vinti & Satyanaam Dohas Visibility + Deep Meaning Toggles
-  const [showSatyanaamDohas, setShowSatyanaamDohas] = useState<boolean>(true);
+  const [showSatyanaamDohas, setShowSatyanaamDohas] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('sahebworld_slot14_satyanaam_dohas_open');
+      return saved !== null ? JSON.parse(saved) : true;
+    } catch {
+      return true;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('sahebworld_slot14_satyanaam_dohas_open', JSON.stringify(showSatyanaamDohas));
+    } catch {
+      // ignore
+    }
+  }, [showSatyanaamDohas]);
   const [showSatyanaamBhavarth, setShowSatyanaamBhavarth] = useState<boolean>(true);
   const [showDhyanShloka, setShowDhyanShloka] = useState<boolean>(true);
   const [showDhyanMeaning, setShowDhyanMeaning] = useState<boolean>(false);
@@ -146,6 +137,9 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
   const [showVintiMeaning, setShowVintiMeaning] = useState<boolean>(false);
   const [speakingSection, setSpeakingSection] = useState<string | null>(null);
   const [copiedSection, setCopiedSection] = useState<string | null>(null);
+  const [highlightedSection, setHighlightedSection] = useState<Slot14FocusSection | null>(null);
+  const satyanaamDohasRef = useRef<HTMLDivElement>(null);
+  const shlokaDhyanamRef = useRef<HTMLDivElement>(null);
   const [shareModalTarget, setShareModalTarget] = useState<{
     doha: SatyanaamSacredDoha;
     index: number;
@@ -155,6 +149,34 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
   // Admin-Published Sacred Darshan Gallery Images
   const [galleryImages, setGalleryImages] = useState<SacredMediaItem[]>([]);
   const [isUploadingGallery, setIsUploadingGallery] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!focusSection) return;
+    if (focusSection === 'satyanaam-dohas') {
+      setShowSatyanaamDohas(true);
+    } else if (focusSection === 'shloka-dhyanam') {
+      setShowDhyanShloka(true);
+      setShowDhyanMeaning(true);
+    }
+    setHighlightedSection(focusSection);
+
+    const scrollTimer = window.setTimeout(() => {
+      const targetEl =
+        focusSection === 'satyanaam-dohas'
+          ? satyanaamDohasRef.current
+          : shlokaDhyanamRef.current;
+      targetEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 180);
+
+    const clearHighlightTimer = window.setTimeout(() => {
+      setHighlightedSection(null);
+    }, 2800);
+
+    return () => {
+      window.clearTimeout(scrollTimer);
+      window.clearTimeout(clearHighlightTimer);
+    };
+  }, [focusSection, focusTriggerKey]);
 
   useEffect(() => {
     let disposed = false;
@@ -676,8 +698,16 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
             {portraitState.imageData ? (
               <div className="relative w-full h-full rounded-2xl overflow-hidden flex items-center justify-center bg-gradient-to-b from-[#2A180B] via-[#3A2210] to-[#1F1208] shadow-inner border border-amber-500/40">
                 <img
-                  src={portraitState.imageData}
+                  src={optimizeCloudinaryImageUrl(portraitState.imageData)}
                   alt="Satguru Kabir Saheb Divine Swaroop"
+                  onError={(e) => {
+                    const imgEl = e.currentTarget as HTMLImageElement;
+                    const rawUrl = getRawCloudinaryUrl(portraitState.imageData);
+                    if (rawUrl && !imgEl.dataset.rawFallbackApplied && imgEl.src !== rawUrl) {
+                      imgEl.dataset.rawFallbackApplied = '1';
+                      imgEl.src = rawUrl;
+                    }
+                  }}
                   className={`w-full h-full ${portraitState.objectFit === 'cover' ? 'object-cover' : 'object-contain'} rounded-xl select-none`}
                 />
               </div>
@@ -755,6 +785,8 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
 
           {/* Sacred Satyanaam Dohas Box directly beneath the Pawan Darshan portrait */}
           <div
+            ref={satyanaamDohasRef}
+            id="slot14-satyanaam-dohas"
             style={{
               backgroundColor:
                 theme.mode === 'mystic_dark' || theme.mode === 'amrit_neel' || theme.mode === 'flow_state'
@@ -762,13 +794,19 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
                   : '#FDF6E3',
               borderColor: theme.accentGold,
             }}
-            className="w-full max-w-2xl rounded-2xl border-2 p-4 sm:p-6 shadow-md space-y-4 text-center"
+            className={`w-full max-w-2xl rounded-2xl border-2 p-4 sm:p-6 shadow-md space-y-4 text-center scroll-mt-24 transition-shadow ${
+              highlightedSection === 'satyanaam-dohas' ? 'ring-4 ring-amber-400/50' : ''
+            }`}
           >
             <div
-              className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b"
+              onClick={() => {
+                sacredHaptics.lightTap();
+                setShowSatyanaamDohas((prev) => !prev);
+              }}
+              className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b cursor-pointer select-none"
               style={{ borderColor: theme.borderOrnament }}
             >
-              <div className="text-left">
+              <div className="text-left flex-1 min-w-[200px]">
                 <p
                   style={{ color: theme.accentGold }}
                   className="text-[11px] font-bold uppercase tracking-widest"
@@ -781,17 +819,27 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
                 </p>
                 <h2
                   style={{ color: theme.sacredMaroon }}
-                  className="text-sm sm:text-base font-serif font-black"
+                  className="text-sm sm:text-base font-serif font-black flex items-center gap-1.5"
                 >
-                  {language === 'pb'
-                    ? 'ਸਤਯਨਾਮ ਮਹਿਮਾ ਪਾਵਨ ਦੋਹੇ'
-                    : language === 'en'
-                    ? 'Sacred Satyanaam Mahima Dohas'
-                    : 'सत्यनाम महिमा पावन दोहे'}
+                  <span>
+                    {language === 'pb'
+                      ? 'ਸਤਯਨਾਮ ਮਹਿਮਾ ਪਾਵਨ ਦੋਹੇ'
+                      : language === 'en'
+                      ? 'Sacred Satyanaam Mahima Dohas'
+                      : 'सत्यनाम महिमा पावन दोहे'}
+                  </span>
+                  {showSatyanaamDohas ? (
+                    <ChevronUp className="w-4 h-4 text-amber-600 shrink-0" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4 text-amber-600 shrink-0" />
+                  )}
                 </h2>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div 
+                className="flex flex-wrap items-center gap-1.5"
+                onClick={(e) => e.stopPropagation()}
+              >
                 <button
                   type="button"
                   onClick={() =>
@@ -896,6 +944,7 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
 
                 <button
                   type="button"
+                  aria-expanded={showSatyanaamDohas}
                   onClick={() => {
                     sacredHaptics.lightTap();
                     setShowSatyanaamDohas((prev) => !prev);
@@ -905,21 +954,26 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
                     borderColor: theme.accentGold,
                     color: theme.sacredMaroon,
                   }}
-                  className="min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-black font-serif flex items-center gap-1.5 hover:scale-105 transition cursor-pointer shadow-xs"
+                  className="min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-black font-serif flex items-center gap-1.5 hover:scale-105 transition cursor-pointer shadow-xs shrink-0"
+                  title={
+                    showSatyanaamDohas
+                      ? language === 'pb' ? 'ਦੋਹੇ ਸਮੇਟੋ (Collapse)' : language === 'en' ? 'Collapse Dohas' : 'दोहे समेटें (Collapse)'
+                      : language === 'pb' ? 'ਦੋਹੇ ਵੇਖੋ (Expand)' : language === 'en' ? 'View Dohas' : 'दोहे देखें (विस्तार करें)'
+                  }
                 >
-                  {showSatyanaamDohas ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showSatyanaamDohas ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                   <span>
                     {showSatyanaamDohas
                       ? language === 'pb'
-                        ? 'ਛੁਪਾਓ'
+                        ? 'ਸਮੇਟੋ'
                         : language === 'en'
-                        ? 'Hide'
-                        : 'छुपाओ'
+                        ? 'Collapse'
+                        : 'समेटें'
                       : language === 'pb'
-                      ? 'ਵੇਖੋ'
+                      ? 'ਦੋਹੇ ਵੇਖੋ'
                       : language === 'en'
-                      ? 'Show'
-                      : 'देखो'}
+                      ? 'View Dohas'
+                      : 'दोहे देखें'}
                   </span>
                 </button>
               </div>
@@ -1220,8 +1274,12 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
       {/* SACRED SHLOKA DHYANAM (श्लोक ध्यानं) WITH SHOW/HIDE & DEEP MEANING    */}
       {/* ===================================================================== */}
       <div
+        ref={shlokaDhyanamRef}
+        id="slot14-shloka-dhyanam"
         style={{ backgroundColor: theme.cardBg, borderColor: theme.accentGold, color: theme.textPrimary }}
-        className="rounded-3xl border-2 p-5 sm:p-7 shadow-xl space-y-4 backdrop-blur-md"
+        className={`rounded-3xl border-2 p-5 sm:p-7 shadow-xl space-y-4 backdrop-blur-md scroll-mt-24 transition-shadow ${
+          highlightedSection === 'shloka-dhyanam' ? 'ring-4 ring-amber-400/50' : ''
+        }`}
       >
         <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3.5" style={{ borderColor: theme.cardBorder }}>
           <div className="flex items-center gap-3">
@@ -1234,14 +1292,14 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
             <div>
               <h2 style={{ color: theme.sacredMaroon }} className="text-lg sm:text-xl font-black font-serif">
                 {language === 'pb'
-                  ? '🙏 ਸ਼ਲੋਕ ਧਿਆਨੰ (ਸਤਿਗੁਰੂ ਸਰੂਪ ਧਿਆਨ)'
+                  ? '🙏 ਸ਼ਲੋਕ ਧਿਆਨੰ (ਸਤਗੁਰੂ ਸਰੂਪ ਧਿਆਨ)'
                   : language === 'en'
                   ? '🙏 Shloka Dhyanam (Sacred Form Contemplation)'
                   : '🙏 श्लोक ध्यानं (सतगुरु स्वरूप ध्यान स्तुति)'}
               </h2>
               <p className="text-xs font-serif opacity-90" style={{ color: theme.textSecondary }}>
                 {language === 'pb'
-                  ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਸ਼ਵੇਤ-ਮੰਗਲ ਸਰੂਪ ਦਾ ਪਾਵਨ ਧਿਆਨ'
+                  ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਸ਼ਵੇਤ-ਮੰਗਲ ਸਰੂਪ ਦਾ ਪਾਵਨ ਧਿਆਨ'
                   : language === 'en'
                   ? 'Meditative invocation of Satguru Kabir Saheb’s pure luminous white form'
                   : 'सतगुरु कबीर साहेब के श्वेत-मंगल, करुणामय दिव्य स्वरूप का पावन ध्यान'}
@@ -1748,11 +1806,21 @@ export const DivineDarshanModule: React.FC<DivineDarshanModuleProps> = ({
                   style={{ backgroundColor: theme.bgSecondary, borderColor: theme.cardBorder }}
                   className="rounded-2xl border overflow-hidden shadow-xs flex flex-col"
                 >
-                  <div className="aspect-[4/3] bg-stone-900 overflow-hidden relative">
+                  <div className="aspect-[4/3] bg-stone-900 overflow-hidden relative flex items-center justify-center">
                     <img
-                      src={imgItem.mediaUrl}
+                      src={optimizeCloudinaryImageUrl(imgItem.mediaUrl)}
                       alt={imgItem.title}
-                      className="w-full h-full object-cover"
+                      loading="lazy"
+                      decoding="async"
+                      onError={(e) => {
+                        const imgEl = e.currentTarget as HTMLImageElement;
+                        const rawUrl = getRawCloudinaryUrl(imgItem.mediaUrl);
+                        if (rawUrl && !imgEl.dataset.rawFallbackApplied && imgEl.src !== rawUrl) {
+                          imgEl.dataset.rawFallbackApplied = '1';
+                          imgEl.src = rawUrl;
+                        }
+                      }}
+                      className="w-full h-full object-contain"
                     />
                     {isAdmin && (
                       <button

@@ -119,7 +119,7 @@ export async function checkForNewBuildVersion(force = false): Promise<{
   }
 
   const now = Date.now();
-  if (!force && (isCheckingVersion || now - lastVersionCheckAt < 30_000)) {
+  if (!force && (isCheckingVersion || now - lastVersionCheckAt < 300_000)) {
     return { updated: false };
   }
 

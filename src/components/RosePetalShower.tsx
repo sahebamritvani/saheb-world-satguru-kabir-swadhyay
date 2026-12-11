@@ -2,12 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { 
   Sparkles, 
-  X, 
   ArrowLeft,
   Flower2, 
-  CheckCircle2, 
   Volume2,
-  ShieldCheck
+  ShieldCheck,
+  ChevronDown,
+  ChevronUp,
+  ExternalLink,
+  BookOpen
 } from 'lucide-react';
 import { Language, SACRED_BRANDING } from '../types';
 import { translations } from '../data/translations';
@@ -20,7 +22,8 @@ import {
   subscribeToCustomPortraitState,
 } from '../services/customPortraitStore';
 import { sacredHaptics } from '../services/haptics';
-import { SATYANAAM_SACRED_DOHAS } from '../data/satyanaamDohas';
+import { SATYANAAM_SACRED_DOHAS, Slot14FocusSection } from '../data/satyanaamDohas';
+import { getRawCloudinaryUrl, optimizeCloudinaryImageUrl } from '../utils/cloudinaryOptimizer';
 
 interface RosePetalShowerProps {
   isOpen: boolean;
@@ -28,6 +31,7 @@ interface RosePetalShowerProps {
   language: Language;
   title?: string;
   message?: string;
+  onOpenSlot14?: (section: Slot14FocusSection) => void;
 }
 
 interface Petal {
@@ -50,6 +54,7 @@ export const RosePetalShower: React.FC<RosePetalShowerProps> = ({
   language,
   title,
   message,
+  onOpenSlot14,
 }) => {
   const { theme } = useAppTheme();
   const t = translations[language];
@@ -58,6 +63,7 @@ export const RosePetalShower: React.FC<RosePetalShowerProps> = ({
   const petalsRef = useRef<Petal[]>([]);
   const [flowerCount, setFlowerCount] = useState<number>(1);
   const [petalsOffered, setPetalsOffered] = useState<boolean>(false);
+  const [isDohasExpanded, setIsDohasExpanded] = useState<boolean>(false);
   const [portraitState, setPortraitState] = useState<DarshanPortraitState>(() => getCustomDarshanState());
 
   useEffect(() => {
@@ -71,6 +77,7 @@ export const RosePetalShower: React.FC<RosePetalShowerProps> = ({
     if (!isOpen) {
       speechReciter.stop();
       setPetalsOffered(false);
+      setIsDohasExpanded(false);
     }
     return () => {
       speechReciter.stop();
@@ -163,11 +170,26 @@ export const RosePetalShower: React.FC<RosePetalShowerProps> = ({
   const handlePranamChant = () => {
     sacredHaptics.divineBlessing();
     const text = language === 'pb'
-      ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਪਾਵਨ ਚਰਨਾਂ ਵਿੱਚ ਕੋਟਿ-ਕੋਟਿ ਨਮਨ। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ।'
+      ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਪਾਵਨ ਚਰਨਾਂ ਵਿੱਚ ਕੋਟਿ-ਕੋਟਿ ਨਮਨ। ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ।'
       : language === 'en'
       ? 'Infinite salutations and floral offerings at the sacred lotus feet of Satguru Kabir Saheb. Saheb Bandgi Saheb.'
       : 'सतगुरु कबीर साहेब के पावन चरणों में कोटि-कोटि नमन। साहेब बंदगी साहेब दयाल।';
     speechReciter.speak(text, language);
+  };
+
+  const handleOpenDohasInSlot14 = () => {
+    sacredHaptics.lightTap();
+    speechReciter.stop();
+    onClose();
+    if (onOpenSlot14) {
+      onOpenSlot14('satyanaam-dohas');
+    } else if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('sahebworld_open_slot14', {
+          detail: { section: 'satyanaam-dohas' },
+        })
+      );
+    }
   };
 
   useEffect(() => {
@@ -332,7 +354,7 @@ export const RosePetalShower: React.FC<RosePetalShowerProps> = ({
             >
               {title ||
                 (language === 'pb'
-                  ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਾਵਨ ਦਰਸ਼ਨ'
+                  ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਾਵਨ ਦਰਸ਼ਨ'
                   : language === 'en'
                   ? 'Satguru Kabir Saheb Sacred Darshan'
                   : 'सतगुरु कबीर साहेब पावन दर्शन व नमन')}
@@ -359,8 +381,16 @@ export const RosePetalShower: React.FC<RosePetalShowerProps> = ({
               >
                 {portraitState.imageData ? (
                   <img
-                    src={portraitState.imageData}
+                    src={optimizeCloudinaryImageUrl(portraitState.imageData)}
                     alt="Satguru Kabir Saheb"
+                    onError={(e) => {
+                      const imgEl = e.currentTarget as HTMLImageElement;
+                      const rawUrl = getRawCloudinaryUrl(portraitState.imageData);
+                      if (rawUrl && !imgEl.dataset.rawFallbackApplied && imgEl.src !== rawUrl) {
+                        imgEl.dataset.rawFallbackApplied = '1';
+                        imgEl.src = rawUrl;
+                      }
+                    }}
                     className={`w-full h-full ${portraitState.objectFit === 'cover' ? 'object-cover' : 'object-contain'} select-none`}
                   />
                 ) : (
@@ -385,7 +415,7 @@ export const RosePetalShower: React.FC<RosePetalShowerProps> = ({
                 <ShieldCheck className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                 <span>
                   {language === 'pb'
-                    ? 'ਬੰਦੀਛੋੜ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ'
+                    ? 'ਬੰਦੀਛੋੜ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ'
                     : language === 'en'
                     ? 'Bandichhor Satguru Kabir Saheb'
                     : 'बंदीछोड़ सतगुरु कबीर साहेब'}
@@ -410,7 +440,7 @@ export const RosePetalShower: React.FC<RosePetalShowerProps> = ({
             </div>
           </div>
 
-          {/* Prominent Sacred Satyanaam Dohas Card Displayed When Petals Are Offered */}
+          {/* Compact Blessing & Collapsed-by-Default Satyanaam Mahima Pawan Dohe */}
           {petalsOffered && (
             <div
               key={flowerCount}
@@ -420,39 +450,127 @@ export const RosePetalShower: React.FC<RosePetalShowerProps> = ({
               }}
               className="rounded-2xl border p-3.5 sm:p-4 space-y-3 shadow-sm animate-fadeIn"
             >
-              {SATYANAAM_SACRED_DOHAS.map((doha, idx) => (
-                <div
-                  key={doha.id}
-                  className={idx > 0 ? 'pt-3 border-t' : ''}
-                  style={idx > 0 ? { borderColor: theme.borderOrnament } : undefined}
-                >
-                  <div
-                    lang={language === 'pb' ? 'pa' : language}
-                    style={{ color: theme.sacredMaroon, textAlign: 'center' }}
-                    className="font-serif sacred-verse-typography font-bold text-sm sm:text-[15px] leading-relaxed space-y-0.5 !text-center select-text"
-                  >
-                    <p className="!text-center">{doha.lines[language][0]}</p>
-                    <p className="!text-center">{doha.lines[language][1]}</p>
-                  </div>
-                  <p
-                    style={{ color: theme.textSecondary }}
-                    className="mt-1.5 text-[11px] sm:text-xs font-serif leading-relaxed opacity-90"
-                  >
-                    {doha.bhavarth[language]}
-                  </p>
-                </div>
-              ))}
+              <p
+                style={{ color: theme.textSecondary }}
+                className="text-xs leading-relaxed font-serif"
+              >
+                {message || t.blessingText}
+              </p>
 
               <div
                 style={{ borderColor: theme.borderOrnament }}
-                className="pt-2.5 border-t"
+                className="pt-3 border-t space-y-2.5"
               >
-                <p
-                  style={{ color: theme.textSecondary }}
-                  className="text-xs leading-relaxed font-serif"
-                >
-                  {message || t.blessingText}
-                </p>
+                <div className="space-y-0.5">
+                  <h3
+                    style={{ color: theme.sacredMaroon }}
+                    className="text-sm font-serif font-black flex items-center justify-center gap-1.5"
+                  >
+                    <BookOpen className="w-4 h-4 shrink-0" style={{ color: theme.accentGold }} />
+                    <span>
+                      {language === 'pb'
+                        ? 'ਸਤਯਨਾਮ ਮਹਿਮਾ ਪਾਵਨ ਦੋਹੇ'
+                        : language === 'en'
+                        ? 'Satyanaam Mahima Pawan Dohe'
+                        : 'सत्यनाम महिमा पावन दोहे'}
+                    </span>
+                  </h3>
+                  <p
+                    style={{ color: theme.textSecondary }}
+                    className="text-[11px] font-serif opacity-85"
+                  >
+                    {language === 'pb'
+                      ? `${SATYANAAM_SACRED_DOHAS.length} ਪਾਵਨ ਦੋਹੇ · ਭਾਵਾਰਥ ਸਮੇਤ`
+                      : language === 'en'
+                      ? `${SATYANAAM_SACRED_DOHAS.length} Sacred Dohas · With Spiritual Meaning`
+                      : `${SATYANAAM_SACRED_DOHAS.length} पावन दोहे · भावार्थ सहित`}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    aria-expanded={isDohasExpanded}
+                    onClick={() => {
+                      sacredHaptics.lightTap();
+                      setIsDohasExpanded((prev) => !prev);
+                    }}
+                    style={{
+                      backgroundColor: theme.cardBg,
+                      borderColor: theme.cardBorder,
+                      color: theme.sacredMaroon,
+                    }}
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-bold font-serif flex items-center gap-1.5 hover:opacity-90 transition cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    {isDohasExpanded ? (
+                      <ChevronUp className="w-4 h-4 shrink-0" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4 shrink-0" />
+                    )}
+                    <span>
+                      {isDohasExpanded
+                        ? language === 'pb'
+                          ? 'ਦੋਹੇ ਸਮੇਟੋ'
+                          : language === 'en'
+                          ? 'Collapse Dohas'
+                          : 'दोहे समेटें'
+                        : language === 'pb'
+                        ? 'ਦੋਹੇ ਇੱਥੇ ਖੋਲ੍ਹੋ'
+                        : language === 'en'
+                        ? 'Open Dohas Here'
+                        : 'दोहे यहीं खोलें'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleOpenDohasInSlot14}
+                    style={{
+                      backgroundColor: theme.buttonPrimaryBg,
+                      color: theme.buttonPrimaryText,
+                    }}
+                    className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold font-serif flex items-center gap-1.5 shadow-sm hover:opacity-95 transition cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    <span>
+                      {language === 'pb'
+                        ? 'Slot #14 ਖੋਲ੍ਹੋ'
+                        : language === 'en'
+                        ? 'Open Slot #14'
+                        : 'Slot #14 खोलें'}
+                    </span>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                  </button>
+                </div>
+
+                {isDohasExpanded && (
+                  <div
+                    style={{ borderColor: theme.borderOrnament }}
+                    className="pt-3 border-t space-y-3 text-center animate-fadeIn"
+                  >
+                    {SATYANAAM_SACRED_DOHAS.map((doha, idx) => (
+                      <div
+                        key={doha.id}
+                        className={idx > 0 ? 'pt-3 border-t' : ''}
+                        style={idx > 0 ? { borderColor: theme.borderOrnament } : undefined}
+                      >
+                        <div
+                          lang={language === 'pb' ? 'pa' : language}
+                          style={{ color: theme.sacredMaroon, textAlign: 'center' }}
+                          className="font-serif sacred-verse-typography font-bold text-sm sm:text-[15px] leading-relaxed space-y-0.5 !text-center select-text"
+                        >
+                          <p className="!text-center">{doha.lines[language][0]}</p>
+                          <p className="!text-center">{doha.lines[language][1]}</p>
+                        </div>
+                        <p
+                          style={{ color: theme.textSecondary }}
+                          className="mt-1.5 text-[11px] sm:text-xs font-serif leading-relaxed opacity-90"
+                        >
+                          {doha.bhavarth[language]}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           )}

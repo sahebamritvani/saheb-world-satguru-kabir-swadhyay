@@ -33,19 +33,19 @@ export const LINE_HEIGHT_PRESETS: Array<{ id: '1x' | '1.25x' | '1.5x' | '1.75x' 
 export function resolveLineHeightNumeric(lh?: LineHeightOption | string | null): number {
   switch (lh) {
     case '1x':
-      return 1.35;
+      return 1.25;
     case '1.25x':
-      return 1.55;
+      return 1.5;
     case 'small':
-      return 1.65;
+      return 1.6;
     case '1.5x':
     case 'medium':
       return 1.85;
     case '1.75x':
-      return 2.1;
+      return 2.2;
     case '2x':
     case 'large':
-      return 2.35;
+      return 2.6;
     default:
       return 1.85;
   }
@@ -54,19 +54,19 @@ export function resolveLineHeightNumeric(lh?: LineHeightOption | string | null):
 export function resolveLineHeightClass(lh?: LineHeightOption | string | null): string {
   switch (lh) {
     case '1x':
-      return 'leading-[1.35]';
+      return 'leading-[1.25]';
     case '1.25x':
-      return 'leading-[1.55]';
+      return 'leading-[1.5]';
     case 'small':
-      return 'leading-[1.65]';
+      return 'leading-[1.6]';
     case '1.5x':
     case 'medium':
       return 'leading-[1.85]';
     case '1.75x':
-      return 'leading-[2.1]';
+      return 'leading-[2.2]';
     case '2x':
     case 'large':
-      return 'leading-[2.35]';
+      return 'leading-[2.6]';
     default:
       return 'leading-[1.85]';
   }
@@ -588,7 +588,6 @@ const GlobalSpiritualStyles = createGlobalStyle<{ theme: SpiritualTheme; $hasWal
     &.font-size-elderly { 
       --reader-font-size: 28px;
       font-weight: 700;
-      line-height: 1.5;
     }
   }
 
@@ -1250,12 +1249,14 @@ export const SpiritualThemeProvider: React.FC<{ children: React.ReactNode }> = (
       root.classList.add(fontClass, `font-style-${activeFontOpt.id}`);
       document.body.classList.add(fontClass, `font-style-${activeFontOpt.id}`);
       root.style.setProperty('--saheb-reading-font', activeFontOpt.stack);
+      root.style.setProperty('--saheb-line-height', String(resolveLineHeightNumeric(lineHeight)));
       root.setAttribute('data-font-family', fontFamily);
       root.setAttribute('data-font-style', activeFontOpt.id);
+      root.setAttribute('data-line-height', lineHeight);
 
       window.dispatchEvent(new CustomEvent('sahebworld_theme_changed', { detail: themeMode }));
     }
-  }, [themeMode, activeTheme, fontSize, fontFamily, fontStyle, activeWallpaperCss]);
+  }, [themeMode, activeTheme, fontSize, lineHeight, fontFamily, fontStyle, activeWallpaperCss]);
 
   // Cross-component theme sync listener
   useEffect(() => {

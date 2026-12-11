@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion } from 'motion/react';
 import {
-  Play,
   Tv,
   Bookmark,
   BookmarkCheck,
@@ -15,32 +14,34 @@ import {
   Trash2,
   Link2,
   ShieldCheck,
-  Cloud,
-  BookOpen,
-  FileText,
+  Maximize2,
 } from 'lucide-react';
 import { Language } from '../types';
 import { useAppTheme } from '../theme/ThemeContext';
 import { sacredHaptics } from '../services/haptics';
-import { useOnlineStatus } from '../hooks/usePWAInstall';
 import { isAdminAuthenticated } from '../services/adminAuth';
 import {
   subscribeToSacredMedia,
   publishAdminSacredMedia,
   deleteAdminSacredMedia,
   SacredMediaItem,
-  extractYouTubeId,
 } from '../services/sacredMediaService';
 import {
   ADMIN_SLOTS_UPDATED_EVENT,
   SAHEB_DATA_UPDATED_EVENT,
-  getInjectedGranthChapters,
   getSlotRawJson,
 } from '../services/adminSlotInjectorStore';
-import { SAHEB_SLOT_UPDATED_EVENT, SAHEB_LOCAL_STORAGE_KEY } from '../utils/sahebDataStore';
+import {
+  SAHEB_SLOT_UPDATED_EVENT,
+  SAHEB_LOCAL_STORAGE_KEY,
+  getSlotDeletedIds,
+  getSlotItems,
+  purifyCommentaryText,
+} from '../utils/sahebDataStore';
+import { isCloudinaryMp4VideoUrl } from '../utils/sharedMediaPool';
 import {
   autoCorrectSacredText,
-  sanitizeSacredText,
+  sanitizePunjabiSacredText,
   sanitizeEnglishSacredText,
   stripSmartPasteTags,
 } from '../utils/textSanitizer';
@@ -52,16 +53,12 @@ interface SatsangVideoLibraryProps {
 
 export interface SatsangVideo {
   id: string;
-  youtubeId?: string;
   mediaUrl: string;
-  isTextSummary?: boolean;
-  summaryLines?: string[];
   title: Record<Language, string>;
   category: 'bijak' | 'anurag' | 'leela' | 'amritvani' | 'yoga';
   speaker: string;
   duration: string;
   description: Record<Language, string>;
-  thumbnailUrl?: string;
   source?: 'studio' | 'slot32';
 }
 
@@ -76,32 +73,35 @@ function mapCategoryToken(raw?: unknown): SatsangVideo['category'] {
 
 function localizeInjectedField(val: unknown, fallback = ''): Record<Language, string> {
   if (typeof val === 'string') {
-    const cleanHi = autoCorrectSacredText(stripSmartPasteTags(val));
+    const cleanHi = purifyCommentaryText(autoCorrectSacredText(stripSmartPasteTags(val)), 'hi');
     return {
       hi: cleanHi,
-      pb: sanitizeSacredText(cleanHi),
-      en: sanitizeEnglishSacredText(cleanHi),
+      pb: purifyCommentaryText(sanitizePunjabiSacredText(cleanHi), 'pb'),
+      en: purifyCommentaryText(sanitizeEnglishSacredText(cleanHi), 'en'),
     };
   }
   if (val && typeof val === 'object') {
     const obj = val as Record<string, unknown>;
-    const hiRaw = stripSmartPasteTags(String(obj.hi ?? obj.hindi ?? obj.pb ?? obj.en ?? fallback));
-    const pbRaw = stripSmartPasteTags(String(obj.pb ?? obj.punjabi ?? hiRaw));
+    const hiRaw = stripSmartPasteTags(String(obj.hi ?? obj.hindi ?? obj.pb ?? obj.pa ?? obj.en ?? fallback));
+    const pbRaw = stripSmartPasteTags(String(obj.pb ?? obj.pa ?? obj.punjabi ?? hiRaw));
     const enRaw = stripSmartPasteTags(String(obj.en ?? obj.english ?? hiRaw));
     return {
-      hi: autoCorrectSacredText(hiRaw),
-      pb: sanitizeSacredText(pbRaw),
-      en: sanitizeEnglishSacredText(enRaw),
+      hi: purifyCommentaryText(autoCorrectSacredText(hiRaw), 'hi'),
+      pb: purifyCommentaryText(sanitizePunjabiSacredText(pbRaw), 'pb'),
+      en: purifyCommentaryText(sanitizeEnglishSacredText(enRaw), 'en'),
     };
   }
-  return { hi: fallback, pb: fallback, en: fallback };
+  return {
+    hi: purifyCommentaryText(fallback, 'hi'),
+    pb: purifyCommentaryText(fallback, 'pb'),
+    en: purifyCommentaryText(fallback, 'en'),
+  };
 }
 
 export const SatsangVideoLibrary: React.FC<SatsangVideoLibraryProps> = ({ language }) => {
   const { theme } = useAppTheme();
   const isHi = language === 'hi';
   const isPb = language === 'pb';
-  const isOnline = useOnlineStatus();
 
   const [isAdmin, setIsAdmin] = useState<boolean>(() => isAdminAuthenticated());
   const [cloudItems, setCloudItems] = useState<SacredMediaItem[]>([]);
@@ -134,7 +134,9 @@ export const SatsangVideoLibrary: React.FC<SatsangVideoLibraryProps> = ({ langua
     window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, handleSlotUpdate);
     window.addEventListener('storage', handleStorage);
     const unsubMedia = subscribeToSacredMedia((items) => {
-      setCloudItems(items.filter((it) => it.mediaType === 'video'));
+      setCloudItems(
+        items.filter((it) => it.mediaType === 'video' && isCloudinaryMp4VideoUrl(it.mediaUrl))
+      );
     });
     return () => {
       window.removeEventListener('sahebworld:admin-auth-change', handleAuth);
@@ -146,12 +148,68 @@ export const SatsangVideoLibrary: React.FC<SatsangVideoLibraryProps> = ({ langua
     };
   }, []);
 
-  // Parse Slot #32 (Admin Data Layer Injector) videos & written Satsang summaries
+  // Parse Slot #32 strictly for MEDIA_TYPE: video with Cloudinary .mp4 URLs only
   const slot32Items: SatsangVideo[] = useMemo(() => {
+    void slotTick;
     const results: SatsangVideo[] = [];
-    const seenKeys = new Set<string>();
+    const seenUrls = new Set<string>();
+    const deletedSet = new Set(getSlotDeletedIds(32));
+
+    const pushCandidate = (
+      id: string,
+      mediaTypeRaw: unknown,
+      rawUrlCandidate: unknown,
+      titleSource: unknown,
+      descSource: unknown,
+      categorySource: unknown,
+      speakerSource: unknown,
+      durationSource: unknown
+    ) => {
+      if (!id || deletedSet.has(id)) return;
+      const mediaTypeStr = String(mediaTypeRaw || 'video').trim().toLowerCase();
+      if (mediaTypeStr && mediaTypeStr !== 'video') return;
+      const rawUrl = String(rawUrlCandidate || '').trim();
+      if (!isCloudinaryMp4VideoUrl(rawUrl)) return;
+      if (seenUrls.has(rawUrl)) return;
+      seenUrls.add(rawUrl);
+
+      const titleRec = localizeInjectedField(titleSource, `पावन सत्संग वीडियो ${results.length + 1}`);
+      const descRec = descSource
+        ? localizeInjectedField(descSource)
+        : localizeInjectedField('सतगुरु कबीर साहेब पावन सत्संग वीडियो दर्शन।');
+
+      results.push({
+        id,
+        mediaUrl: rawUrl,
+        title: titleRec,
+        category: mapCategoryToken(categorySource || titleRec.hi),
+        speaker: purifyCommentaryText(
+          autoCorrectSacredText(String(speakerSource || 'सतगुरु कबीर साहेब आश्रम')),
+          'hi'
+        ),
+        duration: String(durationSource || 'MP4 सत्संग'),
+        description: descRec,
+        source: 'slot32',
+      });
+    };
 
     try {
+      // 1. Unified Slot #32 items
+      getSlotItems(32).forEach((it, idx) => {
+        const raw = it.raw || {};
+        pushCandidate(
+          it.id || `32_media_0_${idx + 1}`,
+          it.mediaType || raw.mediaType || 'video',
+          raw.mediaUrl || raw.videoUrl || raw.url,
+          it.title,
+          it.subtitle || it.bhavarth || it.context || raw.description,
+          it.category || raw.category || it.title.hi,
+          raw.speaker || raw.speakerOrArtist,
+          raw.duration
+        );
+      });
+
+      // 2. Direct Slot #32 rawJson scan (in case nested wrapper arrays exist)
       const rawJson = getSlotRawJson('slot-32-satsang-video');
       if (rawJson && rawJson.trim()) {
         const parsed = JSON.parse(rawJson);
@@ -170,92 +228,16 @@ export const SatsangVideoLibrary: React.FC<SatsangVideoLibraryProps> = ({ langua
         list.forEach((entry, idx) => {
           if (!entry || typeof entry !== 'object') return;
           const obj = entry as Record<string, unknown>;
-          // Skip GranthChapter wrappers here if they have nested verses; handle them below via getInjectedGranthChapters
-          if (Array.isArray(obj.verses)) return;
-
-          const titleRec = localizeInjectedField(obj.title || obj.heading, `पावन सत्संग प्रवचन ${idx + 1}`);
-          const rawUrl = String(obj.mediaUrl ?? obj.videoUrl ?? obj.url ?? obj.youtubeUrl ?? obj.youtubeId ?? '').trim();
-          const ytId = rawUrl ? extractYouTubeId(rawUrl) || (obj.youtubeId ? String(obj.youtubeId).trim() : undefined) : undefined;
-          const linesArr = Array.isArray(obj.lines)
-            ? (obj.lines as unknown[]).map((l) => autoCorrectSacredText(String(l))).filter(Boolean)
-            : [];
-          const descSource = obj.description ?? obj.summary ?? obj.bhavarth ?? obj.context;
-          const descRec = descSource
-            ? localizeInjectedField(descSource)
-            : localizeInjectedField(linesArr.join('\n') || 'सतगुरु कबीर साहेब पावन सत्संग एवं प्रवचन-सार।');
-
-          const isTextOnly = !rawUrl && !ytId;
-          const itemId = String(obj.id || `slot32-raw-${idx}`);
-          seenKeys.add(titleRec.hi);
-
-          results.push({
-            id: itemId,
-            youtubeId: ytId || undefined,
-            mediaUrl: rawUrl,
-            isTextSummary: isTextOnly,
-            summaryLines: linesArr.length > 0 ? linesArr : undefined,
-            title: titleRec,
-            category: mapCategoryToken(obj.category || titleRec.hi),
-            speaker: autoCorrectSacredText(String(obj.speaker || obj.speakerOrArtist || 'सतगुरु कबीर साहेब आश्रम')),
-            duration: String(obj.duration || (isTextOnly ? 'प्रवचन-सार' : 'सत्संग')),
-            description: descRec,
-            source: 'slot32',
-          });
-        });
-      }
-
-      const chapters = getInjectedGranthChapters('slot-32-satsang-video');
-      if (chapters && chapters.length > 0) {
-        chapters.forEach((ch, cIdx) => {
-          const chTitle = localizeInjectedField(ch.title, `सत्संग अध्याय ${cIdx + 1}`);
-          const verses = ch.verses || [];
-          if (verses.length === 0) {
-            if (!seenKeys.has(chTitle.hi)) {
-              seenKeys.add(chTitle.hi);
-              results.push({
-                id: `slot32-ch-${cIdx}`,
-                mediaUrl: '',
-                isTextSummary: true,
-                title: chTitle,
-                category: mapCategoryToken(chTitle.hi),
-                speaker: 'सतगुरु कबीर साहेब आश्रम',
-                duration: 'प्रवचन-सार',
-                description: localizeInjectedField('सतगुरु कबीर साहेब के पावन उपदेश एवं आध्यात्मिक सत्संग सार।'),
-                source: 'slot32',
-              });
-            }
-            return;
-          }
-
-          verses.forEach((v, vIdx) => {
-            const vAny = v as unknown as Record<string, unknown>;
-            const rawUrl = String(vAny.mediaUrl ?? vAny.videoUrl ?? vAny.url ?? vAny.youtubeId ?? '').trim();
-            const ytId = rawUrl ? extractYouTubeId(rawUrl) || undefined : undefined;
-            const rawLines = Array.isArray(v.lines) ? v.lines : v.lines?.hi || [];
-            const linesArr = rawLines.map((l) => autoCorrectSacredText(String(l))).filter(Boolean);
-            const titleText = autoCorrectSacredText(String(vAny.title || chTitle.hi || linesArr[0] || `सत्संग ${vIdx + 1}`));
-            if (seenKeys.has(`${titleText}::${vIdx}`)) return;
-            seenKeys.add(`${titleText}::${vIdx}`);
-
-            const meaningSource = v.bhavarth || v.saralBhavarth || v.deepInsight || vAny.context;
-            const contextRec = meaningSource
-              ? localizeInjectedField(meaningSource)
-              : localizeInjectedField(linesArr.join('\n') || 'पावन सत्संग प्रवचन-सार।');
-
-            results.push({
-              id: v.id ? String(v.id) : `slot32-v-${cIdx}-${vIdx}`,
-              youtubeId: ytId,
-              mediaUrl: rawUrl,
-              isTextSummary: !rawUrl && !ytId,
-              summaryLines: linesArr.length > 0 ? linesArr : undefined,
-              title: localizeInjectedField(titleText),
-              category: mapCategoryToken(vAny.category || chTitle.hi || titleText),
-              speaker: autoCorrectSacredText(String(vAny.speaker || 'सतगुरु कबीर साहेब आश्रम')),
-              duration: String(vAny.duration || (!rawUrl && !ytId ? 'प्रवचन-सार' : 'सत्संग')),
-              description: contextRec,
-              source: 'slot32',
-            });
-          });
+          pushCandidate(
+            String(obj.id || `32_media_0_${idx + 1}`),
+            obj.mediaType || 'video',
+            obj.mediaUrl ?? obj.videoUrl ?? obj.url,
+            obj.title || obj.heading,
+            obj.description ?? obj.subtitle ?? obj.caption ?? obj.bhavarth ?? obj.context,
+            obj.category,
+            obj.speaker || obj.speakerOrArtist,
+            obj.duration
+          );
         });
       }
     } catch {
@@ -265,30 +247,55 @@ export const SatsangVideoLibrary: React.FC<SatsangVideoLibraryProps> = ({ langua
     return results;
   }, [slotTick]);
 
-  // Combine Settings -> पावन मीडिया अपलोड स्टूडियो + Admin Slot #32 Injector items
+  // Combine Settings -> Media Studio & Slot #32 Cloudinary .mp4 videos (strictly deduplicated by mediaUrl)
   const videosList: SatsangVideo[] = useMemo(() => {
-    const studioVideos: SatsangVideo[] = cloudItems.map((it) => ({
-      id: it.id,
-      youtubeId: it.youtubeId || undefined,
-      mediaUrl: it.mediaUrl,
-      isTextSummary: !it.mediaUrl && !it.youtubeId,
-      title: {
-        hi: autoCorrectSacredText(it.title),
-        pb: sanitizeSacredText(it.title),
-        en: sanitizeEnglishSacredText(it.title),
-      },
-      category: mapCategoryToken(it.category),
-      speaker: autoCorrectSacredText(it.speakerOrArtist || 'सतगुरु कबीर साहेब आश्रम'),
-      duration: it.duration || 'सत्संग',
-      description: {
-        hi: autoCorrectSacredText(it.description || 'एडमिन द्वारा प्रकाशित पावन सत्संग वीडियो दर्शन'),
-        pb: sanitizeSacredText(it.description || 'ਐਡਮਿਨ ਵੱਲੋਂ ਪ੍ਰਕਾਸ਼ਿਤ ਪਾਵਨ ਸਤਿਸੰਗ ਵੀਡੀਓ ਦਰਸ਼ਨ'),
-        en: sanitizeEnglishSacredText(it.description || 'Sacred Satsang video discourse published by Admin'),
-      },
-      source: 'studio',
-    }));
+    const merged: SatsangVideo[] = [];
+    const seenUrls = new Set<string>();
 
-    return [...studioVideos, ...slot32Items];
+    slot32Items.forEach((v) => {
+      if (!seenUrls.has(v.mediaUrl)) {
+        seenUrls.add(v.mediaUrl);
+        merged.push(v);
+      }
+    });
+
+    cloudItems.forEach((it) => {
+      if (!isCloudinaryMp4VideoUrl(it.mediaUrl)) return;
+      if (seenUrls.has(it.mediaUrl)) return;
+      seenUrls.add(it.mediaUrl);
+      merged.push({
+        id: it.id,
+        mediaUrl: it.mediaUrl,
+        title: {
+          hi: purifyCommentaryText(autoCorrectSacredText(it.title), 'hi'),
+          pb: purifyCommentaryText(sanitizePunjabiSacredText(it.title), 'pb'),
+          en: purifyCommentaryText(sanitizeEnglishSacredText(it.title), 'en'),
+        },
+        category: mapCategoryToken(it.category),
+        speaker: purifyCommentaryText(
+          autoCorrectSacredText(it.speakerOrArtist || 'सतगुरु कबीर साहेब आश्रम'),
+          'hi'
+        ),
+        duration: it.duration || 'MP4 सत्संग',
+        description: {
+          hi: purifyCommentaryText(
+            autoCorrectSacredText(it.description || 'सतगुरु कबीर साहेब पावन सत्संग वीडियो दर्शन।'),
+            'hi'
+          ),
+          pb: purifyCommentaryText(
+            sanitizePunjabiSacredText(it.description || 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਾਵਨ ਸਤਿਸੰਗ ਵੀਡੀਓ ਦਰਸ਼ਨ।'),
+            'pb'
+          ),
+          en: purifyCommentaryText(
+            sanitizeEnglishSacredText(it.description || 'Sacred Satsang video discourse of Satguru Kabir Saheb.'),
+            'en'
+          ),
+        },
+        source: 'studio',
+      });
+    });
+
+    return merged;
   }, [cloudItems, slot32Items]);
 
   const [activeVideo, setActiveVideo] = useState<SatsangVideo | null>(null);
@@ -322,13 +329,7 @@ export const SatsangVideoLibrary: React.FC<SatsangVideoLibraryProps> = ({ langua
 
   const handleCopyShare = (video: SatsangVideo, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    const shareUrl = video.youtubeId
-      ? `https://www.youtube.com/watch?v=${video.youtubeId}`
-      : video.mediaUrl || '';
-    const summaryText = video.isTextSummary
-      ? `\n${video.summaryLines?.join('\n') || ''}\n${video.description[language] || video.description.hi}`
-      : `\n${shareUrl}`;
-    const text = `🌹 ।। सत्यनाम ।। 🌹\n\nपावन सत्संग: ${video.title[language] || video.title.hi}${summaryText}\n\n।। साहेब बंदगी साहेब ।। 🙏`;
+    const text = `🌹 ।। सत्यनाम ।। 🌹\n\nपावन सत्संग वीडियो: ${video.title[language] || video.title.hi}\n${video.mediaUrl}\n\n।। साहेब बंदगी साहेब ।। 🙏`;
     navigator.clipboard.writeText(text);
     setCopiedId(video.id);
     setTimeout(() => setCopiedId(null), 2500);
@@ -337,6 +338,10 @@ export const SatsangVideoLibrary: React.FC<SatsangVideoLibraryProps> = ({ langua
   const handleAdminPublishVideo = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isAdmin) return;
+    if (!videoFile && !isCloudinaryMp4VideoUrl(videoUrlOrYt)) {
+      setAdminStatusMsg('✗ कृपया केवल मान्य Cloudinary .mp4 वीडियो लिंक (https://res.cloudinary.com/.../*.mp4) दर्ज करें।');
+      return;
+    }
     setIsPublishing(true);
     setAdminStatusMsg(null);
     const res = await publishAdminSacredMedia({
@@ -346,7 +351,7 @@ export const SatsangVideoLibrary: React.FC<SatsangVideoLibraryProps> = ({ langua
       speakerOrArtist: videoSpeaker,
       duration: videoDuration,
       description: videoDescription,
-      mediaUrl: videoUrlOrYt,
+      mediaUrl: videoUrlOrYt.trim(),
       file: videoFile,
     });
     setIsPublishing(false);
@@ -410,10 +415,10 @@ export const SatsangVideoLibrary: React.FC<SatsangVideoLibraryProps> = ({ langua
           </h2>
           <p className="text-xs opacity-75" style={{ color: theme.textSecondary }}>
             {isHi
-              ? 'सतगुरु कबीर साहेब के प्रामाणिक उपदेश, अनुराग सागर, बीजक, अमृतवाणी एवं सूरत-शब्द योग'
+              ? 'सतगुरु कबीर साहेब के प्रामाणिक सत्संग MP4 वीडियो संग्रह (अनुराग सागर, बीजक, अमृतवाणी एवं सूरत-शब्द योग)'
               : isPb
-              ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਪਾਵਨ ਪ੍ਰਵਚਨ, ਅਨੁਰਾਗ ਸਾਗਰ, ਬੀਜਕ ਤੇ ਅੰਮ੍ਰਿਤਬਾਣੀ'
-              : 'Authentic Satsang video discourses and written summaries on Satguru Kabir Saheb’s teachings'}
+              ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਪਾਵਨ ਸਤਿਸੰਗ MP4 ਵੀਡੀਓ ਸੰਗ੍ਰਹਿ (ਅਨੁਰਾਗ ਸਾਗਰ, ਬੀਜਕ, ਅੰਮ੍ਰਿਤਬਾਣੀ ਤੇ ਸੁਰਤ-ਸ਼ਬਦ ਯੋਗ)'
+              : 'Authentic Cloudinary MP4 Satsang video discourses on Satguru Kabir Saheb’s teachings'}
           </p>
         </div>
 
@@ -515,7 +520,7 @@ export const SatsangVideoLibrary: React.FC<SatsangVideoLibraryProps> = ({ langua
                 type="text"
                 value={videoUrlOrYt}
                 onChange={(e) => setVideoUrlOrYt(e.target.value)}
-                placeholder="YouTube लिंक / ID या HTTPS MP4 URL"
+                placeholder="Cloudinary HTTPS MP4 URL (https://res.cloudinary.com/.../*.mp4)"
                 className="w-full px-3 py-2 rounded-xl border text-xs outline-none"
                 style={{ backgroundColor: theme.bgSecondary, borderColor: theme.cardBorder, color: theme.textPrimary }}
               />
@@ -610,11 +615,7 @@ export const SatsangVideoLibrary: React.FC<SatsangVideoLibraryProps> = ({ langua
           >
             <div className="flex items-center justify-between px-4 py-3 border-b shrink-0" style={{ borderColor: theme.cardBorder }}>
               <div className="flex items-center gap-2 truncate pr-2">
-                {activeVideo.isTextSummary ? (
-                  <BookOpen className="w-5 h-5 text-amber-600 shrink-0" />
-                ) : (
-                  <Video className="w-5 h-5 text-amber-600 shrink-0" />
-                )}
+                <Video className="w-5 h-5 text-amber-600 shrink-0" />
                 <h4 className="font-bold text-sm sm:text-base font-serif truncate" style={{ color: theme.textPrimary }}>
                   {activeVideo.title[language] || activeVideo.title.hi}
                 </h4>
@@ -629,88 +630,24 @@ export const SatsangVideoLibrary: React.FC<SatsangVideoLibraryProps> = ({ langua
             </div>
 
             <div className="saheb-modal-body !p-0">
-              {activeVideo.isTextSummary ? (
-                <div className="p-5 sm:p-6 space-y-4 font-serif">
-                  <div className="text-center text-xs font-black tracking-wide" style={{ color: theme.sacredMaroon }}>
-                    🌹 ।। सत्यनाम ।। 🌹
-                  </div>
+              <div className="relative aspect-video w-full bg-black">
+                <video
+                  src={activeVideo.mediaUrl}
+                  controls
+                  preload="metadata"
+                  playsInline
+                  className="w-full h-full object-contain bg-black"
+                />
+              </div>
 
-                  {activeVideo.summaryLines && activeVideo.summaryLines.length > 0 && (
-                    <div
-                      className="p-4 rounded-2xl border space-y-1.5 text-center"
-                      style={{ backgroundColor: theme.bgSecondary, borderColor: theme.cardBorder }}
-                    >
-                      {activeVideo.summaryLines.map((line, i) => (
-                        <p key={i} className="text-sm sm:text-base font-bold leading-relaxed" style={{ color: theme.sacredMaroon }}>
-                          {line}
-                        </p>
-                      ))}
-                    </div>
-                  )}
-
-                  <div className="space-y-2">
-                    <span className="font-mono text-xs text-amber-700 dark:text-amber-300 font-bold block">
-                      {activeVideo.duration} • {activeVideo.speaker}
-                    </span>
-                    <p className="text-sm leading-relaxed whitespace-pre-line" style={{ color: theme.textPrimary }}>
-                      {activeVideo.description[language] || activeVideo.description.hi}
-                    </p>
-                  </div>
-
-                  <div className="text-center text-xs font-black pt-2" style={{ color: theme.sacredMaroon }}>
-                    ।। साहेब बंदगी साहेब ।। 🙏
-                  </div>
-                </div>
-              ) : (
-                <>
-                  <div className="relative aspect-video w-full bg-black">
-                    {!activeVideo.youtubeId ? (
-                      <video
-                        src={activeVideo.mediaUrl}
-                        controls
-                        autoPlay
-                        playsInline
-                        className="w-full h-full object-contain bg-black"
-                      />
-                    ) : isOnline ? (
-                      <iframe
-                        src={`https://www.youtube.com/embed/${activeVideo.youtubeId}?autoplay=1&rel=0`}
-                        title={activeVideo.title[language] || activeVideo.title.hi}
-                        className="w-full h-full border-0"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        allowFullScreen
-                      />
-                    ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center p-5 text-center text-amber-100 font-serif space-y-2">
-                        <Tv className="w-10 h-10 text-amber-400" />
-                        <p className="text-sm sm:text-base font-bold">
-                          {isPb
-                            ? 'ਵੀਡੀਓ ਸਤਿਸੰਗ ਲਈ ਇੰਟਰਨੈੱਟ ਲੋੜੀਂਦਾ ਹੈ'
-                            : isHi
-                            ? 'वीडियो सत्संग चलाने के लिए इंटरनेट आवश्यक है'
-                            : 'Internet connection is required to stream YouTube videos'}
-                        </p>
-                        <p className="text-xs text-amber-200/80 max-w-md">
-                          {isPb
-                            ? 'ਨਿਤਨੇਮ ਗੁਟਕਾ, ਸਤਯਨਾਮ ਧੁਨ, ਸਾਖੀਆਂ ਅਤੇ ਬਾਕੀ ਗ੍ਰੰਥ ਔਫਲਾਈਨ ਪੂਰੀ ਤਰ੍ਹਾਂ ਉਪਲਬਧ ਹਨ।'
-                            : isHi
-                            ? 'नितनेम गुटका साहेब, सत्यनाम धुन, साखियाँ एवं अन्य समस्त ग्रंथ बिना इंटरनेट पूर्णतः उपलब्ध हैं।'
-                            : 'Nitnem Gutka, Satyanaam Dhun, Sakhis, and all scriptures remain fully usable offline.'}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="p-4 space-y-2">
-                    <span className="font-mono text-xs text-amber-700 dark:text-amber-300 font-bold block">
-                      {activeVideo.duration} • {activeVideo.speaker}
-                    </span>
-                    <p className="text-xs leading-relaxed opacity-85 font-serif" style={{ color: theme.textSecondary }}>
-                      {activeVideo.description[language] || activeVideo.description.hi}
-                    </p>
-                  </div>
-                </>
-              )}
+              <div className="p-4 space-y-2">
+                <span className="font-mono text-xs text-amber-700 dark:text-amber-300 font-bold block">
+                  {activeVideo.duration} • {activeVideo.speaker}
+                </span>
+                <p className="text-xs leading-relaxed opacity-85 font-serif" style={{ color: theme.textSecondary }}>
+                  {activeVideo.description[language] || activeVideo.description.hi}
+                </p>
+              </div>
             </div>
 
             <div className="px-4 py-3 border-t flex items-center justify-between gap-2 shrink-0" style={{ borderColor: theme.cardBorder }}>
@@ -796,68 +733,51 @@ export const SatsangVideoLibrary: React.FC<SatsangVideoLibraryProps> = ({ langua
                 ? 'ਹਾਲੇ ਕੋਈ ਸਤਿਸੰਗ ਬੁੱਕਮਾਰਕ ਨਹੀਂ ਕੀਤਾ ਗਿਆ ਹੈ।'
                 : 'No Satsang discourses have been bookmarked yet.'
               : isHi
-              ? '🪷 १००% ऑफ़लाइन मोड सक्रिय है। एडमिन पैनल (Slot #32) से पावन सत्संग वीडियो या प्रवचन-सार जुड़ते ही वे यहाँ उपलब्ध होंगे।'
+              ? '🪷 अभी कोई Cloudinary .mp4 सत्संग वीडियो लोड नहीं है। एडमिन पैनल (Slot #32 या Media Studio) से MEDIA_TYPE: video के साथ Cloudinary .mp4 लिंक जुड़ते ही वे यहाँ उपलब्ध होंगे।'
               : isPb
-              ? '🪷 ੧੦੦% ਔਫਲਾਈਨ ਮੋਡ ਸਰਗਰਮ ਹੈ। ਐਡਮਿਨ ਪੈਨਲ (Slot #32) ਤੋਂ ਪਾਵਨ ਸਤਿਸੰਗ ਵੀਡੀਓ ਜਾਂ ਪ੍ਰਵਚਨ-ਸਾਰ ਜੁੜਦਿਆਂ ਹੀ ਉਹ ਇੱਥੇ ਉਪਲਬਧ ਹੋਣਗੇ।'
-              : '🪷 100% Offline Mode is active. Sacred Satsang videos or discourse summaries added via the Admin Panel (Slot #32) will appear here.'}
+              ? '🪷 ਹਾਲੇ ਕੋਈ Cloudinary .mp4 ਸਤਿਸੰਗ ਵੀਡੀਓ ਲੋਡ ਨਹੀਂ ਹੈ। ਐਡਮਿਨ ਪੈਨਲ (Slot #32 ਜਾਂ Media Studio) ਤੋਂ MEDIA_TYPE: video ਨਾਲ Cloudinary .mp4 ਲਿੰਕ ਜੁੜਦਿਆਂ ਹੀ ਉਹ ਇੱਥੇ ਉਪਲਬਧ ਹੋਣਗੇ।'
+              : '🪷 No Cloudinary .mp4 Satsang videos are loaded yet. Add MEDIA_TYPE: video Cloudinary .mp4 entries via Slot #32 or Media Studio to play them here.'}
           </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {filteredVideos.map((video) => {
             const isBookmarked = bookmarkedVideoIds.includes(video.id);
-            const thumb = video.youtubeId
-              ? `https://img.youtube.com/vi/${video.youtubeId}/hqdefault.jpg`
-              : undefined;
             return (
               <motion.div
                 key={video.id}
                 whileHover={{ scale: 1.01 }}
-                onClick={() => setActiveVideo(video)}
-                className="p-4 rounded-3xl border space-y-3 cursor-pointer transition shadow-sm hover:shadow-md flex flex-col justify-between"
+                className="p-4 rounded-3xl border space-y-3 transition shadow-sm hover:shadow-md flex flex-col justify-between"
                 style={{ backgroundColor: theme.cardBg, borderColor: theme.cardBorder }}
               >
                 <div className="space-y-2.5">
-                  {/* Video Preview or Written Satsang Summary Card */}
-                  {video.isTextSummary ? (
-                    <div
-                      className="aspect-video w-full rounded-2xl border p-4 flex flex-col justify-between relative overflow-hidden"
-                      style={{ backgroundColor: theme.bgSecondary, borderColor: theme.cardBorder }}
+                  {/* Clean HTML5 <video controls preload="metadata"> for Cloudinary .mp4 items */}
+                  <div className="aspect-video w-full rounded-2xl bg-black relative overflow-hidden shadow-inner">
+                    <video
+                      src={video.mediaUrl}
+                      controls
+                      preload="metadata"
+                      playsInline
+                      onClick={(e) => e.stopPropagation()}
+                      className="w-full h-full object-contain bg-black"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setActiveVideo(video)}
+                      aria-label={isHi ? 'बड़ा दृश्य खोलें' : isPb ? 'ਵੱਡਾ ਦ੍ਰਿਸ਼ ਖੋਲ੍ਹੋ' : 'Open Theater View'}
+                      title={isHi ? 'बड़ा दृश्य खोलें' : isPb ? 'ਵੱਡਾ ਦ੍ਰਿਸ਼ ਖੋਲ੍ਹੋ' : 'Open Theater View'}
+                      className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/65 hover:bg-black/85 text-white transition cursor-pointer"
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="px-2 py-0.5 rounded-md bg-amber-600 text-white text-[10px] font-bold flex items-center gap-1">
-                          <FileText className="w-3 h-3" /> {isHi ? 'प्रवचन-सार' : isPb ? 'ਪ੍ਰਵਚਨ-ਸਾਰ' : 'Summary'}
-                        </span>
-                        <span className="text-[10px] font-mono font-bold opacity-70">{video.duration}</span>
-                      </div>
-                      <p className="text-xs sm:text-sm font-serif font-bold line-clamp-3 leading-relaxed text-center" style={{ color: theme.sacredMaroon }}>
-                        {video.summaryLines?.[0] || video.description[language] || video.description.hi}
-                      </p>
-                      <div className="text-[10px] text-center font-bold opacity-70" style={{ color: theme.textSecondary }}>
-                        {isHi ? 'पढ़ने के लिए स्पर्श करें →' : isPb ? 'ਪੜ੍ਹਨ ਲਈ ਛੂਹੋ →' : 'Tap to read →'}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="aspect-video w-full rounded-2xl bg-amber-950/80 relative overflow-hidden flex items-center justify-center group shadow-inner">
-                      {thumb && (
-                        <div
-                          className="absolute inset-0 bg-cover bg-center opacity-70 group-hover:scale-105 transition-transform duration-500"
-                          style={{ backgroundImage: `url('${thumb}')` }}
-                        />
-                      )}
-                      <div className="w-12 h-12 rounded-full bg-amber-500/90 text-stone-950 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform relative z-10">
-                        <Play className="w-6 h-6 ml-0.5" />
-                      </div>
-                      <div className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-emerald-700/85 text-white text-[10px] font-bold flex items-center gap-1">
-                        <Cloud className="w-3 h-3" /> {video.youtubeId ? 'YouTube' : 'MP4'}
-                      </div>
-                      <div className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/75 text-white font-mono text-[10px] font-bold">
-                        {video.duration}
-                      </div>
-                    </div>
-                  )}
+                      <Maximize2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
 
-                  <div>
+                  <div onClick={() => setActiveVideo(video)} className="cursor-pointer">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="px-2 py-0.5 rounded-md bg-amber-600/15 text-amber-800 dark:text-amber-300 text-[10px] font-mono font-bold">
+                        {video.duration}
+                      </span>
+                    </div>
                     <h3 className="font-bold text-sm sm:text-base font-serif line-clamp-2 leading-snug" style={{ color: theme.textPrimary }}>
                       {video.title[language] || video.title.hi}
                     </h3>

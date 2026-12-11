@@ -293,22 +293,42 @@ export const ARDAS_TEXT: Record<Language, { title: string; subtitle: string; sta
 export interface BuiltinGalleryFrameDef {
   id: string;
   order: number;
+  mediaType?: 'image';
+  imageUrl?: string;
+  tags?: string[];
   title: { hi: string; pb: string; en: string };
   subtitle: { hi: string; pb: string; en: string };
-  sacredSvgType: 'lotus' | 'jyoti' | 'satyalok' | 'chouka';
+  sacredSvgType?: 'lotus' | 'jyoti' | 'satyalok' | 'chouka';
 }
 
 export const BUILTIN_GALLERY_FRAMES: BuiltinGalleryFrameDef[] = [
   {
-    id: 'builtin-lotus',
+    id: '21_media_0_1',
     order: 1,
+    mediaType: 'image',
+    imageUrl: 'https://res.cloudinary.com/h2q54ogt/image/upload/f_auto,q_auto/v1796797455/Satguru_ji_01.jpg',
+    tags: ['charo-yug', 'darshan', 'acharya-parampara'],
+    title: {
+      hi: 'चारों युगों के दिव्य स्वरूप — सतगुरु कबीर साहेब',
+      pb: 'ਚਾਰੋਂ ਯੁਗਾਂ ਦੇ ਦਿਵ੍ਯ ਸਰੂਪ — ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ',
+      en: 'Sacred Forms Across the Four Yugas — Satguru Kabeer Saheb',
+    },
+    subtitle: {
+      hi: 'सतयुग (सत्यसुकृत साहेब), त्रेता युग (मुनिन्द्र नाम साहेब), द्वापर युग (करुणामय नाम साहेब) एवं कलियुग (सतगुरु कबीर साहेब) के पावन स्वरूप।',
+      pb: 'ਸਤਯੁਗ (ਸਤਯਸੁਕ੍ਰਿਤ ਸਾਹੇਬ), ਤ੍ਰੇਤਾ ਯੁਗ (ਮੁਨਿੰਦਰ ਨਾਮ ਸਾਹੇਬ), ਦ੍ਵਾਪਰ ਯੁਗ (ਕਰੁਣਾਮਯ ਨਾਮ ਸਾਹੇਬ) ਅਤੇ ਕਲਯੁਗ (ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ) ਦੇ ਪਾਵਨ ਸਰੂਪ।',
+      en: 'Sacred manifestations across Satyuga (Satyasukrit Saheb), Tretayuga (Munindra Naam Saheb), Dwaparayuga (Karunamay Naam Saheb), and Kaliyuga (Satguru Kabeer Saheb).',
+    },
+  },
+  {
+    id: 'builtin-lotus',
+    order: 2,
     title: {
       pb: 'ਲਹਿਰਤਾਰਾ ਨੀਲ ਕਮਲ ਪ੍ਰਕਾਸ਼',
       en: 'Lahartara Sacred Lotus Manifestation',
       hi: 'लहरतारा पावन कमल प्राकट्य',
     },
     subtitle: {
-      pb: 'ਕਾਸ਼ੀ ਦੇ ਪਾਵਨ ਸਰੋਵਰ ਉੱਤੇ ਸਤਿਗੁਰੂ ਪ੍ਰਕਾਸ਼',
+      pb: 'ਕਾਸ਼ੀ ਦੇ ਪਾਵਨ ਸਰੋਵਰ ਉੱਤੇ ਸਤਗੁਰੂ ਪ੍ਰਕਾਸ਼',
       en: 'Manifestation upon the pure lotus in Kashi',
       hi: 'काशी पावन सरोवर में नीले कमल पर दिव्य प्राकट्य',
     },
@@ -316,7 +336,7 @@ export const BUILTIN_GALLERY_FRAMES: BuiltinGalleryFrameDef[] = [
   },
   {
     id: 'builtin-jyoti',
-    order: 2,
+    order: 3,
     title: {
       pb: 'ਅਖੰਡ ਸਤਯਨਾਮ ਜੋਤਿ ਦਰਸ਼ਨ',
       en: 'Akhand Satyanaam Jyoti Darshan',
@@ -331,7 +351,7 @@ export const BUILTIN_GALLERY_FRAMES: BuiltinGalleryFrameDef[] = [
   },
   {
     id: 'builtin-satyalok',
-    order: 3,
+    order: 4,
     title: {
       pb: 'ਅਮਰਲੋਕ ਤੇ ਸਤਿਲੋਕ ਧਿਆਨ ਮੰਡਲ',
       en: 'Satyalok & Amarlok Meditation Crest',
@@ -346,7 +366,7 @@ export const BUILTIN_GALLERY_FRAMES: BuiltinGalleryFrameDef[] = [
   },
   {
     id: 'builtin-chouka',
-    order: 4,
+    order: 5,
     title: {
       pb: 'ਸਾਹੇਬ ਬੰਦਗੀ ਪਾਵਨ ਚੌਕਾ ਦਰਸ਼ਨ',
       en: 'Saheb Bandagi Sacred Sanctum',

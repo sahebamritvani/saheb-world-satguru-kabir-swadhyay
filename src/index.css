@@ -215,7 +215,6 @@
 [lang="pa"],
 [data-lang="pb"],
 .font-gurmukhi {
-  line-height: 1.8;
   letter-spacing: 0em;
   word-spacing: 0.04em;
 }
@@ -230,6 +229,7 @@
     font-synthesis-weight: none;
     letter-spacing: 0.004em;
     word-spacing: 0.07em;
+    line-height: var(--saheb-line-height, 1.85);
     text-wrap: pretty;
   }
 
@@ -241,7 +241,7 @@
     -moz-osx-font-smoothing: grayscale;
     letter-spacing: 0.003em;
     word-spacing: 0.04em;
-    line-height: 1.82;
+    line-height: var(--saheb-line-height, 1.82);
   }
 
   .pb-safe {
@@ -406,7 +406,7 @@ body,
     overflow-x: clip !important;
     background: transparent !important;
     -webkit-overflow-scrolling: touch;
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
   }
 }
 

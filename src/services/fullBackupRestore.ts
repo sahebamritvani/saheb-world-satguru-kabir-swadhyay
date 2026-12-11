@@ -69,6 +69,7 @@ export interface SahebWorldFullBackupPayload {
     rawJson: string;
     overrides: Record<string, Record<string, unknown>>;
     deletedIds: string[];
+    deletedKeys?: string[];
     chapters: Record<string, unknown>[];
     lastRead: string | null;
   };
@@ -325,7 +326,11 @@ async function restoreGalleryImagesToStorage(incoming: GalleryBackupItem[]): Pro
 export async function getBackupPreviewCounts(): Promise<BackupStatsSummary> {
   const snapshotRecords = getAllSlotRecordsSnapshot();
   const activeSlots = snapshotRecords.filter(
-    (r) => Boolean(r.rawJson && r.rawJson.trim()) || Object.keys(r.overrides || {}).length > 0 || (r.deletedIds?.length || 0) > 0
+    (r) =>
+      Boolean(r.rawJson && r.rawJson.trim()) ||
+      Object.keys(r.overrides || {}).length > 0 ||
+      (r.deletedIds?.length || 0) > 0 ||
+      (r.deletedKeys?.length || 0) > 0
   );
   const slot1 = getSlotRecord(1);
   const nitnemChaptersCount = slot1?.rawJson ? extractRawItemsFromJson(slot1.rawJson).length : 0;
@@ -410,7 +415,8 @@ export async function buildFullSahebWorldBackup(): Promise<{
     const hasData =
       Boolean(rec.rawJson && rec.rawJson.trim()) ||
       Object.keys(rec.overrides || {}).length > 0 ||
-      (rec.deletedIds && rec.deletedIds.length > 0);
+      (rec.deletedIds && rec.deletedIds.length > 0) ||
+      (rec.deletedKeys && rec.deletedKeys.length > 0);
     if (!hasData) continue;
 
     let cleanRaw = rec.rawJson || '';
@@ -426,12 +432,17 @@ export async function buildFullSahebWorldBackup(): Promise<{
       }
     }
 
+    const combinedDeleted = Array.from(
+      new Set([...(rec.deletedIds || []), ...(rec.deletedKeys || [])])
+    );
+
     exportedSlots[slotMeta.slotId] = {
       slotNumber: slotMeta.slotNumber,
       slotId: slotMeta.slotId,
       rawJson: cleanRaw,
       overrides: rec.overrides || {},
-      deletedIds: Array.from(new Set(rec.deletedIds || [])),
+      deletedIds: combinedDeleted,
+      deletedKeys: combinedDeleted,
       itemCount: cleanRaw.trim() ? extractRawItemsFromJson(cleanRaw).length || rec.itemCount || 1 : 0,
       updatedAt: rec.updatedAt || Date.now(),
     };
@@ -486,6 +497,7 @@ export async function buildFullSahebWorldBackup(): Promise<{
       rawJson: slot1Export?.rawJson || '',
       overrides: slot1Export?.overrides || {},
       deletedIds: slot1Export?.deletedIds || [],
+      deletedKeys: slot1Export?.deletedKeys || slot1Export?.deletedIds || [],
       chapters: nitnemChapters,
       lastRead:
         typeof window !== 'undefined' ? localStorage.getItem(LAST_READ_NITNEM_LS_KEY) : null,
@@ -757,6 +769,9 @@ export async function restoreFullSahebWorldBackup(
       if (Array.isArray(obj.deletedIds)) {
         bucket.deletedIds.push(...obj.deletedIds.map(String));
       }
+      if (Array.isArray(obj.deletedKeys)) {
+        bucket.deletedIds.push(...obj.deletedKeys.map(String));
+      }
       if (typeof obj.updatedAt === 'number' && obj.updatedAt > 0) {
         bucket.updatedAt = Math.max(bucket.updatedAt, obj.updatedAt);
       }
@@ -792,6 +807,9 @@ export async function restoreFullSahebWorldBackup(
     }
     if (Array.isArray(nit.deletedIds)) {
       bucket1.deletedIds.push(...nit.deletedIds.map(String));
+    }
+    if (Array.isArray(nit.deletedKeys)) {
+      bucket1.deletedIds.push(...nit.deletedKeys.map(String));
     }
     if (typeof nit.lastRead === 'string' && nit.lastRead.trim() && typeof window !== 'undefined') {
       localStorage.setItem(LAST_READ_NITNEM_LS_KEY, nit.lastRead);
@@ -833,7 +851,7 @@ export async function restoreFullSahebWorldBackup(
     }
 
     const mergedDeletedIds = Array.from(
-      new Set([...(existing?.deletedIds || []), ...bucket.deletedIds])
+      new Set([...(existing?.deletedIds || []), ...(existing?.deletedKeys || []), ...bucket.deletedIds])
     ).filter((id) => !restoredItemIds.has(id));
 
     const hasAnything =
@@ -856,6 +874,7 @@ export async function restoreFullSahebWorldBackup(
       rawJson: finalRawJson,
       overrides: mergedOverrides,
       deletedIds: mergedDeletedIds,
+      deletedKeys: mergedDeletedIds,
       itemCount: finalCount,
       updatedAt: Math.max(Date.now(), bucket.updatedAt),
     });

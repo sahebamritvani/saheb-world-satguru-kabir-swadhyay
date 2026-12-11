@@ -61,7 +61,16 @@ import {
   sortItemsAscending,
   validateAdminSlotJson,
 } from '../services/adminSlotInjectorStore';
-import { executeSmartMultiSlotPaste } from '../services/smartPasteParser';
+import {
+  executeSmartMultiSlotPaste,
+  inspectSmartPasteSlotMismatches,
+  SmartPasteSlotMismatchInfo,
+} from '../services/smartPasteParser';
+import {
+  getArchetypeTemplateMeta,
+  getNoPasteSourceNote,
+  serializeSlotRecordsToSmartPaste,
+} from '../services/smartPasteTemplates';
 import {
   sanitizeSacredText,
   sanitizePunjabiSacredText,
@@ -77,10 +86,12 @@ import {
   SAHEB_SLOT_UPDATED_EVENT,
   SahebSlotItem,
   SLOT_REGISTRY,
+  Slot33SubMode,
   SlotRecordType,
   computeDeterministicKey,
   getRecordTypeForSlot,
   getSlotDeletedKeys,
+  getTemplateTypeForSlot,
   restoreDeletedKey,
   strictNumericalCompare,
   purifyCommentaryText,
@@ -803,6 +814,9 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
   const [showSmartPasteBox, setShowSmartPasteBox] = useState<boolean>(false);
   const [smartPasteInput, setSmartPasteInput] = useState<string>('');
   const [isSmartSaving, setIsSmartSaving] = useState<boolean>(false);
+  const [slot33SubMode, setSlot33SubMode] = useState<Slot33SubMode>('sakhi_11step');
+  const [smartPasteMismatchInfo, setSmartPasteMismatchInfo] = useState<SmartPasteSlotMismatchInfo | null>(null);
+  const [blankTemplateCopiedFeedback, setBlankTemplateCopiedFeedback] = useState<boolean>(false);
   const [isBackingUp, setIsBackingUp] = useState<boolean>(false);
   const [isRestoringBackup, setIsRestoringBackup] = useState<boolean>(false);
   const [backupStats, setBackupStats] = useState<BackupStatsSummary | null>(null);
@@ -861,6 +875,21 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
   const selectedSlotMeta: AdminGranthSlotDefinition = useMemo(() => {
     return ADMIN_GRANTH_SLOTS.find((s) => s.id === selectedSlotId) || ADMIN_GRANTH_SLOTS[0];
   }, [selectedSlotId]);
+
+  const activeTemplateType = useMemo(
+    () => getTemplateTypeForSlot(selectedSlotMeta.slotNumber, slot33SubMode),
+    [selectedSlotMeta.slotNumber, slot33SubMode]
+  );
+
+  const activeArchetypeMeta = useMemo(
+    () => getArchetypeTemplateMeta(selectedSlotMeta.slotNumber, slot33SubMode),
+    [selectedSlotMeta.slotNumber, slot33SubMode]
+  );
+
+  const activeNoPasteNote = useMemo(
+    () => (activeTemplateType === 'no_paste' ? getNoPasteSourceNote(selectedSlotMeta.slotNumber) : null),
+    [activeTemplateType, selectedSlotMeta.slotNumber]
+  );
 
   const refreshUnifiedSlotState = useCallback((slotNum: number) => {
     setUnifiedSlotItems(getSlotItems(slotNum));
@@ -961,6 +990,8 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     setKsDeepInsightInput('');
     setKsDailyDisciplineInput('');
     setTemplateCopiedFeedback(false);
+    setBlankTemplateCopiedFeedback(false);
+    setSmartPasteMismatchInfo(null);
     setSanitizeFeedback(null);
     setActionError(null);
     setShowPurgeConfirm(false);
@@ -2789,11 +2820,22 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     refreshUnifiedSlotState(selectedSlotMeta.slotNumber);
   };
 
-  const handleRunSmartPaste = async () => {
+  const handleRunSmartPaste = async (mode: 'default' | 'force-selected' | 'allow-switch' = 'default') => {
     setActionError(null);
+    if (mode === 'default') {
+      const mismatch = inspectSmartPasteSlotMismatches(smartPasteInput, selectedSlotId);
+      if (mismatch.hasMismatch) {
+        setSmartPasteMismatchInfo(mismatch);
+        return;
+      }
+    }
+    setSmartPasteMismatchInfo(null);
     setIsSmartSaving(true);
     try {
-      const res = await executeSmartMultiSlotPaste(smartPasteInput, selectedSlotId);
+      const res = await executeSmartMultiSlotPaste(smartPasteInput, selectedSlotId, {
+        forceTargetSlot: mode === 'force-selected',
+        slot33SubMode,
+      });
       if (!res.ok) {
         setActionError(res.errorHi || 'स्मार्ट पेस्ट सहेजने में त्रुटि हुई।');
         return;
@@ -2821,6 +2863,30 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
     } finally {
       setIsSmartSaving(false);
     }
+  };
+
+  const handleLoadExistingIntoSmartPaste = () => {
+    if (activeTemplateType === 'no_paste') return;
+    const rawItems = unifiedSlotItems
+      .filter((it) => {
+        if (selectedSlotMeta.slotNumber === 33) {
+          const entryType = String((it.raw as Record<string, unknown> | undefined)?.entryType || 'sakhi_11step');
+          return slot33SubMode === 'quiz' ? entryType === 'quiz' : entryType !== 'quiz';
+        }
+        return it.source !== 'builtin' || unifiedSlotItems.length <= 25;
+      })
+      .slice(0, 15)
+      .map((it) => (it.raw && typeof it.raw === 'object' ? it.raw : { ...it }));
+
+    const text = serializeSlotRecordsToSmartPaste(selectedSlotMeta.slotNumber, rawItems, slot33SubMode);
+    setSmartPasteInput(text);
+    setSmartPasteMismatchInfo(null);
+    setShowSmartPasteBox(true);
+    showSuccessToast(
+      rawItems.length > 0
+        ? `✓ ${rawItems.length} प्रविष्टियाँ वर्तमान स्लॉट प्रारूप में लोड की गईं`
+        : '✓ वर्तमान स्लॉट का रिक्त टेम्पलेट लोड किया गया'
+    );
   };
 
   const handleRecoverNitnemData = async () => {
@@ -2957,6 +3023,13 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
 
   const handleInject = async () => {
     setActionError(null);
+    if (activeTemplateType === 'no_paste') {
+      setActionError(
+        activeNoPasteNote?.descriptionHi ||
+          `स्लॉट #${selectedSlotMeta.slotNumber} एक रीड-ओनली / इंटरैक्टिव टूल (no_paste) है; इसमें स्टैटिक डेटा नहीं सहेजा जाता।`
+      );
+      return;
+    }
     if (cmsMode === 'easy') {
       if (isUlatbansiSlot) {
         if (sectionTitleInput.trim() && sectionLinesInput.trim()) {
@@ -3578,7 +3651,73 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
             )}
           </div>
 
-          {/* Collapsible Slot Format & Template Guide Card (Across All Granth Slots) */}
+          {selectedSlotMeta.slotNumber === 33 && (
+            <div className="rounded-2xl border border-amber-500/40 bg-amber-500/5 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div className="space-y-0.5">
+                <span className="text-xs font-black font-serif text-[#8B2500] dark:text-amber-200 block">
+                  स्लॉट #33 स्वाध्याय टेम्पलेट मोड चुनें:
+                </span>
+                <span className="text-[11px] font-serif opacity-80 block">
+                  मुख्य `11-चरण साखी` या संबद्ध `प्रश्नोत्तरी` प्रारूप में स्विच करें
+                </span>
+              </div>
+              <div className="inline-flex rounded-xl border border-amber-600/35 bg-white/80 dark:bg-stone-900/80 p-1 gap-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSlot33SubMode('sakhi_11step');
+                    setSmartPasteMismatchInfo(null);
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold font-serif transition cursor-pointer ${
+                    slot33SubMode === 'sakhi_11step'
+                      ? 'bg-[#8B2500] text-white shadow-xs'
+                      : 'text-amber-950 dark:text-amber-200 hover:bg-amber-500/10'
+                  }`}
+                >
+                  11-चरण साखी
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSlot33SubMode('quiz');
+                    setSmartPasteMismatchInfo(null);
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold font-serif transition cursor-pointer ${
+                    slot33SubMode === 'quiz'
+                      ? 'bg-[#8B2500] text-white shadow-xs'
+                      : 'text-amber-950 dark:text-amber-200 hover:bg-amber-500/10'
+                  }`}
+                >
+                  प्रश्नोत्तरी
+                </button>
+              </div>
+            </div>
+          )}
+
+          {activeTemplateType === 'no_paste' && activeNoPasteNote ? (
+            <div
+              style={{
+                backgroundColor: isDarkMode ? 'rgba(217, 119, 6, 0.08)' : '#FFFDF7',
+                borderColor: theme.accentGold,
+              }}
+              className="p-5 rounded-2xl border-2 space-y-2.5 text-center shadow-xs"
+            >
+              <span className="inline-block px-2.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-600/35 text-[11px] font-bold font-serif text-[#8B2500] dark:text-amber-300">
+                {activeNoPasteNote.badgeHi}
+              </span>
+              <p style={{ color: theme.sacredMaroon }} className="text-sm sm:text-base font-black font-serif">
+                {activeNoPasteNote.titleHi}
+              </p>
+              <p className="text-xs sm:text-sm font-serif opacity-90 max-w-2xl mx-auto leading-relaxed">
+                {activeNoPasteNote.descriptionHi}
+              </p>
+              <p className="text-[11px] font-serif font-bold text-emerald-800 dark:text-emerald-300">
+                📌 {activeNoPasteNote.sourceRefHi}
+              </p>
+            </div>
+          ) : (
+            <>
+          {/* Collapsible Slot Format & Archetype Template Guide Card */}
           <div className="rounded-2xl border border-amber-500/40 bg-amber-500/5 overflow-hidden">
             <div
               onClick={() => setShowSlotFormatGuide((prev) => !prev)}
@@ -3587,10 +3726,26 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
               <div className="flex items-center gap-2 min-w-0">
                 <span className="text-sm">📋</span>
                 <span className="text-xs font-black font-serif text-[#8B2500] dark:text-amber-200 truncate">
-                  इस स्लॉट का मानक फ़ॉर्मेट ({selectedSlotMeta.label}) — Slot Format Guide
+                  {activeArchetypeMeta?.badgeHi || selectedSlotMeta.label} — मानक टैग फ़ॉर्मेट
                 </span>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+                {activeArchetypeMeta && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const blankTpl = activeArchetypeMeta.getBlankTemplate(selectedSlotMeta.slotNumber);
+                      navigator.clipboard?.writeText(blankTpl);
+                      setBlankTemplateCopiedFeedback(true);
+                      window.setTimeout(() => setBlankTemplateCopiedFeedback(false), 2500);
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-[#8B2500] hover:bg-amber-700 text-white text-[11px] font-bold font-serif flex items-center gap-1 cursor-pointer"
+                  >
+                    <Copy className="w-3 h-3" />
+                    <span>{blankTemplateCopiedFeedback ? '✓ रिक्त टेम्पलेट कॉपी!' : 'Copy Blank Template'}</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={(e) => {
@@ -3600,10 +3755,10 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                     setTemplateCopiedFeedback(true);
                     window.setTimeout(() => setTemplateCopiedFeedback(false), 2500);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-[#8B2500] hover:bg-amber-700 text-white text-[11px] font-bold font-serif flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg border border-amber-600/45 bg-white/75 dark:bg-stone-900/75 hover:bg-amber-500/15 text-[#8B2500] dark:text-amber-200 text-[11px] font-bold font-serif flex items-center gap-1 cursor-pointer"
                 >
-                  <Copy className="w-3 h-3" />
-                  <span>{templateCopiedFeedback ? '✓ कॉपी हुआ!' : 'Copy Template'}</span>
+                  <FileJson className="w-3 h-3" />
+                  <span>{templateCopiedFeedback ? '✓ JSON कॉपी!' : 'JSON Sample'}</span>
                 </button>
                 {showSlotFormatGuide ? <ChevronUp className="w-4 h-4 text-amber-700" /> : <ChevronDown className="w-4 h-4 text-amber-700" />}
               </div>
@@ -3612,38 +3767,18 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
             {showSlotFormatGuide && (
               <div className="px-3.5 pb-3 pt-1 border-t border-amber-500/20 space-y-2 text-[11px] font-serif">
                 <p className="font-bold text-emerald-800 dark:text-emerald-300">
-                  ✓ मंत्र फ़्रेमिंग व वर्तनी नियम: प्रत्येक वाणी <b>🌹।। सत्यनाम ।।🌹</b> से आरंभ और <b>।। साहेब बंदगी साहेब।।🙏</b> पर समाप्त हो; व्याख्या में <b>सतगुरु, सत्यनाम, साहेब</b> तथा <b>हम / हमें / हमारी</b> का प्रयोग करें।
+                  ✓ मंत्र फ़्रेमिंग व वर्तनी नियम: मूल पाठ अक्षुण्ण रहता है; व्याख्या में हिंदी <b>सतगुरु, सत्यनाम, साहेब</b> · पंजाबी <b>ਸਤਗੁਰੂ, ਸਤਯਨਾਮ, ਸਾਹੇਬ</b> · अंग्रेजी <b>Satguru, Satyanaam, Saheb</b> वर्तनी स्वतः लागू होती है।
                 </p>
-                {isSggsSlot && (
+                {activeArchetypeMeta && (
                   <p className="opacity-90 leading-relaxed">
-                    <b>SGGS त्रैभाषी टैग्स:</b> [ANG] • [TITLE_HI] • [TITLE_PA] • [TITLE_EN] • [GURMUKHI] • [DEVANAGARI] • [ROMAN] • [SHABDARTH_HI/PA/EN] • [BHAVARTH_HI/PA/EN] • [CHINTAN_HI/PA/EN] • [ACHARAN_HI/PA/EN] • [SAMARPAN_HI/PA/EN]
-                  </p>
-                )}
-                {isKabirSagarSlot && (
-                  <p className="opacity-90 leading-relaxed">
-                    <b>कबीर सागर संवाद टैग्स (शून्य पृष्ठ संख्या):</b> [SECTION_ID: ks-bodh-1..42] • [PRASANG] • [JIGYASA] • [SATGURU_VANI] • [DOHA] • [SARAL_BHAVARTH_HI/PA/EN] • [DEEP_INSIGHT] • [DAILY_DISCIPLINE]
-                  </p>
-                )}
-                {isSakhiSangrahSlot && (
-                  <p className="opacity-90 leading-relaxed">
-                    <b>साखी संग्रह ६० अंग ५-चरणीय त्रैभाषी टैग्स:</b> [ANG: ang-1..ang-60] • [DEVANAGARI] / [GURMUKHI] / [ROMAN] • [SHABDARTH_HI/PA/EN] • [BHAVARTH_HI/PA/EN] • [CHINTAN_HI/PA/EN] • [ACHARAN_HI/PA/EN] • [SAMARPAN_HI/PA/EN]
-                  </p>
-                )}
-                {isBijakSlot && (
-                  <p className="opacity-90 leading-relaxed">
-                    <b>श्री कबीर बीजक ११ अंग त्रैभाषी टैग्स:</b> [SECTION_ID: bijak-sec-1..11] • [TITLE] • [MOOL_VANI] • [SHABDARTH_HI/PA/EN] • [BHAVARTH_HI/PA/EN] • [CHINTAN_HI/PA/EN] • [ACHARAN_HI/PA/EN] • [SAMARPAN_HI/PA/EN]
-                  </p>
-                )}
-                {!isSggsSlot && !isKabirSagarSlot && !isBijakSlot && !isSakhiSangrahSlot && (
-                  <p className="opacity-90 leading-relaxed">
-                    <b>मानक स्लॉट त्रैभाषी टैग्स:</b> [TITLE] • [GURMUKHI] • [DEVANAGARI] • [ROMAN] • [SHABDARTH_HI/PA/EN] • [BHAVARTH_HI/PA/EN] • [CHINTAN_HI/PA/EN] • [ACHARAN_HI/PA/EN] • [SAMARPAN_HI/PA/EN]
+                    <b>{activeArchetypeMeta.badgeHi} टैग्स:</b> {activeArchetypeMeta.tagsSummaryHi}
                   </p>
                 )}
               </div>
             )}
           </div>
 
-          {/* ⚡ 1-CLICK SMART PASTE BOX + NITNEM RECOVERY BAR */}
+          {/* ⚡ 1-CLICK ARCHETYPE SMART PASTE BOX + NITNEM RECOVERY BAR */}
           <div className="rounded-2xl border-2 border-amber-500/45 bg-gradient-to-br from-amber-500/10 to-orange-500/5 overflow-hidden shadow-xs">
             <div className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
               <button
@@ -3653,7 +3788,7 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
               >
                 <Zap className="w-4 h-4 text-amber-600 shrink-0" />
                 <span className="text-xs sm:text-sm font-black font-serif text-[#8B2500] dark:text-amber-200 truncate">
-                  ⚡ १-क्लिक स्मार्ट पेस्ट बॉक्स (मोबाइल के लिए सभी {totalSlots} स्लॉट्स हेतु)
+                  ⚡ स्मार्ट पेस्ट बॉक्स — {activeArchetypeMeta?.badgeHi || `स्लॉट #${selectedSlotMeta.slotNumber}`}
                 </span>
                 {showSmartPasteBox ? (
                   <ChevronUp className="w-4 h-4 text-amber-700 shrink-0" />
@@ -3662,29 +3797,42 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                 )}
               </button>
 
-              {selectedSlotId === 'slot-1-nitnem' && (
+              <div className="flex items-center gap-1.5 flex-wrap shrink-0">
                 <button
                   type="button"
-                  onClick={handleRecoverNitnemData}
-                  disabled={isSaving}
-                  className="px-2.5 py-1 rounded-lg border border-emerald-600/45 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-900 dark:text-emerald-200 text-[11px] font-bold font-serif cursor-pointer flex items-center gap-1 shrink-0"
+                  onClick={handleLoadExistingIntoSmartPaste}
+                  className="px-2.5 py-1 rounded-lg border border-amber-600/40 bg-white/80 dark:bg-stone-900/80 hover:bg-amber-500/15 text-[#8B2500] dark:text-amber-200 text-[11px] font-bold font-serif cursor-pointer flex items-center gap-1"
                 >
-                  <RotateCcw className="w-3 h-3" />
-                  <span>नितनेम डेटा रिकवरी</span>
+                  <BookOpen className="w-3 h-3" />
+                  <span>मौजूदा डेटा लाएं</span>
                 </button>
-              )}
+                {selectedSlotId === 'slot-1-nitnem' && (
+                  <button
+                    type="button"
+                    onClick={handleRecoverNitnemData}
+                    disabled={isSaving}
+                    className="px-2.5 py-1 rounded-lg border border-emerald-600/45 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-900 dark:text-emerald-200 text-[11px] font-bold font-serif cursor-pointer flex items-center gap-1 shrink-0"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>नितनेम डेटा रिकवरी</span>
+                  </button>
+                )}
+              </div>
             </div>
 
             {showSmartPasteBox && (
               <div className="px-3.5 pb-3.5 pt-2 border-t border-amber-500/25 space-y-2.5">
                 <p className="text-[11px] font-serif opacity-90 leading-relaxed">
-                  एक साथ अनेक पदों या अलग-अलग स्लॉट्स की शुद्ध त्रैभाषी सामग्री पेस्ट करें (`===NEXT===` से अलग करें; [SHABDARTH_HI/PA/EN], [BHAVARTH_HI/PA/EN], [CHINTAN_HI/PA/EN], [ACHARAN_HI/PA/EN], [SAMARPAN_HI/PA/EN] टैग्स स्वतः पहचाने जाएंगे):
+                  {activeArchetypeMeta?.hintHi}
                 </p>
                 <textarea
-                  rows={6}
+                  rows={7}
                   value={smartPasteInput}
-                  onChange={(e) => setSmartPasteInput(e.target.value)}
-                  placeholder={`[SLOT: ${selectedSlotMeta.slotNumber}]\n[ORDER: 1]\n[TITLE_HI: मंगलाचरण वंदना]\n[GURMUKHI]\n...\n[DEVANAGARI]\nसतगुरु कबीर साहेब बंदगी...\n[ROMAN]\nSatguru Kabir Saheb Bandagi...\n[SHABDARTH_HI]\nशब्द: हिंदी अर्थ\n[SHABDARTH_PA]\nਸ਼ਬਦ: ਪੰਜਾਬੀ ਅਰਥ\n[SHABDARTH_EN]\nWord: English meaning\n[BHAVARTH_HI]\nशुद्ध हिंदी भावार्थ...\n[BHAVARTH_PA]\nਸ਼ੁੱਧ ਪੰਜਾਬੀ ਭਾਵਾਰਥ...\n[BHAVARTH_EN]\nPure English meaning...\n===NEXT===`}
+                  onChange={(e) => {
+                    setSmartPasteInput(e.target.value);
+                    if (smartPasteMismatchInfo) setSmartPasteMismatchInfo(null);
+                  }}
+                  placeholder={activeArchetypeMeta?.getPlaceholder(selectedSlotMeta.slotNumber) || ''}
                   style={{
                     backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
                     borderColor: theme.cardBorder,
@@ -3692,15 +3840,71 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                   }}
                   className="w-full p-3 rounded-xl border text-xs font-mono leading-relaxed outline-none focus:ring-2 focus:ring-amber-500/40 resize-y"
                 />
-                <div className="flex flex-wrap items-center justify-end gap-2">
+
+                {smartPasteMismatchInfo?.hasMismatch && (
+                  <div className="p-3 rounded-xl border-2 border-amber-600/60 bg-amber-500/15 space-y-2 text-xs font-serif">
+                    <div className="flex items-start gap-2">
+                      <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-amber-300 shrink-0 mt-0.5" />
+                      <div className="space-y-1">
+                        <p className="font-black text-amber-950 dark:text-amber-100">
+                          ⚠️ स्लॉट असंगति चेतावनी (Slot Mismatch Warning)
+                        </p>
+                        <p className="opacity-90 leading-relaxed">
+                          पेस्ट की गई सामग्री में{' '}
+                          <b>
+                            {smartPasteMismatchInfo.mismatchedSlots.map((m) => `[SLOT: ${m.slotNumber}]`).join(', ')}
+                          </b>{' '}
+                          दर्ज है, जबकि वर्तमान में <b>स्लॉट #{smartPasteMismatchInfo.selectedSlotNumber}</b> चयनित है। आप कहाँ सहेजना चाहते हैं?
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setSmartPasteMismatchInfo(null)}
+                        className="px-3 py-1.5 rounded-lg border border-stone-400/50 text-[11px] font-bold hover:bg-black/5 cursor-pointer"
+                      >
+                        रद्द करें
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRunSmartPaste('force-selected')}
+                        className="px-3 py-1.5 rounded-lg border border-amber-700/50 bg-white/80 dark:bg-stone-900 text-amber-950 dark:text-amber-200 text-[11px] font-bold hover:bg-amber-500/20 cursor-pointer"
+                      >
+                        चयनित स्लॉट #{smartPasteMismatchInfo.selectedSlotNumber} में ही सेव करें
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRunSmartPaste('allow-switch')}
+                        className="px-3 py-1.5 rounded-lg bg-[#8B2500] hover:bg-amber-700 text-white text-[11px] font-bold cursor-pointer"
+                      >
+                        पेस्ट किए गए {smartPasteMismatchInfo.mismatchedSlots.map((m) => `#${m.slotNumber}`).join(', ')} में सेव करें
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  {activeArchetypeMeta && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSmartPasteInput(activeArchetypeMeta.getBlankTemplate(selectedSlotMeta.slotNumber));
+                        setSmartPasteMismatchInfo(null);
+                      }}
+                      className="px-3 py-1.5 rounded-xl border border-amber-600/40 bg-white/75 dark:bg-stone-900/75 hover:bg-amber-500/15 text-[#8B2500] dark:text-amber-200 text-xs font-bold font-serif cursor-pointer"
+                    >
+                      रिक्त टेम्पलेट भरें
+                    </button>
+                  )}
                   <button
                     type="button"
                     disabled={isSmartSaving || !smartPasteInput.trim()}
-                    onClick={handleRunSmartPaste}
-                    className="min-h-[42px] px-4 py-2 rounded-xl bg-[#8B2500] hover:bg-amber-700 text-white text-xs sm:text-sm font-bold font-serif flex items-center gap-1.5 shadow-sm transition cursor-pointer disabled:opacity-50"
+                    onClick={() => handleRunSmartPaste('default')}
+                    className="min-h-[42px] px-4 py-2 rounded-xl bg-[#8B2500] hover:bg-amber-700 text-white text-xs sm:text-sm font-bold font-serif flex items-center gap-1.5 shadow-sm transition cursor-pointer disabled:opacity-50 ml-auto"
                   >
                     <Sparkles className="w-4 h-4 shrink-0" />
-                    <span>{isSmartSaving ? 'सहेजा जा रहा है...' : '✨ जादुई रूप से सभी स्लॉट्स में सेव करें'}</span>
+                    <span>{isSmartSaving ? 'सहेजा जा रहा है...' : '✨ स्मार्ट पेस्ट सहेजें'}</span>
                   </button>
                 </div>
               </div>
@@ -3708,7 +3912,11 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
           </div>
           </>
           )}
+          </>
+          )}
 
+          {activeTemplateType !== 'no_paste' && (
+          <>
           {/* Mode Toggle Tabs: Default = आसान हिंदी लेखन मोड */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 flex-wrap">
@@ -6146,6 +6354,8 @@ export const AdminDataInjector: React.FC<AdminDataInjectorProps> = ({
                 <span>{isSaving ? 'सहेजा जा रहा है...' : '💾 ऐप में सेव व लागू करें'}</span>
               </button>
             </div>
+          )}
+          </>
           )}
         </div>
       </div>

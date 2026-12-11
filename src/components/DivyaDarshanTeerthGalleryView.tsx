@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Maximize2,
   X,
@@ -10,6 +10,15 @@ import {
 import { Language } from '../types';
 import { useAppTheme } from '../theme/ThemeContext';
 import { sacredHaptics } from '../services/haptics';
+import { getRawCloudinaryUrl, optimizeCloudinaryImageUrl } from '../utils/cloudinaryOptimizer';
+import { subscribeToSacredMedia, SacredMediaItem } from '../services/sacredMediaService';
+import { ADMIN_SLOTS_UPDATED_EVENT, SAHEB_DATA_UPDATED_EVENT } from '../services/adminSlotInjectorStore';
+import {
+  SAHEB_LOCAL_STORAGE_KEY,
+  SAHEB_SLOT_UPDATED_EVENT,
+  ensureSlotBuiltinsLoaded,
+} from '../utils/sahebDataStore';
+import { getSlot60WallpapersFromPool } from '../utils/sharedMediaPool';
 
 interface TeerthGalleryViewProps {
   language: Language;
@@ -35,15 +44,7 @@ export function normalizeCloudinaryWallpaperUrl(rawUrl: string): string {
   if (!trimmed) return '';
   if (/^data:/i.test(trimmed) || trimmed.startsWith('/assets/')) return '';
   if (!/^https?:\/\//i.test(trimmed)) return '';
-  if (/res\.cloudinary\.com/i.test(trimmed) && /\/upload\//i.test(trimmed)) {
-    const idx = trimmed.toLowerCase().indexOf('/upload/');
-    const prefix = trimmed.slice(0, idx);
-    const rest = trimmed
-      .slice(idx + '/upload/'.length)
-      .replace(/^(?:f_auto,q_auto|q_auto,f_auto)\//i, '');
-    return `${prefix}/upload/f_auto,q_auto/${rest}`;
-  }
-  return trimmed;
+  return optimizeCloudinaryImageUrl(trimmed);
 }
 
 /**
@@ -54,12 +55,12 @@ export const SACRED_CLOUDINARY_WALLPAPERS: TeerthItem[] = [
     id: 'satguru-ji-01',
     title: {
       hi: 'सतगुरु कबीर साहेब पावन दर्शन १',
-      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹਿਬ ਪਾਵਨ ਦਰਸ਼ਨ ੧',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਾਵਨ ਦਰਸ਼ਨ ੧',
       en: 'Satguru Kabir Saheb Sacred Darshan 1',
     },
     subtitle: {
       hi: 'सत्यनाम अविनाशी सतगुरु कबीर साहेब पावन छवि',
-      pb: 'ਸਤਯਨਾਮ ਅਵਿਨਾਸ਼ੀ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹਿਬ ਪਾਵਨ ਛਵੀ',
+      pb: 'ਸਤਯਨਾਮ ਅਵਿਨਾਸ਼ੀ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਾਵਨ ਛਵੀ',
       en: 'Sacred HD Wallpaper · Satguru Kabir Saheb',
     },
     imageUrl: normalizeCloudinaryWallpaperUrl(
@@ -71,7 +72,7 @@ export const SACRED_CLOUDINARY_WALLPAPERS: TeerthItem[] = [
     id: 'satguru-ji-02',
     title: {
       hi: 'सतगुरु कबीर साहेब पावन दर्शन २',
-      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹਿਬ ਪਾਵਨ ਦਰਸ਼ਨ ੨',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਾਵਨ ਦਰਸ਼ਨ ੨',
       en: 'Satguru Kabir Saheb Sacred Darshan 2',
     },
     subtitle: {
@@ -88,12 +89,12 @@ export const SACRED_CLOUDINARY_WALLPAPERS: TeerthItem[] = [
     id: 'satguru-ji-03',
     title: {
       hi: 'सतगुरु कबीर साहेब पावन दर्शन ३',
-      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹਿਬ ਪਾਵਨ ਦਰਸ਼ਨ ੩',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਾਵਨ ਦਰਸ਼ਨ ੩',
       en: 'Satguru Kabir Saheb Sacred Darshan 3',
     },
     subtitle: {
       hi: 'परम पावन सतगुरु देव दिव्य स्वरूप झांकी',
-      pb: 'ਪਰਮ ਪਾਵਨ ਸਤਿਗੁਰੂ ਦੇਵ ਦਿਵਯ ਸਰੂਪ ਝਾਕੀ',
+      pb: 'ਪਰਮ ਪਾਵਨ ਸਤਗੁਰੂ ਦੇਵ ਦਿਵਯ ਸਰੂਪ ਝਾਕੀ',
       en: 'Pawan Swaroop & Sacred Serenity Wallpaper',
     },
     imageUrl: normalizeCloudinaryWallpaperUrl(
@@ -105,7 +106,7 @@ export const SACRED_CLOUDINARY_WALLPAPERS: TeerthItem[] = [
     id: 'satguru-ji-04',
     title: {
       hi: 'सतगुरु कबीर साहेब पावन दर्शन ४',
-      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹਿਬ ਪਾਵਨ ਦਰਸ਼ਨ ੪',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਾਵਨ ਦਰਸ਼ਨ ੪',
       en: 'Satguru Kabir Saheb Sacred Darshan 4',
     },
     subtitle: {
@@ -122,7 +123,7 @@ export const SACRED_CLOUDINARY_WALLPAPERS: TeerthItem[] = [
     id: 'satguru-ji-05',
     title: {
       hi: 'सतगुरु कबीर साहेब पावन दर्शन ५',
-      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹਿਬ ਪਾਵਨ ਦਰਸ਼ਨ ੫',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਾਵਨ ਦਰਸ਼ਨ ੫',
       en: 'Satguru Kabir Saheb Sacred Darshan 5',
     },
     subtitle: {
@@ -143,18 +144,69 @@ export const DivyaDarshanTeerthGalleryView: React.FC<TeerthGalleryViewProps> = (
   const { theme, isDarkMode } = useAppTheme();
   const [lightboxItem, setLightboxItem] = useState<TeerthItem | null>(null);
   const [isGoldBorderOn, setIsGoldBorderOn] = useState(false);
+  const [cloudMedia, setCloudMedia] = useState<SacredMediaItem[]>([]);
+  const [syncTick, setSyncTick] = useState(0);
+
+  useEffect(() => {
+    Promise.all([ensureSlotBuiltinsLoaded(21), ensureSlotBuiltinsLoaded(60)])
+      .then(() => setSyncTick((v) => v + 1))
+      .catch(() => {});
+
+    const unsub = subscribeToSacredMedia((items) => {
+      setCloudMedia(items.filter((it) => it.mediaType === 'image'));
+    });
+    const refresh = () => setSyncTick((v) => v + 1);
+    const onSlotUpdated = (e: Event) => {
+      const sn = (e as CustomEvent<{ slotNumber?: number | 'all' }>).detail?.slotNumber;
+      if (!sn || sn === 'all' || sn === 21 || sn === 60) refresh();
+    };
+    const onStorage = (e: StorageEvent) => {
+      if (
+        !e.key ||
+        e.key === SAHEB_LOCAL_STORAGE_KEY ||
+        e.key.includes('saheb_world_injected_data') ||
+        e.key.includes('sahebworld_admin_slot')
+      ) {
+        refresh();
+      }
+    };
+
+    window.addEventListener(SAHEB_SLOT_UPDATED_EVENT, onSlotUpdated);
+    window.addEventListener(SAHEB_DATA_UPDATED_EVENT, refresh);
+    window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, refresh);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      unsub();
+      window.removeEventListener(SAHEB_SLOT_UPDATED_EVENT, onSlotUpdated);
+      window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, refresh);
+      window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, refresh);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, []);
+
+  const wallpapers: TeerthItem[] = useMemo(() => {
+    void syncTick;
+    return getSlot60WallpapersFromPool(cloudMedia)
+      .filter((entry) => Boolean(entry.imageUrl))
+      .map((entry, idx) => ({
+        id: entry.id,
+        title: entry.title,
+        subtitle: entry.subtitle,
+        imageUrl: entry.imageUrl || '',
+        order: entry.order || idx + 1,
+      }));
+  }, [cloudMedia, syncTick]);
 
   const lightboxIndex = lightboxItem
-    ? SACRED_CLOUDINARY_WALLPAPERS.findIndex((w) => w.id === lightboxItem.id)
+    ? wallpapers.findIndex((w) => w.id === lightboxItem.id)
     : -1;
 
   const handleNavigateLightbox = (direction: -1 | 1) => {
-    if (lightboxIndex === -1 || SACRED_CLOUDINARY_WALLPAPERS.length === 0) return;
+    if (lightboxIndex === -1 || wallpapers.length === 0) return;
     sacredHaptics.lightTap();
     const nextIdx =
-      (lightboxIndex + direction + SACRED_CLOUDINARY_WALLPAPERS.length) %
-      SACRED_CLOUDINARY_WALLPAPERS.length;
-    setLightboxItem(SACRED_CLOUDINARY_WALLPAPERS[nextIdx]);
+      (lightboxIndex + direction + wallpapers.length) % wallpapers.length;
+    setLightboxItem(wallpapers[nextIdx]);
   };
 
   useEffect(() => {
@@ -181,7 +233,7 @@ export const DivyaDarshanTeerthGalleryView: React.FC<TeerthGalleryViewProps> = (
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown, true);
     };
-  }, [lightboxItem, lightboxIndex]);
+  }, [lightboxItem, lightboxIndex, wallpapers]);
 
   const handleDownloadImage = async (item: TeerthItem) => {
     sacredHaptics.mediumTap();
@@ -284,7 +336,7 @@ export const DivyaDarshanTeerthGalleryView: React.FC<TeerthGalleryViewProps> = (
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-10 h-10 rounded-full p-0.5 border border-amber-500/60 overflow-hidden bg-amber-500/15 shrink-0">
             <img
-              src={SACRED_CLOUDINARY_WALLPAPERS[0]?.imageUrl}
+              src={wallpapers[0]?.imageUrl || SACRED_CLOUDINARY_WALLPAPERS[0]?.imageUrl}
               alt="Satguru Kabir Saheb Swaroop"
               crossOrigin="anonymous"
               referrerPolicy="no-referrer"
@@ -301,14 +353,14 @@ export const DivyaDarshanTeerthGalleryView: React.FC<TeerthGalleryViewProps> = (
               className="text-sm sm:text-base font-serif font-black leading-snug"
             >
               {language === 'pb'
-                ? 'ਸਤਿਗੁਰੂ ਪਾਵਨ ਦਰਸ਼ਨ'
+                ? 'ਸਤਗੁਰੂ ਪਾਵਨ ਦਰਸ਼ਨ'
                 : language === 'en'
                 ? 'Satguru Pawan Darshan'
                 : 'सतगुरु पावन दर्शन'}
             </h2>
             <p className="text-[11px] sm:text-xs font-serif opacity-80 leading-snug">
               {language === 'pb'
-                ? 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹਿਬ ਦੇ ਪਾਵਨ HD ਦਰਸ਼ਨ ਤੇ ਵਾਲਪੇਪਰ'
+                ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਪਾਵਨ HD ਦਰਸ਼ਨ ਤੇ ਵਾਲਪੇਪਰ'
                 : language === 'en'
                 ? 'Sacred HD wallpapers of Satguru Kabir Saheb'
                 : 'सतगुरु कबीर साहेब के पावन HD दर्शन एवं वॉलपेपर'}
@@ -342,7 +394,7 @@ export const DivyaDarshanTeerthGalleryView: React.FC<TeerthGalleryViewProps> = (
 
       {/* Responsive 1-2 Column Gallery Grid — spacious for both Landscape & Portrait images with full object-contain */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {SACRED_CLOUDINARY_WALLPAPERS.map((item) => (
+        {wallpapers.map((item) => (
           <div
             key={item.id}
             style={{
@@ -379,13 +431,19 @@ export const DivyaDarshanTeerthGalleryView: React.FC<TeerthGalleryViewProps> = (
                   </>
                 )}
                 <img
-                  src={item.imageUrl}
+                  src={optimizeCloudinaryImageUrl(item.imageUrl)}
                   alt={item.title[language] || item.title.hi}
                   loading="lazy"
                   crossOrigin="anonymous"
                   referrerPolicy="no-referrer"
                   onError={(e) => {
                     const imgEl = e.currentTarget as HTMLImageElement;
+                    const rawUrl = getRawCloudinaryUrl(item.imageUrl);
+                    if (rawUrl && !imgEl.dataset.rawFallbackApplied && imgEl.src !== rawUrl) {
+                      imgEl.dataset.rawFallbackApplied = '1';
+                      imgEl.src = rawUrl;
+                      return;
+                    }
                     if (!imgEl.dataset.fallbackApplied) {
                       imgEl.dataset.fallbackApplied = '1';
                       imgEl.src = '/Saheb_World_icon.jpg';
@@ -435,7 +493,13 @@ export const DivyaDarshanTeerthGalleryView: React.FC<TeerthGalleryViewProps> = (
                   className="flex-1 py-2.5 px-4 rounded-xl border font-serif font-bold text-xs inline-flex items-center justify-center gap-1.5 shadow-sm hover:opacity-90 active:scale-95 transition cursor-pointer whitespace-nowrap"
                 >
                   <Download className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                  <span>{language === 'pb' ? 'ਡਾਊਨਲੋਡ HD' : language === 'en' ? 'Download HD' : 'HD डाउनलोड'}</span>
+                  <span>
+                    {language === 'pb'
+                      ? 'ਵਾਲਪੇਪਰ ਡਾਊਨਲੋਡ'
+                      : language === 'en'
+                      ? 'Download Wallpaper'
+                      : 'वॉलपेपर डाउनलोड करें'}
+                  </span>
                 </button>
 
                 <button
@@ -474,9 +538,9 @@ export const DivyaDarshanTeerthGalleryView: React.FC<TeerthGalleryViewProps> = (
             {/* Sticky Popup Header Bar (Close button always safely inside viewport) */}
             <div className="shrink-0 flex items-center justify-between gap-3 px-4 py-3 border-b border-amber-500/25 bg-black/45">
               <div className="min-w-0 flex items-center gap-2.5">
-                {SACRED_CLOUDINARY_WALLPAPERS.length > 1 && lightboxIndex >= 0 && (
+                {wallpapers.length > 1 && lightboxIndex >= 0 && (
                   <span className="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/35 text-amber-200 font-mono text-xs tabular-nums shrink-0">
-                    {lightboxIndex + 1} / {SACRED_CLOUDINARY_WALLPAPERS.length}
+                    {lightboxIndex + 1} / {wallpapers.length}
                   </span>
                 )}
                 <h3 className="font-serif font-bold text-sm sm:text-base text-amber-50 truncate">
@@ -499,7 +563,7 @@ export const DivyaDarshanTeerthGalleryView: React.FC<TeerthGalleryViewProps> = (
 
             {/* Flexible Image Canvas Viewport — full object-contain for both Portrait & Landscape */}
             <div className="relative flex-1 min-h-0 flex items-center justify-center p-3 sm:p-5 bg-black/40 overflow-hidden">
-              {SACRED_CLOUDINARY_WALLPAPERS.length > 1 && (
+              {wallpapers.length > 1 && (
                 <button
                   type="button"
                   onClick={() => handleNavigateLightbox(-1)}
@@ -526,12 +590,18 @@ export const DivyaDarshanTeerthGalleryView: React.FC<TeerthGalleryViewProps> = (
                   </>
                 )}
                 <img
-                  src={lightboxItem.imageUrl}
+                  src={optimizeCloudinaryImageUrl(lightboxItem.imageUrl)}
                   alt={lightboxItem.title[language] || lightboxItem.title.hi}
                   crossOrigin="anonymous"
                   referrerPolicy="no-referrer"
                   onError={(e) => {
                     const imgEl = e.currentTarget as HTMLImageElement;
+                    const rawUrl = getRawCloudinaryUrl(lightboxItem.imageUrl);
+                    if (rawUrl && !imgEl.dataset.rawFallbackApplied && imgEl.src !== rawUrl) {
+                      imgEl.dataset.rawFallbackApplied = '1';
+                      imgEl.src = rawUrl;
+                      return;
+                    }
                     if (!imgEl.dataset.fallbackApplied) {
                       imgEl.dataset.fallbackApplied = '1';
                       imgEl.src = '/Saheb_World_icon.jpg';
@@ -541,7 +611,7 @@ export const DivyaDarshanTeerthGalleryView: React.FC<TeerthGalleryViewProps> = (
                 />
               </div>
 
-              {SACRED_CLOUDINARY_WALLPAPERS.length > 1 && (
+              {wallpapers.length > 1 && (
                 <button
                   type="button"
                   onClick={() => handleNavigateLightbox(1)}
@@ -588,7 +658,13 @@ export const DivyaDarshanTeerthGalleryView: React.FC<TeerthGalleryViewProps> = (
                   className="px-4 py-2 rounded-xl border border-amber-500 bg-[#7F1D1D] hover:bg-[#991B1B] text-amber-100 text-xs font-serif font-bold inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
                 >
                   <Download className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                  <span>{language === 'pb' ? 'ਡਾਊਨਲੋਡ HD' : language === 'en' ? 'Download HD' : 'HD डाउनलोड'}</span>
+                  <span>
+                    {language === 'pb'
+                      ? 'ਵਾਲਪੇਪਰ ਡਾਊਨਲੋਡ'
+                      : language === 'en'
+                      ? 'Download Wallpaper'
+                      : 'वॉलपेपर डाउनलोड करें'}
+                  </span>
                 </button>
 
                 <button

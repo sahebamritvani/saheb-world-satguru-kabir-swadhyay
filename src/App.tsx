@@ -90,6 +90,7 @@ import { MasterFeatureCardLayout } from './components/MasterFeatureCardLayout';
 import { getStarterDailySakhi, loadFullSakhisModule } from './data/sakhiStarterData';
 import { ALL_DASHBOARD_CARDS } from './data/dashboardCardsCatalog';
 import { Language, AppView, Sakhi, DiaryEntry, SggsKabirVerse } from './types';
+import { Slot14FocusSection } from './data/satyanaamDohas';
 import { translations } from './data/translations';
 import { satyanaamAudio, stopTransientSacredAudio } from './services/audioDhun';
 import { ambientAudio } from './services/ambientAudioService';
@@ -234,6 +235,10 @@ function MainApp() {
     verse: SggsKabirVerse;
     triggerKey: number;
   } | null>(null);
+  const [slot14FocusRequest, setSlot14FocusRequest] = useState<{
+    section: Slot14FocusSection;
+    triggerKey: number;
+  } | null>(null);
 
   // Stop any transient recitation or ambient sound when switching between screens
   useEffect(() => {
@@ -259,6 +264,9 @@ function MainApp() {
       setInitialGranthId(undefined);
       setActiveGranthSlug('');
     }
+    if (resolvedView !== 'divine-darshan') {
+      setSlot14FocusRequest(null);
+    }
     setCurrentView(resolvedView);
     if (shouldPushHistory && typeof window !== 'undefined') {
       try {
@@ -268,6 +276,17 @@ function MainApp() {
       } catch {}
     }
   };
+
+  const handleOpenSlot14Section = (section: Slot14FocusSection) => {
+    stopTransientSacredAudio();
+    setIsMaryadaOpen(false);
+    setIsBlessingOpen(false);
+    setSlot14FocusRequest({ section, triggerKey: Date.now() });
+    handleSelectView('divine-darshan');
+  };
+
+  const handleOpenSlot14Ref = React.useRef(handleOpenSlot14Section);
+  handleOpenSlot14Ref.current = handleOpenSlot14Section;
 
   // Listen to browser navigation (back/forward and hash changes) and custom open view events
   useEffect(() => {
@@ -287,15 +306,23 @@ function MainApp() {
       }
     };
 
+    const handleOpenSlot14Event = (e: Event) => {
+      const detail = (e as CustomEvent<{ section?: Slot14FocusSection }>).detail;
+      const section: Slot14FocusSection = detail?.section || 'shloka-dhyanam';
+      handleOpenSlot14Ref.current(section);
+    };
+
     window.addEventListener('popstate', handleUrlChange);
     window.addEventListener('hashchange', handleUrlChange);
     window.addEventListener('sahebworld_open_view', handleOpenView as EventListener);
     window.addEventListener('sahebworld:navigate', handleOpenView as EventListener);
+    window.addEventListener('sahebworld_open_slot14', handleOpenSlot14Event as EventListener);
     return () => {
       window.removeEventListener('popstate', handleUrlChange);
       window.removeEventListener('hashchange', handleUrlChange);
       window.removeEventListener('sahebworld_open_view', handleOpenView as EventListener);
       window.removeEventListener('sahebworld:navigate', handleOpenView as EventListener);
+      window.removeEventListener('sahebworld_open_slot14', handleOpenSlot14Event as EventListener);
     };
   }, []);
   
@@ -1425,6 +1452,8 @@ function MainApp() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           onOpenBlessing={(title, msg) => handleOpenBlessing(title, msg)}
+          focusSection={slot14FocusRequest?.section || null}
+          focusTriggerKey={slot14FocusRequest?.triggerKey}
         />
       )}
 
@@ -1706,6 +1735,7 @@ function MainApp() {
           language={language}
           title={blessingInfo.title}
           message={blessingInfo.message}
+          onOpenSlot14={(section) => handleOpenSlot14Section(section)}
         />
       </ErrorBoundary>
 
@@ -1763,6 +1793,7 @@ function MainApp() {
             setIsMaryadaOpen(false);
           }}
           language={language}
+          onOpenSlot14={(section) => handleOpenSlot14Section(section)}
         />
       </ErrorBoundary>
 

@@ -29,6 +29,11 @@ import {
   purifyCommentaryText,
   strictNumericalCompare,
 } from '../utils/sahebDataStore';
+import { optimizeCloudinaryImageUrl } from '../utils/cloudinaryOptimizer';
+
+const FOUR_YUGA_BANNER_RAW_URL =
+  'https://res.cloudinary.com/h2q54ogt/image/upload/v1796797455/Satguru_ji_01.jpg';
+const FOUR_YUGA_BANNER_OPTIMIZED_URL = optimizeCloudinaryImageUrl(FOUR_YUGA_BANNER_RAW_URL);
 
 interface AcharyaParamparaProps {
   language: Language;
@@ -58,6 +63,7 @@ export const AcharyaParampara: React.FC<AcharyaParamparaProps> = ({
   });
 
   const [slotVanshItems, setSlotVanshItems] = useState<SahebSlotItem[]>(() => getSlotItems(40));
+  const [bannerImgSrc, setBannerImgSrc] = useState<string>(FOUR_YUGA_BANNER_OPTIMIZED_URL);
 
   useEffect(() => {
     try {
@@ -208,7 +214,7 @@ export const AcharyaParampara: React.FC<AcharyaParamparaProps> = ({
       </div>
 
       {/* 1. Four-Yuga Introduction */}
-      <section className="space-y-3">
+      <section className="space-y-3.5">
         <h2
           style={{ color: isDarkMode ? '#FDE68A' : '#6B1D1D' }}
           className="text-base sm:text-lg font-serif font-black flex items-center gap-2 px-1"
@@ -216,6 +222,36 @@ export const AcharyaParampara: React.FC<AcharyaParamparaProps> = ({
           <Sparkles className="w-5 h-5 text-amber-600 shrink-0" />
           <span className="line-clamp-2">{ui.fourYugaHeading}</span>
         </h2>
+
+        {/* Sacred Four-Yuga Master Banner (Wide format, object-contain, never cropped) */}
+        <div className="w-full rounded-2xl border-2 border-amber-500/35 overflow-hidden bg-gradient-to-b from-amber-50/60 to-amber-100/40 dark:from-stone-900/80 dark:to-stone-950 p-2 sm:p-3 shadow-xs flex flex-col items-center">
+          <img
+            src={bannerImgSrc}
+            alt={
+              langKey === 'pb'
+                ? 'ਚਾਰੋਂ ਯੁਗਾਂ ਦੇ ਦਿਵ੍ਯ ਸਰੂਪ — ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ'
+                : langKey === 'en'
+                ? 'Sacred Forms Across the Four Yugas — Satguru Kabeer Saheb'
+                : 'चारों युगों के दिव्य स्वरूप — सतगुरु कबीर साहेब'
+            }
+            loading="lazy"
+            decoding="async"
+            onError={() => {
+              if (bannerImgSrc !== FOUR_YUGA_BANNER_RAW_URL) {
+                setBannerImgSrc(FOUR_YUGA_BANNER_RAW_URL);
+              }
+            }}
+            className="w-full h-auto max-h-[440px] object-contain rounded-xl shadow-xs"
+          />
+          <p className="mt-2 text-center text-[11px] sm:text-xs font-serif font-bold text-amber-900 dark:text-amber-200 leading-relaxed px-1">
+            {langKey === 'pb'
+              ? 'ਸਤਯੁਗ (ਸਤਯਸੁਕ੍ਰਿਤ ਸਾਹੇਬ), ਤ੍ਰੇਤਾ ਯੁਗ (ਮੁਨਿੰਦਰ ਨਾਮ ਸਾਹੇਬ), ਦ੍ਵਾਪਰ ਯੁਗ (ਕਰੁਣਾਮਯ ਨਾਮ ਸਾਹੇਬ) ਅਤੇ ਕਲਯੁਗ (ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ) ਦੇ ਪਾਵਨ ਸਰੂਪ।'
+              : langKey === 'en'
+              ? 'Sacred manifestations across Satyuga (Satyasukrit Saheb), Tretayuga (Munindra Naam Saheb), Dwaparayuga (Karunamay Naam Saheb), and Kaliyuga (Satguru Kabeer Saheb).'
+              : 'सतयुग (सत्यसुकृत साहेब), त्रेता युग (मुनिन्द्र नाम साहेब), द्वापर युग (करुणामय नाम साहेब) एवं कलियुग (सतगुरु कबीर साहेब) के पावन स्वरूप।'}
+          </p>
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {FOUR_YUGA_INTRO.map((yg) => (
             <div

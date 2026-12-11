@@ -54,7 +54,7 @@ import {
 import { NityaVaniSettings } from './NityaVaniSettings';
 import { Language, ThemeMode, SACRED_BRANDING, ReaderCustomTheme, ReaderTarget, AppView } from '../types';
 import { translations } from '../data/translations';
-import { useAppTheme, GLOBAL_NATURE_PRESETS, FONT_STYLE_OPTIONS, getFontStyleOption, LINE_HEIGHT_PRESETS } from '../theme/ThemeContext';
+import { useAppTheme, GLOBAL_NATURE_PRESETS, FONT_STYLE_OPTIONS, getFontStyleOption, LINE_HEIGHT_PRESETS, resolveLineHeightNumeric } from '../theme/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { satyanaamAudio, speechReciter } from '../services/audioDhun';
 import { sacredHaptics } from '../services/haptics';
@@ -3139,11 +3139,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         </div>
                       </div>
 
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl bg-white/70 dark:bg-zinc-900/60 border border-amber-500/20">
-                        <span className="text-[11px] font-serif font-bold truncate" style={{ color: theme.textPrimary }}>
-                          {isPb ? 'ਲਾਈਨ ਦੂਰੀ' : isHi ? 'पंक्ति दूरी' : 'Spacing'}
-                        </span>
-                        <ul className="list-none m-0 p-0 flex items-center gap-1 flex-wrap shrink-0">
+                      <div className="sm:col-span-2 flex flex-col gap-2 p-2.5 rounded-xl bg-white/70 dark:bg-zinc-900/60 border border-amber-500/20">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-serif font-bold truncate" style={{ color: theme.textPrimary }}>
+                            {isPb ? 'ਲਾਈਨ ਦੂਰੀ (पंक्ति दूरी)' : isHi ? 'पंक्ति दूरी (Line Spacing)' : 'Line Spacing'}
+                          </span>
+                          <span className="text-[11px] font-mono font-black text-[#8B2500] dark:text-amber-300 px-1.5 py-0.5 rounded bg-amber-500/15">
+                            {lineHeight === 'small' ? '1x' : lineHeight === 'medium' ? '1.5x' : lineHeight === 'large' ? '2x' : lineHeight}
+                          </span>
+                        </div>
+                        <ul className="list-none m-0 p-0 grid grid-cols-5 gap-1.5">
                           {LINE_HEIGHT_PRESETS.map((preset) => {
                             const isSelected =
                               lineHeight === preset.id ||
@@ -3154,11 +3159,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               <li key={preset.id} className="list-none">
                                 <button
                                   type="button"
-                                  onClick={() => setLineHeight(preset.id)}
-                                  className={`min-h-[32px] px-2 rounded-lg text-[11px] font-mono font-bold border transition cursor-pointer ${
+                                  onClick={() => {
+                                    sacredHaptics.lightTap();
+                                    setLineHeight(preset.id);
+                                  }}
+                                  className={`w-full min-h-[36px] px-1 rounded-lg text-[11px] font-mono font-black border transition cursor-pointer ${
                                     isSelected
-                                      ? 'bg-[#8B2500] text-white border-[#8B2500]'
-                                      : 'bg-transparent border-amber-500/25'
+                                      ? 'bg-[#8B2500] text-white border-[#8B2500] shadow-xs'
+                                      : 'bg-white dark:bg-zinc-800 text-stone-800 dark:text-stone-200 border-amber-500/25 hover:border-amber-500/60'
                                   }`}
                                 >
                                   {preset.label}
@@ -3167,6 +3175,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             );
                           })}
                         </ul>
+                        <p
+                          style={{
+                            color: theme.textSecondary,
+                            lineHeight: resolveLineHeightNumeric(lineHeight),
+                          }}
+                          className="text-xs font-serif pt-1 border-t border-amber-500/15 text-center whitespace-pre-line transition-all"
+                        >
+                          {isPb
+                            ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਸੁਖਦਾਈ।\nਸਤਯਨਾਮ ਸਿਮਰੋ ਮਨ ਲਾਈ॥'
+                            : isHi
+                            ? 'सतगुरु कबीर साहेब सुखदाई।\nसत्यनाम सुमिरो मन लाई॥'
+                            : 'Satguru Kabir Saheb Sukhdayi.\nSatyanaam Simaro Man Layi.'}
+                        </p>
                       </div>
                     </div>
                   </div>

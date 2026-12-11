@@ -22,18 +22,22 @@ import {
   SAHEB_LOCAL_STORAGE_KEY,
   SLOT_CATEGORY_SLOTS,
   SLOT_REGISTRY,
+  Slot33SubMode,
   SlotCategoryKey,
   SlotRecordType,
   SlotRegistryEntry,
+  TemplateType,
   computeDeterministicKey,
   getRecordTypeForSlot,
   getSlotBuiltinOverrides,
   getSlotCategory,
   getSlotDeletedIds,
   getSlotRecord,
+  getTemplateTypeForSlot,
   hydrateSahebMasterStore,
   purgeAllSlotsData,
   purgeSlotData,
+  purifyCommentaryText as masterPurifyCommentaryText,
   refreshSahebStoreFromLocalStorage,
   resolveCanonicalSlotId,
   resolveSlotNumber,
@@ -42,7 +46,7 @@ import {
 } from '../utils/sahebDataStore';
 import { MASTER_NITNEM_INDEX } from '../data/nitnemMasterIndex';
 import { db } from '../lib/firebase';
-import { doc, getDoc, setDoc, onSnapshot, deleteField, collection, deleteDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, onSnapshot, deleteField, collection, deleteDoc, query, limit } from 'firebase/firestore';
 
 export const ADMIN_SLOTS_UPDATED_EVENT = 'sahebworld:admin-slots-updated';
 export const SAHEB_DATA_UPDATED_EVENT = 'saheb-data-updated';
@@ -56,8 +60,9 @@ export {
   computeDeterministicKey,
   getRecordTypeForSlot,
   getSlotCategory,
+  getTemplateTypeForSlot,
 };
-export type { SlotCategoryKey, SlotRecordType, SlotRegistryEntry };
+export type { Slot33SubMode, SlotCategoryKey, SlotRecordType, SlotRegistryEntry, TemplateType };
 
 export function numericalSortScore(a: any, b: any): number {
   const chA = Number(a.chapterNumber ?? a.chapterNum ?? 0) || 0;
@@ -83,16 +88,7 @@ export function numericalSortScore(a: any, b: any): number {
 }
 
 export function purifyCommentaryText(text: string, lang: 'hi' | 'pb' | 'en' = 'hi'): string {
-  if (!text || typeof text !== 'string') return '';
-  let s = text;
-  if (lang === 'hi') {
-    s = s.replace(/सद्गुरु/g, 'सतगुरु').replace(/सत्यनाम/g, 'सत्यनाम').replace(/साहिब/g, 'साहेब');
-  } else if (lang === 'pb') {
-    s = s.replace(/ਸਤਿਗੁਰੂ/g, 'ਸਤਗੁਰੂ').replace(/ਸਤਯਨਾਮ/g, 'ਸਤਯਨਾਮ').replace(/ਸਾਹਿਬ/g, 'ਸਾਹੇਬ');
-  } else if (lang === 'en') {
-    s = s.replace(/Satguru/gi, 'Satguru').replace(/Satyanaam/gi, 'Satyanaam').replace(/Saheb/gi, 'Saheb');
-  }
-  return s;
+  return masterPurifyCommentaryText(text, lang);
 }
 
 export type NitnemSectionScopeId =
@@ -893,6 +889,8 @@ export interface AdminGranthSlotDefinition {
   targetSlug: string;
   targetViews: AppView[];
   nativeReaderHandled?: boolean;
+  templateType?: TemplateType;
+  studyMode?: 'dialogue' | 'swadhyay_5step' | 'swadhyay_11step' | 'no_paste';
   description: LocalizedText;
   sampleJson?: string;
 }
@@ -1487,9 +1485,9 @@ const RAW_ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
     targetSlug: 'satsang-video',
     targetViews: ['satsang-video'],
     description: {
-      hi: 'प्रवचन, कथा व सत्संग वीडियो शीर्षक एवं सारांश',
-      pb: 'ਪ੍ਰਵਚਨ, ਕਥਾ ਤੇ ਸਤਿਸੰਗ ਵੀਡੀਓ ਸਿਰਲੇਖ ਤੇ ਸਾਰਾਂਸ਼',
-      en: 'Satsang video discourses, summaries & speaker notes',
+      hi: 'केवल Cloudinary .mp4 (MEDIA_TYPE: video) पावन सत्संग वीडियो प्रविष्टियाँ',
+      pb: 'ਕੇਵਲ Cloudinary .mp4 (MEDIA_TYPE: video) ਪਾਵਨ ਸਤਿਸੰਗ ਵੀਡੀਓ ਇੰਦਰਾਜ',
+      en: 'Cloudinary .mp4 (MEDIA_TYPE: video) Satsang video entries only',
     },
   },
   {
@@ -1774,10 +1772,11 @@ const RAW_ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
     },
     targetSlug: 'nature-wallpaper',
     targetViews: ['nature-wallpaper'],
+    studyMode: 'no_paste',
     description: {
-      hi: 'वॉलपेपर पर अंकित करने हेतु पावन सत्यनाम सुविचार व दोहे',
-      pb: 'ਵਾਲਪੇਪਰ ਉੱਤੇ ਅੰਕਿਤ ਕਰਨ ਲਈ ਪਾਵਨ ਸਤਯਨਾਮ ਬਚਨ',
-      en: 'Curated sacred quotes & couplets for nature wallpapers',
+      hi: 'इंटरैक्टिव कैनवास जनरेटर टूल (no_paste) — साखी/वाणी व प्रकृति पृष्ठभूमि का सृजन',
+      pb: 'ਇੰਟਰਐਕਟਿਵ ਕੈਨਵਸ ਜਨਰੇਟਰ ਟੂਲ (no_paste) — ਸਾਖੀ/ਬਾਣੀ ਤੇ ਕੁਦਰਤੀ ਪਿਛੋਕੜ ਦਾ ਸਿਰਜਣ',
+      en: 'Interactive canvas generator tool (no_paste) combining any Sakhi/Vani with nature backgrounds',
     },
   },
   {
@@ -1999,10 +1998,15 @@ const RAW_ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   },
 ];
 
-export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = RAW_ADMIN_GRANTH_SLOTS.map((slot) => ({
-  ...slot,
-  category: getSlotCategory(slot.slotNumber),
-}));
+export const ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = RAW_ADMIN_GRANTH_SLOTS.map((slot) => {
+  const templateType = getTemplateTypeForSlot(slot.slotNumber);
+  return {
+    ...slot,
+    category: getSlotCategory(slot.slotNumber),
+    templateType,
+    studyMode: templateType === 'no_paste' ? 'no_paste' : slot.studyMode,
+  };
+});
 
 export const ADMIN_APP_CARD_SLOTS = ADMIN_GRANTH_SLOTS;
 
@@ -2251,7 +2255,7 @@ export async function syncAdminSlotsMemoryFromMasterStore(): Promise<void> {
 export function initFirestoreSlotsSync() {
   if (typeof window === 'undefined') return;
   try {
-    const colRef = collection(db, 'saheb_world_public_data');
+    const colRef = query(collection(db, 'saheb_world_public_data'), limit(100));
     onSnapshot(
       colRef,
       (snap) => {
@@ -3322,19 +3326,22 @@ export async function injectSlotJson(
   let normalizedRaw = sanitizeRawPayloadTags(rawJson.trim());
   try {
     let parsedObj = JSON.parse(normalizedRaw);
-    if (canonicalId === 'slot-60-teerth-darshan' && Array.isArray(parsedObj)) {
+    if ((canonicalId === 'slot-60-teerth-darshan' || canonicalId === 'slot-21-damakheda-index') && Array.isArray(parsedObj)) {
       const sanitizeCloudinaryEntry = (entry: any) => {
         if (!entry || typeof entry !== 'object') return entry;
         const rawUrl = String(entry.imageUrl || entry.image || '').trim();
-        if (/^data:/i.test(rawUrl) || rawUrl.startsWith('/assets/')) {
+        if (canonicalId === 'slot-60-teerth-darshan' && (/^data:/i.test(rawUrl) || rawUrl.startsWith('/assets/'))) {
           return null;
         }
-        if (rawUrl && /res\.cloudinary\.com/i.test(rawUrl) && /\/upload\//i.test(rawUrl)) {
+        if (
+          rawUrl &&
+          /^https:\/\/res\.cloudinary\.com\//i.test(rawUrl) &&
+          /\/upload\//i.test(rawUrl) &&
+          !/\/upload\/[^/]*(?:f_auto|q_auto)/i.test(rawUrl)
+        ) {
           const idx = rawUrl.toLowerCase().indexOf('/upload/');
           const prefix = rawUrl.slice(0, idx);
-          const rest = rawUrl
-            .slice(idx + '/upload/'.length)
-            .replace(/^(?:f_auto,q_auto|q_auto,f_auto)\//i, '');
+          const rest = rawUrl.slice(idx + '/upload/'.length);
           return {
             ...entry,
             imageUrl: `${prefix}/upload/f_auto,q_auto/${rest}`,
