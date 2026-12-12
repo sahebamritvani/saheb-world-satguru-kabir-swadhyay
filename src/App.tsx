@@ -83,7 +83,11 @@ const RehatnamaView = lazy(() => import('./components/RehatnamaView').then(m => 
 const SatyanaamPanaceaView = lazy(() => import('./components/SatyanaamPanaceaView').then(m => ({ default: m.SatyanaamPanaceaView })));
 const AmritvaniSangrahView = lazy(() => import('./components/AmritvaniSangrahView').then(m => ({ default: m.AmritvaniSangrahView })));
 const DivyaDarshanGalleryView = lazy(() => import('./components/DivyaDarshanGalleryView').then(m => ({ default: m.DivyaDarshanGalleryView })));
-const DivyaDarshanTeerthGalleryView = lazy(() => import('./components/DivyaDarshanTeerthGalleryView').then(m => ({ default: m.DivyaDarshanTeerthGalleryView })));
+import {
+  GALLERY_FILTER_EVENT,
+  GALLERY_FILTER_STORAGE_KEY,
+} from './components/DivyaDarshanGalleryView';
+const KabirSanskarsAndBaalVatikaView = lazy(() => import('./components/KabirSanskarsAndBaalVatikaView').then(m => ({ default: m.KabirSanskarsAndBaalVatikaView })));
 const ChoukaAartiMangalView = lazy(() => import('./components/ChoukaAartiMangalView').then(m => ({ default: m.ChoukaAartiMangalView })));
 const ShankaSamadhanView = lazy(() => import('./components/ShankaSamadhanView').then(m => ({ default: m.ShankaSamadhanView })));
 import { MasterFeatureCardLayout } from './components/MasterFeatureCardLayout';
@@ -99,7 +103,7 @@ import { initAutoUpdateListeners } from './utils/appUpdateManager';
 import { motion, AnimatePresence } from 'motion/react';
 
 function MainApp() {
-  const { isSahajMode, setIsSahajMode } = useAppTheme();
+  const { isSahajMode, setIsSahajMode, stopMode7AutoScroll } = useAppTheme();
   const { language, setLanguage } = useLanguage();
 
   // Initial app telemetry
@@ -217,8 +221,32 @@ function MainApp() {
       'divya-darshan-gallery': 'divya-darshan-gallery',
       'chouka-aarti-mangal': 'chouka-aarti-mangal',
       'shanka-samadhan': 'shanka-samadhan',
-      'teerth-wallpapers': 'teerth-wallpapers'
+      'sanskar-baal-vatika': 'sanskar-baal-vatika',
+      'kabir-sanskars': 'sanskar-baal-vatika',
+      'baal-vatika': 'sanskar-baal-vatika',
+      'slot-60-sanskar': 'sanskar-baal-vatika',
+      'teerth-wallpapers': 'divya-darshan-gallery',
+      'teerth-darshan': 'divya-darshan-gallery',
+      'wallpapers': 'divya-darshan-gallery',
+      'slot-60-teerth': 'divya-darshan-gallery',
+      'slot-60-teerth-darshan': 'divya-darshan-gallery',
+      'divya-darshan-teerth': 'divya-darshan-gallery'
     };
+
+    const wallpaperRedirectHashes = new Set([
+      'teerth-wallpapers',
+      'teerth-darshan',
+      'wallpapers',
+      'slot-60-teerth',
+      'slot-60-teerth-darshan',
+      'divya-darshan-teerth',
+    ]);
+    if (wallpaperRedirectHashes.has(rawHash)) {
+      try {
+        window.sessionStorage.setItem(GALLERY_FILTER_STORAGE_KEY, 'teerth');
+      } catch {}
+      return 'divya-darshan-gallery';
+    }
     
     if (rawHash && !viewMap[rawHash]) {
       console.warn(`[Navigation] Invalid hash provided: "${rawHash}". Falling back to 'daily'.`);
@@ -249,13 +277,34 @@ function MainApp() {
 
   const handleSelectView = (view: AppView, shouldPushHistory = true) => {
     const rawView = String(view || '').toLowerCase();
-    const resolvedView: AppView =
-      rawView === 'vansh-bayalis' || rawView === 'slot-58-vansh-bayalis' || rawView === 'vansh-bayalis-mahima'
-        ? 'acharya-parampara'
-        : view;
+    const isLegacyWallpaperView =
+      rawView === 'teerth-wallpapers' ||
+      rawView === 'teerth-darshan' ||
+      rawView === 'wallpapers' ||
+      rawView === 'slot-60-teerth' ||
+      rawView === 'slot-60-teerth-darshan' ||
+      rawView === 'divya-darshan-teerth';
+
+    if (isLegacyWallpaperView) {
+      try {
+        window.sessionStorage.setItem(GALLERY_FILTER_STORAGE_KEY, 'teerth');
+        window.dispatchEvent(new CustomEvent(GALLERY_FILTER_EVENT, { detail: 'teerth' }));
+      } catch {}
+    }
+
+    const resolvedView: AppView = isLegacyWallpaperView
+      ? 'divya-darshan-gallery'
+      : rawView === 'kabir-sanskars' || rawView === 'baal-vatika' || rawView === 'slot-60-sanskar'
+      ? 'sanskar-baal-vatika'
+      : rawView === 'vansh-bayalis' || rawView === 'slot-58-vansh-bayalis' || rawView === 'vansh-bayalis-mahima'
+      ? 'acharya-parampara'
+      : view;
     console.log(`[Navigation] Navigating to view: ${resolvedView}`);
     stopTransientSacredAudio();
     ambientAudio.stop();
+    if (resolvedView === 'daily') {
+      stopMode7AutoScroll(true);
+    }
     // Keep Sahaj Mode active across the 7 core daily Sadhana views; disable only when opening non-Sahaj tools
     if (isSahajMode && !SAHAJ_CORE_VIEWS.includes(resolvedView)) {
       setIsSahajMode(false);
@@ -528,6 +577,7 @@ function MainApp() {
       if (e.key === 'Escape') {
         stopTransientSacredAudio();
         ambientAudio.stop();
+        stopMode7AutoScroll(true);
         setIsSettingsOpen(false);
         setIsMaryadaOpen(false);
         setIsBlessingOpen(false);
@@ -543,6 +593,7 @@ function MainApp() {
       stopTransientSacredAudio();
       ambientAudio.stop();
       satyanaamAudio.stopDhun();
+      stopMode7AutoScroll(true);
       setIsDhunPlaying(false);
       setIsSettingsOpen(false);
       setIsMaryadaOpen(false);
@@ -1610,9 +1661,9 @@ function MainApp() {
             />
           )}
 
-          {/* View: Slot #60 — Divya Darshan & Sacred Teerth Wallpapers */}
-          {currentView === 'teerth-wallpapers' && (
-            <DivyaDarshanTeerthGalleryView
+          {/* View: Slot #60 — Kabir Panthic Sanskars & Baal Vatika */}
+          {currentView === 'sanskar-baal-vatika' && (
+            <KabirSanskarsAndBaalVatikaView
               language={language}
               onClose={() => {
                 setCurrentView('daily');
@@ -1657,7 +1708,7 @@ function MainApp() {
         'divine-darshan', 'chetavani-saarang', 'sggs-kabir-bani', 'satya-naam', 'aatma-bhushan',
         'gyan-chakra', 'nature-wallpaper', 'mool-siddhant', 'hukamnama',
         'vani-card-maker', 'satvik-sankalp', 'kabir-gyan-quiz', 'vansh-bayalis', 'rehatnama', 'satyanaam-panacea',
-        'amritvani-sangrah', 'divya-darshan-gallery', 'teerth-wallpapers', 'chouka-aarti-mangal', 'shanka-samadhan'
+        'amritvani-sangrah', 'divya-darshan-gallery', 'sanskar-baal-vatika', 'chouka-aarti-mangal', 'shanka-samadhan'
       ].includes(currentView) && (
         <DailyPawanSakhi
           sakhi={currentDailySakhi}

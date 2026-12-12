@@ -30,6 +30,7 @@ import {
   drawSwaroopMedallion,
   formatCertificateSeekerName,
   loadLocalLogoAsBase64,
+  loadOfficialSealImage,
   loadSwaroopImage,
   wrapTextLines,
 } from '../services/certificateGenerator';
@@ -834,6 +835,11 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
   }, [isCompleted]);
 
   useEffect(() => {
+    if (!isCompleted) return;
+    loadOfficialSealImage(certLang).catch(() => {});
+  }, [isCompleted, certLang]);
+
+  useEffect(() => {
     try {
       localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify(stats));
     } catch {}
@@ -896,7 +902,7 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
     hi: {
       invocation: '🌹।।सत्यनाम।।🌹',
       certTitle: 'कबीर ज्ञान प्रमाण-पत्र',
-      certSubtitle: 'श्री सतगुरु कबीर साहेब स्वाध्याय पीठ — साहेब वर्ल्ड',
+      certSubtitle: 'श्री बंदीछोड़ सतगुरु कबीर साहेब स्वाध्याय पीठ — साहेब वर्ल्ड',
       preamble: 'सप्रेम प्रमाणित किया जाता है कि परम श्रद्धालु हंस जन:',
       certBody:
         'ने सतगुरु कबीर साहेब के पावन ज्ञान एवं वंश बयालीस प्रश्नोत्तरी को पूर्ण श्रद्धा, विवेक एवं भक्ति-भाव के साथ संपन्न किया है।',
@@ -911,10 +917,10 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
     pb: {
       invocation: '🌹।।ਸਤਯਨਾਮ।।🌹',
       certTitle: 'ਕਬੀਰ ਗਿਆਨ ਪ੍ਰਮਾਣ-ਪੱਤਰ',
-      certSubtitle: 'ਸ੍ਰੀ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਸਵਾਧਿਆਇ ਪੀਠ — ਸਾਹੇਬ ਵਰਲਡ',
+      certSubtitle: 'ਸ਼੍ਰੀ ਬੰਦੀਛੋੜ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਸਵਾਧਿਆਇ ਪੀਠ — ਸਾਹੇਬ ਵਰਲਡ',
       preamble: 'ਸਪ੍ਰੇਮ ਪ੍ਰਮਾਣਿਤ ਕੀਤਾ ਜਾਂਦਾ ਹੈ ਕਿ ਪਰਮ ਸ਼ਰਧਾਲੂ ਹੰਸ ਜਨ:',
       certBody:
-        'ਨੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਪਾਵਨ ਗਿਆਨ ਅਤੇ ਵੰਸ਼ ਬਿਆਲੀ ਪ੍ਰਸ਼ਨੋਤਰੀ ਨੂੰ ਪੂਰਨ ਸ਼ਰਧਾ, ਵਿਵੇਕ ਅਤੇ ਭਗਤੀ-ਭਾਵ ਨਾਲ ਸੰਪੰਨ ਕੀਤਾ ਹੈ।',
+        'ਨੇ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਪਾਵਨ ਗਿਆਨ ਅਤੇ ਵੰਸ਼ ਬਿਆਲੀ ਪ੍ਰਸ਼ਨੋਤਰੀ ਨੂੰ ਪੂਰਨ ਸ਼ਰਧਾ, ਵਿਵੇਕ ਅਤੇ ਭਗਤੀ-ਭਾਵ ਨਾਲ ਸੰਪੰਨ ਕੀਤਾ ਹੈ।',
       verseHeading: '✦ ਪਾਵਨ ਅਸੀਸ ✦',
       scoreLabel: 'ਪ੍ਰਾਪਤ ਅੰਕ:',
       closingSalutation: '।।ਸਾਹੇਬ ਬੰਦਗੀ ਸਾਹੇਬ।।🙏',
@@ -926,7 +932,7 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
     en: {
       invocation: '🌹।।Satyanaam।।🌹',
       certTitle: 'Certificate of Appreciation',
-      certSubtitle: 'Sri Satguru Kabir Saheb Swadhyay Peeth — Saheb World',
+      certSubtitle: 'Shri Bandichhod Satguru Kabir Saheb Swadhyay Peeth — Saheb World',
       preamble: 'It is lovingly certified that devout seeker:',
       certBody:
         "has successfully completed Satguru Kabir Saheb's Sacred Wisdom & Vansh Bayalis Quiz with pure devotion and spiritual insight.",
@@ -984,7 +990,10 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
       }
     } catch {}
 
-    const swaroopImg = await loadSwaroopImage();
+    const [swaroopImg, sealImg] = await Promise.all([
+      loadSwaroopImage(),
+      loadOfficialSealImage(certLang),
+    ]);
     const isLandscape = aspectRatio === '16:9';
     const w = isLandscape ? 1920 : 1080;
     const h = isLandscape ? 1080 : 1920;
@@ -1160,8 +1169,8 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
       ctx.stroke();
 
       const footerCenterY = 938;
-      const sealR16 = 52;
-      drawSacredGoldenSeal(ctx, w / 2, footerCenterY, sealR16, certLang, serifFont);
+      const sealR16 = 56;
+      drawSacredGoldenSeal(ctx, w / 2, footerCenterY, sealR16, certLang, serifFont, sealImg);
       const maxSideW16 = w / 2 - (sealR16 + 28) - 120;
 
       ctx.textAlign = 'left';
@@ -1304,8 +1313,8 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
       ctx.stroke();
 
       const footerRowY = h - 160;
-      const sealR9 = 70;
-      drawSacredGoldenSeal(ctx, w / 2, footerRowY, sealR9, certLang, serifFont);
+      const sealR9 = 74;
+      drawSacredGoldenSeal(ctx, w / 2, footerRowY, sealR9, certLang, serifFont, sealImg);
       const maxSideColW = w / 2 - (sealR9 + 24) - 92;
 
       ctx.textAlign = 'left';
@@ -1798,7 +1807,7 @@ export const KabirGyanQuiz: React.FC<KabirGyanQuizProps> = ({
                       </span>
                     </div>
                     <div className="flex justify-center shrink-0">
-                      <SacredGoldenSeal language={certLang} compact />
+                      <SacredGoldenSeal language={certLang} />
                     </div>
                     <div className="text-right min-w-0">
                       <span className="font-bold font-serif text-[#6B1D1D] text-[8.5px] sm:text-[10.5px] leading-tight block break-words">

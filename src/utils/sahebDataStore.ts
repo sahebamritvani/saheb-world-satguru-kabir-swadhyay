@@ -197,10 +197,10 @@ export type SlotCategoryKey =
 export const SLOT_CATEGORY_SLOTS: Record<SlotCategoryKey, number[]> = {
   library: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 29, 36, 58],
   sadhana: [16, 22, 24, 25, 26, 27, 28, 31, 32, 59],
-  knowledge: [23, 33, 34, 37, 38, 39, 40, 41, 42, 57],
+  knowledge: [23, 33, 37, 38, 39, 40, 41, 42, 57, 60],
   explore: [30, 43, 44, 45, 46, 47, 49, 50],
   policies: [51, 52, 53, 54],
-  studio: [21, 35, 48, 55, 56, 60],
+  studio: [21, 34, 35, 48, 55, 56],
 };
 
 export type TemplateType =
@@ -214,6 +214,7 @@ export type TemplateType =
   | 'general_vani'
   | 'quiz'
   | 'media'
+  | 'sanskar_baal'
   | 'no_paste';
 
 export type Slot33SubMode = 'sakhi_11step' | 'quiz';
@@ -228,7 +229,8 @@ export const TEMPLATE_SLOT_GROUPS: Record<TemplateType, number[]> = {
   acharya_parampara: [40],
   general_vani: [9, 10, 11, 12, 14, 16, 17, 18, 19, 20, 22, 23, 29, 37, 38, 39, 44, 45, 59],
   quiz: [34, 42, 57],
-  media: [21, 31, 32, 60],
+  media: [21, 31, 32],
+  sanskar_baal: [60],
   no_paste: [13, 15, 24, 25, 26, 27, 28, 30, 41, 43, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56],
 };
 
@@ -279,9 +281,9 @@ const BASE_SLOT_RECORD_TYPES: Record<SlotRecordType, number[]> = {
   sakhi: [2, 13, 15, 35, 36],
   shabad: [8],
   acharya_parampara: [40],
-  vani: [1, 3, 4, 5, 6, 7, 9, 10, 11, 12, 14, 16, 17, 18, 19, 20, 22, 23, 29, 37, 38, 39, 44, 45, 59],
+  vani: [1, 3, 4, 5, 6, 7, 9, 10, 11, 12, 14, 16, 17, 18, 19, 20, 22, 23, 29, 37, 38, 39, 44, 45, 59, 60],
   quiz_or_guide: [33, 34, 41, 42, 51, 52, 53, 54, 57],
-  media_or_gallery: [21, 31, 32, 60],
+  media_or_gallery: [21, 31, 32],
   utility_readonly: [24, 25, 26, 27, 28, 30, 43, 46, 47, 48, 49, 50, 55, 56],
 };
 

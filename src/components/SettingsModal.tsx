@@ -54,7 +54,7 @@ import {
 import { NityaVaniSettings } from './NityaVaniSettings';
 import { Language, ThemeMode, SACRED_BRANDING, ReaderCustomTheme, ReaderTarget, AppView } from '../types';
 import { translations } from '../data/translations';
-import { useAppTheme, GLOBAL_NATURE_PRESETS, FONT_STYLE_OPTIONS, getFontStyleOption, LINE_HEIGHT_PRESETS, resolveLineHeightNumeric } from '../theme/ThemeContext';
+import { useAppTheme, GLOBAL_NATURE_PRESETS, FONT_STYLE_OPTIONS, getFontStyleOption, LINE_HEIGHT_PRESETS, resolveLineHeightNumeric, AUTO_SCROLL_SPEED_PRESETS } from '../theme/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { satyanaamAudio, speechReciter } from '../services/audioDhun';
 import { sacredHaptics } from '../services/haptics';
@@ -92,6 +92,7 @@ import {
   formatAudioSize,
 } from '../services/offlineAudioCache';
 import { manualCheckAndReloadUpdates } from '../utils/appUpdateManager';
+import { downloadFullSahebWorldBackup, restoreFullSahebWorldBackup } from '../services/fullBackupRestore';
 
 export type SettingsTabId = 'general' | 'accessibility' | 'reading';
 
@@ -152,6 +153,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     setAutoScrollActive,
     autoScrollSpeed,
     setAutoScrollSpeed,
+    activeReadingMode,
+    keepScreenAwake,
+    setKeepScreenAwake,
+    isWakeLockHeldByMode7,
+    startMode7AutoScroll,
+    stopMode7AutoScroll,
     readingFramework,
     setReadingFramework,
     globalWallpaper,
@@ -218,15 +225,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     if (typeof window === 'undefined') return true;
     try {
       return localStorage.getItem('sahebworld_splash_on_launch') !== 'false';
-    } catch {
-      return true;
-    }
-  });
-
-  const [keepAwakeActive, setKeepAwakeActive] = useState<boolean>(() => {
-    try {
-      const saved = localStorage.getItem('sahebworld_nitnem_wakelock');
-      return saved === null ? true : saved === 'true';
     } catch {
       return true;
     }
@@ -354,7 +352,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       return false;
     }
   });
-  const wakeLockRef = useRef<any>(null);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
 
   const toggleShowBhavarthSetting = () => {
@@ -408,73 +405,51 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     });
   };
 
-  useEffect(() => {
-    let isMounted = true;
-    const requestWakeLock = async () => {
-      if (keepAwakeActive && typeof navigator !== 'undefined' && 'wakeLock' in navigator) {
-        try {
-          wakeLockRef.current = await (navigator as any).wakeLock.request('screen');
-          wakeLockRef.current.addEventListener('release', () => {
-            if (isMounted) setKeepAwakeActive(false);
-          });
-        } catch (err) {
-          console.warn('Wake Lock error:', err);
-        }
-      } else if (!keepAwakeActive && wakeLockRef.current) {
-        try {
-          wakeLockRef.current.release();
-          wakeLockRef.current = null;
-        } catch {}
-      }
-    };
-    requestWakeLock();
-    return () => {
-      isMounted = false;
-      if (wakeLockRef.current) {
-        try { wakeLockRef.current.release(); } catch {}
-      }
-    };
-  }, [keepAwakeActive]);
-
   const handleResetToDefault = () => {
-    sacredHaptics.mediumTap();
+    sacredHaptics.lightTap();
+    stopMode7AutoScroll(true);
+    setThemeMode('bhojpatra');
+    setIsAutoNightMode(false);
+    setGlobalWallpaper('royal_bhojpatra');
     setFontSize('normal');
-    setLineHeight('medium');
-    setFontFamily('serif');
+    setLineHeight('1.5x');
+    setWidthMode('wide');
     setFontStyle('granth');
+    setIsSahajMode(false);
+    setIsMuted(false);
+    setZenModeActive(false);
+    setLarivaarModeActive(false);
+    setVisraamModeActive(false);
+    setReadingFramework('scroll');
+    setKeepScreenAwake(false);
     try {
-      localStorage.setItem('sahebworld_font_size', 'normal');
-      localStorage.setItem('sahebworld_line_height', 'medium');
-      localStorage.setItem('sahebworld_reader_theme', 'mool');
-      localStorage.setItem('sahebworld_show_bhavarth', 'true');
-      localStorage.setItem('sahebworld_show_moolvani', 'true');
-      setShowBhavarthSetting(true);
-      setShowMoolvaniSetting(true);
-      window.dispatchEvent(new CustomEvent('sahebworld_bhavarth_changed', { detail: { showBhavarth: true } }));
-      window.dispatchEvent(new CustomEvent('sahebworld_moolvani_changed', { detail: { showMoolvani: true } }));
-      window.dispatchEvent(new CustomEvent('sahebworld:theme-reset'));
+      localStorage.setItem('sahebworld_reading_framework', 'scroll');
+      localStorage.setItem('sahebworld_zen_mode', 'false');
+      localStorage.setItem('sahebworld_larivaar_mode', 'false');
+      localStorage.setItem('sahebworld_visraam_mode', 'false');
+      window.dispatchEvent(new CustomEvent('sahebworld_framework_changed', { detail: { framework: 'scroll' } }));
     } catch {}
     setShowResetConfirm(false);
-    setSuiteToast('✓ डिफ़ॉल्ट सेटिंग्स (Classic Bhojpatra थीम व Standard A+ फोंट) पर रीसेट हो गई!');
-    setTimeout(() => setSuiteToast(null), 3500);
+    showSuiteNotice(
+      isPb
+        ? '✓ ਡਿਫਾਲਟ ਸੈਟਿੰਗਜ਼ (ਭੋਜਪੱਤਰ ਤੇ ਸਟੈਂਡਰਡ ਫੋਂਟ) ਲਾਗੂ ਹੋ ਗਈਆਂ!'
+        : isHi
+        ? '✓ डिफ़ॉल्ट सेटिंग्स (Classic Bhojpatra व Standard फोंट) लागू हो गईं!'
+        : '✓ Default settings restored!'
+    );
   };
 
-  const handleExportJsonBackup = () => {
+  const handleExportJsonBackup = async () => {
     sacredHaptics.lightTap();
     try {
-      const fullData: Record<string, string> = {};
-      for (const slot of ADMIN_GRANTH_SLOTS) {
-        const raw = getSlotRawJson(slot.id);
-        if (raw) fullData[slot.id] = raw;
-      }
-      const blob = new Blob([JSON.stringify(fullData, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `saheb-world-backup.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      setSuiteToast('✓ saheb-world-backup.json सफलतापूर्वक डाउनलोड हो गया!');
+      const stats = await downloadFullSahebWorldBackup();
+      setSuiteToast(
+        isPb
+          ? `✓ ਪੂਰਾ ਬੈਕਅੱਪ (${stats.slotsCount} ਸਲੌਟ, ${stats.nitnemChaptersCount} ਨਿਤਨੇਮ ਅਧਿਆਇ) ਡਾਊਨਲੋਡ ਹੋ ਗਿਆ!`
+          : isEn
+          ? `✓ Backup downloaded (${stats.slotsCount} slots, ${stats.nitnemChaptersCount} Nitnem chapters)!`
+          : `✓ पूर्ण बैकअप (${stats.slotsCount} स्लॉट्स, ${stats.nitnemChaptersCount} नितनेम अध्याय) डाउनलोड हो गया!`
+      );
       setTimeout(() => setSuiteToast(null), 3500);
     } catch (e) {
       console.warn('Backup export error:', e);
@@ -488,43 +463,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     const reader = new FileReader();
     reader.onload = async (event) => {
       try {
-        const rawContent = event.target?.result as string;
-        const parsed = JSON.parse(rawContent);
-        if (typeof parsed !== 'object' || parsed === null) {
-          setSuiteToast('✕ बैकअप फाइल अमान्य JSON है।');
+        const rawContent = String(event.target?.result ?? '');
+        const result = await restoreFullSahebWorldBackup(rawContent);
+        if (!result.ok) {
+          setSuiteToast(
+            (isPb ? result.errorPb : isHi ? result.errorHi : result.errorEn) ||
+              '✕ बैकअप फ़ाइल त्रुटि।'
+          );
           setTimeout(() => setSuiteToast(null), 3500);
           return;
         }
-
-        const isMultiSlot =
-          !Array.isArray(parsed) &&
-          Object.keys(parsed).some((k) => k.startsWith('slot-') || k === 'slot-mool-siddhant');
-
-        if (isMultiSlot) {
-          let count = 0;
-          for (const [sId, rawJson] of Object.entries(parsed)) {
-            if (typeof sId === 'string' && (sId.startsWith('slot-') || sId === 'slot-mool-siddhant')) {
-              if (typeof rawJson === 'string') {
-                await injectSlotJson(sId as AdminGranthSlotId, rawJson);
-                count++;
-              } else if (Array.isArray(rawJson) || (rawJson && typeof rawJson === 'object')) {
-                await injectSlotJson(sId as AdminGranthSlotId, JSON.stringify(rawJson, null, 2));
-                count++;
-              }
-            }
-          }
-          window.dispatchEvent(new CustomEvent(ADMIN_SLOTS_UPDATED_EVENT));
-          setSuiteToast(`✓ डेटा बैकअप (${count} स्लॉट्स) सफलतापूर्वक रीस्टोर और सिंक हो गया!`);
-          setTimeout(() => setSuiteToast(null), 3500);
-        } else {
-          // Default to slot-1-nitnem if not specified
-          const targetSlot: AdminGranthSlotId = 'slot-1-nitnem';
-          const payload = typeof parsed === 'string' ? parsed : JSON.stringify(parsed, null, 2);
-          await injectSlotJson(targetSlot, payload);
-          window.dispatchEvent(new CustomEvent(ADMIN_SLOTS_UPDATED_EVENT));
-          setSuiteToast('✓ फ़ाइल सफलतापूर्वक स्लॉट #1 (नितनेम) में रीस्टोर व सिंक हो गई!');
-          setTimeout(() => setSuiteToast(null), 3500);
-        }
+        window.dispatchEvent(new CustomEvent(ADMIN_SLOTS_UPDATED_EVENT));
+        setSuiteToast(
+          (isPb ? result.messagePb : isHi ? result.messageHi : result.messageEn) ||
+            '✓ बैकअप सफलतापूर्वक बहाल हुआ!'
+        );
+        setTimeout(() => setSuiteToast(null), 3500);
       } catch {
         setSuiteToast('✕ बैकअप फाइल अमान्य JSON है।');
         setTimeout(() => setSuiteToast(null), 3500);
@@ -728,7 +682,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         setCurrentReadingText(localStorage.getItem('sahebworld_current_reading_text') || '');
         setCurrentReadingTitle(localStorage.getItem('sahebworld_current_reading_title') || '');
         const savedProgress = localStorage.getItem('sahebworld_current_reading_progress');
-        setCurrentReadingProgress(savedProgress ? parseInt(savedProgress, 10) : 0);
+        const parsedProgress = savedProgress ? parseInt(savedProgress, 10) : 0;
+        setCurrentReadingProgress(
+          Math.min(100, Math.max(0, Number.isFinite(parsedProgress) ? parsedProgress : 0))
+        );
         const savedWpm = localStorage.getItem('sahebworld_reading_wpm');
         if (savedWpm) setReadingWpm(parseInt(savedWpm, 10));
       } catch {}
@@ -797,6 +754,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const isHi = activeLang === 'hi';
   const isPb = activeLang === 'pb';
+  const isEn = activeLang === 'en';
 
   const showSuiteNotice = (msg: string) => {
     setSuiteToast(msg);
@@ -805,7 +763,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const handleSelectReadingMode = (modeId: string) => {
     sacredHaptics.lightTap();
-    setAutoScrollActive(false);
+    if (modeId !== 'autoplay') {
+      stopMode7AutoScroll(modeId === 'scroll');
+    }
     setZenModeActive(false);
     setLarivaarModeActive(false);
     setVisraamModeActive(false);
@@ -867,11 +827,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         handleCloseModal();
         break;
       case 'autoplay':
-        setAutoScrollActive(true);
-        try {
-          localStorage.setItem('sahebworld_autoscroll_active', 'true');
-          window.dispatchEvent(new CustomEvent('sahebworld_autoscroll_toggled', { detail: { active: true, speed: autoScrollSpeed } }));
-        } catch {}
+        startMode7AutoScroll();
         showSuiteNotice(isHi ? 'स्वतः स्क्रॉल एवं श्वास मोड सक्रिय!' : isPb ? 'ਸਵੈ-ਸਕ੍ਰੋਲ ਤੇ ਸੁਆਸ ਮੋਡ ਚਾਲੂ!' : 'Auto-Scroll & Breath Mode Active!');
         handleCloseModal();
         break;
@@ -2330,29 +2286,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <span>{isPb ? 'ਪਾਠ ਸਮੇਂ ਸਕ੍ਰੀਨ ਚਾਲੂ ਰੱਖੋ (Keep Awake)' : isHi ? 'पाठ के समय स्क्रीन चालू रखें (Keep Awake)' : 'Keep Screen Awake During Path'}</span>
                   </h3>
                   <p className="text-[11px] opacity-80 mt-0.5" style={{ color: theme.textSecondary }}>
-                    {isPb
-                      ? 'ਨਿਤਨੇਮ ਜਾਂ ਅਖੰਡ ਪਾਠ ਪੜ੍ਹਦੇ ਸਮੇਂ ਮੋਬਾਈਲ ਦੀ ਸਕ੍ਰੀਨ ਬੰਦ ਨਹੀਂ ਹੋਵੇਗੀ।'
-                      : isHi
-                      ? 'नितनेम या अखंड पाठ पढ़ते समय मोबाइल की स्क्रीन अपने आप स्लीप मोड में नहीं जाएगी।'
-                      : 'Prevents the phone screen from sleeping while reading sacred Nitnem or Akhand Path.'}
+                    {isWakeLockHeldByMode7
+                      ? (isPb
+                          ? 'ਮੋਡ ੭ (ਸਵੈ-ਸਕ੍ਰੋਲ) ਸਰਗਰਮ ਹੋਣ ਕਰਕੇ ਸਕ੍ਰੀਨ ਆਪਣੇ-ਆਪ ਚਾਲੂ ਰੱਖੀ ਗਈ ਹੈ।'
+                          : isHi
+                          ? 'मोड ७ (स्वतः स्क्रॉल) सक्रिय होने के कारण स्क्रीन स्वतः चालू रखी गई है।'
+                          : 'Automatically kept awake while Mode 7 auto-scroll is active.')
+                      : (isPb
+                          ? 'ਨਿਤਨੇਮ ਜਾਂ ਅਖੰਡ ਪਾਠ ਪੜ੍ਹਦੇ ਸਮੇਂ ਮੋਬਾਈਲ ਦੀ ਸਕ੍ਰੀਨ ਬੰਦ ਨਹੀਂ ਹੋਵੇਗੀ।'
+                          : isHi
+                          ? 'नितनेम या अखंड पाठ पढ़ते समय मोबाइल की स्क्रीन अपने आप स्लीप मोड में नहीं जाएगी।'
+                          : 'Prevents the phone screen from sleeping while reading sacred Nitnem or Akhand Path.')}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => {
                     sacredHaptics.lightTap();
-                    const next = !keepAwakeActive;
-                    setKeepAwakeActive(next);
-                    try {
-                      localStorage.setItem('sahebworld_nitnem_wakelock', String(next));
-                      window.dispatchEvent(new CustomEvent('sahebworld_wakelock_changed', { detail: { keepAwake: next } }));
-                    } catch {}
+                    setKeepScreenAwake(!keepScreenAwake);
                   }}
                   className={`px-4 py-2 rounded-xl text-xs font-bold font-serif transition shadow-xs cursor-pointer shrink-0 ${
-                    keepAwakeActive ? 'bg-emerald-600 text-white' : 'bg-stone-300 dark:bg-stone-700 text-stone-700 dark:text-stone-300'
+                    keepScreenAwake ? 'bg-emerald-600 text-white' : 'bg-stone-300 dark:bg-stone-700 text-stone-700 dark:text-stone-300'
                   }`}
                 >
-                  {keepAwakeActive ? (isPb ? '✓ ਚਾਲੂ' : isHi ? '✓ चालू (ON)' : '✓ ON') : (isPb ? '✕ ਬੰਦ' : isHi ? '✕ बंद (OFF)' : '✕ OFF')}
+                  {keepScreenAwake ? (isPb ? '✓ ਚਾਲੂ' : isHi ? '✓ चालू (ON)' : '✓ ON') : (isPb ? '✕ ਬੰਦ' : isHi ? '✕ बंद (OFF)' : '✕ OFF')}
                 </button>
               </div>
 
@@ -2931,7 +2888,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           descHi: 'अखंड ऊर्ध्वाधर स्क्रॉल प्रवाह',
                           descPb: 'ਅਖੰਡ ਸਕ੍ਰੋਲ ਪ੍ਰਵਾਹ',
                           descEn: 'Smooth vertical flow',
-                          active: readingFramework === 'scroll' && !autoScrollActive && !zenModeActive && !larivaarModeActive && !visraamModeActive,
+                          active: activeReadingMode === 'scroll',
                           action: () => handleSelectReadingMode('scroll'),
                         },
                         {
@@ -3002,8 +2959,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           titleEn: '7. Auto-Scroll & Breath',
                           descHi: '0.2x–5x स्क्रॉल व श्वास चक्र',
                           descPb: '0.2x–5x ਸਕ੍ਰੋਲ ਤੇ ਸੁਆਸ ਚੱਕਰ',
-                          descEn: 'Guided scroll & breath',
-                          active: autoScrollActive,
+                          descEn: '0.2x–5x scroll & breath',
+                          active: activeReadingMode === 'autoplay',
                           action: () => handleSelectReadingMode('autoplay'),
                         },
                         {
@@ -3202,7 +3159,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       <span className="text-xs font-mono font-black text-amber-700 dark:text-amber-300">{autoScrollSpeed}x</span>
                     </div>
                     <div className="grid grid-cols-4 gap-2">
-                      {([0.2, 0.5, 1, 1.5, 2, 2.5, 3, 5] as const).map((spd) => (
+                      {AUTO_SCROLL_SPEED_PRESETS.map((spd) => (
                         <button
                           key={spd}
                           type="button"

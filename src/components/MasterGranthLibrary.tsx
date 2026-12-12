@@ -52,7 +52,7 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import { Language, SACRED_BRANDING, ReaderCustomTheme, ReaderFontSize, ReaderTarget, AppView } from '../types';
 import { translations, getVerseTypeLabel } from '../data/translations';
-import { useAppTheme, FONT_STYLE_OPTIONS, LINE_HEIGHT_PRESETS, resolveLineHeightClass } from '../theme/ThemeContext';
+import { useAppTheme, FONT_STYLE_OPTIONS, LINE_HEIGHT_PRESETS, resolveLineHeightClass, AUTO_SCROLL_SPEED_PRESETS } from '../theme/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { MASTER_GRANTH_CATALOG, SAKHI_SANGRAH_ANG_METADATA, getSlotNumberForGranthSlug, loadMasterGranth, loadMasterGranthChapter, clearMasterGranthCaches } from '../data/granths/masterGranthIndex';
 import { KABIR_SAGAR_BODHS } from '../data/granths/kabirSagar';
@@ -76,7 +76,7 @@ import { ambientReaderAudio, DhunSoundType, speechReciter } from '../services/au
 import { sacredHaptics } from '../services/haptics';
 import { backgroundSync } from '../services/backgroundSync';
 import { FlowerBloomAnimation } from './FlowerBloomAnimation';
-import { FloatingAutoScrollBar } from './FloatingAutoScrollBar';
+import { scrollActiveReaderToTop } from '../hooks/useAutoScroll';
 import confetti from 'canvas-confetti';
 
 const NitnemGutkaReader = lazy(() =>
@@ -154,7 +154,13 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
     fontFamily,
     fontStyle: readerFontStyle,
     setFontStyle,
-    globalWallpaper
+    globalWallpaper,
+    activeReadingMode,
+    autoScrollSpeed,
+    setAutoScrollSpeed,
+    startMode7AutoScroll,
+    stopMode7AutoScroll,
+    registerChapterNavigator,
   } = useAppTheme();
   const { language: contextLang, t: contextT } = useLanguage();
   const lang = language || contextLang;
@@ -386,18 +392,12 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
   const [diarySavedId, setDiarySavedId] = useState<number | string | null>(null);
 
   // Auto-scroll, Page Flip & Special Script features
-  const [isAutoPlaying, setIsAutoPlaying] = useState<boolean>(false);
-  const [isAutoScrollPaused, setIsAutoScrollPaused] = useState<boolean>(false);
-  const [autoScrollSpeed, setAutoScrollSpeed] = useState<0.2 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 5>(1);
+  const isAutoPlaying = activeReadingMode === 'autoplay';
   const [isPageFlipMode, setIsPageFlipMode] = useState<boolean>(false);
   const [pageFlipIndex, setPageFlipIndex] = useState<number>(0);
   const [isLarivaarMode, setIsLarivaarMode] = useState<boolean>(false);
   const [isVisraamHighlightEnabled, setIsVisraamHighlightEnabled] = useState<boolean>(true);
   const autoPlayTimerRef = useRef<any>(null);
-
-  useEffect(() => {
-    if (!isAutoPlaying) setIsAutoScrollPaused(false);
-  }, [isAutoPlaying]);
 
   // Top Moveable Toolbar Quick Panel States
   const [activeQuickPanel, setActiveQuickPanel] = useState<'theme' | 'font' | 'highlighter' | 'autoscroll' | 'target' | 'dhun' | null>(null);
@@ -744,24 +744,43 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
     setCurrentPage(1);
   }, [selectedChapterId]);
 
-  // Save book scroll position & progress persistently
+  // Save book scroll position & sync global reading progress (0-100% clamped)
   useEffect(() => {
-    if (!selectedGranthSlug || !currentChapter) return;
+    if (!selectedGranthSlug || selectedGranthSlug === 'nitnem-gutka' || !currentChapter) return;
     const handleScrollAndSave = () => {
-      const totalVerses = currentChapter.verses?.length || 1;
-      const progressPercent = Math.min(100, Math.max(1, Math.round(((activeVerseIndex + 1) / totalVerses) * 100)));
+      const totalVerses = Math.max(1, currentChapter.verses?.length || 1);
+      const effectiveVerseIdx = Math.max(activeVerseIndex, (currentPage - 1) * VERSES_PER_PAGE);
+      const progressPercent = Math.min(100, Math.max(0, Math.round(((effectiveVerseIdx + 1) / totalVerses) * 100)));
       backgroundSync.saveBookProgress(selectedGranthSlug, {
         chapterId: currentChapter.id,
-        verseIndex: activeVerseIndex,
+        verseIndex: effectiveVerseIdx,
         scrollY: window.scrollY,
         progressPercent,
       });
+      try {
+        const chapIdx = Math.max(0, currentGranth.chapters.findIndex((c) => c.id === currentChapter.id));
+        const totalChaps = Math.max(1, currentGranth.chapters.length);
+        const granthLabel = currentGranth.shortTitle[language] || currentGranth.shortTitle.hi;
+        const chLabel = currentChapter.title[language] || currentChapter.title.hi;
+        const fullLabel =
+          language === 'pb'
+            ? `${granthLabel} — ਅਧਿਆਇ ${chapIdx + 1}/${totalChaps}: ${chLabel}`
+            : language === 'en'
+            ? `${granthLabel} — Ch ${chapIdx + 1}/${totalChaps}: ${chLabel}`
+            : `${granthLabel} — अध्याय ${chapIdx + 1}/${totalChaps}: ${chLabel}`;
+        const sampleVerse = currentChapter.verses?.[effectiveVerseIdx] || currentChapter.verses?.[0];
+        const sampleLines = sampleVerse?.lines?.[language] || sampleVerse?.lines?.hi || [];
+        localStorage.setItem('sahebworld_current_reading_title', fullLabel);
+        localStorage.setItem('sahebworld_current_reading_text', sampleLines.join(' ').slice(0, 140));
+        localStorage.setItem('sahebworld_current_reading_progress', String(progressPercent));
+        window.dispatchEvent(new CustomEvent('sahebworld_current_reading_updated'));
+      } catch {}
     };
 
     handleScrollAndSave();
     window.addEventListener('scroll', handleScrollAndSave, { passive: true });
     return () => window.removeEventListener('scroll', handleScrollAndSave);
-  }, [selectedGranthSlug, currentChapter, activeVerseIndex]);
+  }, [selectedGranthSlug, currentGranth, currentChapter, activeVerseIndex, currentPage, language]);
 
   // Automatically record accessed Sakhi / Granth segment in reading history (max 10)
   useEffect(() => {
@@ -836,7 +855,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
   const handleGranthPageChange = (page: number) => {
     sacredHaptics.lightTap();
     setCurrentPage(page);
-    window.scrollTo({ top: 180, behavior: 'smooth' });
+    scrollActiveReaderToTop(null, 'smooth');
   };
 
   // Calculate words in current chapter/Sakhi segment
@@ -889,55 +908,55 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
     }
   };
 
-  // High-precision smooth Auto-scroll & Page Flip engine
+  // Global Mode #7 Chapter & Page Navigator registration
+  const granthNavStateRef = useRef({
+    currentGranth,
+    currentChapter,
+    currentPage,
+    totalPages,
+    isPageFlipMode,
+    versesLength: filteredVerses.length,
+    isLoading: isGranthLoading || isChapterLoading,
+    handleNextChapter: () => {},
+  });
+
   useEffect(() => {
-    let animationFrameId: number | null = null;
-    let pageFlipTimer: any = null;
-    let lastTimestamp: number | null = null;
-
-    if (isAutoPlaying && !isAutoScrollPaused) {
-      if (isPageFlipMode) {
-        const baseIntervalMs = 4500;
-        const flipIntervalMs = Math.max(700, Math.round(baseIntervalMs / autoScrollSpeed));
-        pageFlipTimer = setInterval(() => {
-          setPageFlipIndex((prev) => {
-            if (prev >= filteredVerses.length - 1) {
-              setIsAutoPlaying(false);
-              return prev;
-            }
-            return prev + 1;
-          });
-        }, flipIntervalMs);
-      } else {
-        const basePxPerSec = 40;
-        const pxPerSec = basePxPerSec * autoScrollSpeed;
-
-        const performScrollStep = (timestamp: number) => {
-          if (!lastTimestamp) lastTimestamp = timestamp;
-          const deltaSec = (timestamp - lastTimestamp) / 1000;
-          lastTimestamp = timestamp;
-
-          if (deltaSec > 0 && deltaSec < 0.2) {
-            const pixelsToScroll = pxPerSec * deltaSec;
-            window.scrollBy(0, pixelsToScroll);
-          }
-
-          if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 25) {
-            setIsAutoPlaying(false);
-          } else {
-            animationFrameId = requestAnimationFrame(performScrollStep);
-          }
-        };
-
-        animationFrameId = requestAnimationFrame(performScrollStep);
-      }
+    if (!selectedGranthSlug || selectedGranthSlug === 'nitnem-gutka' || !currentChapter) {
+      return registerChapterNavigator(null);
     }
-
-    return () => {
-      if (animationFrameId) cancelAnimationFrame(animationFrameId);
-      if (pageFlipTimer) clearInterval(pageFlipTimer);
-    };
-  }, [isAutoPlaying, isAutoScrollPaused, autoScrollSpeed, isPageFlipMode, filteredVerses.length]);
+    return registerChapterNavigator({
+      hasNextChapter: () => {
+        const s = granthNavStateRef.current;
+        if (!s.isPageFlipMode && s.currentPage < s.totalPages) return true;
+        if (!s.currentChapter) return false;
+        const idx = s.currentGranth.chapters.findIndex((c) => c.id === s.currentChapter!.id);
+        return idx >= 0 && idx < s.currentGranth.chapters.length - 1;
+      },
+      goToNextChapter: () => {
+        const s = granthNavStateRef.current;
+        if (!s.isPageFlipMode && s.currentPage < s.totalPages) {
+          setCurrentPage((p) => p + 1);
+          setActiveVerseIndex(0);
+          scrollActiveReaderToTop(null, 'instant');
+          return;
+        }
+        s.handleNextChapter();
+      },
+      isPageFlipActive: () => granthNavStateRef.current.isPageFlipMode,
+      onPageFlipNext: () => {
+        let didAdvance = false;
+        setPageFlipIndex((prev) => {
+          if (prev < granthNavStateRef.current.versesLength - 1) {
+            didAdvance = true;
+            return prev + 1;
+          }
+          return prev;
+        });
+        return didAdvance;
+      },
+      isContentLoading: () => granthNavStateRef.current.isLoading,
+    });
+  }, [selectedGranthSlug, currentChapter?.id, isPageFlipMode, filteredVerses.length, currentPage, totalPages, registerChapterNavigator]);
 
   // Synchronize global Reading Suite mode changes cleanly into Granth readers
   useEffect(() => {
@@ -959,7 +978,6 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
         setIsInterlinearView(false);
         setZenMode(false);
         setIsLarivaarMode(false);
-        setIsAutoPlaying(false);
       }
     };
 
@@ -978,14 +996,8 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
       setIsVisraamHighlightEnabled((prev) => (typeof active === 'boolean' ? active : !prev));
     };
 
-    const handleAutoScrollToggle = (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      if (detail?.active !== undefined) {
-        setIsAutoPlaying(Boolean(detail.active));
-      }
-      if (detail?.speed !== undefined) {
-        setAutoScrollSpeed(detail.speed);
-      }
+    const handleAutoScrollToggle = () => {
+      // Handled globally by ThemeContext + GlobalMode7Controller
     };
 
     const handleAutoScrollSpeed = (e: Event) => {
@@ -1703,11 +1715,25 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
     if (currentIndex < currentGranth.chapters.length - 1) {
       setSelectedChapterId(currentGranth.chapters[currentIndex + 1].id);
       setActiveVerseIndex(0);
-      scrollLibraryIntoView();
+      setPageFlipIndex(0);
+      setCurrentPage(1);
+      scrollActiveReaderToTop(null, 'instant');
     } else {
+      stopMode7AutoScroll(false);
       setShowCompletionModal(true);
       confetti({ particleCount: 75, spread: 90, origin: { y: 0.6 } });
     }
+  };
+
+  granthNavStateRef.current = {
+    currentGranth,
+    currentChapter,
+    currentPage,
+    totalPages,
+    isPageFlipMode,
+    versesLength: filteredVerses.length,
+    isLoading: isGranthLoading || isChapterLoading,
+    handleNextChapter,
   };
 
   const handlePrevChapter = () => {
@@ -1716,7 +1742,9 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
     if (currentIndex > 0) {
       setSelectedChapterId(currentGranth.chapters[currentIndex - 1].id);
       setActiveVerseIndex(0);
-      scrollLibraryIntoView();
+      setPageFlipIndex(0);
+      setCurrentPage(1);
+      scrollActiveReaderToTop(null, 'instant');
     }
   };
 
@@ -2437,9 +2465,10 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                 type="button"
                 onClick={() => {
                   sacredHaptics.lightTap();
+                  stopMode7AutoScroll(false);
                   setSelectedGranthSlug('');
                   setSelectedChapterId('');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  scrollActiveReaderToTop(null, 'smooth');
                 }}
                 style={{
                   backgroundColor: theme.stepActiveBg,
@@ -3990,7 +4019,11 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                   <button
                     onClick={() => {
                       sacredHaptics.lightTap();
-                      setIsAutoPlaying(!isAutoPlaying);
+                      if (isAutoPlaying) {
+                        stopMode7AutoScroll(false);
+                      } else {
+                        startMode7AutoScroll();
+                      }
                     }}
                     className={`px-3.5 py-1.5 rounded-lg font-bold text-xs flex items-center gap-1.5 transition cursor-pointer ${
                       isAutoPlaying ? 'bg-[#8B2500] text-white animate-pulse' : 'bg-black/10 hover:bg-black/20'
@@ -4005,9 +4038,9 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                   </button>
                 </div>
 
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 flex-wrap">
                   <span className="font-bold text-amber-700 mr-1">{language === 'pb' ? 'ਗਤੀ:' : language === 'en' ? 'Speed:' : 'गति:'}</span>
-                  {([0.5, 1, 1.5, 2, 2.5, 3, 5] as const).map((spd) => (
+                  {AUTO_SCROLL_SPEED_PRESETS.map((spd) => (
                     <button
                       key={spd}
                       onClick={() => {
@@ -4201,7 +4234,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                           setIsInterlinearView(false);
                           setZenMode(false);
                           setIsLarivaarMode(false);
-                          setIsAutoPlaying(false);
+                          stopMode7AutoScroll(true);
                           setShowAdvancedSuiteModal(false);
                         },
                       },
@@ -4217,6 +4250,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                           setIsParallelView(false);
                           setIsInterlinearView(false);
                           setZenMode(false);
+                          stopMode7AutoScroll(false);
                           setShowAdvancedSuiteModal(false);
                         },
                       },
@@ -4232,6 +4266,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                           setIsPageFlipMode(false);
                           setIsInterlinearView(false);
                           setZenMode(false);
+                          stopMode7AutoScroll(false);
                           setShowAdvancedSuiteModal(false);
                         },
                       },
@@ -4244,6 +4279,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                         active: zenMode,
                         action: () => {
                           setZenMode(!zenMode);
+                          stopMode7AutoScroll(false);
                           setShowAdvancedSuiteModal(false);
                         },
                       },
@@ -4256,6 +4292,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                         active: isLarivaarMode,
                         action: () => {
                           setIsLarivaarMode(!isLarivaarMode);
+                          stopMode7AutoScroll(false);
                           setShowAdvancedSuiteModal(false);
                         },
                       },
@@ -4268,6 +4305,7 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                         active: isVisraamHighlightEnabled,
                         action: () => {
                           setIsVisraamHighlightEnabled(!isVisraamHighlightEnabled);
+                          stopMode7AutoScroll(false);
                           setShowAdvancedSuiteModal(false);
                         },
                       },
@@ -4279,7 +4317,13 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
                         titleEn: '7. Auto-Scroll & Breath',
                         active: isAutoPlaying,
                         action: () => {
-                          setIsAutoPlaying(!isAutoPlaying);
+                          if (isAutoPlaying) {
+                            stopMode7AutoScroll(false);
+                          } else {
+                            setIsPageFlipMode(false);
+                            setZenMode(false);
+                            startMode7AutoScroll();
+                          }
                           setShowAdvancedSuiteModal(false);
                         },
                       },
@@ -6236,18 +6280,6 @@ export const MasterGranthLibrary: React.FC<MasterGranthLibraryProps> = ({
           language === 'en' ? 'Saheb Bandagi Saheb! Today you have completed the study of a new truth of life. Saheb Bandagi Saheb 🙏' :
           'साहेब बंदगी साहेब! आज आपने जीवन के एक नए सत्य का स्वाध्याय पूरा किया। साहेब बंदगी साहेब 🙏'
         }
-      />
-      <FloatingAutoScrollBar
-        isActive={isAutoPlaying}
-        isPaused={isAutoScrollPaused}
-        speed={autoScrollSpeed}
-        language={language}
-        onTogglePlayPause={() => setIsAutoScrollPaused((p) => !p)}
-        onChangeSpeed={(spd) => setAutoScrollSpeed(spd as 0.2 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 5)}
-        onClose={() => {
-          setIsAutoPlaying(false);
-          setIsAutoScrollPaused(false);
-        }}
       />
     </div>
   );

@@ -203,7 +203,7 @@ function pickLocalizedTriple(
 }
 
 /**
- * Shared Image Pool across Slot #21 (Divya Darshan Gallery) and Slot #60 (Teerth & Wallpaper Gallery).
+ * Shared Image Pool for Slot #21 (Divya Darshan Gallery + migrated Teerth Wallpapers).
  * Deduplicates entries by normalized raw image URL / ID and merges tags so image entries never duplicate.
  */
 export function getSharedImagePool(options: {

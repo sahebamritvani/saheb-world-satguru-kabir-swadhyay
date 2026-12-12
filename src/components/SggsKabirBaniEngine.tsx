@@ -35,6 +35,7 @@ import { sacredHaptics } from '../services/haptics';
 import { speechReciter } from '../services/audioDhun';
 import { SacredLoader } from './SacredLoader';
 import { PaginationControls } from './PaginationControls';
+import { scrollActiveReaderToTop } from '../hooks/useAutoScroll';
 import {
   ADMIN_SLOTS_UPDATED_EVENT,
   SAHEB_DATA_UPDATED_EVENT,
@@ -104,7 +105,7 @@ interface SggsKabirBaniEngineProps {
 
 export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack }) => {
   const { language } = useLanguage();
-  const { theme } = useAppTheme();
+  const { theme, registerChapterNavigator } = useAppTheme();
 
   const [activeTab, setActiveTab] = useState<'all' | 'salok' | 'shabad' | 'bavan-akhari' | 'dialogue' | 'raags' | 'history'>('all');
   const [selectedRaag, setSelectedRaag] = useState<string>('all');
@@ -411,6 +412,47 @@ export const SggsKabirBaniEngine: React.FC<SggsKabirBaniEngineProps> = ({ onBack
     setCurrentPage(page);
     verseListRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+
+  const sggsNavRef = useRef({
+    activeTab,
+    currentPage,
+    totalPages,
+    selectedChapterNum,
+    isLoadingSggs,
+    handleSelectChapter,
+  });
+  sggsNavRef.current = {
+    activeTab,
+    currentPage,
+    totalPages,
+    selectedChapterNum,
+    isLoadingSggs,
+    handleSelectChapter,
+  };
+
+  useEffect(() => {
+    if (activeTab === 'history' || activeTab === 'raags') {
+      return registerChapterNavigator(null);
+    }
+    return registerChapterNavigator({
+      hasNextChapter: () => {
+        const s = sggsNavRef.current;
+        if (s.currentPage < s.totalPages) return true;
+        return typeof s.selectedChapterNum === 'number' && s.selectedChapterNum < 21;
+      },
+      goToNextChapter: () => {
+        const s = sggsNavRef.current;
+        if (s.currentPage < s.totalPages) {
+          setCurrentPage((p) => p + 1);
+          scrollActiveReaderToTop(null, 'instant');
+        } else if (typeof s.selectedChapterNum === 'number' && s.selectedChapterNum < 21) {
+          s.handleSelectChapter(s.selectedChapterNum + 1);
+          scrollActiveReaderToTop(null, 'instant');
+        }
+      },
+      isContentLoading: () => sggsNavRef.current.isLoadingSggs,
+    });
+  }, [activeTab, currentPage, totalPages, selectedChapterNum, registerChapterNavigator]);
 
   return (
     <div className="space-y-6 sm:space-y-8 max-w-7xl mx-auto w-full pb-24">

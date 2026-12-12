@@ -27,7 +27,7 @@ import {
 } from 'lucide-react';
 import { Language, SACRED_BRANDING, ReaderCustomTheme, ReaderFontSize, ReaderTarget, AppView } from '../types';
 import { translations } from '../data/translations';
-import { useAppTheme, LINE_HEIGHT_PRESETS } from '../theme/ThemeContext';
+import { useAppTheme, LINE_HEIGHT_PRESETS, AUTO_SCROLL_SPEED_PRESETS } from '../theme/ThemeContext';
 import { sacredHaptics } from '../services/haptics';
 import { 
   getReadingHistory, 
@@ -66,6 +66,9 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
     setAutoScrollActive,
     autoScrollSpeed,
     setAutoScrollSpeed,
+    activeReadingMode,
+    startMode7AutoScroll,
+    stopMode7AutoScroll,
     zenModeActive,
     setZenModeActive,
     larivaarModeActive,
@@ -156,7 +159,8 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
   const [currentReadingProgress, setCurrentReadingProgress] = useState<number>(() => {
     try {
       const saved = localStorage.getItem('sahebworld_current_reading_progress');
-      return saved ? parseInt(saved, 10) : 0;
+      const parsed = saved ? parseInt(saved, 10) : 0;
+      return Math.min(100, Math.max(0, Number.isFinite(parsed) ? parsed : 0));
     } catch {
       return 0;
     }
@@ -177,7 +181,10 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
         setCurrentReadingText(localStorage.getItem('sahebworld_current_reading_text') || '');
         setCurrentReadingTitle(localStorage.getItem('sahebworld_current_reading_title') || '');
         const savedProgress = localStorage.getItem('sahebworld_current_reading_progress');
-        setCurrentReadingProgress(savedProgress ? parseInt(savedProgress, 10) : 0);
+        const parsed = savedProgress ? parseInt(savedProgress, 10) : 0;
+        setCurrentReadingProgress(
+          Math.min(100, Math.max(0, Number.isFinite(parsed) ? parsed : 0))
+        );
         const savedWpm = localStorage.getItem('sahebworld_reading_wpm');
         if (savedWpm) {
           setReadingWpm(parseInt(savedWpm, 10));
@@ -233,7 +240,9 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
   const handleSelectReadingMode = (modeId: string) => {
     sacredHaptics.lightTap();
     // Ensure mutual exclusivity: reset all auxiliary mode flags first
-    setAutoScrollActive(false);
+    if (modeId !== 'autoplay') {
+      stopMode7AutoScroll(modeId === 'scroll');
+    }
     setZenModeActive(false);
     setLarivaarModeActive(false);
     setVisraamModeActive(false);
@@ -295,11 +304,7 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
         onClose();
         break;
       case 'autoplay':
-        setAutoScrollActive(true);
-        try {
-          localStorage.setItem('sahebworld_autoscroll_active', 'true');
-          window.dispatchEvent(new CustomEvent('sahebworld_autoscroll_toggled', { detail: { active: true, speed: autoScrollSpeed } }));
-        } catch {}
+        startMode7AutoScroll();
         showToast(isHi ? 'स्वतः स्क्रॉल एवं श्वास मोड सक्रिय!' : isPb ? 'ਸਵੈ-ਸਕ੍ਰੋਲ ਤੇ ਸੁਆਸ ਮੋਡ ਚਾਲੂ!' : 'Auto-Scroll & Breath Mode Active!');
         onClose();
         break;
@@ -622,10 +627,10 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
                     titleHi: '७. स्वतः स्क्रॉल एवं दिव्य श्वास चक्र',
                     titlePb: '੭. ਸਵੈ-ਸਕ੍ਰੋਲ ਤੇ ਸੁਆਸ ਚੱਕਰ',
                     titleEn: '7. Auto-Scroll & Breath',
-                    descHi: '0.5x-5x गति स्क्रॉल, श्वास प्राणायाम व पृष्ठभूमि धुन',
-                    descPb: '੦.੫x-੫x ਗਤੀ ਸਕ੍ਰੋਲ, ਸੁਆਸ ਚੱਕਰ ਤੇ ਪਿਛੋਕੜ ਧੁਨ',
-                    descEn: 'Guided auto-scroll & breathing rhythm',
-                    active: autoScrollActive,
+                    descHi: '0.2x–5x गति स्क्रॉल, श्वास प्राणायाम व पृष्ठभूमि धुन',
+                    descPb: '0.2x–5x ਗਤੀ ਸਕ੍ਰੋਲ, ਸੁਆਸ ਚੱਕਰ ਤੇ ਪਿਛੋਕੜ ਧੁਨ',
+                    descEn: '0.2x–5x guided auto-scroll & breathing rhythm',
+                    active: activeReadingMode === 'autoplay',
                     action: () => handleSelectReadingMode('autoplay'),
                   },
                   {
@@ -776,9 +781,9 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
               <button
                 type="button"
                 onClick={() => {
-                  const speeds = [0.5, 1, 1.5, 2, 2.5, 3];
-                  const currentIdx = speeds.indexOf(autoScrollSpeed);
-                  const nextIdx = (currentIdx === -1 ? 1 : currentIdx + 1) % speeds.length;
+                  const speeds = [...AUTO_SCROLL_SPEED_PRESETS];
+                  const currentIdx = speeds.indexOf(autoScrollSpeed as any);
+                  const nextIdx = (currentIdx === -1 ? 2 : currentIdx + 1) % speeds.length;
                   handleSpeedChange(speeds[nextIdx]);
                 }}
                 style={{ backgroundColor: theme.bgSecondary, borderColor: theme.borderOrnament }}
@@ -843,7 +848,7 @@ export const AdvancedReadingSuiteModal: React.FC<AdvancedReadingSuiteModalProps>
                   <span>{isHi ? 'स्वतः स्क्रॉल गति (Auto-Scroll Speed Range): 0.2x - 5x' : isPb ? 'ਸਵੈ-ਸਕ੍ਰੋਲ ਗਤੀ: 0.2x - 5x' : 'Auto-Scroll Speed: 0.2x - 5x'}</span>
                 </h4>
                 <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
-                  {([0.2, 0.5, 1, 1.5, 2, 2.5, 3, 5] as const).map((spd) => (
+                  {AUTO_SCROLL_SPEED_PRESETS.map((spd) => (
                     <button
                       key={spd}
                       type="button"

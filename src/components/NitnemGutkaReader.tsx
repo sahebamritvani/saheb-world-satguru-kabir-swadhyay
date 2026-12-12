@@ -101,8 +101,7 @@ import { speechReciter, ambientReaderAudio, DhunSoundType } from '../services/au
 import { AmbientSoundPlayer } from './AmbientSoundPlayer';
 import { PothiFlipBook, PothiPageData } from './PothiFlipBook';
 import { ReadingModeSelector } from './ReadingModeSelector';
-import { useAutoScroll } from '../hooks/useAutoScroll';
-import { FloatingAutoScrollBar } from './FloatingAutoScrollBar';
+import { useAutoScroll as _unusedUseAutoScroll, scrollActiveReaderToTop } from '../hooks/useAutoScroll';
 import { JaapMalaCounter } from './JaapMalaCounter';
 import { SandhukkariGlossaryModal } from './SandhukkariGlossaryModal';
 import { SacredMaryadaModal } from './SacredMaryadaModal';
@@ -397,7 +396,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
   onOpenSettings,
   onNavigateView,
 }) => {
-  const { theme, themeMode, setThemeMode, isDarkMode, globalWallpaper, fontSize, setFontSize, lineHeight, setLineHeight, widthMode, setWidthMode, fontFamily, fontStyle, setFontStyle } = useAppTheme();
+  const { theme, themeMode, setThemeMode, isDarkMode, globalWallpaper, fontSize, setFontSize, lineHeight, setLineHeight, widthMode, setWidthMode, fontFamily, fontStyle, setFontStyle, activeReadingMode, isAutoScrolling, autoScrollSpeed, setAutoScrollSpeed, startMode7AutoScroll, stopMode7AutoScroll, registerChapterNavigator, keepScreenAwake, setKeepScreenAwake } = useAppTheme();
   const { language: contextLang, setLanguage: contextSetLanguage, t: contextT } = useLanguage();
   const language = propLanguage || contextLang;
   const lang = language;
@@ -587,15 +586,10 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
   const [viewMode, setViewMode] = useState<'selection' | 'reading'>('selection');
 
   // Auto-Advance / Auto-Scroll & Pure Vani (Sirf Vani Auto-Path)
-  const [isAutoPlaying, setIsAutoPlaying] = useState<boolean>(false);
-  const [isAutoScrollPaused, setIsAutoScrollPaused] = useState<boolean>(false);
-  const [autoScrollSpeed, setAutoScrollSpeed] = useState<0.2 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 5>(1);
+  const isAutoPlaying = activeReadingMode === 'autoplay';
   const [isPureVaniMode, setIsPureVaniMode] = useState<boolean>(false);
   const [isAudioPaused, setIsAudioPaused] = useState<boolean>(false);
 
-  useEffect(() => {
-    if (!isAutoPlaying) setIsAutoScrollPaused(false);
-  }, [isAutoPlaying]);
   const [pathContinuityMode, setPathContinuityMode] = useState<'full-path' | 'single-chapter'>(() => {
     try {
       const saved = localStorage.getItem('sahebworld_nitnem_path_continuity');
@@ -620,6 +614,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
     setCurrentReadingMode(modeId);
     sacredHaptics.lightTap();
     if (modeId === 'pure_vani') {
+      stopMode7AutoScroll(false);
       enterPureVaniMode();
       return;
     }
@@ -632,7 +627,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
         setIsZenMode(false);
         setIsLarivaarMode(false);
         setIsVisraamHighlightEnabled(false);
-        setIsAutoPlaying(false);
+        stopMode7AutoScroll(true);
         setShowBhavarthGlobal(false);
         setIsSanthiyaMode(false);
         break;
@@ -641,7 +636,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
         setIsZenMode(false);
         setIsLarivaarMode(false);
         setIsVisraamHighlightEnabled(false);
-        setIsAutoPlaying(false);
+        stopMode7AutoScroll(false);
         setShowBhavarthGlobal(false);
         setIsSanthiyaMode(false);
         break;
@@ -653,14 +648,14 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
         setIsZenMode(false);
         setIsLarivaarMode(false);
         setIsVisraamHighlightEnabled(false);
-        setIsAutoPlaying(false);
+        stopMode7AutoScroll(false);
         break;
       case 'zen':
         setIsZenMode(true);
         setIsPageFlipMode(false);
         setIsLarivaarMode(false);
         setIsVisraamHighlightEnabled(false);
-        setIsAutoPlaying(false);
+        stopMode7AutoScroll(false);
         setIsSanthiyaMode(false);
         break;
       case 'larivaar':
@@ -668,7 +663,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
         setIsPageFlipMode(false);
         setIsZenMode(false);
         setIsVisraamHighlightEnabled(false);
-        setIsAutoPlaying(false);
+        stopMode7AutoScroll(false);
         setIsSanthiyaMode(false);
         break;
       case 'visraam':
@@ -676,16 +671,16 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
         setIsPageFlipMode(false);
         setIsZenMode(false);
         setIsLarivaarMode(false);
-        setIsAutoPlaying(false);
+        stopMode7AutoScroll(false);
         setIsSanthiyaMode(false);
         break;
       case 'autoplay':
         setIsPageFlipMode(false);
-        setIsAutoPlaying(true);
         setIsZenMode(false);
         setIsLarivaarMode(false);
         setIsVisraamHighlightEnabled(false);
         setIsSanthiyaMode(false);
+        startMode7AutoScroll();
         break;
       case 'swadhyay':
         setIsPageFlipMode(false);
@@ -693,17 +688,16 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
         setIsZenMode(false);
         setIsLarivaarMode(false);
         setIsVisraamHighlightEnabled(false);
-        setIsAutoPlaying(false);
+        stopMode7AutoScroll(false);
         setIsSanthiyaMode(false);
         break;
       case 'akhand':
         setIsPageFlipMode(false);
-        setIsAutoPlaying(true);
-        setAutoScrollSpeed(1.5);
         setIsZenMode(false);
         setIsLarivaarMode(false);
         setIsVisraamHighlightEnabled(false);
         setIsSanthiyaMode(false);
+        startMode7AutoScroll(1.5);
         if (!isFullBaniAudioPlaying) {
           handleToggleFullBaniAudio();
         }
@@ -982,59 +976,15 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
     };
   }, []);
 
-  // --- KEEP SCREEN AWAKE (WAKE LOCK API WITH TOGGLE & VISIBILITY RE-ACQUISITION) ---
-  const [keepScreenAwake, setKeepScreenAwake] = useState<boolean>(() => {
-    try {
-      const saved = localStorage.getItem('sahebworld_nitnem_wakelock');
-      return saved === null ? true : saved === 'true';
-    } catch {
-      return true;
-    }
-  });
-
+  // --- KEEP SCREEN AWAKE (GLOBAL WAKE LOCK SYNCED WITH THEMECONTEXT & MODE #7) ---
   const toggleKeepScreenAwake = () => {
     sacredHaptics.lightTap();
-    setKeepScreenAwake((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem('sahebworld_nitnem_wakelock', String(next));
-      } catch {}
-      return next;
-    });
+    const next = !keepScreenAwake;
+    setKeepScreenAwake(next);
+    try {
+      localStorage.setItem('sahebworld_nitnem_wakelock', String(next));
+    } catch {}
   };
-
-  useEffect(() => {
-    let wakeLock: any = null;
-    let isDisposed = false;
-
-    const requestWakeLock = async () => {
-      if (!keepScreenAwake || isDisposed) return;
-      try {
-        if ('wakeLock' in navigator && document.visibilityState === 'visible') {
-          wakeLock = await (navigator as any).wakeLock.request('screen');
-        }
-      } catch {}
-    };
-
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible' && keepScreenAwake) {
-        requestWakeLock();
-      }
-    };
-
-    if (keepScreenAwake) {
-      requestWakeLock();
-      document.addEventListener('visibilitychange', handleVisibilityChange);
-    }
-
-    return () => {
-      isDisposed = true;
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      if (wakeLock) {
-        wakeLock.release().catch(() => {});
-      }
-    };
-  }, [keepScreenAwake]);
 
   useEffect(() => {
     const syncBhavarth = (e: Event) => {
@@ -1169,24 +1119,45 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
     }
   });
 
-  // Save last read position automatically whenever active verse or section changes
+  // Save last read position & sync chapter progress cleanly (0-100%, chapter-labeled)
   useEffect(() => {
     if (viewMode === 'reading' && selectedSectionId) {
       const currentSec = nitnemSections.find(s => s.id === selectedSectionId);
       if (currentSec) {
+        const chapIdx = Math.max(0, nitnemSections.findIndex(s => s.id === selectedSectionId));
+        const totalChaps = Math.max(1, nitnemSections.length);
+        const secTitle = currentSec.title[lang] || currentSec.title.hi;
         const pos = {
           sectionId: selectedSectionId,
           verseIndex: activeVerseIndex,
-          title: currentSec.title[lang] || currentSec.title.hi,
+          title: secTitle,
           timestamp: Date.now()
         };
         setLastReadPosition(pos);
         try {
           localStorage.setItem('sahebworld_last_read_nitnem', JSON.stringify(pos));
+          const chapLabel =
+            lang === 'pb'
+              ? `ਅਧਿਆਇ ${chapIdx + 1}/${totalChaps}: ${secTitle}`
+              : lang === 'en'
+              ? `Chapter ${chapIdx + 1}/${totalChaps}: ${secTitle}`
+              : `अध्याय ${chapIdx + 1}/${totalChaps}: ${secTitle}`;
+          const verseArr = currentSec.verses || [];
+          const verseItem = verseArr[activeVerseIndex] || verseArr[0];
+          const sampleLines = verseItem?.lines?.[lang] || verseItem?.lines?.hi || [];
+          const sampleText = sampleLines.join(' ');
+          const computedPct = verseArr.length > 0
+            ? Math.round(((activeVerseIndex + 1) / verseArr.length) * 100)
+            : 0;
+          const clampedPct = Math.min(100, Math.max(0, scrollProgressPercent > 0 ? scrollProgressPercent : computedPct));
+          localStorage.setItem('sahebworld_current_reading_title', chapLabel);
+          localStorage.setItem('sahebworld_current_reading_text', sampleText.slice(0, 140));
+          localStorage.setItem('sahebworld_current_reading_progress', String(clampedPct));
+          window.dispatchEvent(new CustomEvent('sahebworld_current_reading_updated'));
         } catch {}
       }
     }
-  }, [selectedSectionId, activeVerseIndex, viewMode, lang, nitnemSections]);
+  }, [selectedSectionId, activeVerseIndex, viewMode, lang, nitnemSections, scrollProgressPercent]);
 
   // Save bookmarks
   const toggleBookmark = (verse: NitnemVersePair) => {
@@ -1213,6 +1184,13 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
 
   // Synchronize settings from AdvancedReadingSuiteModal and other global controllers
   useEffect(() => {
+    if (activeReadingMode === 'autoplay') {
+      setCurrentReadingMode('autoplay');
+      setIsPageFlipMode(false);
+    }
+  }, [activeReadingMode]);
+
+  useEffect(() => {
     const handleFramework = (e: Event) => {
       const fw = (e as CustomEvent).detail?.framework;
       if (fw) {
@@ -1227,18 +1205,14 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
           setIsZenMode(false);
           setIsLarivaarMode(false);
           setIsVisraamHighlightEnabled(false);
-          setIsAutoPlaying(false);
         }
       }
     };
 
     const handleAutoScrollToggle = (e: Event) => {
       const active = (e as CustomEvent).detail?.active;
-      if (active !== undefined) {
-        setIsAutoPlaying(active);
-        if (active) {
-          setCurrentReadingMode('autoplay');
-        }
+      if (active) {
+        setCurrentReadingMode('autoplay');
       }
     };
 
@@ -1662,23 +1636,10 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
 
   const scrollToContainerTop = () => {
     sacredHaptics.lightTap();
-    const scrollOptions: ScrollToOptions = { top: 0, behavior: 'smooth' };
-    window.scrollTo(scrollOptions);
-    document.documentElement.scrollTo(scrollOptions);
-    document.body.scrollTo(scrollOptions);
-    const rootEl = document.getElementById('root');
-    if (rootEl) {
-      rootEl.scrollTo(scrollOptions);
-    }
+    scrollActiveReaderToTop(isZenMode ? containerRef.current : smoothScrollRef.current, 'smooth');
     const readerRoot = document.getElementById('nitnem-gutka-reader-root');
     if (readerRoot) {
-      readerRoot.scrollTo(scrollOptions);
-    }
-    if (smoothScrollRef.current) {
-      smoothScrollRef.current.scrollTo(scrollOptions);
-    }
-    if (containerRef.current) {
-      containerRef.current.scrollTo(scrollOptions);
+      readerRoot.scrollTo({ top: 0, behavior: 'smooth' });
     }
     const topBanner = document.getElementById('nitnem-reading-top-header');
     if (topBanner) {
@@ -1712,16 +1673,11 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
 
     setSelectedSectionId(sectionId);
     setActiveVerseIndex(0);
+    setPageFlipIndex(0);
     setReadVersesSet(new Set([1]));
     setReadingProgressCount(1);
-    setIsAutoPlaying(false);
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    if (smoothScrollRef.current) {
-      smoothScrollRef.current.scrollTo({ top: 0, behavior: 'instant' });
-    }
-    if (containerRef.current) {
-      containerRef.current.scrollTo({ top: 0, behavior: 'instant' });
-    }
+    setScrollProgressPercent(0);
+    scrollActiveReaderToTop(isZenMode ? containerRef.current : smoothScrollRef.current, 'instant');
 
     if (options?.autoPlayAudio || isPureVaniModeRef.current) {
       playbackFallbackTimerRef.current = window.setTimeout(() => {
@@ -1758,26 +1714,52 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
     return () => clearInterval(interval);
   }, []);
 
-  // --- AUTO-SCROLL & PAGE FLIP ENGINE ---
-  // Yield to audio-synced verse/line scroll when Full Bani recitation is active
-  useAutoScroll({
-    containerRef: isZenMode ? containerRef : smoothScrollRef,
-    isActive: isAutoPlaying && !isAutoScrollPaused && !isFullBaniAudioPlaying,
-    speedMultiplier: autoScrollSpeed,
-    isPageFlipMode: isPageFlipMode,
-    onPageFlipNext: () => {
-      setPageFlipIndex((prev) => {
-        if (prev >= versesList.length - 1) {
-          setIsAutoPlaying(false);
-          return prev;
-        }
-        return prev + 1;
-      });
-    },
-    onComplete: () => {
-      setIsAutoPlaying(false);
-    }
+  // --- REGISTER GLOBAL MODE #7 CHAPTER NAVIGATOR ---
+  const nitnemNavStateRef = useRef({
+    currentOverallIndex,
+    totalSections: nitnemSections.length,
+    isPageFlipMode,
+    versesLength: versesList.length,
+    isLoadingCategoryData,
+    isFullBaniAudioPlaying,
+    handleNextSection,
   });
+  nitnemNavStateRef.current = {
+    currentOverallIndex,
+    totalSections: nitnemSections.length,
+    isPageFlipMode,
+    versesLength: versesList.length,
+    isLoadingCategoryData,
+    isFullBaniAudioPlaying,
+    handleNextSection,
+  };
+
+  useEffect(() => {
+    if (viewMode !== 'reading') {
+      return registerChapterNavigator(null);
+    }
+    return registerChapterNavigator({
+      preferredContainerRef: isZenMode ? containerRef : smoothScrollRef,
+      hasNextChapter: () =>
+        nitnemNavStateRef.current.currentOverallIndex >= 0 &&
+        nitnemNavStateRef.current.currentOverallIndex < nitnemNavStateRef.current.totalSections - 1,
+      goToNextChapter: () => nitnemNavStateRef.current.handleNextSection(),
+      isPageFlipActive: () => nitnemNavStateRef.current.isPageFlipMode,
+      onPageFlipNext: () => {
+        let didAdvance = false;
+        setPageFlipIndex((prev) => {
+          if (prev < nitnemNavStateRef.current.versesLength - 1) {
+            didAdvance = true;
+            return prev + 1;
+          }
+          return prev;
+        });
+        return didAdvance;
+      },
+      isContentLoading: () => nitnemNavStateRef.current.isLoadingCategoryData,
+      isScrollYielded: () => nitnemNavStateRef.current.isFullBaniAudioPlaying,
+    });
+  }, [viewMode, isZenMode, registerChapterNavigator, selectedSectionId, versesList.length]);
 
   // --- KEYBOARD SHORTCUTS FOR PAGE FLIP ---
   useEffect(() => {
@@ -2059,7 +2041,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
     setIsSanthiyaMode(false);
     setShowBhavarthGlobal(false);
     setVerseBhavarthOverrides({});
-    setIsAutoPlaying(false);
+    stopMode7AutoScroll(false);
     setPinnedVerseId(null);
     setCompletedNextSectionInfo(null);
 
@@ -2466,6 +2448,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
       {/* Top Return Bar for Zen Mode - Centered so it never covers the Settings icon */}
       {isZenMode && (
         <button
+          id="nitnem-zen-topbar"
           type="button"
           onClick={() => {
             setIsZenMode(false);
@@ -2502,7 +2485,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                     stopAllAudioPlayback();
                   }
                   setViewMode('selection');
-                  setIsAutoPlaying(false);
+                  stopMode7AutoScroll(false);
                 }}
                 className="min-h-[36px] min-w-[36px] sm:min-h-[40px] px-2 sm:px-2.5 py-1.5 bg-white/15 hover:bg-white/25 rounded-xl transition cursor-pointer font-bold text-xs flex items-center justify-center gap-1 shrink-0 whitespace-nowrap"
                 aria-label={language === 'pb' ? 'ਵਾਪਸ' : language === 'en' ? 'Back' : 'वापस'}
@@ -2560,7 +2543,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
               onClick={() => {
                 sacredHaptics.lightTap();
                 stopAllAudioPlayback();
-                setIsAutoPlaying(false);
+                stopMode7AutoScroll(false);
                 setViewMode('selection');
                 setIsIndexSectionCollapsed(false);
                 window.setTimeout(() => {
@@ -3775,7 +3758,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                                 stopAllAudioPlayback();
                               }
                               setViewMode('selection');
-                              setIsAutoPlaying(false);
+                              stopMode7AutoScroll(false);
                             }}
                             className="px-3 py-1 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-900 dark:text-amber-200 text-xs font-bold flex items-center gap-1 cursor-pointer hover:bg-amber-500/20 transition"
                           >
@@ -3808,7 +3791,7 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
                             onClick={() => {
                               stopAllAudioPlayback();
                               setViewMode('selection');
-                              setIsAutoPlaying(false);
+                              stopMode7AutoScroll(false);
                             }}
                             className="px-2.5 py-1 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-900 dark:text-amber-200 text-xs font-bold flex items-center gap-1 cursor-pointer hover:bg-amber-500/20 transition whitespace-nowrap"
                           >
@@ -5483,19 +5466,6 @@ export const NitnemGutkaReader: React.FC<NitnemGutkaReaderProps> = ({
         isTodayMarked={haziriMarkedToday}
         onMarkNitnemHaziri={handleMarkNitnemPathHaziri}
         onTriggerFlowerShower={() => triggerSacredFlowerShower()}
-      />
-
-      <FloatingAutoScrollBar
-        isActive={isAutoPlaying && !isFullBaniAudioPlaying}
-        isPaused={isAutoScrollPaused}
-        speed={autoScrollSpeed}
-        language={language}
-        onTogglePlayPause={() => setIsAutoScrollPaused((p) => !p)}
-        onChangeSpeed={(spd) => setAutoScrollSpeed(spd as 0.2 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 5)}
-        onClose={() => {
-          setIsAutoPlaying(false);
-          setIsAutoScrollPaused(false);
-        }}
       />
     </div>
   );

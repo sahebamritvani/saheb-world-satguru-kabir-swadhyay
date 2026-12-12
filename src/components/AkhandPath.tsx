@@ -28,6 +28,7 @@ import { sacredHaptics } from '../services/haptics';
 import { speechReciter, satyanaamAudio } from '../services/audioDhun';
 import { formatCoupletString, ensureSatguruKabirSaheb, matchCoupletWordToGlossary } from '../utils/textSanitizer';
 import { PaginationControls } from './PaginationControls';
+import { scrollActiveReaderToTop } from '../hooks/useAutoScroll';
 
 interface AkhandPathProps {
   sakhis: Sakhi[];
@@ -44,7 +45,7 @@ export const AkhandPath: React.FC<AkhandPathProps> = ({
   onOpenBlessing,
   onClose,
 }) => {
-  const { theme, speechRate: speed, setSpeechRate: setSpeed } = useAppTheme();
+  const { theme, speechRate: speed, setSpeechRate: setSpeed, registerChapterNavigator } = useAppTheme();
   const t = translations[language];
 
   // --- CATEGORIES STATE ---
@@ -454,6 +455,20 @@ export const AkhandPath: React.FC<AkhandPathProps> = ({
       cancelAnimationFrame(animationFrameId);
     };
   }, [continuousScroll, continuousSpeed]);
+
+  // Register global Mode #7 page navigator
+  useEffect(() => {
+    return registerChapterNavigator({
+      preferredContainerRef: containerRef,
+      hasNextChapter: () => currentPage < totalPages,
+      goToNextChapter: () => {
+        if (currentPage < totalPages) {
+          setCurrentPage((p) => p + 1);
+          scrollActiveReaderToTop(containerRef.current, 'instant');
+        }
+      },
+    });
+  }, [currentPage, totalPages, registerChapterNavigator]);
 
   // Clean up on unmount
   useEffect(() => {

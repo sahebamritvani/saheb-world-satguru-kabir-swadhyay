@@ -58,6 +58,7 @@ import {
   Flower2,
   Star,
   Maximize2,
+  Home,
   Minimize2,
   Database,
   UserCheck,
@@ -77,6 +78,7 @@ import { AdminLoginModal } from './AdminLoginModal';
 import { SeekerProfileModal } from './SeekerProfileModal';
 import { ShareAppModal } from './ShareAppModal';
 import { SahebAssistantModal } from './SahebAssistantModal';
+import { GlobalMode7Controller } from './GlobalMode7Controller';
 
 import { sacredHaptics } from '../services/haptics';
 import { 
@@ -1495,7 +1497,7 @@ export const Layout: React.FC<LayoutProps> = ({
       ],
     },
 
-    // ३. ज्ञान व जीवन चरित्र (10 Slots: 23, 33, 34, 37..42, 57)
+    // ३. ज्ञान व जीवन चरित्र (10 Slots: 23, 33, 37..42, 57, 60)
     {
       id: 'section-gyan-bodh-charitra-quiz',
       numberPrefix: { hi: '३.', pb: '੩.', en: '3.' },
@@ -1529,15 +1531,15 @@ export const Layout: React.FC<LayoutProps> = ({
           icon: BookOpen,
         },
         {
-          keyId: 'slot-34-ulatvasi-quiz',
-          slotNumber: 34,
-          view: 'ulatvasi-quiz' as AppView,
+          keyId: 'slot-60-teerth-darshan',
+          slotNumber: 60,
+          view: 'sanskar-baal-vatika' as AppView,
           label: {
-            hi: 'उलटबांसी 3D पहेली प्रश्नोत्तरी',
-            pb: 'ਉਲਟਬਾਂਸੀ 3D ਬੁਝਾਰਤ ਕੁਇਜ਼',
-            en: 'Ulatbaasi 3D Quiz',
+            hi: 'कबीर पंथिक गृहस्थ संस्कार एवं बाल वाटिका',
+            pb: 'ਕਬੀਰ ਪੰਥਕ ਗ੍ਰਿਹਸਥ ਸੰਸਕਾਰ ਅਤੇ ਬਾਲ ਬਾਟਿਕਾ',
+            en: 'Kabir Panthic Sanskars & Baal Vatika',
           },
-          icon: Sparkles,
+          icon: Home,
         },
         {
           keyId: 'slot-37-shabd-kosha',
@@ -1783,7 +1785,7 @@ export const Layout: React.FC<LayoutProps> = ({
       ],
     },
 
-    // ६. स्टूडियो व संकल्प (6 Slots: 21, 35, 48, 55, 56, 60)
+    // ६. स्टूडियो व संकल्प (6 Slots: 21, 34, 35, 48, 55, 56)
     {
       id: 'section-special-studios-sankalp',
       numberPrefix: { hi: '६.', pb: '੬.', en: '6.' },
@@ -1850,15 +1852,15 @@ export const Layout: React.FC<LayoutProps> = ({
           icon: ShieldCheck,
         },
         {
-          keyId: 'slot-60-teerth-darshan',
-          slotNumber: 60,
-          view: 'teerth-wallpapers' as AppView,
+          keyId: 'slot-34-ulatvasi-quiz',
+          slotNumber: 34,
+          view: 'ulatvasi-quiz' as AppView,
           label: {
-            hi: 'दिव्य दर्शन एवं पावन तीर्थ वॉलपेपर',
-            pb: 'ਦਿਵਯ ਦਰਸ਼ਨ ਅਤੇ ਪਾਵਨ ਤੀਰਥ ਵਾਲਪੇਪਰ',
-            en: 'Divya Darshan & Sacred Teerth Wallpapers',
+            hi: 'उलटबांसी 3D पहेली प्रश्नोत्तरी',
+            pb: 'ਉਲਟਬਾਂਸੀ 3D ਬੁਝਾਰਤ ਕੁਇਜ਼',
+            en: 'Ulatbaasi 3D Quiz',
           },
-          icon: ImageIcon,
+          icon: Sparkles,
         },
       ],
     },
@@ -1932,6 +1934,13 @@ export const Layout: React.FC<LayoutProps> = ({
           </span>
         </div>
       )}
+
+      {/* Global Mode #7 Auto-Scroll & Breathing Top Floating Bar */}
+      <GlobalMode7Controller
+        language={language}
+        currentView={currentView}
+        isFullscreen={isFullscreen}
+      />
 
       <div className={!isFullscreen ? 'pt-[36px] pb-[36px] flex flex-col flex-1 w-full min-h-screen' : 'flex flex-col flex-1 w-full min-h-screen'}>
       {/* Fullscreen Compact Top Return Bar - Always accessible on mobile & desktop */}

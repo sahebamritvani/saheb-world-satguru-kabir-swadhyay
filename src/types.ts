@@ -224,6 +224,7 @@ export type AppView =
   | 'divya-darshan-gallery'
   | 'chouka-aarti-mangal'
   | 'shanka-samadhan'
+  | 'sanskar-baal-vatika'
   | 'teerth-wallpapers';
 
 export type ReaderCustomTheme = 'mool' | 'pothi' | 'black' | 'netra' | 'dark' | 'light' | 'sepia' | 'classic' | 'comfort' | 'deep_sepia' | 'midnight';

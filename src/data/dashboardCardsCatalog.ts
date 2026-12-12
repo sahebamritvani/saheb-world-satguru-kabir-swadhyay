@@ -538,9 +538,9 @@ const RAW_DASHBOARD_CARDS: DashboardFeatureCard[] = [
     kicker: { hi: 'पावन चित्र दीर्घा', pb: 'ਪਾਵਨ ਚਿੱਤਰ ਗੈਲਰੀ', en: 'Divine Gallery' },
     title: { hi: 'सतगुरु कबीर दिव्य दर्शन एवं पावन चित्र दीर्घा', pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਦਿਵਯ ਦਰਸ਼ਨ ਤੇ ਪਾਵਨ ਚਿੱਤਰ ਗੈਲਰੀ', en: 'Satguru Kabir Divya Darshan & Sacred Gallery' },
     description: {
-      hi: 'बिना क्रॉप किए स्मार्ट फ्रेम में पावन चित्र अपलोड करें व HD दिव्य दर्शन करें।',
-      pb: 'ਬਿਨਾਂ ਕ੍ਰੌਪ ਕੀਤੇ ਸਮਾਰਟ ਫ੍ਰੇਮ ਵਿੱਚ ਪਾਵਨ ਚਿੱਤਰ ਅੱਪਲੋਡ ਕਰੋ ਤੇ HD ਦਰਸ਼ਨ ਕਰੋ।',
-      en: 'Uncropped smart-frame sacred gallery with HD lightbox & local uploads.',
+      hi: 'बिना क्रॉप किए स्मार्ट फ्रेम में पावन चित्र, तीर्थ वॉलपेपर व HD दिव्य दर्शन करें।',
+      pb: 'ਬਿਨਾਂ ਕ੍ਰੌਪ ਕੀਤੇ ਸਮਾਰਟ ਫ੍ਰੇਮ ਵਿੱਚ ਪਾਵਨ ਚਿੱਤਰ, ਤੀਰਥ ਵਾਲਪੇਪਰ ਤੇ HD ਦਰਸ਼ਨ ਕਰੋ।',
+      en: 'Uncropped smart-frame sacred gallery, Teerth wallpapers & HD lightbox.',
     },
     actionLabel: { hi: 'दीर्घा खोलें', pb: 'ਗੈਲਰੀ ਖੋਲ੍ਹੋ', en: 'Open Gallery' },
     icon: 'bookMarked',
@@ -1222,23 +1222,23 @@ const RAW_DASHBOARD_CARDS: DashboardFeatureCard[] = [
   {
     slotId: 'slot-60-teerth-darshan',
     slotNumber: 60,
-    categoryId: 6,
-    kicker: { hi: 'पावन तीर्थ वॉलपेपर', pb: 'ਪਾਵਨ ਤੀਰਥ ਵਾਲਪੇਪਰ', en: 'Sacred Teerth Wallpapers' },
-    title: { 
-      hi: 'दिव्य दर्शन एवं पावन तीर्थ वॉलपेपर गैलरी', 
-      pb: 'ਦਿਵਯ ਦਰਸ਼ਨ ਅਤੇ ਪਾਵਨ ਤੀਰਥ ਵਾਲਪੇਪਰ ਗੈਲਰੀ', 
-      en: 'Divya Darshan & Sacred Teerth Wallpapers' 
+    categoryId: 3,
+    kicker: { hi: 'संस्कार व बाल वाटिका', pb: 'ਸੰਸਕਾਰ ਤੇ ਬਾਲ ਬਾਟਿਕਾ', en: 'Sanskars & Baal Vatika' },
+    title: {
+      hi: 'कबीर पंथिक गृहस्थ संस्कार एवं बाल वाटिका',
+      pb: 'ਕਬੀਰ ਪੰਥਕ ਗ੍ਰਿਹਸਥ ਸੰਸਕਾਰ ਅਤੇ ਬਾਲ ਬਾਟਿਕਾ',
+      en: 'Kabir Panthic Sanskars & Baal Vatika',
     },
     description: {
-      hi: 'सतगुरु कबीर साहेब एवं पावन तीर्थ स्थलों की HD झांकी और वॉलपेपर संग्रह।',
-      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਅਤੇ ਪਾਵਨ ਤੀਰਥ ਅਸਥਾਨਾਂ ਦੀ HD ਝਾਕੀ ਤੇ ਵਾਲਪੇਪਰ ਸੰਗ੍ਰਹਿ।',
-      en: 'High-definition photo gallery of Satguru Kabir Saheb and sacred pilgrimage sites.',
+      hi: 'नामकरण, दीक्षा, विवाह, गृह-प्रवेश, भंडारा-चौका, अंतिम संस्कार विधि एवं बच्चों की बाल वाटिका।',
+      pb: 'ਨਾਮਕਰਣ, ਗੁਰੂ ਦੀਖਿਆ, ਵਿਆਹ, ਗ੍ਰਿਹ-ਪ੍ਰਵੇਸ਼, ਭੰਡਾਰਾ-ਚੌਕਾ, ਅੰਤਿਮ ਸੰਸਕਾਰ ਤੇ ਬਾਲ ਬਾਟਿਕਾ।',
+      en: 'Household Panthic rituals with Satguru Sakhis alongside stories & daily habits for children.',
     },
-    actionLabel: { hi: 'गैलरी देखें', pb: 'ਗੈਲਰੀ ਦੇਖੋ', en: 'View Gallery' },
-    icon: 'image',
+    actionLabel: { hi: 'संस्कार व वाटिका खोलें', pb: 'ਸੰਸਕਾਰ ਤੇ ਬਾਟਿਕਾ ਖੋਲ੍ਹੋ', en: 'Open Sanskars & Vatika' },
+    icon: 'bookMarked',
     accentClass: 'text-amber-700 dark:text-amber-300',
     hoverBorderClass: 'hover:border-amber-600',
-    action: { kind: 'view', view: 'teerth-wallpapers' },
+    action: { kind: 'view', view: 'sanskar-baal-vatika' },
   },
 ];
 

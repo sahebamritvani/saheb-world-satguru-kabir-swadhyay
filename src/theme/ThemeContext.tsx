@@ -682,6 +682,31 @@ export const StyledCard = styled.div<{ theme: SpiritualTheme; $highlight?: boole
   }
 `;
 
+export const AUTO_SCROLL_SPEED_PRESETS = [0.2, 0.5, 1, 1.5, 2, 2.5, 3, 5] as const;
+export type AutoScrollSpeedPreset = (typeof AUTO_SCROLL_SPEED_PRESETS)[number];
+export type ReadingModeId =
+  | 'scroll'
+  | 'parallel'
+  | 'flip'
+  | 'zen'
+  | 'larivaar'
+  | 'visraam'
+  | 'autoplay'
+  | 'swadhyay'
+  | 'akhand-path';
+
+export interface ChapterNavigatorHandle {
+  id?: string;
+  hasNextChapter: () => boolean;
+  goToNextChapter: () => void;
+  nextChapterLabel?: string;
+  isPageFlipActive?: () => boolean;
+  onPageFlipNext?: () => void;
+  isContentLoading?: () => boolean;
+  isScrollYielded?: () => boolean;
+  preferredContainerRef?: React.RefObject<HTMLDivElement | null>;
+}
+
 interface ThemeContextType {
   theme: SpiritualTheme;
   themeMode: ThemeMode;
@@ -708,10 +733,27 @@ interface ThemeContextType {
   setSpeechRate: (rate: number) => void;
   readingFramework: 'scroll' | 'parallel' | 'flip';
   setReadingFramework: (framework: 'scroll' | 'parallel' | 'flip') => void;
+  activeReadingMode: ReadingModeId;
   autoScrollActive: boolean;
   setAutoScrollActive: (active: boolean) => void;
+  isAutoScrolling: boolean;
+  setIsAutoScrolling: (scrolling: boolean) => void;
   autoScrollSpeed: number;
   setAutoScrollSpeed: (speed: number) => void;
+  isBreathingActive: boolean;
+  setIsBreathingActive: (active: boolean) => void;
+  toggleBreathingActive: () => void;
+  keepScreenAwake: boolean;
+  setKeepScreenAwake: (awake: boolean) => void;
+  isWakeLockHeldByMode7: boolean;
+  startMode7AutoScroll: (speed?: number) => void;
+  pauseMode7AutoScroll: () => void;
+  resumeMode7AutoScroll: () => void;
+  toggleMode7PlayPause: () => void;
+  stopMode7AutoScroll: (returnToMode1?: boolean) => void;
+  chapterNavigatorRef: React.MutableRefObject<ChapterNavigatorHandle | null>;
+  registerChapterNavigator: (nav: ChapterNavigatorHandle | null) => () => void;
+  chapterNavigatorVersion: number;
   zenModeActive: boolean;
   setZenModeActive: (active: boolean) => void;
   larivaarModeActive: boolean;
@@ -770,20 +812,39 @@ export const SpiritualThemeProvider: React.FC<{ children: React.ReactNode }> = (
     return 'scroll';
   });
 
-  const [autoScrollActive, setAutoScrollActiveState] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('sahebworld_autoscroll_active') === 'true';
-    }
-    return false;
-  });
+  const [autoScrollActive, setAutoScrollActiveState] = useState<boolean>(false);
+  const [isAutoScrolling, setIsAutoScrollingState] = useState<boolean>(false);
 
   const [autoScrollSpeed, setAutoScrollSpeedState] = useState<number>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('sahebworld_autoscroll_speed');
-      return saved ? parseFloat(saved) : 1.0;
+      const parsed = saved ? parseFloat(saved) : 1.0;
+      if (Number.isFinite(parsed) && parsed >= 0.2 && parsed <= 5) {
+        return parsed;
+      }
     }
     return 1.0;
   });
+
+  const [isBreathingActive, setIsBreathingActiveState] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('sahebworld_breathing_active') === 'true';
+    }
+    return false;
+  });
+
+  const [keepScreenAwake, setKeepScreenAwakeState] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('sahebworld_nitnem_wakelock');
+      return saved === null ? true : saved === 'true';
+    }
+    return true;
+  });
+
+  const preMode7WakeLockRef = React.useRef<boolean | null>(null);
+  const wakeLockSentinelRef = React.useRef<any>(null);
+  const chapterNavigatorRef = React.useRef<ChapterNavigatorHandle | null>(null);
+  const [chapterNavigatorVersion, setChapterNavigatorVersion] = useState<number>(0);
 
   const [zenModeActive, setZenModeActiveState] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
@@ -986,17 +1047,224 @@ export const SpiritualThemeProvider: React.FC<{ children: React.ReactNode }> = (
 
   const setAutoScrollActive = (active: boolean) => {
     setAutoScrollActiveState(active);
+    setIsAutoScrollingState(active);
     if (typeof window !== 'undefined') {
       localStorage.setItem('sahebworld_autoscroll_active', String(active));
     }
   };
 
+  const setIsAutoScrolling = (scrolling: boolean) => {
+    setIsAutoScrollingState(scrolling);
+  };
+
   const setAutoScrollSpeed = (speed: number) => {
-    setAutoScrollSpeedState(speed);
+    const clamped = Number.isFinite(speed) ? Math.min(5, Math.max(0.2, speed)) : 1;
+    setAutoScrollSpeedState(clamped);
     if (typeof window !== 'undefined') {
-      localStorage.setItem('sahebworld_autoscroll_speed', String(speed));
+      localStorage.setItem('sahebworld_autoscroll_speed', String(clamped));
+      window.dispatchEvent(new CustomEvent('sahebworld_autoscroll_speed_changed', { detail: { speed: clamped } }));
     }
   };
+
+  const setIsBreathingActive = (active: boolean) => {
+    setIsBreathingActiveState(active);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('sahebworld_breathing_active', String(active));
+      window.dispatchEvent(new CustomEvent('sahebworld_breathing_changed', { detail: { active } }));
+    }
+  };
+
+  const toggleBreathingActive = () => {
+    setIsBreathingActive(!isBreathingActive);
+  };
+
+  const setKeepScreenAwake = (awake: boolean) => {
+    setKeepScreenAwakeState(awake);
+    if (preMode7WakeLockRef.current !== null) {
+      preMode7WakeLockRef.current = awake;
+    }
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('sahebworld_nitnem_wakelock', String(awake));
+        window.dispatchEvent(new CustomEvent('sahebworld_wakelock_changed', { detail: { keepAwake: awake, enabled: awake } }));
+      } catch {}
+    }
+  };
+
+  const startMode7AutoScroll = (speed?: number) => {
+    const resolvedSpeed = typeof speed === 'number' && Number.isFinite(speed)
+      ? Math.min(5, Math.max(0.2, speed))
+      : autoScrollSpeed;
+    setZenModeActive(false);
+    setLarivaarModeActive(false);
+    setVisraamModeActive(false);
+    setReadingFramework('scroll');
+    if (typeof speed === 'number' && Number.isFinite(speed)) {
+      setAutoScrollSpeed(resolvedSpeed);
+    }
+    setAutoScrollActiveState(true);
+    setIsAutoScrollingState(true);
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('sahebworld_autoscroll_active', 'true');
+        window.dispatchEvent(
+          new CustomEvent('sahebworld_autoscroll_toggled', {
+            detail: { active: true, scrolling: true, speed: resolvedSpeed },
+          })
+        );
+      } catch {}
+    }
+  };
+
+  const pauseMode7AutoScroll = () => {
+    setIsAutoScrollingState(false);
+  };
+
+  const resumeMode7AutoScroll = () => {
+    if (!autoScrollActive) {
+      setAutoScrollActiveState(true);
+    }
+    setIsAutoScrollingState(true);
+  };
+
+  const toggleMode7PlayPause = () => {
+    if (!autoScrollActive) {
+      startMode7AutoScroll();
+      return;
+    }
+    setIsAutoScrollingState((prev) => !prev);
+  };
+
+  const stopMode7AutoScroll = (returnToMode1 = true) => {
+    setAutoScrollActiveState(false);
+    setIsAutoScrollingState(false);
+    setIsBreathingActive(false);
+    if (returnToMode1) {
+      setReadingFramework('scroll');
+    }
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('sahebworld_autoscroll_active', 'false');
+        if (returnToMode1) {
+          localStorage.setItem('sahebworld_reading_framework', 'scroll');
+          window.dispatchEvent(new CustomEvent('sahebworld_framework_changed', { detail: { framework: 'scroll' } }));
+        }
+        window.dispatchEvent(
+          new CustomEvent('sahebworld_autoscroll_toggled', {
+            detail: { active: false, scrolling: false, speed: autoScrollSpeed },
+          })
+        );
+      } catch {}
+    }
+  };
+
+  const registerChapterNavigator = React.useCallback((nav: ChapterNavigatorHandle | null) => {
+    chapterNavigatorRef.current = nav;
+    setChapterNavigatorVersion((v) => v + 1);
+    return () => {
+      if (chapterNavigatorRef.current === nav) {
+        chapterNavigatorRef.current = null;
+        setChapterNavigatorVersion((v) => v + 1);
+      }
+    };
+  }, []);
+
+  // Automatically enable Screen Wake Lock while Mode #7 is actively scrolling,
+  // and restore user's previous preference when Mode #7 pauses or stops.
+  useEffect(() => {
+    const mode7ActivelyScrolling = autoScrollActive && isAutoScrolling;
+    if (mode7ActivelyScrolling) {
+      if (preMode7WakeLockRef.current === null) {
+        let userPref = keepScreenAwake;
+        if (typeof window !== 'undefined') {
+          try {
+            const saved = localStorage.getItem('sahebworld_nitnem_wakelock');
+            userPref = saved === null ? true : saved === 'true';
+          } catch {}
+        }
+        preMode7WakeLockRef.current = userPref;
+      }
+      if (!keepScreenAwake) {
+        setKeepScreenAwakeState(true);
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('sahebworld_wakelock_changed', { detail: { keepAwake: true, enabled: true } }));
+        }
+      }
+    } else if (preMode7WakeLockRef.current !== null) {
+      const prevPref = preMode7WakeLockRef.current;
+      preMode7WakeLockRef.current = null;
+      setKeepScreenAwakeState(prevPref);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('sahebworld_wakelock_changed', { detail: { keepAwake: prevPref, enabled: prevPref } }));
+      }
+    }
+  }, [autoScrollActive, isAutoScrolling]);
+
+  const effectiveWakeLockActive = keepScreenAwake || (autoScrollActive && isAutoScrolling);
+
+  // Unified global Screen Wake Lock holder (preserves user preference across tab switches)
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    let disposed = false;
+
+    const acquireWakeLock = async () => {
+      if (!effectiveWakeLockActive || disposed || document.visibilityState !== 'visible') return;
+      if (!('wakeLock' in navigator)) return;
+      try {
+        if (wakeLockSentinelRef.current && !wakeLockSentinelRef.current.released) return;
+        const sentinel = await (navigator as any).wakeLock.request('screen');
+        if (disposed) {
+          sentinel.release?.().catch(() => {});
+          return;
+        }
+        wakeLockSentinelRef.current = sentinel;
+        sentinel.addEventListener?.('release', () => {
+          if (wakeLockSentinelRef.current === sentinel) {
+            wakeLockSentinelRef.current = null;
+          }
+        });
+      } catch {}
+    };
+
+    const releaseWakeLock = async () => {
+      const sentinel = wakeLockSentinelRef.current;
+      wakeLockSentinelRef.current = null;
+      if (sentinel) {
+        try {
+          await sentinel.release();
+        } catch {}
+      }
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible' && effectiveWakeLockActive) {
+        acquireWakeLock();
+      }
+    };
+
+    if (effectiveWakeLockActive) {
+      acquireWakeLock();
+      document.addEventListener('visibilitychange', handleVisibility);
+    } else {
+      releaseWakeLock();
+    }
+
+    return () => {
+      disposed = true;
+      document.removeEventListener('visibilitychange', handleVisibility);
+      releaseWakeLock();
+    };
+  }, [effectiveWakeLockActive]);
+
+  const activeReadingMode: ReadingModeId = useMemo(() => {
+    if (autoScrollActive) return 'autoplay';
+    if (zenModeActive) return 'zen';
+    if (larivaarModeActive) return 'larivaar';
+    if (visraamModeActive) return 'visraam';
+    if (readingFramework === 'flip') return 'flip';
+    if (readingFramework === 'parallel') return 'parallel';
+    return 'scroll';
+  }, [autoScrollActive, zenModeActive, larivaarModeActive, visraamModeActive, readingFramework]);
 
   const setZenModeActive = (active: boolean) => {
     setZenModeActiveState(active);
@@ -1325,6 +1593,8 @@ export const SpiritualThemeProvider: React.FC<{ children: React.ReactNode }> = (
     setThemeMode(nextMode);
   };
 
+  const isWakeLockHeldByMode7 = autoScrollActive && isAutoScrolling;
+
   const contextValue = useMemo(() => ({
     theme: activeTheme, 
     themeMode,
@@ -1351,10 +1621,27 @@ export const SpiritualThemeProvider: React.FC<{ children: React.ReactNode }> = (
     setSpeechRate,
     readingFramework,
     setReadingFramework,
+    activeReadingMode,
     autoScrollActive,
     setAutoScrollActive,
+    isAutoScrolling,
+    setIsAutoScrolling,
     autoScrollSpeed,
     setAutoScrollSpeed,
+    isBreathingActive,
+    setIsBreathingActive,
+    toggleBreathingActive,
+    keepScreenAwake,
+    setKeepScreenAwake,
+    isWakeLockHeldByMode7,
+    startMode7AutoScroll,
+    pauseMode7AutoScroll,
+    resumeMode7AutoScroll,
+    toggleMode7PlayPause,
+    stopMode7AutoScroll,
+    chapterNavigatorRef,
+    registerChapterNavigator,
+    chapterNavigatorVersion,
     zenModeActive,
     setZenModeActive,
     larivaarModeActive,
@@ -1378,8 +1665,14 @@ export const SpiritualThemeProvider: React.FC<{ children: React.ReactNode }> = (
     isMuted,
     speechRate,
     readingFramework,
+    activeReadingMode,
     autoScrollActive,
+    isAutoScrolling,
     autoScrollSpeed,
+    isBreathingActive,
+    keepScreenAwake,
+    isWakeLockHeldByMode7,
+    chapterNavigatorVersion,
     zenModeActive,
     larivaarModeActive,
     visraamModeActive,

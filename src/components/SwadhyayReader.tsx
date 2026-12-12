@@ -52,7 +52,7 @@ import {
 import { Sakhi, Language, StudyStep, SACRED_BRANDING, ReaderCustomTheme, SiddhantNote, AccessibilitySettings, ReaderFontSize } from '../types';
 import { motion, AnimatePresence, PanInfo } from 'motion/react';
 import { translations, formatSakhiShareText, getLocalizedGranthaName } from '../data/translations';
-import { useAppTheme, FONT_STYLE_OPTIONS, getFontStyleOption, resolveLineHeightClass, resolveLineHeightNumeric } from '../theme/ThemeContext';
+import { useAppTheme, FONT_STYLE_OPTIONS, getFontStyleOption, resolveLineHeightClass, resolveLineHeightNumeric, AUTO_SCROLL_SPEED_PRESETS } from '../theme/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { speechReciter, satyanaamAudio } from '../services/audioDhun';
 import { sakhisDatabase } from '../data/sakhis';
@@ -77,8 +77,7 @@ import { sacredHaptics } from '../services/haptics';
 import { AmbientSoundPlayer } from './AmbientSoundPlayer';
 import { ReadingModeSelector } from './ReadingModeSelector';
 import { PothiFlipBook, PothiPageData } from './PothiFlipBook';
-import { useAutoScroll } from '../hooks/useAutoScroll';
-import { FloatingAutoScrollBar } from './FloatingAutoScrollBar';
+import { scrollActiveReaderToTop } from '../hooks/useAutoScroll';
 import { getTodayDateKey, SADHANA_GOAL_EVENT } from '../services/haziriStore';
 import confetti from 'canvas-confetti';
 import { SANDHUKKARI_GLOSSARY, SandhukkariTerm, userHighlightService, HighlightColor } from '../services/sandhukkariGlossary';
@@ -199,6 +198,9 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
     setAutoScrollActive: setIsAkhandScrollActive,
     autoScrollSpeed: globalAutoScrollSpeed,
     setAutoScrollSpeed,
+    startMode7AutoScroll,
+    stopMode7AutoScroll,
+    registerChapterNavigator,
     globalWallpaper
   } = useAppTheme();
   const { language: contextLang, t: contextT } = useLanguage();
@@ -209,7 +211,6 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
     fontFamily: getFontStyleOption(fontStyle).stack,
     lineHeight: resolveLineHeightNumeric(lineHeight),
   };
-  const [isAutoScrollPaused, setIsAutoScrollPaused] = useState<boolean>(false);
   const [dailySakhisDone, setDailySakhisDone] = useState<number>(() => {
     try {
       const raw = localStorage.getItem(`sahebworld_sadhana_progress_${getTodayDateKey()}`);
@@ -226,10 +227,6 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
       return 21;
     }
   });
-
-  useEffect(() => {
-    if (!isAkhandScrollActive) setIsAutoScrollPaused(false);
-  }, [isAkhandScrollActive]);
 
   useEffect(() => {
     const syncProgress = () => {
@@ -677,7 +674,7 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
         setIsZenMode(false);
         setIsLarivaarMode(false);
         setIsVisraamHighlightEnabled(false);
-        setIsAkhandScrollActive(false);
+        stopMode7AutoScroll(true);
         setShowMoolvani(true);
         break;
       case 'pothi':
@@ -685,7 +682,7 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
         setIsZenMode(false);
         setIsLarivaarMode(false);
         setIsVisraamHighlightEnabled(false);
-        setIsAkhandScrollActive(false);
+        stopMode7AutoScroll(false);
         break;
       case 'parallel':
         setIsPageFlipMode(false);
@@ -693,42 +690,42 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
         setIsZenMode(false);
         setIsLarivaarMode(false);
         setIsVisraamHighlightEnabled(false);
-        setIsAkhandScrollActive(false);
+        stopMode7AutoScroll(false);
         break;
       case 'zen':
         setIsZenMode(true);
         setIsPageFlipMode(false);
         setIsLarivaarMode(false);
         setIsVisraamHighlightEnabled(false);
-        setIsAkhandScrollActive(false);
+        stopMode7AutoScroll(false);
         break;
       case 'larivaar':
         setIsLarivaarMode(true);
         setIsPageFlipMode(false);
         setIsZenMode(false);
         setIsVisraamHighlightEnabled(false);
-        setIsAkhandScrollActive(false);
+        stopMode7AutoScroll(false);
         break;
       case 'visraam':
         setIsVisraamHighlightEnabled(true);
         setIsPageFlipMode(false);
         setIsZenMode(false);
         setIsLarivaarMode(false);
-        setIsAkhandScrollActive(false);
+        stopMode7AutoScroll(false);
         break;
       case 'autoplay':
         setIsPageFlipMode(false);
         setIsZenMode(false);
         setIsLarivaarMode(false);
         setIsVisraamHighlightEnabled(false);
-        setIsAkhandScrollActive(true);
+        startMode7AutoScroll();
         break;
       case 'swadhyay':
         setIsPageFlipMode(false);
         setIsZenMode(false);
         setIsLarivaarMode(false);
         setIsVisraamHighlightEnabled(false);
-        setIsAkhandScrollActive(false);
+        stopMode7AutoScroll(false);
         setShowMoolvani(true);
         setTimeout(() => {
           const card1 = document.getElementById('eightstep-card-1');
@@ -742,8 +739,7 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
         setIsZenMode(false);
         setIsLarivaarMode(false);
         setIsVisraamHighlightEnabled(false);
-        setIsAkhandScrollActive(true);
-        setScrollSpeed('1.5x');
+        startMode7AutoScroll(1.5);
         break;
       default:
         break;
@@ -1160,24 +1156,46 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
     '5x': 5.0
   };
 
-  useAutoScroll({
-    containerRef: isZenMode ? zenContainerRef : null,
-    isActive: isAkhandScrollActive && !isAutoScrollPaused,
-    speedMultiplier: typeof globalAutoScrollSpeed === 'number' && globalAutoScrollSpeed > 0 ? globalAutoScrollSpeed : (speedMultiplierMap[scrollSpeed] || 1.0),
-    isPageFlipMode: isPageFlipMode,
-    onPageFlipNext: () => {
-      setPageFlipIndex((prev) => {
-        if (prev >= pothiPages.length - 1) {
-          setIsAkhandScrollActive(false);
-          return prev;
-        }
-        return prev + 1;
-      });
-    },
-    onComplete: () => {
-      setIsAkhandScrollActive(false);
-    }
+  const swadhyayNavRef = useRef({
+    nextSakhi,
+    onSelectSakhi,
+    isPageFlipMode,
+    pothiLength: pothiPages.length,
+    isZenMode,
   });
+  swadhyayNavRef.current = {
+    nextSakhi,
+    onSelectSakhi,
+    isPageFlipMode,
+    pothiLength: pothiPages.length,
+    isZenMode,
+  };
+
+  useEffect(() => {
+    return registerChapterNavigator({
+      preferredContainerRef: isZenMode ? zenContainerRef : undefined,
+      hasNextChapter: () => Boolean(swadhyayNavRef.current.nextSakhi),
+      goToNextChapter: () => {
+        const s = swadhyayNavRef.current;
+        if (s.nextSakhi) {
+          s.onSelectSakhi?.(s.nextSakhi);
+          scrollActiveReaderToTop(s.isZenMode ? zenContainerRef.current : null, 'instant');
+        }
+      },
+      isPageFlipActive: () => swadhyayNavRef.current.isPageFlipMode,
+      onPageFlipNext: () => {
+        let didAdvance = false;
+        setPageFlipIndex((prev) => {
+          if (prev < swadhyayNavRef.current.pothiLength - 1) {
+            didAdvance = true;
+            return prev + 1;
+          }
+          return prev;
+        });
+        return didAdvance;
+      },
+    });
+  }, [isZenMode, registerChapterNavigator, sakhi.id, pothiPages.length]);
 
   const [focusRuler, setFocusRuler] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
@@ -1373,15 +1391,8 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
       setIsVisraamHighlightEnabled(!isVisraamHighlightEnabled);
     };
 
-    const handleAutoScrollToggled = (e: any) => {
-      if (e.detail?.active !== undefined) {
-        setIsAkhandScrollActive(e.detail.active);
-      } else {
-        setIsAkhandScrollActive(!isAkhandScrollActive);
-      }
-      if (e.detail?.speed) {
-        setAutoScrollSpeed(e.detail.speed);
-      }
+    const handleAutoScrollToggled = () => {
+      // Managed globally via ThemeContext & GlobalMode7Controller
     };
 
     const handleBhavarthChanged = (e: Event) => {
@@ -1456,8 +1467,8 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
     if (typeof window !== 'undefined') {
       const activeText = `${sakhi.text[language] || sakhi.text.hi} ${sakhi.bhavarth[language] || sakhi.bhavarth.hi}`;
       const activeTitle = `${language === 'pb' ? 'ਸਾਖੀ ਸੰਖਿਆ' : language === 'en' ? 'Sakhi No.' : 'साखी संख्या'} ${sakhi.number}`;
-      const totalSteps = 10;
-      const progressPercent = Math.round((currentStep / totalSteps) * 100);
+      const totalSteps = 11;
+      const progressPercent = Math.min(100, Math.max(0, Math.round((currentStep / totalSteps) * 100)));
 
       localStorage.setItem('sahebworld_current_reading_text', activeText);
       localStorage.setItem('sahebworld_current_reading_title', activeTitle);
@@ -2860,7 +2871,7 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
                 {language === 'hi' ? 'स्वाध्याय प्रगति' : language === 'pb' ? 'ਪਾਠ ਪ੍ਰਗਤੀ' : 'Reading Progress'}
               </span>
               <span className="text-xs font-bold leading-none" style={{ color: rc.maroon }}>
-                {currentStep}/11 {language === 'hi' ? 'चरण' : language === 'pb' ? 'ਚਰਨ' : 'Steps'} ({Math.round((currentStep / 11) * 100)}%)
+                {currentStep}/11 {language === 'hi' ? 'चरण' : language === 'pb' ? 'ਚਰਨ' : 'Steps'} ({Math.min(100, Math.max(0, Math.round((currentStep / 11) * 100)))}%)
               </span>
             </div>
           </div>
@@ -4333,7 +4344,7 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
           className="fixed inset-0 z-[100] overflow-y-auto overflow-x-hidden flex flex-col justify-between p-2.5 sm:p-8 select-none transition-all duration-500 animate-fadeIn"
         >
           {/* Distraction-Free Header Bar - Compact sticky top bar with prominent Return CTA */}
-          <div className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 border-b py-2 px-1 backdrop-blur-md min-h-[52px]" style={{ borderColor: rc.border, backgroundColor: rc.bg }}>
+          <div id="swadhyay-zen-topbar" className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 border-b py-2 px-1 backdrop-blur-md min-h-[52px]" style={{ borderColor: rc.border, backgroundColor: rc.bg }}>
             <div className="flex items-center gap-2 min-w-0">
               <span
                 style={{ backgroundColor: rc.accentLight, color: rc.maroon, borderColor: rc.accent }}
@@ -4761,7 +4772,13 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
               <div className="flex items-center gap-1 ml-2">
                 <button
                   type="button"
-                  onClick={() => setIsAkhandScrollActive(!isAkhandScrollActive)}
+                  onClick={() => {
+                    if (isAkhandScrollActive) {
+                      stopMode7AutoScroll(false);
+                    } else {
+                      startMode7AutoScroll();
+                    }
+                  }}
                   style={{
                     backgroundColor: isAkhandScrollActive ? rc.accent : rc.cardBg,
                     color: isAkhandScrollActive ? '#FFFFFF' : rc.textSecondary,
@@ -4781,7 +4798,9 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
                     style={{ color: rc.text, borderColor: rc.border, backgroundColor: rc.bg }}
                     className="p-2 rounded-xl border font-bold text-xs cursor-pointer focus:outline-none shadow-xs"
                   >
-                    {['0.2x', '0.5x', '0.75x', '1x', '1.5x', '2x', '2.5x', '3x', '5x'].map(s => <option key={s} value={s}>{s}</option>)}
+                    {AUTO_SCROLL_SPEED_PRESETS.map((spd) => (
+                      <option key={spd} value={`${spd}x`}>{`${spd}x`}</option>
+                    ))}
                   </select>
                 )}
               </div>
@@ -4954,22 +4973,6 @@ export const SwadhyayReader: React.FC<SwadhyayReaderProps> = ({
         sakhi={sakhi}
         language={language}
         themeBlessing={elevenStepData.step11_blessingCertificate.oneLineBlessing}
-      />
-
-      <FloatingAutoScrollBar
-        isActive={isAkhandScrollActive}
-        isPaused={isAutoScrollPaused}
-        speed={typeof globalAutoScrollSpeed === 'number' && globalAutoScrollSpeed > 0 ? globalAutoScrollSpeed : (speedMultiplierMap[scrollSpeed] || 1)}
-        language={language}
-        onTogglePlayPause={() => setIsAutoScrollPaused((p) => !p)}
-        onChangeSpeed={(spd) => {
-          setAutoScrollSpeed(spd);
-          setScrollSpeed(`${spd}x`);
-        }}
-        onClose={() => {
-          setIsAkhandScrollActive(false);
-          setIsAutoScrollPaused(false);
-        }}
       />
     </div>
   );

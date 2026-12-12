@@ -38,6 +38,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { ULATVASI_CORE_QUESTIONS, loadAllUlatvasiDatabase, UlatvasiQuestion } from '../data/ulatvasiQuizData';
 import { SacredLoader } from './SacredLoader';
 import { PaginationControls } from './PaginationControls';
+import { scrollActiveReaderToTop } from '../hooks/useAutoScroll';
 import { 
   hindiToPunjabiWordConverter 
 } from '../services/transliteration';
@@ -71,7 +72,7 @@ export const UlatvasiLibrary: React.FC<UlatvasiLibraryProps> = ({
   onOpenBlessing,
   onClose,
 }) => {
-  const { theme } = useAppTheme();
+  const { theme, registerChapterNavigator } = useAppTheme();
   const { language: contextLang, setLanguage: setContextLang, t: contextT } = useLanguage();
   const currentLang = initialLanguage || contextLang;
 
@@ -216,6 +217,22 @@ export const UlatvasiLibrary: React.FC<UlatvasiLibraryProps> = ({
     setCurrentPage(page);
     window.scrollTo({ top: 180, behavior: 'smooth' });
   };
+
+  useEffect(() => {
+    if (activeSubTab !== 'collection') {
+      return registerChapterNavigator(null);
+    }
+    return registerChapterNavigator({
+      hasNextChapter: () => currentPage < totalPages,
+      goToNextChapter: () => {
+        if (currentPage < totalPages) {
+          setCurrentPage((p) => p + 1);
+          scrollActiveReaderToTop(null, 'instant');
+        }
+      },
+      isContentLoading: () => isLoadingUlatvasis,
+    });
+  }, [activeSubTab, currentPage, totalPages, isLoadingUlatvasis, registerChapterNavigator]);
 
   const realms = [
     { 

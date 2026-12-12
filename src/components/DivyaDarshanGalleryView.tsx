@@ -1,61 +1,59 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Image as ImageIcon,
-  Upload,
-  Maximize2,
-  X,
-  Trash2,
-  Download,
-  Sparkles,
-  CheckCircle2,
   AlertTriangle,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  ImagePlus,
+  Link2,
+  Maximize2,
+  Share2,
+  Trash2,
+  Upload,
+  X,
 } from 'lucide-react';
 import { Language } from '../types';
 import { useAppTheme } from '../theme/ThemeContext';
-import { compressDarshanImage } from '../services/customPortraitStore';
-import { subscribeToSacredMedia, SacredMediaItem } from '../services/sacredMediaService';
+import { sacredHaptics } from '../services/haptics';
+import { getRawCloudinaryUrl, optimizeCloudinaryImageUrl } from '../utils/cloudinaryOptimizer';
+import { SacredMediaItem, subscribeToSacredMedia } from '../services/sacredMediaService';
+import { ADMIN_SLOTS_UPDATED_EVENT, SAHEB_DATA_UPDATED_EVENT } from '../services/adminSlotInjectorStore';
 import {
-  ADMIN_SLOTS_UPDATED_EVENT,
-  SAHEB_DATA_UPDATED_EVENT,
-} from '../services/adminSlotInjectorStore';
-import {
-  SAHEB_SLOT_UPDATED_EVENT,
   SAHEB_LOCAL_STORAGE_KEY,
+  SAHEB_SLOT_UPDATED_EVENT,
   ensureSlotBuiltinsLoaded,
 } from '../utils/sahebDataStore';
-import { getSharedImagePool } from '../utils/sharedMediaPool';
-import { getRawCloudinaryUrl, optimizeCloudinaryImageUrl } from '../utils/cloudinaryOptimizer';
-import { sacredHaptics } from '../services/haptics';
+import {
+  LocalGalleryEntryInput,
+  SharedPoolImageItem,
+  getSharedImagePool,
+} from '../utils/sharedMediaPool';
 
 interface DivyaDarshanGalleryViewProps {
   language: Language;
   onClose?: () => void;
 }
 
-interface GalleryItem {
-  id: string;
-  title: string;
-  subtitle?: string;
-  imageUrl?: string;
-  sacredSvgType?: 'lotus' | 'jyoti' | 'satyalok' | 'chouka';
-  source: 'local' | 'cloud' | 'injected' | 'builtin';
-  tags?: string[];
-  createdAt: number;
-}
+export const GALLERY_FILTER_STORAGE_KEY = 'sahebworld_gallery_filter';
+export const GALLERY_FILTER_EVENT = 'sahebworld-gallery-filter';
 
-const LOCAL_GALLERY_DB = 'sahebworld_divya_gallery_db';
-const LOCAL_GALLERY_STORE = 'gallery_images';
-const LOCAL_GALLERY_LS_KEY = 'sahebworld_divya_gallery_v1';
+const GALLERY_IDB_NAME = 'sahebworld_divya_gallery_db';
+const GALLERY_IDB_VERSION = 1;
+const GALLERY_IDB_STORE = 'photos';
 
 function openGalleryDb(): Promise<IDBDatabase | null> {
-  if (typeof window === 'undefined' || !('indexedDB' in window)) return Promise.resolve(null);
   return new Promise((resolve) => {
+    if (typeof indexedDB === 'undefined') {
+      resolve(null);
+      return;
+    }
     try {
-      const req = window.indexedDB.open(LOCAL_GALLERY_DB, 1);
+      const req = indexedDB.open(GALLERY_IDB_NAME, GALLERY_IDB_VERSION);
       req.onupgradeneeded = () => {
         const db = req.result;
-        if (!db.objectStoreNames.contains(LOCAL_GALLERY_STORE)) {
-          db.createObjectStore(LOCAL_GALLERY_STORE, { keyPath: 'id' });
+        if (!db.objectStoreNames.contains(GALLERY_IDB_STORE)) {
+          db.createObjectStore(GALLERY_IDB_STORE, { keyPath: 'id' });
         }
       };
       req.onsuccess = () => resolve(req.result);
@@ -66,173 +64,167 @@ function openGalleryDb(): Promise<IDBDatabase | null> {
   });
 }
 
-async function readLocalGalleryItems(): Promise<GalleryItem[]> {
+async function idbLoadLocalPhotos(): Promise<LocalGalleryEntryInput[]> {
   const db = await openGalleryDb();
-  if (db) {
-    try {
-      const rows = await new Promise<GalleryItem[]>((resolve) => {
-        const tx = db.transaction(LOCAL_GALLERY_STORE, 'readonly');
-        const req = tx.objectStore(LOCAL_GALLERY_STORE).getAll();
-        req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
-        req.onerror = () => resolve([]);
-      });
-      if (rows.length > 0) {
-        return rows.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      }
-    } catch {
-    } finally {
-      db.close();
-    }
-  }
+  if (!db) return [];
   try {
-    const raw = localStorage.getItem(LOCAL_GALLERY_LS_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    return await new Promise((resolve) => {
+      const tx = db.transaction(GALLERY_IDB_STORE, 'readonly');
+      const store = tx.objectStore(GALLERY_IDB_STORE);
+      const req = store.getAll();
+      req.onsuccess = () => {
+        const list = Array.isArray(req.result) ? (req.result as LocalGalleryEntryInput[]) : [];
+        resolve(list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)));
+      };
+      req.onerror = () => resolve([]);
+    });
   } catch {
     return [];
+  } finally {
+    db.close();
   }
 }
 
-async function saveLocalGalleryItem(item: GalleryItem): Promise<void> {
+async function idbSaveLocalPhoto(entry: LocalGalleryEntryInput): Promise<boolean> {
   const db = await openGalleryDb();
-  if (db) {
-    try {
-      await new Promise<void>((resolve) => {
-        const tx = db.transaction(LOCAL_GALLERY_STORE, 'readwrite');
-        tx.objectStore(LOCAL_GALLERY_STORE).put(item);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => resolve();
-      });
-    } catch {
-    } finally {
-      db.close();
-    }
-  }
+  if (!db) return false;
   try {
-    const prev = await readLocalGalleryItems();
-    const merged = [item, ...prev.filter((p) => p.id !== item.id)].slice(0, 40);
-    localStorage.setItem(LOCAL_GALLERY_LS_KEY, JSON.stringify(merged));
-  } catch {}
+    return await new Promise((resolve) => {
+      const tx = db.transaction(GALLERY_IDB_STORE, 'readwrite');
+      const store = tx.objectStore(GALLERY_IDB_STORE);
+      store.put(entry);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    });
+  } catch {
+    return false;
+  } finally {
+    db.close();
+  }
 }
 
-async function deleteLocalGalleryItem(id: string): Promise<void> {
+async function idbDeleteLocalPhoto(id: string): Promise<boolean> {
   const db = await openGalleryDb();
-  if (db) {
-    try {
-      await new Promise<void>((resolve) => {
-        const tx = db.transaction(LOCAL_GALLERY_STORE, 'readwrite');
-        tx.objectStore(LOCAL_GALLERY_STORE).delete(id);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => resolve();
-      });
-    } catch {
-    } finally {
-      db.close();
-    }
-  }
+  if (!db) return false;
   try {
-    const raw = localStorage.getItem(LOCAL_GALLERY_LS_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        localStorage.setItem(
-          LOCAL_GALLERY_LS_KEY,
-          JSON.stringify(parsed.filter((p: GalleryItem) => p.id !== id))
-        );
-      }
-    }
-  } catch {}
+    return await new Promise((resolve) => {
+      const tx = db.transaction(GALLERY_IDB_STORE, 'readwrite');
+      const store = tx.objectStore(GALLERY_IDB_STORE);
+      store.delete(id);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    });
+  } catch {
+    return false;
+  } finally {
+    db.close();
+  }
 }
 
-const SacredSvgEmblemCard: React.FC<{ type: NonNullable<GalleryItem['sacredSvgType']> }> = ({ type }) => {
-  if (type === 'lotus') {
-    return (
-      <svg viewBox="0 0 320 240" className="w-full h-full">
-        <defs>
-          <radialGradient id="lotusBg" cx="50%" cy="45%" r="65%">
-            <stop offset="0%" stopColor="#FFFDF7" />
-            <stop offset="60%" stopColor="#FEF3C7" />
-            <stop offset="100%" stopColor="#FDE68A" />
-          </radialGradient>
-        </defs>
-        <rect width="320" height="240" fill="url(#lotusBg)" />
-        <circle cx="160" cy="110" r="68" fill="none" stroke="#D97706" strokeWidth="1.5" strokeDasharray="4 4" />
-        <path d="M160 55 C140 90 140 120 160 142 C180 120 180 90 160 55 Z" fill="#FDE047" stroke="#B45309" strokeWidth="1.5" />
-        <path d="M160 142 C125 130 112 96 122 72 C142 84 152 112 160 142 Z" fill="#FEF08A" stroke="#B45309" strokeWidth="1.3" />
-        <path d="M160 142 C195 130 208 96 198 72 C178 84 168 112 160 142 Z" fill="#FEF08A" stroke="#B45309" strokeWidth="1.3" />
-        <path d="M105 152 Q160 172 215 152" fill="none" stroke="#92400E" strokeWidth="2" />
-        <text x="160" y="196" textAnchor="middle" fill="#6B1D1D" fontSize="16" fontWeight="bold">।। सत्यनाम ।।</text>
-      </svg>
-    );
-  }
+const SacredEmblemArtwork: React.FC<{
+  type: NonNullable<SharedPoolImageItem['sacredSvgType']>;
+  className?: string;
+}> = ({ type, className = 'w-44 h-44' }) => {
   if (type === 'jyoti') {
     return (
-      <svg viewBox="0 0 320 240" className="w-full h-full">
+      <svg viewBox="0 0 180 180" className={className} aria-hidden="true">
         <defs>
-          <radialGradient id="jyotiBg" cx="50%" cy="45%" r="65%">
-            <stop offset="0%" stopColor="#FEF9C3" />
-            <stop offset="55%" stopColor="#FDE68A" />
-            <stop offset="100%" stopColor="#7C2D12" />
+          <radialGradient id="jyotiGlow" cx="50%" cy="48%" r="50%">
+            <stop offset="0%" stopColor="#FEF08A" />
+            <stop offset="55%" stopColor="#F59E0B" />
+            <stop offset="100%" stopColor="#7F1D1D" stopOpacity="0.15" />
           </radialGradient>
         </defs>
-        <rect width="320" height="240" fill="url(#jyotiBg)" />
-        <circle cx="160" cy="96" r="52" fill="#FFFBEB" opacity="0.45" />
-        <path d="M160 44 C180 74 185 102 160 124 C135 102 140 74 160 44 Z" fill="#F59E0B" stroke="#78350F" strokeWidth="1.5" />
-        <path d="M160 66 C170 84 170 102 160 114 C150 102 150 84 160 66 Z" fill="#FEF08A" />
-        <ellipse cx="160" cy="136" rx="46" ry="12" fill="#B45309" />
-        <text x="160" y="192" textAnchor="middle" fill="#FFFDF7" fontSize="15" fontWeight="bold">सतगुरु ज्योति दर्शन</text>
+        <circle cx="90" cy="90" r="82" fill="url(#jyotiGlow)" stroke="#D97706" strokeWidth="2.5" />
+        <path d="M90 28 C112 62, 114 96, 90 116 C66 96, 68 62, 90 28 Z" fill="#F59E0B" stroke="#92400E" strokeWidth="2" />
+        <path d="M90 48 C102 68, 102 88, 90 102 C78 88, 78 68, 90 48 Z" fill="#FEF9C3" />
+        <ellipse cx="90" cy="126" rx="44" ry="14" fill="#92400E" stroke="#F59E0B" strokeWidth="2" />
+        <path d="M52 126 Q90 156 128 126" fill="#78350F" />
       </svg>
     );
   }
   if (type === 'satyalok') {
     return (
-      <svg viewBox="0 0 320 240" className="w-full h-full">
-        <rect width="320" height="240" fill="#FFFDF7" />
-        <circle cx="160" cy="105" r="72" fill="none" stroke="#D97706" strokeWidth="2" />
-        <circle cx="160" cy="105" r="54" fill="none" stroke="#6B1D1D" strokeWidth="1.2" strokeDasharray="3 3" />
-        <circle cx="160" cy="105" r="34" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.5" />
-        <text x="160" y="111" textAnchor="middle" fill="#6B1D1D" fontSize="14" fontWeight="bold">सत्यलोक</text>
-        <text x="160" y="206" textAnchor="middle" fill="#6B1D1D" fontSize="13" fontWeight="bold">अमरलोक पावन धाम</text>
+      <svg viewBox="0 0 180 180" className={className} aria-hidden="true">
+        <circle cx="90" cy="90" r="82" fill="#FFFBEB" stroke="#D97706" strokeWidth="3" />
+        <circle cx="90" cy="90" r="64" fill="none" stroke="#B45309" strokeWidth="1.5" strokeDasharray="4 4" />
+        <circle cx="90" cy="90" r="44" fill="#FEF3C7" stroke="#D97706" strokeWidth="2" />
+        <circle cx="90" cy="90" r="22" fill="#F59E0B" />
+        <text x="90" y="96" textAnchor="middle" fill="#6B1D1D" fontSize="14" fontWeight="bold" fontFamily="serif">
+          सत्यनाम
+        </text>
+      </svg>
+    );
+  }
+  if (type === 'chouka') {
+    return (
+      <svg viewBox="0 0 180 180" className={className} aria-hidden="true">
+        <rect x="14" y="14" width="152" height="152" rx="20" fill="#FFFDF7" stroke="#B45309" strokeWidth="3" />
+        <rect x="28" y="28" width="124" height="124" rx="12" fill="none" stroke="#D97706" strokeWidth="2" />
+        <polygon points="90,34 146,90 90,146 34,90" fill="#FEF3C7" stroke="#6B1D1D" strokeWidth="2" />
+        <circle cx="90" cy="90" r="22" fill="#6B1D1D" stroke="#F59E0B" strokeWidth="2" />
+        <circle cx="90" cy="90" r="8" fill="#FDE68A" />
       </svg>
     );
   }
   return (
-    <svg viewBox="0 0 320 240" className="w-full h-full">
-      <rect width="320" height="240" fill="#FEF9C3" />
-      <rect x="75" y="45" width="170" height="125" rx="12" fill="#FFFDF7" stroke="#8B2500" strokeWidth="2.5" />
-      <rect x="85" y="55" width="150" height="105" rx="8" fill="none" stroke="#D97706" strokeWidth="1.5" />
-      <text x="160" y="102" textAnchor="middle" fill="#6B1D1D" fontSize="15" fontWeight="bold">साहेब बंदगी साहेब</text>
-      <text x="160" y="128" textAnchor="middle" fill="#92400E" fontSize="12">सतगुरु कबीर पावन चौका</text>
+    <svg viewBox="0 0 180 180" className={className} aria-hidden="true">
+      <circle cx="90" cy="90" r="82" fill="#FFFBEB" stroke="#D97706" strokeWidth="3" />
+      <path d="M90 36 C106 60, 108 88, 90 108 C72 88, 74 60, 90 36 Z" fill="#F59E0B" stroke="#92400E" strokeWidth="1.5" />
+      <path d="M90 108 C114 96, 134 74, 136 52 C116 56, 98 76, 90 108 Z" fill="#FBBF24" stroke="#92400E" strokeWidth="1.5" />
+      <path d="M90 108 C66 96, 46 74, 44 52 C64 56, 82 76, 90 108 Z" fill="#FBBF24" stroke="#92400E" strokeWidth="1.5" />
+      <path d="M40 124 Q90 144 140 124" fill="none" stroke="#0E7490" strokeWidth="3" strokeLinecap="round" />
     </svg>
   );
 };
 
-export const DivyaDarshanGalleryView: React.FC<DivyaDarshanGalleryViewProps> = ({ language }) => {
+export const DivyaDarshanGalleryView: React.FC<DivyaDarshanGalleryViewProps> = ({
+  language,
+}) => {
   const { theme, isDarkMode } = useAppTheme();
-  const [localItems, setLocalItems] = useState<GalleryItem[]>([]);
-  const [cloudMedia, setCloudMedia] = useState<SacredMediaItem[]>([]);
-  const [syncVersion, setSyncVersion] = useState(0);
-  const [lightboxItem, setLightboxItem] = useState<GalleryItem | null>(null);
-  const [customTitle, setCustomTitle] = useState('');
-  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [activeFilter, setActiveFilter] = useState<'all' | 'darshan' | 'teerth'>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const pending = window.sessionStorage.getItem(GALLERY_FILTER_STORAGE_KEY);
+        if (pending === 'teerth' || pending === 'darshan' || pending === 'all') {
+          window.sessionStorage.removeItem(GALLERY_FILTER_STORAGE_KEY);
+          return pending;
+        }
+      } catch {}
+    }
+    return 'all';
+  });
+
   const [isGoldBorderOn, setIsGoldBorderOn] = useState(false);
+  const [cloudMedia, setCloudMedia] = useState<SacredMediaItem[]>([]);
+  const [localItems, setLocalItems] = useState<LocalGalleryEntryInput[]>([]);
+  const [syncTick, setSyncTick] = useState(0);
+  const [lightboxItem, setLightboxItem] = useState<SharedPoolImageItem | null>(null);
+  const [showAddUrlBox, setShowAddUrlBox] = useState(false);
+  const [urlInput, setUrlInput] = useState('');
+  const [titleInput, setTitleInput] = useState('');
   const [statusMsg, setStatusMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
+
+  const notifyStatus = (type: 'ok' | 'err', text: string) => {
+    setStatusMsg({ type, text });
+    window.setTimeout(() => {
+      setStatusMsg((prev) => (prev?.text === text ? null : prev));
+    }, 4500);
+  };
 
   useEffect(() => {
-    readLocalGalleryItems().then(setLocalItems).catch(() => {});
+    idbLoadLocalPhotos().then(setLocalItems).catch(() => {});
     Promise.all([ensureSlotBuiltinsLoaded(21), ensureSlotBuiltinsLoaded(60)])
-      .then(() => setSyncVersion((v) => v + 1))
+      .then(() => setSyncTick((v) => v + 1))
       .catch(() => {});
+
     const unsub = subscribeToSacredMedia((items) => {
       setCloudMedia(items.filter((it) => it.mediaType === 'image'));
     });
 
-    const refresh = () => {
-      setSyncVersion((v) => v + 1);
-      readLocalGalleryItems().then(setLocalItems).catch(() => {});
-    };
+    const refresh = () => setSyncTick((v) => v + 1);
     const onSlotUpdated = (e: Event) => {
       const sn = (e as CustomEvent<{ slotNumber?: number | 'all' }>).detail?.slotNumber;
       if (!sn || sn === 'all' || sn === 21 || sn === 60) refresh();
@@ -242,10 +234,15 @@ export const DivyaDarshanGalleryView: React.FC<DivyaDarshanGalleryViewProps> = (
         !e.key ||
         e.key === SAHEB_LOCAL_STORAGE_KEY ||
         e.key.includes('saheb_world_injected_data') ||
-        e.key.includes('sahebworld_divya_gallery') ||
         e.key.includes('sahebworld_admin_slot')
       ) {
         refresh();
+      }
+    };
+    const onFilterSignal = (e: Event) => {
+      const targetFilter = (e as CustomEvent<'all' | 'darshan' | 'teerth'>).detail;
+      if (targetFilter === 'all' || targetFilter === 'darshan' || targetFilter === 'teerth') {
+        setActiveFilter(targetFilter);
       }
     };
 
@@ -253,222 +250,470 @@ export const DivyaDarshanGalleryView: React.FC<DivyaDarshanGalleryViewProps> = (
     window.addEventListener(SAHEB_DATA_UPDATED_EVENT, refresh);
     window.addEventListener(ADMIN_SLOTS_UPDATED_EVENT, refresh);
     window.addEventListener('storage', onStorage);
+    window.addEventListener(GALLERY_FILTER_EVENT, onFilterSignal);
+
     return () => {
       unsub();
       window.removeEventListener(SAHEB_SLOT_UPDATED_EVENT, onSlotUpdated);
       window.removeEventListener(SAHEB_DATA_UPDATED_EVENT, refresh);
       window.removeEventListener(ADMIN_SLOTS_UPDATED_EVENT, refresh);
       window.removeEventListener('storage', onStorage);
+      window.removeEventListener(GALLERY_FILTER_EVENT, onFilterSignal);
     };
   }, []);
 
-  const galleryList = useMemo<GalleryItem[]>(() => {
-    void syncVersion;
-    const pool = getSharedImagePool({ cloudMedia, localItems });
-    return pool.map((entry) => ({
-      id: entry.id,
-      title: entry.title[language] || entry.title.hi,
-      subtitle: entry.subtitle[language] || entry.subtitle.hi || undefined,
-      imageUrl: entry.imageUrl,
-      sacredSvgType: entry.sacredSvgType,
-      source:
-        entry.source === 'local'
-          ? 'local'
-          : entry.source === 'cloud'
-          ? 'cloud'
-          : entry.source === 'slot21' || entry.source === 'slot60'
-          ? 'injected'
-          : 'builtin',
-      tags: entry.tags,
-      createdAt: entry.createdAt,
-    }));
-  }, [localItems, cloudMedia, syncVersion, language]);
+  const galleryList: SharedPoolImageItem[] = useMemo(() => {
+    void syncTick;
+    return getSharedImagePool({ cloudMedia, localItems });
+  }, [cloudMedia, localItems, syncTick]);
 
-  const handleUploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const teerthWallpaperCount = useMemo(
+    () =>
+      galleryList.filter((item) =>
+        item.tags.some((t) => t === 'teerth' || t === 'wallpaper')
+      ).length,
+    [galleryList]
+  );
+
+  const darshanCount = useMemo(
+    () =>
+      galleryList.filter(
+        (item) => item.tags.includes('darshan') || !item.tags.some((t) => t === 'teerth' || t === 'wallpaper')
+      ).length,
+    [galleryList]
+  );
+
+  const filteredGalleryList = useMemo(() => {
+    if (activeFilter === 'all') return galleryList;
+    if (activeFilter === 'teerth') {
+      return galleryList.filter((item) =>
+        item.tags.some((t) => t === 'teerth' || t === 'wallpaper')
+      );
+    }
+    return galleryList.filter(
+      (item) => item.tags.includes('darshan') || !item.tags.some((t) => t === 'teerth' || t === 'wallpaper')
+    );
+  }, [activeFilter, galleryList]);
+
+  const lightboxIndex = lightboxItem
+    ? filteredGalleryList.findIndex((w) => w.id === lightboxItem.id)
+    : -1;
+
+  const handleNavigateLightbox = (direction: -1 | 1) => {
+    if (lightboxIndex === -1 || filteredGalleryList.length === 0) return;
+    sacredHaptics.lightTap();
+    const nextIdx =
+      (lightboxIndex + direction + filteredGalleryList.length) % filteredGalleryList.length;
+    setLightboxItem(filteredGalleryList[nextIdx]);
+  };
+
+  useEffect(() => {
+    if (!lightboxItem) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        setLightboxItem(null);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        handleNavigateLightbox(-1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        handleNavigateLightbox(1);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown, true);
+    };
+  }, [lightboxItem, lightboxIndex, filteredGalleryList]);
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      notifyStatus(
+        'err',
+        language === 'pb'
+          ? 'ਕਿਰਪਾ ਕਰਕੇ ਸਿਰਫ਼ ਚਿੱਤਰ ਫ਼ਾਈਲ ਚੁਣੋ।'
+          : language === 'en'
+          ? 'Please select a valid image file.'
+          : 'कृपया केवल मान्य चित्र फ़ाइल चुनें।'
+      );
+      return;
+    }
 
-    setIsUploading(true);
-    setStatusMsg(null);
-    try {
-      const compressedUrl = await compressDarshanImage(file);
-      const fallbackName = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
-      const newItem: GalleryItem = {
-        id: `gal-local-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        title:
-          customTitle.trim() ||
-          fallbackName ||
-          (language === 'pb'
-            ? 'ਪਾਵਨ ਦਰਸ਼ਨ ਚਿੱਤਰ'
-            : language === 'en'
-            ? 'Sacred Darshan Frame'
-            : 'पावन दर्शन चित्र'),
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const dataUrl = typeof reader.result === 'string' ? reader.result : '';
+      if (!dataUrl) return;
+      const baseTitle = file.name.replace(/\.[^.]+$/, '') || 'पावन दर्शन चित्र';
+      const entry: LocalGalleryEntryInput = {
+        id: `local-darshan-${Date.now()}`,
+        title: baseTitle,
         subtitle:
-          language === 'pb'
-            ? 'ਤੁਹਾਡੀ ਡਿਵਾਈਸ ਤੇ ਸੁਰੱਖਿਅਤ HD ਦਰਸ਼ਨ ਚਿੱਤਰ'
-            : language === 'en'
-            ? 'Saved locally in HD safe-frame gallery'
-            : 'डिवाइस पर सुरक्षित HD पावन चित्र',
-        imageUrl: compressedUrl,
-        source: 'local',
+          activeFilter === 'teerth'
+            ? 'निजी डिवाइस पावन तीर्थ वॉलपेपर'
+            : 'निजी डिवाइस पावन दर्शन संग्रह',
+        imageUrl: dataUrl,
+        tags: activeFilter === 'teerth' ? ['darshan', 'teerth', 'wallpaper'] : ['darshan'],
         createdAt: Date.now(),
       };
-      await saveLocalGalleryItem(newItem);
-      setLocalItems((prev) => [newItem, ...prev]);
-      setCustomTitle('');
-      sacredHaptics.successVibration();
-      setStatusMsg({
-        type: 'ok',
-        text:
+      const saved = await idbSaveLocalPhoto(entry);
+      if (saved) {
+        setLocalItems((prev) => [entry, ...prev]);
+        sacredHaptics.mediumTap();
+        notifyStatus(
+          'ok',
           language === 'pb'
-            ? '✓ ਪਾਵਨ ਚਿੱਤਰ HD ਗੈਲਰੀ ਵਿੱਚ ਸੁਰੱਖਿਅਤ ਹੋ ਗਿਆ!'
+            ? 'ਚਿੱਤਰ ਸਫਲਤਾਪੂਰਵਕ ਗੈਲਰੀ ਵਿੱਚ ਸ਼ਾਮਲ ਕੀਤਾ ਗਿਆ।'
             : language === 'en'
-            ? '✓ Sacred image uploaded to your HD gallery!'
-            : '✓ पावन चित्र HD दीर्घा में सफलतापूर्वक सहेजा गया!',
-      });
-    } catch {
-      setStatusMsg({
-        type: 'err',
-        text:
-          language === 'pb'
-            ? 'ਚਿੱਤਰ ਲੋਡ ਕਰਨ ਵਿੱਚ ਗਲਤੀ ਆਈ, ਕਿਰਪਾ ਕਰਕੇ ਛੋਟੀ ਫਾਈਲ ਚੁਣੋ।'
-            : language === 'en'
-            ? 'Could not process image. Please choose a valid image file.'
-            : 'चित्र संसाधित करने में त्रुटि हुई, कृपया वैध चित्र चुनें।',
-      });
-    } finally {
-      setIsUploading(false);
+            ? 'Image added to your local gallery!'
+            : 'चित्र सफलतापूर्वक दीर्घा में जोड़ा गया!'
+        );
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleAddUrlPhoto = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const raw = urlInput.trim();
+    if (!/^https?:\/\//i.test(raw)) {
+      notifyStatus(
+        'err',
+        language === 'pb'
+          ? 'ਕਿਰਪਾ ਕਰਕੇ ਸਹੀ HTTPS ਚਿੱਤਰ ਲਿੰਕ ਦਰਜ ਕਰੋ।'
+          : language === 'en'
+          ? 'Please enter a valid HTTPS image URL.'
+          : 'कृपया सही HTTPS चित्र लिंक दर्ज करें।'
+      );
+      return;
+    }
+    const cleanUrl = optimizeCloudinaryImageUrl(raw);
+    const entry: LocalGalleryEntryInput = {
+      id: `local-url-${Date.now()}`,
+      title: titleInput.trim() || 'सतगुरु कबीर साहेब पावन दर्शन',
+      subtitle:
+        activeFilter === 'teerth'
+          ? 'पावन तीर्थ एवं दर्शन वॉलपेपर'
+          : 'पावन चित्र दीर्घा संग्रह',
+      imageUrl: cleanUrl,
+      tags: activeFilter === 'teerth' ? ['darshan', 'teerth', 'wallpaper'] : ['darshan'],
+      createdAt: Date.now(),
+    };
+    const saved = await idbSaveLocalPhoto(entry);
+    if (saved) {
+      setLocalItems((prev) => [entry, ...prev]);
+      setUrlInput('');
+      setTitleInput('');
+      setShowAddUrlBox(false);
+      sacredHaptics.mediumTap();
+      notifyStatus(
+        'ok',
+        language === 'pb'
+          ? 'ਪਾਵਨ ਚਿੱਤਰ ਸਫਲਤਾਪੂਰਵਕ ਜੋੜਿਆ ਗਿਆ!'
+          : language === 'en'
+          ? 'Sacred image added successfully!'
+          : 'पावन चित्र सफलतापूर्वक जोड़ा गया!'
+      );
     }
   };
 
   const handleDeleteLocal = async (id: string) => {
     sacredHaptics.lightTap();
-    await deleteLocalGalleryItem(id);
-    setLocalItems((prev) => prev.filter((it) => it.id !== id));
-    if (lightboxItem?.id === id) setLightboxItem(null);
+    const ok = await idbDeleteLocalPhoto(id);
+    if (ok) {
+      setLocalItems((prev) => prev.filter((item) => item.id !== id));
+      if (lightboxItem?.id === id) setLightboxItem(null);
+      notifyStatus(
+        'ok',
+        language === 'pb'
+          ? 'ਚਿੱਤਰ ਗੈਲਰੀ ਤੋਂ ਹਟਾਇਆ ਗਿਆ।'
+          : language === 'en'
+          ? 'Image removed from local gallery.'
+          : 'चित्र दीर्घा से हटाया गया।'
+      );
+    }
   };
 
-  const handleDownloadImage = (item: GalleryItem) => {
-    if (!item.imageUrl) return;
-    const link = document.createElement('a');
-    link.href = item.imageUrl;
-    link.download = `${item.title.replace(/\s+/g, '_')}.png`;
-    link.click();
+  const handleDownloadImage = async (item: SharedPoolImageItem) => {
+    sacredHaptics.mediumTap();
+    if (!item.imageUrl) {
+      notifyStatus(
+        'err',
+        language === 'pb'
+          ? 'ਇਹ ਪ੍ਰਤੀਕ ਡਾਊਨਲੋਡ ਲਈ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।'
+          : language === 'en'
+          ? 'This emblem is view-only.'
+          : 'यह प्रतीक केवल दर्शन हेतु है।'
+      );
+      return;
+    }
+    const safeUrl = optimizeCloudinaryImageUrl(item.imageUrl);
+    try {
+      if (!isGoldBorderOn) {
+        if (/^data:/i.test(safeUrl)) {
+          const a = document.createElement('a');
+          a.href = safeUrl;
+          a.download = `saheb-world-${item.id}.png`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          return;
+        }
+        const resp = await fetch(safeUrl, { mode: 'cors' });
+        const blob = await resp.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `saheb-world-${item.id}.jpg`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        return;
+      }
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve();
+        img.onerror = () => reject(new Error('Image load error'));
+        img.src = safeUrl;
+      });
+
+      const pad = Math.round(Math.max(img.width, img.height) * 0.055);
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width + pad * 2;
+      canvas.height = img.height + pad * 2;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas unavailable');
+
+      ctx.fillStyle = '#FDF6E3';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = '#D97706';
+      ctx.lineWidth = Math.max(6, Math.round(pad * 0.22));
+      ctx.strokeRect(pad * 0.35, pad * 0.35, canvas.width - pad * 0.7, canvas.height - pad * 0.7);
+
+      ctx.strokeStyle = '#F59E0B';
+      ctx.lineWidth = Math.max(2, Math.round(pad * 0.07));
+      ctx.strokeRect(pad * 0.65, pad * 0.65, canvas.width - pad * 1.3, canvas.height - pad * 1.3);
+
+      ctx.drawImage(img, pad, pad, img.width, img.height);
+
+      ctx.fillStyle = '#B45309';
+      ctx.font = `bold ${Math.max(18, Math.round(pad * 0.45))}px serif`;
+      ctx.fillText('❖', pad * 0.18, pad * 0.52);
+      ctx.fillText('❖', canvas.width - pad * 0.62, pad * 0.52);
+      ctx.fillText('❖', pad * 0.18, canvas.height - pad * 0.22);
+      ctx.fillText('❖', canvas.width - pad * 0.62, canvas.height - pad * 0.22);
+
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const dlUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = dlUrl;
+        a.download = `saheb-world-${item.id}-gold-frame.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(dlUrl), 1500);
+      }, 'image/png');
+    } catch {
+      notifyStatus(
+        'err',
+        language === 'pb'
+          ? 'ਡਾਊਨਲੋਡ ਵਿੱਚ ਅਸਮਰੱਥ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।'
+          : language === 'en'
+          ? 'Unable to download image directly on this device.'
+          : 'इस डिवाइस पर सीधे डाउनलोड में समस्या आई।'
+      );
+    }
+  };
+
+  const handleShareImage = async (item: SharedPoolImageItem) => {
+    sacredHaptics.lightTap();
+    const title = item.title[language] || item.title.hi;
+    const sub = item.subtitle[language] || item.subtitle.hi;
+    const txt = `${title}${sub ? ` — ${sub}` : ''}\n।। साहेब बंदगी साहेब ।। 🙏 (Saheb World)`;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title,
+          text: txt,
+          url: window.location.href,
+        });
+        return;
+      } catch {}
+    }
+    try {
+      await navigator.clipboard.writeText(txt);
+      notifyStatus(
+        'ok',
+        language === 'pb'
+          ? 'ਵੇਰਵਾ ਕਲਿੱਪਬੋਰਡ ਵਿੱਚ ਕਾਪੀ ਹੋ ਗਿਆ!'
+          : language === 'en'
+          ? 'Copied to clipboard!'
+          : 'विवरण क्लिपबोर्ड में कॉपी हो गया!'
+      );
+    } catch {}
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto space-y-6 pb-10 animate-fadeIn">
-      {/* Header Card */}
+    <div className="w-full space-y-5 pb-8 animate-fadeIn">
+      {/* Top Action & Upload Strip */}
       <div
         style={{
-          background: isDarkMode
-            ? 'linear-gradient(135deg, rgba(139,37,0,0.28), rgba(217,119,6,0.14))'
-            : 'linear-gradient(135deg, #FFFDF7, #FEF3C7)',
-          borderColor: theme.accentGold,
-          color: theme.textPrimary,
+          backgroundColor: isDarkMode ? '#1E150F' : '#FFFDF9',
+          borderColor: 'rgba(217, 119, 6, 0.38)',
         }}
-        className="rounded-3xl border-2 p-5 sm:p-7 shadow-lg space-y-4"
+        className="rounded-2xl border p-3.5 sm:p-4 shadow-sm space-y-3"
       >
-        <div className="text-center space-y-1.5">
-          <p style={{ color: theme.sacredMaroon }} className="text-xs sm:text-sm font-black font-serif">
-            {language === 'pb' ? '🌹 ।। ਸਤਯਨਾਮ ।। 🌹' : language === 'en' ? '🌹 || Satyanaam || 🌹' : '🌹 ।। सत्यनाम ।। 🌹'}
-          </p>
-          <h2 style={{ color: theme.sacredMaroon }} className="text-xl sm:text-3xl font-black font-serif">
-            {language === 'pb'
-              ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਦਿਵਯ ਦਰਸ਼ਨ ਤੇ ਪਾਵਨ ਚਿੱਤਰ ਗੈਲਰੀ'
-              : language === 'en'
-              ? 'Satguru Kabir Divya Darshan & Sacred Gallery'
-              : 'सतगुरु कबीर दिव्य दर्शन एवं पावन चित्र दीर्घा'}
-          </h2>
-          <p className="text-xs sm:text-sm font-serif opacity-90 max-w-2xl mx-auto">
-            {language === 'pb'
-              ? 'ਬਿਨਾਂ ਕੱਟੇ (Uncropped) HD ਫ੍ਰੇਮ ਵਿੱਚ ਪਾਵਨ ਦਰਸ਼ਨ ਕਰੋ ਅਤੇ ਆਪਣੇ ਪਵਿੱਤਰ ਚਿੱਤਰ ਇੱਥੇ ਸੁਰੱਖਿਅਤ ਕਰੋ।'
-              : language === 'en'
-              ? 'View sacred Darshan frames without awkward cropping and upload your own devotional images for HD viewing.'
-              : 'बिना कटे (Smart Safe-Frame) में पावन दर्शन करें और अपने पावन चित्र यहाँ HD दीर्घा में सहेजें व देखें।'}
-          </p>
-        </div>
-
-        {/* Gold Border Toggle Pill */}
-        <div className="flex items-center justify-center pt-1">
-          <button
-            type="button"
-            onClick={() => {
-              sacredHaptics.lightTap();
-              setIsGoldBorderOn((prev) => !prev);
-            }}
-            style={{
-              backgroundColor: isGoldBorderOn ? '#D97706' : theme.bgSecondary,
-              color: isGoldBorderOn ? '#FFFFFF' : theme.textPrimary,
-              borderColor: theme.accentGold,
-            }}
-            className="px-4 py-2 rounded-xl border font-serif font-bold text-xs sm:text-sm flex items-center gap-2 transition cursor-pointer shadow-sm hover:scale-105"
-          >
-            <span>🖼️</span>
-            <span>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h2
+              style={{ color: theme.sacredMaroon }}
+              className="text-sm sm:text-base font-serif font-black leading-snug"
+            >
               {language === 'pb'
-                ? `ਸੁਨਹਿਰੀ ਬਾਰਡਰ: ${isGoldBorderOn ? 'ਚਾਲੂ (ON)' : 'ਬੰਦ (OFF)'}`
+                ? 'ਸਤਗੁਰੂ ਕਬੀਰ ਦਿਵਯ ਦਰਸ਼ਨ, ਤੀਰਥ ਵਾਲਪੇਪਰ ਤੇ ਚਿੱਤਰ ਗੈਲਰੀ'
                 : language === 'en'
-                ? `Gold Border: ${isGoldBorderOn ? 'ON' : 'OFF'}`
-                : `सुनहरा बॉर्डर: ${isGoldBorderOn ? 'चालू (ON)' : 'बंद (OFF)'}`}
-            </span>
-          </button>
+                ? 'Satguru Kabir Divya Darshan & Teerth Wallpaper Gallery'
+                : 'सतगुरु कबीर दिव्य दर्शन, तीर्थ वॉलपेपर एवं चित्र दीर्घा'}
+            </h2>
+            <p className="text-[11px] sm:text-xs font-serif opacity-80 leading-snug">
+              {language === 'pb'
+                ? 'ਬਿਨਾਂ ਕ੍ਰੌਪ ਕੀਤੇ ਸੁਰੱਖਿਅਤ ਫ੍ਰੇਮ ਵਿੱਚ ਪਾਵਨ ਦਰਸ਼ਨ, ਤੀਰਥ ਵਾਲਪੇਪਰ ਤੇ ਨਿੱਜੀ ਅੱਪਲੋਡ'
+                : language === 'en'
+                ? 'Uncropped HD sacred darshan, migrated Teerth wallpapers, and local gallery uploads'
+                : 'बिना क्रॉप किए सुरक्षित फ्रेम में पावन दर्शन, तीर्थ वॉलपेपर एवं निजी अपलोड'}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 ml-auto">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handleFileUpload}
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              style={{
+                backgroundColor: theme.buttonPrimaryBg,
+                color: theme.buttonPrimaryText,
+                borderColor: theme.accentGold,
+              }}
+              className="px-3 py-1.5 rounded-xl border font-serif font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs hover:opacity-95"
+            >
+              <Upload className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                {language === 'pb'
+                  ? 'ਚਿੱਤਰ ਅੱਪਲੋਡ'
+                  : language === 'en'
+                  ? 'Upload Photo'
+                  : 'चित्र अपलोड करें'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                sacredHaptics.lightTap();
+                setShowAddUrlBox((p) => !p);
+              }}
+              style={{
+                backgroundColor: theme.bgSecondary,
+                color: theme.textPrimary,
+                borderColor: theme.cardBorder,
+              }}
+              className="px-3 py-1.5 rounded-xl border font-serif font-bold text-xs flex items-center gap-1.5 cursor-pointer hover:opacity-90"
+            >
+              <Link2 className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+              <span>
+                {language === 'pb' ? 'URL ਜੋੜੋ' : language === 'en' ? 'Add URL' : 'लिंक जोड़ें'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                sacredHaptics.lightTap();
+                setIsGoldBorderOn((prev) => !prev);
+              }}
+              style={{
+                backgroundColor: isGoldBorderOn ? '#D97706' : theme.bgSecondary,
+                color: isGoldBorderOn ? '#FFFFFF' : theme.textPrimary,
+                borderColor: theme.accentGold,
+              }}
+              className="px-3 py-1.5 rounded-xl border font-serif font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-2xs hover:opacity-90 whitespace-nowrap"
+            >
+              <span>🖼️</span>
+              <span>
+                {language === 'pb'
+                  ? `ਸੁਨਹਿਰੀ ਬਾਰਡਰ: ${isGoldBorderOn ? 'ਚਾਲੂ' : 'ਬੰਦ'}`
+                  : language === 'en'
+                  ? `Gold Border: ${isGoldBorderOn ? 'ON' : 'OFF'}`
+                  : `सुनहरा बॉर्डर: ${isGoldBorderOn ? 'चालू' : 'बंद'}`}
+              </span>
+            </button>
+          </div>
         </div>
 
-        {/* Upload Bar */}
-        <div
-          style={{ backgroundColor: isDarkMode ? 'rgba(20,17,14,0.65)' : '#FFFFFF', borderColor: theme.cardBorder }}
-          className="p-3.5 rounded-2xl border flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
-        >
-          <input
-            type="text"
-            value={customTitle}
-            onChange={(e) => setCustomTitle(e.target.value)}
-            placeholder={
-              language === 'pb'
-                ? 'ਚਿੱਤਰ ਦਾ ਸਿਰਲੇਖ ਲਿਖੋ (ਵਿਕਲਪਿਕ)...'
-                : language === 'en'
-                ? 'Enter image caption / title (optional)...'
-                : 'पावन चित्र का शीर्षक लिखें (वैकल्पिक)...'
-            }
-            style={{
-              backgroundColor: theme.bgSecondary,
-              borderColor: theme.cardBorder,
-              color: theme.textPrimary,
-            }}
-            className="flex-1 min-h-[42px] px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-serif outline-none"
-          />
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/*"
-            onChange={handleUploadImage}
-            className="hidden"
-          />
-          <button
-            type="button"
-            disabled={isUploading}
-            onClick={() => fileRef.current?.click()}
-            style={{ backgroundColor: theme.buttonPrimaryBg, color: theme.buttonPrimaryText }}
-            className="min-h-[42px] px-4 py-2 rounded-xl font-bold font-serif text-xs sm:text-sm inline-flex items-center justify-center gap-2 shadow-sm hover:opacity-95 transition cursor-pointer disabled:opacity-60 shrink-0"
+        {showAddUrlBox && (
+          <form
+            onSubmit={handleAddUrlPhoto}
+            className="pt-2.5 border-t border-amber-500/20 grid grid-cols-1 sm:grid-cols-12 gap-2"
           >
-            <Upload className="w-4 h-4" />
-            <span>
-              {isUploading
-                ? language === 'pb'
-                  ? 'ਅੱਪਲੋਡ ਹੋ ਰਿਹਾ ਹੈ...'
+            <input
+              type="text"
+              value={titleInput}
+              onChange={(e) => setTitleInput(e.target.value)}
+              placeholder={
+                language === 'pb'
+                  ? 'ਚਿੱਤਰ ਸਿਰਲੇਖ (ਵਿਕਲਪਿਕ)'
                   : language === 'en'
-                  ? 'Saving Image...'
-                  : 'सहेजा जा रहा है...'
-                : language === 'pb'
-                ? 'ਪਾਵਨ ਚਿੱਤਰ ਅੱਪਲੋਡ ਕਰੋ'
-                : language === 'en'
-                ? 'Upload Darshan Image'
-                : 'पावन चित्र अपलोड करें'}
-            </span>
-          </button>
-        </div>
+                  ? 'Image title (optional)'
+                  : 'चित्र का शीर्षक (वैकल्पिक)'
+              }
+              style={{
+                backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                borderColor: theme.cardBorder,
+                color: theme.textPrimary,
+              }}
+              className="sm:col-span-4 px-3 py-2 rounded-xl border text-xs font-serif outline-none"
+            />
+            <input
+              type="url"
+              value={urlInput}
+              onChange={(e) => setUrlInput(e.target.value)}
+              placeholder="https://res.cloudinary.com/.../image.jpg"
+              style={{
+                backgroundColor: isDarkMode ? '#14110E' : '#FFFFFF',
+                borderColor: theme.cardBorder,
+                color: theme.textPrimary,
+              }}
+              className="sm:col-span-6 px-3 py-2 rounded-xl border text-xs font-mono outline-none"
+            />
+            <button
+              type="submit"
+              className="sm:col-span-2 px-3 py-2 rounded-xl bg-[#8B2500] text-white text-xs font-serif font-bold flex items-center justify-center gap-1 cursor-pointer"
+            >
+              <ImagePlus className="w-3.5 h-3.5" />
+              <span>{language === 'pb' ? 'ਜੋੜੋ' : language === 'en' ? 'Add' : 'जोड़ें'}</span>
+            </button>
+          </form>
+        )}
 
         {statusMsg && (
           <div
@@ -478,15 +723,82 @@ export const DivyaDarshanGalleryView: React.FC<DivyaDarshanGalleryViewProps> = (
                 : 'border-red-500/40 bg-red-500/10 text-red-900 dark:text-red-200'
             }`}
           >
-            {statusMsg.type === 'ok' ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertTriangle className="w-4 h-4 shrink-0" />}
+            {statusMsg.type === 'ok' ? (
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            ) : (
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+            )}
             <span>{statusMsg.text}</span>
           </div>
         )}
       </div>
 
+      {/* Filter Tabs: सभी चित्र | दिव्य दर्शन | तीर्थ वॉलपेपर */}
+      <div className="flex items-center justify-center gap-2 flex-wrap">
+        <button
+          type="button"
+          onClick={() => {
+            sacredHaptics.lightTap();
+            setActiveFilter('all');
+          }}
+          style={{
+            backgroundColor: activeFilter === 'all' ? theme.buttonPrimaryBg : theme.cardBg,
+            color: activeFilter === 'all' ? theme.buttonPrimaryText : theme.textPrimary,
+            borderColor: theme.accentGold,
+          }}
+          className="px-4 py-2 rounded-xl border text-xs sm:text-sm font-bold font-serif transition cursor-pointer"
+        >
+          {language === 'pb'
+            ? `ਸਾਰੇ ਚਿੱਤਰ (${galleryList.length})`
+            : language === 'en'
+            ? `All Images (${galleryList.length})`
+            : `सभी चित्र (${galleryList.length})`}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            sacredHaptics.lightTap();
+            setActiveFilter('darshan');
+          }}
+          style={{
+            backgroundColor: activeFilter === 'darshan' ? theme.buttonPrimaryBg : theme.cardBg,
+            color: activeFilter === 'darshan' ? theme.buttonPrimaryText : theme.textPrimary,
+            borderColor: theme.accentGold,
+          }}
+          className="px-4 py-2 rounded-xl border text-xs sm:text-sm font-bold font-serif transition cursor-pointer"
+        >
+          {language === 'pb'
+            ? `ਦਿਵਯ ਦਰਸ਼ਨ (${darshanCount})`
+            : language === 'en'
+            ? `Divine Darshan (${darshanCount})`
+            : `दिव्य दर्शन (${darshanCount})`}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            sacredHaptics.lightTap();
+            setActiveFilter('teerth');
+          }}
+          style={{
+            backgroundColor: activeFilter === 'teerth' ? theme.buttonPrimaryBg : theme.cardBg,
+            color: activeFilter === 'teerth' ? theme.buttonPrimaryText : theme.textPrimary,
+            borderColor: theme.accentGold,
+          }}
+          className="px-4 py-2 rounded-xl border text-xs sm:text-sm font-bold font-serif transition cursor-pointer"
+        >
+          {language === 'pb'
+            ? `ਤੀਰਥ ਵਾਲਪੇਪਰ (${teerthWallpaperCount})`
+            : language === 'en'
+            ? `Teerth Wallpapers (${teerthWallpaperCount})`
+            : `तीर्थ वॉलपेपर (${teerthWallpaperCount})`}
+        </button>
+      </div>
+
       {/* Gallery Grid — Strictly Uncropped object-contain Safe Frames */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {galleryList.map((item) => (
+        {filteredGalleryList.map((item) => (
           <div
             key={item.id}
             style={{
@@ -494,204 +806,325 @@ export const DivyaDarshanGalleryView: React.FC<DivyaDarshanGalleryViewProps> = (
               borderColor: theme.accentGold,
               color: theme.textPrimary,
             }}
-            className="rounded-3xl border-2 overflow-hidden shadow-md flex flex-col justify-between group"
+            className="rounded-2xl border-2 shadow-md flex flex-col justify-between group overflow-hidden"
           >
-            {/* Safe Uncropped Image Frame */}
             <div
               onClick={() => {
                 sacredHaptics.lightTap();
                 setLightboxItem(item);
               }}
               style={{
-                background: isDarkMode
-                  ? 'radial-gradient(circle at center, rgba(217,119,6,0.14), #18110B)'
-                  : 'radial-gradient(circle at center, #FFFDF7, #F5ECD6)',
-                borderColor: theme.cardBorder,
+                background: isDarkMode ? '#120D0A' : '#F9F5EB',
               }}
-              className="relative w-full aspect-[4/3] p-2.5 border-b flex items-center justify-center cursor-pointer overflow-hidden"
+              className="relative cursor-pointer p-3 sm:p-4 flex items-center justify-center min-h-[190px]"
             >
               <div
-                className={`w-full h-full flex items-center justify-center transition-all duration-300 relative ${
+                className={`relative w-full flex items-center justify-center transition-all duration-300 ${
                   isGoldBorderOn
-                    ? 'border-[3px] border-amber-500 shadow-[0_0_22px_rgba(217,119,6,0.35)] rounded-xl p-3 bg-amber-50/50 dark:bg-stone-900/80 ring-2 ring-amber-300/60'
-                    : 'border-0 shadow-none rounded-xl p-0 bg-transparent'
+                    ? 'border-[3px] border-amber-500 shadow-[0_0_20px_rgba(217,119,6,0.3)] rounded-xl p-4 bg-amber-50/50 dark:bg-stone-900/80 ring-2 ring-amber-300/60'
+                    : 'border-0 p-1 bg-transparent'
                 }`}
               >
                 {isGoldBorderOn && (
                   <>
-                    <div className="absolute top-1 left-1.5 text-[10px] text-amber-600 dark:text-amber-400 font-serif select-none pointer-events-none">╔═❖</div>
-                    <div className="absolute top-1 right-1.5 text-[10px] text-amber-600 dark:text-amber-400 font-serif select-none pointer-events-none">❖═╗</div>
-                    <div className="absolute bottom-1 left-1.5 text-[10px] text-amber-600 dark:text-amber-400 font-serif select-none pointer-events-none">╚═❖</div>
-                    <div className="absolute bottom-1 right-1.5 text-[10px] text-amber-600 dark:text-amber-400 font-serif select-none pointer-events-none">❖═╝</div>
-                    <div className="absolute top-0.5 left-1/2 -translate-x-1/2 text-[8px] text-amber-500 font-serif select-none pointer-events-none">🪷</div>
-                    <div className="absolute bottom-0.5 left-1/2 -translate-x-1/2 text-[8px] text-amber-500 font-serif select-none pointer-events-none">🪷</div>
+                    <div className="absolute top-1 left-1.5 text-[10px] text-amber-600 dark:text-amber-400 font-serif select-none pointer-events-none">
+                      ╔═❖
+                    </div>
+                    <div className="absolute top-1 right-1.5 text-[10px] text-amber-600 dark:text-amber-400 font-serif select-none pointer-events-none">
+                      ❖═╗
+                    </div>
+                    <div className="absolute bottom-1 left-1.5 text-[10px] text-amber-600 dark:text-amber-400 font-serif select-none pointer-events-none">
+                      ╚═❖
+                    </div>
+                    <div className="absolute bottom-1 right-1.5 text-[10px] text-amber-600 dark:text-amber-400 font-serif select-none pointer-events-none">
+                      ❖═╝
+                    </div>
                   </>
                 )}
+
                 {item.imageUrl ? (
                   <img
                     src={optimizeCloudinaryImageUrl(item.imageUrl)}
-                    alt={item.title}
+                    alt={item.title[language] || item.title.hi}
                     loading="lazy"
-                    decoding="async"
+                    crossOrigin="anonymous"
+                    referrerPolicy="no-referrer"
                     onError={(e) => {
                       const imgEl = e.currentTarget as HTMLImageElement;
-                      const rawUrl = getRawCloudinaryUrl(item.imageUrl);
+                      const rawUrl = getRawCloudinaryUrl(item.imageUrl || '');
                       if (rawUrl && !imgEl.dataset.rawFallbackApplied && imgEl.src !== rawUrl) {
                         imgEl.dataset.rawFallbackApplied = '1';
                         imgEl.src = rawUrl;
+                        return;
+                      }
+                      if (!imgEl.dataset.fallbackApplied) {
+                        imgEl.dataset.fallbackApplied = '1';
+                        imgEl.src = '/Saheb_World_icon.jpg';
                       }
                     }}
-                    className="max-w-full max-h-full w-full h-full object-contain rounded-xl transition-transform duration-300 group-hover:scale-[1.02]"
+                    className="w-full h-auto max-h-[340px] object-contain block mx-auto rounded-lg"
                   />
-                ) : (
-                  <div className="w-full h-full rounded-xl overflow-hidden border border-amber-500/30">
-                    <SacredSvgEmblemCard type={item.sacredSvgType || 'lotus'} />
-                  </div>
-                )}
+                ) : item.sacredSvgType ? (
+                  <SacredEmblemArtwork type={item.sacredSvgType} />
+                ) : null}
               </div>
 
               <button
                 type="button"
-                aria-label="HD View"
-                className="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/65 text-white text-[11px] font-bold font-serif inline-flex items-center gap-1 opacity-90 hover:opacity-100 transition cursor-pointer"
+                aria-label="Full View"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  sacredHaptics.lightTap();
+                  setLightboxItem(item);
+                }}
+                className="absolute top-3 right-3 bg-black/55 text-white p-2 rounded-xl backdrop-blur-xs opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity cursor-pointer"
               >
-                <Maximize2 className="w-3 h-3" />
-                <span>HD</span>
+                <Maximize2 className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Metadata & Actions */}
-            <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+            <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
               <div className="space-y-1">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 style={{ color: theme.sacredMaroon }} className="text-sm sm:text-base font-black font-serif leading-snug">
-                    {item.title}
-                  </h3>
-                  {item.source === 'injected' && (
-                    <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {item.tags.some((t) => t === 'teerth' || t === 'wallpaper') && (
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold font-serif bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30">
+                      {language === 'pb' ? 'ਤੀਰਥ ਵਾਲਪੇਪਰ' : language === 'en' ? 'Teerth Wallpaper' : 'तीर्थ वॉलपेपर'}
+                    </span>
                   )}
                 </div>
-                {item.subtitle && (
-                  <p className="text-xs font-serif opacity-85 leading-relaxed line-clamp-2">
-                    {item.subtitle}
+                <h3
+                  style={{ color: theme.sacredMaroon }}
+                  className="font-serif font-black text-base leading-snug break-words"
+                >
+                  {item.title[language] || item.title.hi}
+                </h3>
+                {(item.subtitle[language] || item.subtitle.hi) && (
+                  <p className="text-xs font-serif opacity-80 leading-relaxed break-words">
+                    {item.subtitle[language] || item.subtitle.hi}
                   </p>
                 )}
               </div>
 
-              <div className="flex items-center justify-between gap-2 pt-2 border-t" style={{ borderColor: theme.cardBorder }}>
+              <div className="flex items-center justify-between gap-2 pt-3 border-t border-amber-500/20">
+                {item.imageUrl ? (
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadImage(item)}
+                    style={{
+                      backgroundColor: '#7F1D1D',
+                      color: '#FDE68A',
+                      borderColor: '#D97706',
+                    }}
+                    className="flex-1 py-2 px-3 rounded-xl border font-serif font-bold text-xs inline-flex items-center justify-center gap-1.5 shadow-sm hover:opacity-90 active:scale-95 transition cursor-pointer whitespace-nowrap"
+                  >
+                    <Download className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                    <span>
+                      {language === 'pb'
+                        ? 'ਡਾਊਨਲੋਡ'
+                        : language === 'en'
+                        ? 'Download'
+                        : 'डाउनलोड करें'}
+                    </span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setLightboxItem(item)}
+                    style={{
+                      backgroundColor: theme.buttonPrimaryBg,
+                      color: theme.buttonPrimaryText,
+                      borderColor: theme.accentGold,
+                    }}
+                    className="flex-1 py-2 px-3 rounded-xl border font-serif font-bold text-xs inline-flex items-center justify-center gap-1.5 shadow-sm hover:opacity-90 transition cursor-pointer whitespace-nowrap"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5 shrink-0" />
+                    <span>{language === 'pb' ? 'ਦਰਸ਼ਨ ਕਰੋ' : language === 'en' ? 'View' : 'दर्शन करें'}</span>
+                  </button>
+                )}
+
                 <button
                   type="button"
-                  onClick={() => setLightboxItem(item)}
-                  style={{ borderColor: theme.cardBorder, color: theme.sacredMaroon }}
-                  className="px-3 py-1.5 rounded-xl border text-xs font-bold font-serif inline-flex items-center gap-1.5 hover:bg-amber-500/10 transition cursor-pointer"
+                  onClick={() => handleShareImage(item)}
+                  style={{
+                    backgroundColor: theme.bgSecondary,
+                    borderColor: theme.cardBorder,
+                    color: theme.textPrimary,
+                  }}
+                  className="py-2 px-3 rounded-xl border font-serif font-bold text-xs inline-flex items-center justify-center shadow-2xs hover:opacity-90 active:scale-95 transition cursor-pointer shrink-0"
+                  title="Share"
+                  aria-label="Share"
                 >
-                  <ImageIcon className="w-3.5 h-3.5" />
-                  <span>{language === 'pb' ? 'HD ਦਰਸ਼ਨ' : language === 'en' ? 'View HD' : 'HD दर्शन'}</span>
+                  <Share2 className="w-3.5 h-3.5 text-amber-600" />
                 </button>
 
-                <div className="flex items-center gap-1.5">
-                  {item.imageUrl && (
-                    <button
-                      type="button"
-                      onClick={() => handleDownloadImage(item)}
-                      style={{ borderColor: theme.cardBorder, color: theme.textPrimary }}
-                      className="p-1.5 rounded-xl border hover:bg-amber-500/10 transition cursor-pointer"
-                      title={language === 'en' ? 'Download' : 'डाउनलोड'}
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                  {item.source === 'local' && (
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteLocal(item.id)}
-                      className="p-1.5 rounded-xl border border-red-500/30 text-red-700 dark:text-red-300 hover:bg-red-500/10 transition cursor-pointer"
-                      title={language === 'en' ? 'Delete' : 'हटाएं'}
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
+                {item.source === 'local' && (
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteLocal(item.id)}
+                    className="py-2 px-3 rounded-xl border border-red-500/35 bg-red-500/10 text-red-700 dark:text-red-300 font-serif font-bold text-xs inline-flex items-center justify-center hover:bg-red-500/20 transition cursor-pointer shrink-0"
+                    title="Delete"
+                    aria-label="Delete"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
             </div>
           </div>
         ))}
       </div>
 
-      {/* HD Lightbox Modal */}
+      {/* Responsive Lightbox Modal */}
       {lightboxItem && (
         <div
-          onClick={() => setLightboxItem(null)}
-          className="fixed inset-0 z-[150] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
           role="dialog"
           aria-modal="true"
+          aria-label={lightboxItem.title[language] || lightboxItem.title.hi}
+          onClick={() => setLightboxItem(null)}
+          className="fixed inset-0 z-[250] flex items-center justify-center p-2.5 sm:p-5 bg-black/88 backdrop-blur-md animate-fadeIn"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            style={{ backgroundColor: theme.cardBg, borderColor: theme.accentGold, color: theme.textPrimary }}
-            className="w-full max-w-4xl max-h-[90vh] rounded-3xl border-2 overflow-hidden shadow-2xl flex flex-col"
+            className="relative w-full max-w-4xl max-h-[92dvh] rounded-2xl border border-amber-500/40 bg-[#140E0A]/95 text-white shadow-2xl flex flex-col overflow-hidden"
           >
-            <div
-              style={{ backgroundColor: theme.stepActiveBg, borderColor: theme.cardBorder }}
-              className="px-4 py-3 border-b flex items-center justify-between gap-3"
-            >
-              <div className="min-w-0">
-                <h3 style={{ color: theme.sacredMaroon }} className="text-sm sm:text-base font-black font-serif truncate">
-                  {lightboxItem.title}
-                </h3>
-                {lightboxItem.subtitle && (
-                  <p className="text-[11px] font-serif opacity-80 truncate">{lightboxItem.subtitle}</p>
+            <div className="shrink-0 flex items-center justify-between gap-3 px-4 py-3 border-b border-amber-500/25 bg-black/45">
+              <div className="min-w-0 flex items-center gap-2.5">
+                {filteredGalleryList.length > 1 && lightboxIndex >= 0 && (
+                  <span className="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/35 text-amber-200 font-mono text-xs tabular-nums shrink-0">
+                    {lightboxIndex + 1} / {filteredGalleryList.length}
+                  </span>
                 )}
+                <h3 className="font-serif font-bold text-sm sm:text-base text-amber-50 truncate">
+                  {lightboxItem.title[language] || lightboxItem.title.hi}
+                </h3>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
+
+              <button
+                type="button"
+                onClick={() => {
+                  sacredHaptics.lightTap();
+                  setLightboxItem(null);
+                }}
+                aria-label="Close"
+                className="w-9 h-9 rounded-full bg-white/15 hover:bg-red-600/80 border border-white/20 text-white flex items-center justify-center transition cursor-pointer shrink-0"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="relative flex-1 min-h-0 flex items-center justify-center p-3 sm:p-5 bg-black/40 overflow-hidden">
+              {filteredGalleryList.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => handleNavigateLightbox(-1)}
+                  aria-label="Previous image"
+                  className="absolute left-2 sm:left-3 z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/65 hover:bg-amber-600/90 border border-amber-400/40 text-white flex items-center justify-center transition cursor-pointer shadow-lg"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+              )}
+
+              <div
+                className={`relative max-w-full max-h-full flex items-center justify-center transition-all duration-300 ${
+                  isGoldBorderOn
+                    ? 'border-[3px] border-amber-400 shadow-[0_0_28px_rgba(217,119,6,0.45)] rounded-2xl p-3 sm:p-5 bg-stone-900/90 ring-2 ring-amber-300/60'
+                    : 'border-0 p-1 bg-transparent'
+                }`}
+              >
+                {lightboxItem.imageUrl ? (
+                  <img
+                    src={optimizeCloudinaryImageUrl(lightboxItem.imageUrl)}
+                    alt={lightboxItem.title[language] || lightboxItem.title.hi}
+                    crossOrigin="anonymous"
+                    referrerPolicy="no-referrer"
+                    onError={(e) => {
+                      const imgEl = e.currentTarget as HTMLImageElement;
+                      const rawUrl = getRawCloudinaryUrl(lightboxItem.imageUrl || '');
+                      if (rawUrl && !imgEl.dataset.rawFallbackApplied && imgEl.src !== rawUrl) {
+                        imgEl.dataset.rawFallbackApplied = '1';
+                        imgEl.src = rawUrl;
+                        return;
+                      }
+                      if (!imgEl.dataset.fallbackApplied) {
+                        imgEl.dataset.fallbackApplied = '1';
+                        imgEl.src = '/Saheb_World_icon.jpg';
+                      }
+                    }}
+                    className="max-w-full max-h-[calc(92dvh-180px)] w-auto h-auto object-contain block rounded-lg"
+                  />
+                ) : lightboxItem.sacredSvgType ? (
+                  <SacredEmblemArtwork type={lightboxItem.sacredSvgType} className="w-64 h-64 sm:w-72 sm:h-72" />
+                ) : null}
+              </div>
+
+              {filteredGalleryList.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => handleNavigateLightbox(1)}
+                  aria-label="Next image"
+                  className="absolute right-2 sm:right-3 z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/65 hover:bg-amber-600/90 border border-amber-400/40 text-white flex items-center justify-center transition cursor-pointer shadow-lg"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              )}
+            </div>
+
+            <div className="shrink-0 px-4 py-3 border-t border-amber-500/25 bg-black/50 space-y-2.5">
+              {(lightboxItem.subtitle[language] || lightboxItem.subtitle.hi) && (
+                <p className="text-xs sm:text-sm font-serif text-amber-200/90 text-center break-words">
+                  {lightboxItem.subtitle[language] || lightboxItem.subtitle.hi}
+                </p>
+              )}
+
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    sacredHaptics.lightTap();
+                    setIsGoldBorderOn((prev) => !prev);
+                  }}
+                  className={`px-3 py-2 rounded-xl border text-xs font-serif font-bold inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap ${
+                    isGoldBorderOn
+                      ? 'bg-amber-600 border-amber-400 text-white'
+                      : 'bg-white/10 border-amber-400/35 text-amber-100 hover:bg-white/15'
+                  }`}
+                >
+                  <span>🖼️</span>
+                  <span>
+                    {language === 'pb'
+                      ? `ਸੁਨਹਿਰੀ ਬਾਰਡਰ: ${isGoldBorderOn ? 'ਚਾਲੂ' : 'ਬੰਦ'}`
+                      : language === 'en'
+                      ? `Gold Border: ${isGoldBorderOn ? 'ON' : 'OFF'}`
+                      : `सुनहरा बॉर्डर: ${isGoldBorderOn ? 'चालू' : 'बंद'}`}
+                  </span>
+                </button>
+
                 {lightboxItem.imageUrl && (
                   <button
                     type="button"
                     onClick={() => handleDownloadImage(lightboxItem)}
-                    style={{ backgroundColor: theme.buttonPrimaryBg, color: theme.buttonPrimaryText }}
-                    className="px-3 py-1.5 rounded-xl text-xs font-bold font-serif inline-flex items-center gap-1 cursor-pointer"
+                    className="px-4 py-2 rounded-xl border border-amber-500 bg-[#7F1D1D] hover:bg-[#991B1B] text-amber-100 text-xs font-serif font-bold inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
                   >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>{language === 'pb' ? 'ਡਾਊਨਲੋਡ' : language === 'en' ? 'Download' : 'डाउनलोड'}</span>
+                    <Download className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                    <span>
+                      {language === 'pb'
+                        ? 'ਡਾਊਨਲੋਡ'
+                        : language === 'en'
+                        ? 'Download'
+                        : 'डाउनलोड करें'}
+                    </span>
                   </button>
                 )}
+
                 <button
                   type="button"
-                  onClick={() => setLightboxItem(null)}
-                  style={{ borderColor: theme.cardBorder, color: theme.textPrimary }}
-                  className="p-1.5 rounded-xl border hover:bg-black/10 cursor-pointer"
-                  aria-label="Close"
+                  onClick={() => handleShareImage(lightboxItem)}
+                  className="px-3.5 py-2 rounded-xl border border-amber-400/35 bg-white/10 hover:bg-white/15 text-amber-100 text-xs font-serif font-bold inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
                 >
-                  <X className="w-4 h-4" />
+                  <Share2 className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                  <span>{language === 'pb' ? 'ਸਾਂਝਾ ਕਰੋ' : language === 'en' ? 'Share' : 'शेयर करें'}</span>
                 </button>
               </div>
-            </div>
-
-            <div
-              style={{
-                background: isDarkMode ? '#140F0A' : '#FFFDF7',
-              }}
-              className="flex-1 min-h-0 p-4 flex items-center justify-center overflow-auto"
-            >
-              {lightboxItem.imageUrl ? (
-                <img
-                  src={optimizeCloudinaryImageUrl(lightboxItem.imageUrl)}
-                  alt={lightboxItem.title}
-                  onError={(e) => {
-                    const imgEl = e.currentTarget as HTMLImageElement;
-                    const rawUrl = getRawCloudinaryUrl(lightboxItem.imageUrl);
-                    if (rawUrl && !imgEl.dataset.rawFallbackApplied && imgEl.src !== rawUrl) {
-                      imgEl.dataset.rawFallbackApplied = '1';
-                      imgEl.src = rawUrl;
-                    }
-                  }}
-                  className="max-w-full max-h-[72vh] object-contain rounded-2xl shadow-lg"
-                />
-              ) : (
-                <div className="w-full max-w-lg aspect-[4/3] rounded-2xl overflow-hidden border border-amber-500/40 shadow-lg">
-                  <SacredSvgEmblemCard type={lightboxItem.sacredSvgType || 'lotus'} />
-                </div>
-              )}
             </div>
           </div>
         </div>

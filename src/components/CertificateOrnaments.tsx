@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Language } from '../types';
+import { CERTIFICATE_SEAL_URLS } from '../services/certificateGenerator';
 
 export const SEAL_TEXT_BY_LANG: Record<Language, { top: string; bottom: string; combined: string }> = {
   hi: {
@@ -96,14 +97,36 @@ export const CertificateCornerFlourishes: React.FC<{ compact?: boolean }> = ({ c
 
 export const SacredGoldenSeal: React.FC<{ language: Language; compact?: boolean }> = ({
   language,
-  compact = false,
 }) => {
   const seal = SEAL_TEXT_BY_LANG[language] || SEAL_TEXT_BY_LANG.hi;
-  const dim = compact ? 'w-14 h-14 sm:w-[72px] sm:h-[72px]' : 'w-20 h-20 sm:w-24 sm:h-24';
+  const sealUrl = CERTIFICATE_SEAL_URLS[language] || CERTIFICATE_SEAL_URLS.hi;
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [language, sealUrl]);
+
+  if (!imgError && sealUrl) {
+    return (
+      <div
+        className="w-24 h-24 md:w-28 md:h-28 rounded-full overflow-hidden shadow-md ring-2 ring-amber-400/60 shrink-0 select-none bg-[#FFFDF7]"
+        aria-label={seal.combined}
+      >
+        <img
+          src={sealUrl}
+          alt={seal.combined}
+          crossOrigin="anonymous"
+          referrerPolicy="no-referrer"
+          onError={() => setImgError(true)}
+          className="w-full h-full object-cover scale-[1.03]"
+        />
+      </div>
+    );
+  }
 
   return (
     <div
-      className={`relative inline-flex items-center justify-center shrink-0 select-none ${dim}`}
+      className="relative inline-flex items-center justify-center shrink-0 select-none w-24 h-24 md:w-28 md:h-28"
       aria-label={seal.combined}
     >
       <svg
@@ -124,7 +147,6 @@ export const SacredGoldenSeal: React.FC<{ language: Language; compact?: boolean 
           </radialGradient>
         </defs>
 
-        {/* Outer sunburst rosette ticks */}
         {Array.from({ length: 24 }).map((_, idx) => {
           const angle = (idx * 360) / 24;
           return (
@@ -137,11 +159,8 @@ export const SacredGoldenSeal: React.FC<{ language: Language; compact?: boolean 
           );
         })}
 
-        {/* Main Golden Ring */}
         <circle cx="60" cy="60" r="50" fill="url(#sahebGoldSealGrad)" stroke="#92400E" strokeWidth="2.2" />
-        {/* Inner Maroon Ring */}
         <circle cx="60" cy="60" r="42" fill="url(#sahebSealInnerGrad)" stroke="#6B1D1D" strokeWidth="1.8" />
-        {/* Dashed Inner Accent */}
         <circle
           cx="60"
           cy="60"
@@ -152,7 +171,6 @@ export const SacredGoldenSeal: React.FC<{ language: Language; compact?: boolean 
           strokeDasharray="3 2.5"
         />
 
-        {/* Subtle Lotus/Star Crest at top */}
         <text
           x="60"
           y="29"
@@ -165,13 +183,12 @@ export const SacredGoldenSeal: React.FC<{ language: Language; compact?: boolean 
         </text>
       </svg>
 
-      {/* Crisp Typography Inside Seal */}
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-2 pt-2.5 leading-none">
-        <span className="font-serif font-black text-[#6B1D1D] text-[8px] sm:text-[9.5px] tracking-tight">
+        <span className="font-serif font-black text-[#6B1D1D] text-[8.5px] sm:text-[10px] tracking-tight">
           {seal.top}
         </span>
         <span className="text-[6.5px] text-[#B45309] leading-none my-0.5">•</span>
-        <span className="font-serif font-extrabold text-[#78350F] text-[6.5px] sm:text-[8px] tracking-tight">
+        <span className="font-serif font-extrabold text-[#78350F] text-[7px] sm:text-[8.5px] tracking-tight">
           {seal.bottom}
         </span>
       </div>

@@ -1980,20 +1980,20 @@ const RAW_ADMIN_GRANTH_SLOTS: AdminGranthSlotDefinition[] = [
   {
     id: 'slot-60-teerth-darshan',
     slotNumber: 60,
-    category: 'studio',
-    label: '#60: दिव्य दर्शन एवं पावन तीर्थ वॉलपेपर',
+    category: 'knowledge',
+    label: '#60: कबीर पंथिक गृहस्थ संस्कार एवं बाल वाटिका',
     title: {
-      hi: '#60: दिव्य दर्शन एवं पावन तीर्थ वॉलपेपर',
-      pb: '#60: ਦਿਵਯ ਦਰਸ਼ਨ ਅਤੇ ਪਾਵਨ ਤੀਰਥ ਵਾਲਪੇਪਰ',
-      en: '#60: Divya Darshan & Sacred Teerth Wallpapers',
+      hi: '#60: कबीर पंथिक गृहस्थ संस्कार एवं बाल वाटिका',
+      pb: '#60: ਕਬੀਰ ਪੰਥਕ ਗ੍ਰਿਹਸਥ ਸੰਸਕਾਰ ਅਤੇ ਬਾਲ ਬਾਟਿਕਾ',
+      en: '#60: Kabir Panthic Sanskars & Baal Vatika',
     },
-    targetSlug: 'teerth-wallpapers',
-    targetViews: ['teerth-wallpapers'],
+    targetSlug: 'sanskar-baal-vatika',
+    targetViews: ['sanskar-baal-vatika'],
     nativeReaderHandled: true,
     description: {
-      hi: 'सतगुरु कबीर साहेब एवं पावन तीर्थ स्थलों की HD झांकी गैलरी',
-      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਅਤੇ ਪਾਵਨ ਤੀਰਥ ਅਸਥਾਨਾਂ ਦੀ HD ਝਾਕੀ ਗੈਲਰੀ',
-      en: 'HD Gallery of Satguru Kabir Saheb & Sacred Pilgrimage Sites',
+      hi: 'नामकरण, दीक्षा, विवाह, गृह-प्रवेश, भंडारा-चौका, अंतिम संस्कार विधि तथा बच्चों की बाल कबीर वाटिका',
+      pb: 'ਨਾਮਕਰਣ, ਗੁਰੂ ਦੀਖਿਆ, ਵਿਆਹ, ਗ੍ਰਿਹ-ਪ੍ਰਵੇਸ਼, ਭੰਡਾਰਾ-ਚੌਕਾ, ਅੰਤਿਮ ਸੰਸਕਾਰ ਤੇ ਬਾਲ ਕਬੀਰ ਬਾਟਿਕਾ',
+      en: 'Household Kabir Panthic rituals with Satguru Sakhis alongside stories and daily vows for children',
     },
   },
 ];
@@ -2888,20 +2888,55 @@ export function getSampleJsonForSlot(slotId: AdminGranthSlotId): string {
     return JSON.stringify(
       [
         {
-          id: 'satguru-ji-01',
-          chapterNumber: 1,
-          shabadNumber: 1,
+          id: 'sanskar-custom-1',
+          subType: 'sanskar',
+          order: 7,
           title: {
-            hi: 'सतगुरु कबीर साहेब पावन दर्शन १',
-            pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਪਾਵਨ ਦਰਸ਼ਨ ੧',
-            en: 'Satguru Kabir Saheb Sacred Darshan 1',
+            hi: '७. पावन संत-आगमन व गृह-सत्संग संस्कार',
+            pb: '੭. ਪਾਵਨ ਸੰਤ-ਆਗਮਨ ਅਤੇ ਗ੍ਰਿਹ-ਸਤਿਸੰਗ ਸੰਸਕਾਰ',
+            en: '7. Sacred Saint Welcome & Home Satsang',
           },
-          subtitle: {
-            hi: 'Cloudinary HD पावन दर्शन वॉलपेपर',
-            pb: 'Cloudinary HD ਪਾਵਨ ਦਰਸ਼ਨ ਵਾਲਪੇਪਰ',
-            en: 'Cloudinary HD Sacred Wallpaper',
+          ritualSteps: {
+            hi: ['संत-महात्माओं के आगमन पर विनम्र दंडवत व आसन अर्पण।'],
+            pb: ['ਸੰਤ-ਮਹਾਤਮਾਵਾਂ ਦੇ ਆਗਮਨ ਉੱਤੇ ਨਿਮਰ ਪ੍ਰਣਾਮ ਅਤੇ ਆਸਣ ਅਰਪਣ।'],
+            en: ['Humble greeting and offering a clean seat to visiting saints.'],
           },
-          imageUrl: 'https://res.cloudinary.com/h2q54ogt/image/upload/f_auto,q_auto/v1796797455/Satguru_ji_01.jpg',
+          doha: {
+            hi: ['संत मिलन को चालिये, तज माया अभिमान।', 'ज्यों ज्यों पग आगे धरै, कोटिन यज्ञ समान॥'],
+            pb: ['ਸੰਤ ਮਿਲਨ ਕੋ ਚਾਲੀਏ, ਤਜ ਮਾਇਆ ਅਭਿਮਾਨ।', 'ਜਿਉਂ ਜਿਉਂ ਪਗ ਆਗੇ ਧਰੈ, ਕੋਟਿਨ ਯੱਗ ਸਮਾਨ॥'],
+            en: ['Walk humbly to meet saints discarding pride; every step equals countless sacred deeds.'],
+          },
+          meaning: {
+            hi: 'संत समागम घर में आध्यात्मिक शांति और सत्य आचरण स्थापित करता है।',
+            pb: 'ਸੰਤ ਸਮਾਗਮ ਘਰ ਵਿੱਚ ਸ਼ਾਂਤੀ ਅਤੇ ਸੱਚਾ ਆਚਰਣ ਸਥਾਪਿਤ ਕਰਦਾ ਹੈ।',
+            en: 'Satsang brings peace and virtuous discipline into the home.',
+          },
+        },
+        {
+          id: 'baal-custom-1',
+          subType: 'baal_vatika',
+          order: 4,
+          ageGroup: '५–१२ वर्ष',
+          title: {
+            hi: 'बाल कथा ४: सत्य बोलने का साहस',
+            pb: 'ਬਾਲ ਕਥਾ ੪: ਸੱਚ ਬੋਲਣ ਦਾ ਸਾਹਸ',
+            en: '4. Story: Courage to Speak Truth',
+          },
+          sakhi: {
+            hi: ['साँच बराबर तप नहीं, झूठ बराबर पाप।', 'जाके हिरदै साँच है, ताके हिरदै आप॥'],
+            pb: ['ਸਾਂਚ ਬਰਾਬਰ ਤਪ ਨਹੀਂ, ਝੂਠ ਬਰਾਬਰ ਪਾਪ।', 'ਜਾਕੇ ਹਿਰਦੈ ਸਾਂਚ ਹੈ, ਤਾਕੇ ਹਿਰਦੈ ਆਪ॥'],
+            en: ['No austerity equals truth; Satguru abides inside a truthful heart.'],
+          },
+          katha: {
+            hi: 'सत्य बोलने वाले बालक पर सभी विश्वास करते हैं और मन सदा निर्भय रहता है।',
+            pb: 'ਸੱਚ ਬੋਲਣ ਵਾਲੇ ਬਾਲਕ ਉੱਤੇ ਸਭ ਭਰੋਸਾ ਕਰਦੇ ਹਨ ਅਤੇ ਮਨ ਸਦਾ ਨਿਡਰ ਰਹਿੰਦਾ ਹੈ।',
+            en: 'A truthful child earns everyone’s trust and enjoys a fearless heart.',
+          },
+          balSankalp: {
+            hi: 'आज मैं हर परिस्थिति में बिना डरे सच बोलूँगा।',
+            pb: 'ਅੱਜ ਮੈਂ ਹਰ ਹਾਲਤ ਵਿੱਚ ਨਿਡਰ ਹੋ ਕੇ ਸੱਚ ਬੋਲਾਂਗਾ।',
+            en: 'Today I will always speak the truth without fear.',
+          },
         },
       ],
       null,
@@ -3326,13 +3361,10 @@ export async function injectSlotJson(
   let normalizedRaw = sanitizeRawPayloadTags(rawJson.trim());
   try {
     let parsedObj = JSON.parse(normalizedRaw);
-    if ((canonicalId === 'slot-60-teerth-darshan' || canonicalId === 'slot-21-damakheda-index') && Array.isArray(parsedObj)) {
+    if (canonicalId === 'slot-21-damakheda-index' && Array.isArray(parsedObj)) {
       const sanitizeCloudinaryEntry = (entry: any) => {
         if (!entry || typeof entry !== 'object') return entry;
         const rawUrl = String(entry.imageUrl || entry.image || '').trim();
-        if (canonicalId === 'slot-60-teerth-darshan' && (/^data:/i.test(rawUrl) || rawUrl.startsWith('/assets/'))) {
-          return null;
-        }
         if (
           rawUrl &&
           /^https:\/\/res\.cloudinary\.com\//i.test(rawUrl) &&

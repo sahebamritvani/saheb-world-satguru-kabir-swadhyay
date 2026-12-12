@@ -88,53 +88,19 @@ const HONORIFIC_PREFIXES = [
 ];
 
 /**
- * Formats the seeker's name cleanly without duplicating honorifics
- * and ensures a respectful "जी / ਜੀ / Ji" suffix.
+ * Preserves the user-entered seeker name completely untouched as typed.
+ * Falls back to a respectful default only when empty.
  */
 export function formatCertificateSeekerName(rawName: string | undefined, language: Language): string {
-  const cleaned = (rawName || '')
-    .trim()
-    .replace(/^(?:श्री\/सुश्री|ਸ਼੍ਰੀ\/ਸੁਸ਼੍ਰੀ|ਸ੍ਰੀ\/ਸ੍ਰੀਮਤੀ|Sri\/Smt|Shri\/Smt)\s+/i, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-  if (!cleaned) {
+  const trimmed = (rawName || '').trim();
+  if (!trimmed) {
     return language === 'pb'
       ? 'ਸ਼ਰਧਾਲੂ ਸਾਧਕ ਜੀ'
       : language === 'en'
       ? 'Devout Seeker Ji'
       : 'श्रद्धालु साधक जी';
   }
-
-  const lower = cleaned.toLowerCase();
-  const hasHonorific = HONORIFIC_PREFIXES.some((prefix) => {
-    const pLower = prefix.toLowerCase();
-    if (lower === pLower) return true;
-    return (
-      lower.startsWith(`${pLower} `) ||
-      lower.startsWith(`${pLower}.`) ||
-      lower.startsWith(`${pLower}।`)
-    );
-  });
-
-  const withPrefix = hasHonorific
-    ? cleaned
-    : language === 'pb'
-    ? `ਸਾਧਕ ${cleaned}`
-    : language === 'en'
-    ? `Seeker ${cleaned}`
-    : `साधक ${cleaned}`;
-
-  const hasRespectfulSuffix = /(?:^|\s)(?:जी|ਜੀ|ji)\.?$/i.test(withPrefix);
-  if (hasRespectfulSuffix) {
-    return withPrefix;
-  }
-
-  return language === 'pb'
-    ? `${withPrefix} ਜੀ`
-    : language === 'en'
-    ? `${withPrefix} Ji`
-    : `${withPrefix} जी`;
+  return trimmed;
 }
 
 /**
@@ -172,10 +138,18 @@ export function formatCertificateSourceLabel(sakhi: Sakhi, language: Language): 
   const grantha = localizeGranthaName(sakhi.grantha, language);
   let category = (sakhi.categoryTitle?.[language] || sakhi.categoryTitle?.hi || '').trim();
 
+  if (language === 'en' && /No Wisdom Nor Salvation Without Guru\s*\(Guru Bina Ang\)/i.test(category)) {
+    category = 'Sakhi Sangrah (Guru Bina Ang)';
+  }
+
   if (language !== 'en') {
     category = category
       .replace(/\(\s*(?:Kabir Sagar|Bijak|Beejak|Sakhi Sangrah|Granthavali|Anurag Sagar)\s*\)/gi, '')
       .trim();
+  }
+
+  if (grantha && category && category.toLowerCase().includes(grantha.toLowerCase())) {
+    return category;
   }
 
   if (grantha && category && grantha.toLowerCase() !== category.toLowerCase()) {
@@ -301,15 +275,15 @@ export function getCertificateTitle(language: Language): string {
 
 export function getCertificateSubtitle(language: Language): string {
   return language === 'pb'
-    ? 'ਸ੍ਰੀ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਸਵਾਧਿਆਇ ਪੀਠ — ਸਾਹੇਬ ਵਰਲਡ'
+    ? 'ਸ਼੍ਰੀ ਬੰਦੀਛੋੜ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਸਵਾਧਿਆਇ ਪੀਠ — ਸਾਹੇਬ ਵਰਲਡ'
     : language === 'en'
-    ? 'Sri Satguru Kabir Saheb Swadhyay Peeth — Saheb World'
-    : 'श्री सतगुरु कबीर साहेब स्वाध्याय पीठ — साहेब वर्ल्ड';
+    ? 'Shri Bandichhod Satguru Kabir Saheb Swadhyay Peeth — Saheb World'
+    : 'श्री बंदीछोड़ सतगुरु कबीर साहेब स्वाध्याय पीठ — साहेब वर्ल्ड';
 }
 
 export const SACRED_BLESSING_DOHA: Record<Language, string> = {
   hi: 'पूरन भये मनोरथा, सतगुरु दई लखाय ।\nकहैं कबीर सो हंस जन, अमरलोक में जाय ॥',
-  pb: 'ਪੂਰਨ ਭਏ ਮਨੋਰਥਾ, ਸਤਿਗੁਰੂ ਦਈ ਲਖਾਇ ।\nਕਹੈਂ ਕਬੀਰ ਸੋ ਹੰਸ ਜਨ, ਅਮਰਲੋਕ ਮੇਂ ਜਾਇ ॥',
+  pb: 'ਪੂਰਨ ਭਏ ਮਨੋਰਥਾ, ਸਤਗੁਰੂ ਦਈ ਲਖਾਇ ।\nਕਹੈਂ ਕਬੀਰ ਸੋ ਹੰਸ ਜਨ, ਅਮਰਲੋਕ ਮੇਂ ਜਾਇ ॥',
   en: 'Pooran bhaye manoratha, Satguru dayi lakhaye |\nKahein Kabir so hans jan, Amarlok mein jaye ||',
 };
 
@@ -331,7 +305,7 @@ export const CERTIFICATE_TEXTS = {
   },
   completion: {
     hi: 'ने सतगुरु कबीर साहेब के पावन ११-चरणीय स्वाध्याय एवं अंतःकरण सत्संग को पूर्ण श्रद्धा, एकाग्रता एवं सत्य-संकल्प के साथ संपन्न किया है।',
-    pb: 'ਨੇ ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਪਾਵਨ ੧੧-ਚਰਣੀ ਸਵਾਧਿਆਇ ਅਤੇ ਅੰਤਹਕਰਣ ਸਤਿਸੰਗ ਨੂੰ ਪੂਰਨ ਸ਼ਰਧਾ, ਇਕਾਗਰਤਾ ਤੇ ਸਤਿ-ਸੰਕਲਪ ਨਾਲ ਸੰਪੰਨ ਕੀਤਾ ਹੈ।',
+    pb: 'ਨੇ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਦੇ ਪਾਵਨ ੧੧-ਚਰਣੀ ਸਵਾਧਿਆਇ ਅਤੇ ਅੰਤਹਕਰਣ ਸਤਿਸੰਗ ਨੂੰ ਪੂਰਨ ਸ਼ਰਧਾ, ਇਕਾਗਰਤਾ ਤੇ ਸਤਿ-ਸੰਕਲਪ ਨਾਲ ਸੰਪੰਨ ਕੀਤਾ ਹੈ।',
     en: "has successfully completed Satguru Kabir Saheb's sacred 11-step Swadhyay and inner contemplation with pure devotion, focus, and divine commitment.",
   },
   blessingHeading: {
@@ -426,6 +400,14 @@ function loadImageSafe(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
+export const CERTIFICATE_SEAL_URLS: Record<Language, string> = {
+  pb: 'https://res.cloudinary.com/h2q54ogt/image/upload/f_auto,q_auto/v1796998329/seal_01.jpg',
+  hi: 'https://res.cloudinary.com/h2q54ogt/image/upload/f_auto,q_auto/v1796997759/seal_02.jpg',
+  en: 'https://res.cloudinary.com/h2q54ogt/image/upload/f_auto,q_auto/v1796998338/seal_03.jpg',
+};
+
+const sealImageCache = new Map<Language, HTMLImageElement>();
+
 export async function loadSwaroopImage(): Promise<HTMLImageElement | null> {
   const base64 = await loadLocalLogoAsBase64();
   if (base64) {
@@ -435,6 +417,43 @@ export async function loadSwaroopImage(): Promise<HTMLImageElement | null> {
   for (const path of SWAROOP_IMAGE_PATHS) {
     const img = await loadImageSafe(path);
     if (img) return img;
+  }
+  return null;
+}
+
+export async function loadOfficialSealImage(language: Language): Promise<HTMLImageElement | null> {
+  if (typeof window === 'undefined') return null;
+  const cached = sealImageCache.get(language);
+  if (cached && cached.width > 0 && cached.height > 0) {
+    return cached;
+  }
+  const sealUrl = CERTIFICATE_SEAL_URLS[language] || CERTIFICATE_SEAL_URLS.hi;
+  try {
+    const response = await fetch(sealUrl, { mode: 'cors', cache: 'force-cache' });
+    if (response.ok) {
+      const blob = await response.blob();
+      const base64 = await new Promise<string | null>((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(typeof reader.result === 'string' ? reader.result : null);
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(blob);
+      });
+      if (base64) {
+        const img = await loadImageSafe(base64);
+        if (img && img.width > 0) {
+          sealImageCache.set(language, img);
+          return img;
+        }
+      }
+    }
+  } catch {
+    // Fallback to crossOrigin image element load
+  }
+
+  const directImg = await loadImageSafe(sealUrl);
+  if (directImg && directImg.width > 0) {
+    sealImageCache.set(language, directImg);
+    return directImg;
   }
   return null;
 }
@@ -621,7 +640,8 @@ export function drawGoldenCornerFlourishes(
 }
 
 /**
- * Draws the Sacred Golden Emblem / Seal ("सत्यनाम • साहेब वर्ल्ड") in Canvas 2D.
+ * Draws the official language-specific Cloudinary seal inside a circular clipped badge,
+ * falling back to the vector golden emblem only if the seal image failed to load.
  */
 export function drawSacredGoldenSeal(
   ctx: CanvasRenderingContext2D,
@@ -629,11 +649,49 @@ export function drawSacredGoldenSeal(
   centerY: number,
   radius: number,
   language: Language,
-  serifFont: string
+  serifFont: string,
+  sealImg?: HTMLImageElement | null
 ) {
   ctx.save();
 
-  // Subtle soft glow behind seal
+  if (sealImg && sealImg.width > 0 && sealImg.height > 0) {
+    const aura = ctx.createRadialGradient(centerX, centerY, radius * 0.4, centerX, centerY, radius + 12);
+    aura.addColorStop(0, 'rgba(217, 119, 6, 0.22)');
+    aura.addColorStop(1, 'rgba(217, 119, 6, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, radius + 12, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFFDF7';
+    ctx.fill();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, radius - 2, 0, Math.PI * 2);
+    ctx.clip();
+
+    const iw = sealImg.width;
+    const ih = sealImg.height;
+    const coverScale = Math.max((radius * 2) / iw, (radius * 2) / ih) * 1.03;
+    const drawW = iw * coverScale;
+    const drawH = ih * coverScale;
+    ctx.drawImage(sealImg, centerX - drawW / 2, centerY - drawH / 2, drawW, drawH);
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, radius - 1, 0, Math.PI * 2);
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.8)';
+    ctx.stroke();
+
+    ctx.restore();
+    return;
+  }
+
+  // Subtle soft glow behind seal (fallback vector seal)
   const aura = ctx.createRadialGradient(centerX, centerY, radius * 0.4, centerX, centerY, radius + 16);
   aura.addColorStop(0, 'rgba(217, 119, 6, 0.25)');
   aura.addColorStop(1, 'rgba(217, 119, 6, 0)');
@@ -836,7 +894,10 @@ export async function generateCertificateCanvas(
     }
   } catch {}
 
-  const swaroopImg = await loadSwaroopImage();
+  const [swaroopImg, sealImg] = await Promise.all([
+    loadSwaroopImage(),
+    loadOfficialSealImage(language),
+  ]);
   const aspectRatio: CertificateAspectRatio = options.aspectRatio === '16:9' ? '16:9' : '9:16';
   const isLandscape = aspectRatio === '16:9';
 
@@ -1099,8 +1160,8 @@ export async function generateCertificateCanvas(
     ctx.stroke();
 
     const footerCenterY = 944;
-    const sealR16 = 52;
-    drawSacredGoldenSeal(ctx, width / 2, footerCenterY, sealR16, language, serifFont);
+    const sealR16 = 56;
+    drawSacredGoldenSeal(ctx, width / 2, footerCenterY, sealR16, language, serifFont, sealImg);
 
     const maxSideW16 = width / 2 - (sealR16 + 28) - 120;
 
@@ -1276,9 +1337,16 @@ export async function generateCertificateCanvas(
 
     // Shrink gracefully if a very long Sakhi would overflow Box 2
     const calcBox2InnerH = () => {
-      let h = 44;
-      if (wrappedSakhiLines.length > 0) h += wrappedSakhiLines.length * sakhiLineH + 22;
-      if (wrappedBlessingLines.length > 0) h += wrappedBlessingLines.length * blessingLineH;
+      let h = 40; // heading + gap
+      if (wrappedSakhiLines.length > 0) {
+        h += (wrappedSakhiLines.length - 1) * sakhiLineH + sakhiFontSize;
+      }
+      if (wrappedSakhiLines.length > 0 && wrappedBlessingLines.length > 0) {
+        h += 24;
+      }
+      if (wrappedBlessingLines.length > 0) {
+        h += (wrappedBlessingLines.length - 1) * blessingLineH + blessingFontSize;
+      }
       return h;
     };
     while (calcBox2InnerH() > box2H - 36 && sakhiFontSize > 21) {
@@ -1297,24 +1365,24 @@ export async function generateCertificateCanvas(
     }
 
     const totalBox2InnerH = calcBox2InnerH();
-    let b2Y = box2Y + Math.max(22, (box2H - totalBox2InnerH) / 2);
+    let b2Y = box2Y + Math.max(18, (box2H - totalBox2InnerH) / 2);
 
     ctx.fillStyle = '#92400E';
     ctx.font = `bold 22px ${sansFont}`;
     ctx.fillText(CERTIFICATE_TEXTS.sakhiSutraHeading[language], width / 2, b2Y);
-    b2Y += 44;
+    b2Y += 40;
 
     if (wrappedSakhiLines.length > 0) {
       ctx.fillStyle = '#6B1D1D';
       ctx.font = `bold ${sakhiFontSize}px ${serifFont}`;
-      for (const line of wrappedSakhiLines) {
-        ctx.fillText(line, width / 2, b2Y);
-        b2Y += sakhiLineH;
+      for (let i = 0; i < wrappedSakhiLines.length; i++) {
+        ctx.fillText(wrappedSakhiLines[i], width / 2, b2Y);
+        b2Y += i < wrappedSakhiLines.length - 1 ? sakhiLineH : sakhiFontSize;
       }
       if (wrappedBlessingLines.length > 0) {
-        b2Y += 8;
+        b2Y += 12;
         drawHorizontalOrnamentDivider(ctx, width / 2, b2Y, 120);
-        b2Y += 16;
+        b2Y += 12;
       }
     }
 
@@ -1336,10 +1404,10 @@ export async function generateCertificateCanvas(
     ctx.stroke();
 
     const footerRowY = height - 160; // y = 1760
-    const sealR9 = 70;
+    const sealR9 = 74;
 
     // Center Sacred Golden Seal
-    drawSacredGoldenSeal(ctx, width / 2, footerRowY, sealR9, language, serifFont);
+    drawSacredGoldenSeal(ctx, width / 2, footerRowY, sealR9, language, serifFont, sealImg);
 
     const maxSideColW = width / 2 - (sealR9 + 24) - 92; // ~354px clear space per side
 

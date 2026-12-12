@@ -102,7 +102,7 @@ export const NO_PASTE_SOURCE_NOTES: Record<number, NoPasteSourceNote> = {
     badgeHi: 'इंटरैक्टिव कैनवास स्टूडियो (no_paste)',
     titleHi: 'स्लॉट #48: कुदरत वॉलपेपर जनरेटर — इंटरैक्टिव कैनवास टूल',
     descriptionHi:
-      'यह स्लॉट किसी भी साखी या वाणी को प्रकृति पृष्ठभूमि के साथ जोड़कर कस्टम वॉलपेपर बनाने का इंटरैक्टिव कैनवास टूल है। इसमें स्टैटिक डेटा या गैलरी फ़ोटो पेस्ट नहीं किए जाते — दिव्य चित्रों के लिए स्लॉट #21 या #60 का उपयोग करें।',
+      'यह स्लॉट किसी भी साखी या वाणी को प्रकृति पृष्ठभूमि के साथ जोड़कर कस्टम वॉलपेपर बनाने का इंटरैक्टिव कैनवास टूल है। इसमें स्टैटिक डेटा या गैलरी फ़ोटो पेस्ट नहीं किए जाते — दिव्य चित्रों व तीर्थ वॉलपेपर के लिए स्लॉट #21 का उपयोग करें।',
     sourceRefHi: 'स्रोत वाणी: स्लॉट #2, #3, #13 (कैनवास टूल)',
   },
   49: {
@@ -189,36 +189,28 @@ const ARCHETYPE_TEMPLATES: Record<Exclude<TemplateType, 'no_paste'>, ArchetypeTe
     templateType: 'nitnem',
     badgeHi: 'नितनेम गुटका साहेब (Slot #1)',
     tagsSummaryHi:
-      '[SLOT] • [CHAPTER] • [ORDER] • [TITLE_HI/PA/EN] • [BODY_HI/PA/EN] • [BHAVARTH_HI/PA/EN] • [JEEVAN_SANDESH_HI/PA/EN] • [GLOSSARY] (वैकल्पिक)',
+      '[SLOT] • [CHAPTER] • [ORDER] • [TITLE_HI/PA/EN] • [VERSE_PAIRS] (पद-दर-पद) या [BODY_HI/PA/EN] • [BHAVARTH_HI/PA/EN] • [JEEVAN_SANDESH_HI/PA/EN] • [GLOSSARY] (वैकल्पिक)',
     hintHi:
-      'नितनेम पाठ ([BODY_HI/PA/EN] मूल पाठ अक्षुण्ण रहता है) व सरल [BHAVARTH_HI/PA/EN], [JEEVAN_SANDESH_HI/PA/EN] तथा वैकल्पिक [GLOSSARY] (`शब्द: अर्थ`) जोड़ें। कई पाठ `===NEXT===` से अलग करें।',
+      'पद-दर-पद नितनेम पाठ के लिए `[VERSE_PAIRS]` (`|| HI:`, `|| PA:`, `|| EN:`) अथवा `[BODY_HI/PA/EN]` + `[BHAVARTH_HI/PA/EN]` और `[JEEVAN_SANDESH_HI/PA/EN]` जोड़ें। कई पाठ `===NEXT===` से अलग करें।',
     getPlaceholder: (slotNumber) =>
       `[SLOT: ${slotNumber}]
-[CHAPTER: prabhat]
+[CHAPTER: 0]
 [ORDER: 1]
-[TITLE_HI: मंगलाचरण वंदना]
-[TITLE_PA: ਮੰਗਲਾਚਰਣ ਵੰਦਨਾ]
-[TITLE_EN: Mangalacharan Vandana]
-[BODY_HI]
-सतगुरु कबीर साहेब बंदगी...
-[BODY_PA]
-ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਬੰਦਗੀ...
-[BODY_EN]
-Satguru Kabir Saheb Bandagi...
-[BHAVARTH_HI]
-सरल हिंदी भावार्थ...
-[BHAVARTH_PA]
-ਸਰਲ ਪੰਜਾਬੀ ਭਾਵਾਰਥ...
-[BHAVARTH_EN]
-Simple English essence...
+[TITLE_HI: बंदीछोड़ सतगुरु कबीर साहेब वंदना]
+[TITLE_PA: ਬੰਦੀਛੋੜ ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਵੰਦਨਾ]
+[TITLE_EN: Bandichhod Satguru Kabir Saheb Vandana]
+[VERSE_PAIRS]
+शीश झुकाकर चरणन में, वंदना करें हम बारंबार॥
+भवसागर से पार करो तुम, हे बंदीछोड़ सतगुरु तारणहार॥
+|| HI: हम अपने अहंकार को झुकाकर सतगुरु के चरणों में बार-बार वंदना करते हैं।
+|| PA: ਅਸੀਂ ਆਪਣਾ ਸਿਰ ਝੁਕਾ ਕੇ ਸਤਗੁਰੂ ਦੇ ਚਰਨਾਂ ਵਿੱਚ ਵਾਰ-ਵਾਰ ਵੰਦਨਾ ਕਰਦੇ ਹਾਂ।
+|| EN: Bowing our heads at your feet, we offer reverence again and again.
 [JEEVAN_SANDESH_HI]
-दैनिक जीवन संदेश...
+सच्ची वंदना केवल शब्द दोहराना नहीं, कथनी और करनी को एक बनाना है।
 [JEEVAN_SANDESH_PA]
-ਰੋਜ਼ਾਨਾ ਜੀਵਨ ਸੰਦੇਸ਼...
+ਸੱਚੀ ਵੰਦਨਾ ਕੇਵਲ ਸ਼ਬਦ ਦੁਹਰਾਉਣਾ ਨਹੀਂ, ਕਥਨੀ ਤੇ ਕਰਨੀ ਨੂੰ ਇੱਕ ਕਰਨਾ ਹੈ।
 [JEEVAN_SANDESH_EN]
-Daily life message...
-[GLOSSARY]
-सुरति: आत्मिक चेतना
+True prayer is making our spoken words and daily deeds one.
 ===NEXT===`,
     getBlankTemplate: (slotNumber) =>
       `[SLOT: ${slotNumber}]
@@ -227,17 +219,11 @@ Daily life message...
 [TITLE_HI: ]
 [TITLE_PA: ]
 [TITLE_EN: ]
-[BODY_HI]
-
-[BODY_PA]
-
-[BODY_EN]
-
-[BHAVARTH_HI]
-
-[BHAVARTH_PA]
-
-[BHAVARTH_EN]
+[VERSE_PAIRS]
+(मूल पद यहाँ लिखें)
+|| HI: 
+|| PA: 
+|| EN: 
 
 [JEEVAN_SANDESH_HI]
 
@@ -762,11 +748,11 @@ Pure English essence...
 
   media: {
     templateType: 'media',
-    badgeHi: 'मीडिया व दर्शन गैलरी (Slots #21, #31, #32, #60)',
+    badgeHi: 'मीडिया व दर्शन गैलरी (Slots #21, #31, #32)',
     tagsSummaryHi:
       '[SLOT] • [ORDER] • [MEDIA_TYPE: image|audio|video] • [TITLE_HI/PA/EN] • [MEDIA_URL] • [CAPTION_HI/PA/EN] • [TAGS]',
     hintHi:
-      'मीडिया प्रविष्टि पेस्ट करें (#21 व #60 के लिए `image` + Cloudinary URL स्वतः `f_auto,q_auto` अनुकूलित; #31 के लिए `audio`; #32 के लिए केवल Cloudinary `.mp4` `video`)।',
+      'मीडिया प्रविष्टि पेस्ट करें (#21 के लिए `image` + Cloudinary URL स्वतः `f_auto,q_auto` अनुकूलित व तीर्थ वॉलपेपर हेतु `teerth` टैग; #31 के लिए `audio`; #32 के लिए केवल Cloudinary `.mp4` `video`)।',
     getPlaceholder: (slotNumber) => {
       const mType = slotNumber === 31 ? 'audio' : slotNumber === 32 ? 'video' : 'image';
       const urlSample =
@@ -776,13 +762,11 @@ Pure English essence...
           ? 'https://res.cloudinary.com/your-cloud/video/upload/v1/bhajan.mp3'
           : 'https://res.cloudinary.com/h2q54ogt/image/upload/v1796797455/Satguru_ji_01.jpg';
       const tagSample =
-        slotNumber === 60
-          ? 'darshan, wallpaper, teerth'
-          : slotNumber === 32
+        slotNumber === 32
           ? 'satsang, video'
           : slotNumber === 31
           ? 'bhajan, audio'
-          : 'darshan';
+          : 'darshan, teerth, wallpaper';
       return `[SLOT: ${slotNumber}]
 [ORDER: 1]
 [MEDIA_TYPE: ${mType}]
@@ -798,8 +782,7 @@ Pure English essence...
     },
     getBlankTemplate: (slotNumber) => {
       const mType = slotNumber === 31 ? 'audio' : slotNumber === 32 ? 'video' : 'image';
-      const defaultTags =
-        slotNumber === 60 ? 'darshan, wallpaper, teerth' : slotNumber === 21 ? 'darshan' : '';
+      const defaultTags = slotNumber === 21 ? 'darshan, teerth' : '';
       return `[SLOT: ${slotNumber}]
 [ORDER: 1]
 [MEDIA_TYPE: ${mType}]
@@ -813,6 +796,101 @@ Pure English essence...
 [TAGS: ${defaultTags}]
 ===NEXT===`;
     },
+  },
+
+  sanskar_baal: {
+    templateType: 'sanskar_baal',
+    badgeHi: 'गृहस्थ संस्कार एवं बाल वाटिका (Slot #60)',
+    tagsSummaryHi:
+      '[SLOT: 60] • [SUB_TYPE: sanskar|baal_vatika] • [ORDER] • [TITLE_HI/PA/EN] • [DOHA] • [RITUAL_STEPS_HI/PA/EN] • [KATHA_HI/PA/EN] • [BAL_SANKALP_HI/PA/EN] • [BHAVARTH_HI/PA/EN] • [ACHARAN_HI/PA/EN]',
+    hintHi:
+      'स्लॉट #60 के लिए `[SUB_TYPE: sanskar]` (संस्कार विधि + चरण + दोहा + अर्थ) या `[SUB_TYPE: baal_vatika]` (बाल साखी + `[KATHA]` + `[BAL_SANKALP]`) पेस्ट करें।',
+    getPlaceholder: (slotNumber) => `[SLOT: ${slotNumber}]
+[SUB_TYPE: sanskar]
+[ORDER: 7]
+[TITLE_HI: ७. पावन संत-आगमन व गृह-सत्संग संस्कार]
+[TITLE_PA: ੭. ਪਾਵਨ ਸੰਤ-ਆਗਮਨ ਅਤੇ ਗ੍ਰਿਹ-ਸਤਿਸੰਗ ਸੰਸਕਾਰ]
+[TITLE_EN: 7. Sacred Saint Welcome & Home Satsang]
+[RITUAL_STEPS_HI]
+संत-महात्माओं के आगमन पर विनम्र दंडवत व आसन अर्पण।
+चौका आरती व सत्यनाम सुमिरन के साथ सात्विक भोजन सेवा।
+[RITUAL_STEPS_PA]
+ਸੰਤ-ਮਹਾਤਮਾਵਾਂ ਦੇ ਆਗਮਨ ਉੱਤੇ ਨਿਮਰ ਪ੍ਰਣਾਮ ਅਤੇ ਆਸਣ ਅਰਪਣ।
+ਚੌਕਾ ਆਰਤੀ ਤੇ ਸਤਯਨਾਮ ਸਿਮਰਨ ਨਾਲ ਸਾਤਵਿਕ ਭੋਜਨ ਸੇਵਾ।
+[RITUAL_STEPS_EN]
+Humble greeting and offering a clean seat to visiting saints.
+Performing Chouka Aarti, Satyanaam remembrance, and pure vegetarian meal service.
+[DOHA]
+संत मिलन को चालिये, तज माया अभिमान।
+ज्यों ज्यों पग आगे धरै, कोटिन यज्ञ समान॥
+[BHAVARTH_HI]
+संत समागम अहंकार मिटाकर घर में आध्यात्मिक शांति और सत्य आचरण स्थापित करता है।
+[BHAVARTH_PA]
+ਸੰਤ ਸਮਾਗਮ ਹੰਕਾਰ ਮਿਟਾ ਕੇ ਘਰ ਵਿੱਚ ਸ਼ਾਂਤੀ ਅਤੇ ਸੱਚਾ ਆਚਰਣ ਸਥਾਪਿਤ ਕਰਦਾ ਹੈ।
+[BHAVARTH_EN]
+Satsang with holy souls dissolves ego and brings harmony into the household.
+[ACHARAN_HI]
+घर में आए हर अतिथि व साधक का सादगी व प्रेम से सत्कार करें।
+===NEXT===
+
+[SLOT: ${slotNumber}]
+[SUB_TYPE: baal_vatika]
+[ORDER: 4]
+[TITLE_HI: बाल कथा ४: सत्य बोलने का साहस]
+[TITLE_PA: ਬਾਲ ਕਥਾ ੪: ਸੱਚ ਬੋਲਣ ਦਾ ਸਾਹਸ]
+[TITLE_EN: 4. Story: Courage to Speak Truth]
+[AGE_GROUP: ५–१२ वर्ष]
+[DOHA]
+साँच बराबर तप नहीं, झूठ बराबर पाप।
+जाके हिरदै साँच है, ताके हिरदै आप॥
+[KATHA_HI]
+एक बालक ने खेलते समय भूलवश मिट्टी का घड़ा तोड़ दिया, पर उसने बिना डरे सच स्वीकार किया। सच सुनकर गुरुजी ने उसे क्षमा कर आशीर्वाद दिया।
+[KATHA_PA]
+ਇੱਕ ਬਾਲਕ ਨੇ ਖੇਡਦੇ ਸਮੇਂ ਭੁੱਲ ਨਾਲ ਮਿੱਟੀ ਦਾ ਘੜਾ ਤੋੜ ਦਿੱਤਾ, ਪਰ ਉਸ ਨੇ ਨਿਡਰ ਹੋ ਕੇ ਸੱਚ ਦੱਸ ਦਿੱਤਾ। ਗੁਰੂ ਜੀ ਨੇ ਉਸ ਨੂੰ ਆਸ਼ੀਰਵਾਦ ਦਿੱਤਾ।
+[KATHA_EN]
+When a child accidentally broke a clay pot, speaking truth fearlessly earned gentle appreciation and trust.
+[BAL_SANKALP_HI]
+आज मैं हर परिस्थिति में बिना डरे सच बोलूँगा।
+[BAL_SANKALP_PA]
+ਅੱਜ ਮੈਂ ਹਰ ਹਾਲਤ ਵਿੱਚ ਨਿਡਰ ਹੋ ਕੇ ਸੱਚ ਬੋਲਾਂਗਾ।
+[BAL_SANKALP_EN]
+Today I will always speak the truth without fear.
+===NEXT===`,
+    getBlankTemplate: (slotNumber) => `[SLOT: ${slotNumber}]
+[SUB_TYPE: sanskar]
+[ORDER: 1]
+[TITLE_HI: ]
+[TITLE_PA: ]
+[TITLE_EN: ]
+[RITUAL_STEPS_HI]
+
+[RITUAL_STEPS_PA]
+
+[RITUAL_STEPS_EN]
+
+[DOHA]
+
+[BHAVARTH_HI]
+
+[BHAVARTH_PA]
+
+[BHAVARTH_EN]
+
+[ACHARAN_HI]
+
+[KATHA_HI]
+
+[KATHA_PA]
+
+[KATHA_EN]
+
+[BAL_SANKALP_HI]
+
+[BAL_SANKALP_PA]
+
+[BAL_SANKALP_EN]
+
+===NEXT===`,
   },
 };
 
@@ -947,17 +1025,41 @@ export function serializeRecordToSmartPaste(
     const bh = readLoc(raw.bhavarth);
     const jm = readLoc(raw.lifeMessage ?? raw.jeevanSandesh ?? raw.chintan ?? raw.contemplation);
     const sh = readShabdarthByLang(raw.shabdarth ?? raw.wordMeanings ?? raw.glossary);
-    pushTag('CHAPTER', String(raw.sectionId || raw.chapter || raw.chapterNumber || 'prabhat'));
+    const chapterTagValue =
+      typeof raw.chapterNumber === 'number' && Number.isFinite(raw.chapterNumber)
+        ? String(raw.chapterNumber)
+        : String(raw.sectionId || raw.chapter || 'prabhat');
+    pushTag('CHAPTER', chapterTagValue);
     pushTag('ORDER', Number(raw.orderNumber ?? raw.order ?? indexFallback) || indexFallback);
     pushTag('TITLE_HI', title.hi);
     pushTag('TITLE_PA', title.pb);
     pushTag('TITLE_EN', title.en);
-    pushBlock('BODY_HI', body.hi);
-    pushBlock('BODY_PA', body.pb);
-    pushBlock('BODY_EN', body.en);
-    pushBlock('BHAVARTH_HI', purifyCommentaryText(bh.hi, 'hi'));
-    pushBlock('BHAVARTH_PA', purifyCommentaryText(bh.pb, 'pb'));
-    pushBlock('BHAVARTH_EN', purifyCommentaryText(bh.en, 'en'));
+
+    if (Array.isArray(raw.verses) && raw.verses.length > 0) {
+      const pairBlocks: string[] = [];
+      raw.verses.forEach((vItem) => {
+        if (!vItem || typeof vItem !== 'object') return;
+        const vo = vItem as Record<string, unknown>;
+        const vLines = readLinesTriple(vo);
+        const vBh = readLoc(vo.bhavarth);
+        const stanzaParts: string[] = [];
+        if (vLines.hi) stanzaParts.push(vLines.hi);
+        if (vBh.hi) stanzaParts.push(`|| HI: ${purifyCommentaryText(vBh.hi, 'hi')}`);
+        if (vBh.pb) stanzaParts.push(`|| PA: ${purifyCommentaryText(vBh.pb, 'pb')}`);
+        if (vBh.en) stanzaParts.push(`|| EN: ${purifyCommentaryText(vBh.en, 'en')}`);
+        if (stanzaParts.length > 0) pairBlocks.push(stanzaParts.join('\n'));
+      });
+      if (pairBlocks.length > 0) {
+        pushBlock('VERSE_PAIRS', pairBlocks.join('\n\n'));
+      }
+    } else {
+      pushBlock('BODY_HI', body.hi);
+      pushBlock('BODY_PA', body.pb);
+      pushBlock('BODY_EN', body.en);
+      pushBlock('BHAVARTH_HI', purifyCommentaryText(bh.hi, 'hi'));
+      pushBlock('BHAVARTH_PA', purifyCommentaryText(bh.pb, 'pb'));
+      pushBlock('BHAVARTH_EN', purifyCommentaryText(bh.en, 'en'));
+    }
     pushBlock('JEEVAN_SANDESH_HI', purifyCommentaryText(jm.hi, 'hi'));
     pushBlock('JEEVAN_SANDESH_PA', purifyCommentaryText(jm.pb, 'pb'));
     pushBlock('JEEVAN_SANDESH_EN', purifyCommentaryText(jm.en, 'en'));
@@ -1126,6 +1228,39 @@ export function serializeRecordToSmartPaste(
     pushBlock('EXPLANATION_HI', purifyCommentaryText(exp.hi, 'hi'));
     pushBlock('EXPLANATION_PA', purifyCommentaryText(exp.pb, 'pb'));
     pushBlock('EXPLANATION_EN', purifyCommentaryText(exp.en, 'en'));
+  } else if (tType === 'sanskar_baal') {
+    const subType = String(raw.subType || 'sanskar') === 'baal_vatika' ? 'baal_vatika' : 'sanskar';
+    const title = readLoc(raw.title);
+    const doha = readLinesTriple({ ...raw, lines: raw.doha ?? raw.sakhi ?? raw.lines }).hi;
+    const steps = readLinesTriple({ ...raw, lines: raw.ritualSteps ?? raw.steps });
+    const bh = readLoc(raw.meaning ?? raw.bhavarth);
+    const ac = readLoc(raw.practicalGuidance ?? raw.acharana);
+    const katha = readLoc(raw.katha);
+    const sankalp = readLoc(raw.balSankalp);
+    pushTag('SUB_TYPE', subType);
+    pushTag('ORDER', Number(raw.orderNumber ?? raw.order ?? indexFallback) || indexFallback);
+    pushTag('TITLE_HI', purifyCommentaryText(title.hi, 'hi'));
+    pushTag('TITLE_PA', purifyCommentaryText(title.pb, 'pb'));
+    pushTag('TITLE_EN', purifyCommentaryText(title.en, 'en'));
+    pushBlock('DOHA', doha);
+    if (subType === 'sanskar') {
+      pushBlock('RITUAL_STEPS_HI', steps.hi);
+      pushBlock('RITUAL_STEPS_PA', steps.pb);
+      pushBlock('RITUAL_STEPS_EN', steps.en);
+      pushBlock('BHAVARTH_HI', purifyCommentaryText(bh.hi, 'hi'));
+      pushBlock('BHAVARTH_PA', purifyCommentaryText(bh.pb, 'pb'));
+      pushBlock('BHAVARTH_EN', purifyCommentaryText(bh.en, 'en'));
+      pushBlock('ACHARAN_HI', purifyCommentaryText(ac.hi, 'hi'));
+      pushBlock('ACHARAN_PA', purifyCommentaryText(ac.pb, 'pb'));
+      pushBlock('ACHARAN_EN', purifyCommentaryText(ac.en, 'en'));
+    } else {
+      pushBlock('KATHA_HI', purifyCommentaryText(katha.hi, 'hi'));
+      pushBlock('KATHA_PA', purifyCommentaryText(katha.pb, 'pb'));
+      pushBlock('KATHA_EN', purifyCommentaryText(katha.en, 'en'));
+      pushBlock('BAL_SANKALP_HI', purifyCommentaryText(sankalp.hi, 'hi'));
+      pushBlock('BAL_SANKALP_PA', purifyCommentaryText(sankalp.pb, 'pb'));
+      pushBlock('BAL_SANKALP_EN', purifyCommentaryText(sankalp.en, 'en'));
+    }
   } else if (tType === 'media') {
     const title = readLoc(raw.title);
     const cap = readLoc(raw.subtitle ?? raw.caption ?? raw.bhavarth);

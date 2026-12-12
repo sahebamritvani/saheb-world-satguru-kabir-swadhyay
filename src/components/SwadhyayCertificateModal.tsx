@@ -28,6 +28,7 @@ import {
   getCertificateTitle,
   getCertificateSubtitle,
   loadLocalLogoAsBase64,
+  loadOfficialSealImage,
   printCertificateSafely,
   SACRED_BLESSING_DOHA,
   CERTIFICATE_TEXTS,
@@ -87,7 +88,7 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
     }
   }, [isOpen, language]);
 
-  // Pre-convert local Satguru Kabir Saheb logo into inline Base64 Data URL
+  // Preload Satguru Kabir Saheb logo and official language seal before canvas/PNG/PDF export
   useEffect(() => {
     let cancelled = false;
     if (!isOpen) return;
@@ -101,10 +102,12 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
       })
       .catch(() => {});
 
+    loadOfficialSealImage(certLang).catch(() => {});
+
     return () => {
       cancelled = true;
     };
-  }, [isOpen]);
+  }, [isOpen, certLang]);
 
   useEffect(() => {
     if (isOpen && !userName && auth?.currentUser?.displayName) {
@@ -570,7 +573,11 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
 
                   {/* Card 2: ✦ साखी सूत्र ✦ (Sakhi + Satguru Ki Kripa Blessing) */}
                   {(activeMoolSakhi || cleanBlessing) && (
-                    <div className="flex flex-col justify-center p-2.5 sm:p-3.5 rounded-2xl border-2 border-[#D97706] bg-[#FEF9EE] ring-1 ring-amber-500/20 text-center space-y-1.5 shadow-sm">
+                    <div
+                      className={`flex flex-col justify-center items-center p-2.5 sm:p-3.5 rounded-2xl border-2 border-[#D97706] bg-[#FEF9EE] ring-1 ring-amber-500/20 text-center space-y-1.5 shadow-sm ${
+                        isLandscape ? '' : 'my-auto'
+                      }`}
+                    >
                       <p className="text-[10px] sm:text-xs font-sans font-bold tracking-wider text-amber-900">
                         {CERTIFICATE_TEXTS.sakhiSutraHeading[certLang]}
                       </p>
@@ -601,7 +608,7 @@ export const SwadhyayCertificateModal: React.FC<SwadhyayCertificateModalProps> =
                   </div>
 
                   <div className="flex justify-center shrink-0">
-                    <SacredGoldenSeal language={certLang} compact />
+                    <SacredGoldenSeal language={certLang} />
                   </div>
 
                   <div className="text-right min-w-0">

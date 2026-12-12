@@ -675,7 +675,7 @@ export const SAKHIS_BATCH_11: Sakhi[] = [
     categoryTitle: {
       hi: 'गुरु बिना गति नहीं अंग',
       pb: 'ਗੁਰੂ ਬਿਨਾਂ ਗਤਿ ਨਹੀਂ ਅੰਗ',
-      en: 'No Wisdom Nor Salvation Without Guru (Guru Bina Ang)',
+      en: 'Sakhi Sangrah (Guru Bina Ang)',
     },
     text: {
       hi: 'गुरू बिन ज्ञान न उपजई, गुरू बिन मिलै न मोक्ष ।\nगुरू बिन लखै ना सत्य को, गुरू बिन मिटे ना दोष ॥',
@@ -685,7 +685,7 @@ export const SAKHIS_BATCH_11: Sakhi[] = [
     transliteration: 'Guru bin gyan na upje, Guru bin mile na moksh. Guru bin lakhe na satya ko, Guru bin mite na dosh.',
     bhavarth: {
       hi: 'सतगुरु कबीर साहेब आध्यात्मिक मार्ग में सतगुरु की अपरिहार्यता और महिमा का दो-टूक वर्णन करते हुए कहते हैं कि सतगुरु के बिना कभी सच्चा आत्म-ज्ञान उत्पन्न नहीं हो सकता, और न ही बिना गुरु के भवसागर से मोक्ष की प्राप्ति हो सकती है। सतगुरु के मार्गदर्शन के बिना जीव कभी परम सत्य (सत्यनाम) का साक्षात्कार नहीं कर सकता, और न ही उसके जन्म-जन्मांतरों के संचित पाप, विकार और दोष मिट सकते हैं। गुरु ही ज्ञान, मुक्ति, सत्य और शुद्धि के मूल आधार हैं।',
-      pb: 'ਸਤਿਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਫ਼ਰਮਾਉਂਦੇ ਹਨ ਕਿ ਸਤਿਗੁਰੂ ਬਿਨਾਂ ਨਾ ਸੱਚਾ ਗਿਆਨ ਪੈਦਾ ਹੁੰਦਾ ਹੈ ਤੇ ਨਾ ਮੁਕਤੀ ਮਿਲਦੀ ਹੈ। ਗੁਰੂ ਬਿਨਾਂ ਸੱਚ ਦੀ ਪਛਾਣ ਨਹੀਂ ਹੁੰਦੀ ਅਤੇ ਨਾ ਹੀ ਮਨ ਦੇ ਪਾਪ ਤੇ ਔਗੁਣ ਦੂਰ ਹੁੰਦੇ ਹਨ।',
+      pb: 'ਸਤਗੁਰੂ ਕਬੀਰ ਸਾਹੇਬ ਫ਼ਰਮਾਉਂਦੇ ਹਨ ਕਿ ਸਤਗੁਰੂ ਬਿਨਾਂ ਨਾ ਸੱਚਾ ਗਿਆਨ ਪੈਦਾ ਹੁੰਦਾ ਹੈ ਤੇ ਨਾ ਮੁਕਤੀ ਮਿਲਦੀ ਹੈ। ਗੁਰੂ ਬਿਨਾਂ ਸੱਚ ਦੀ ਪਛਾਣ ਨਹੀਂ ਹੁੰਦੀ ਅਤੇ ਨਾ ਹੀ ਮਨ ਦੇ ਪਾਪ ਤੇ ਔਗੁਣ ਦੂਰ ਹੁੰਦੇ ਹਨ।',
       en: 'Satguru Kabir Saheb proclaims the absolute indispensability of the Satguru on the spiritual journey: Without the Master, true transcendental Wisdom never dawns, nor can liberation (Moksha) from the worldly cycle ever be attained. Without the Master, one can never perceive the Ultimate Truth, nor can the deep-seated flaws and karmic debts of lifetimes ever be erased.',
     },
     wordMeanings: {
